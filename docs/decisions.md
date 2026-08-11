@@ -1,0 +1,417 @@
+# Decisions log — fratwn.org rewrite
+
+Decisions confirmed during brainstorming, recorded as they were made so they
+survive context resets. This is the running record; the full spec follows in
+`superpowers/specs/`.
+
+Background and measurements: [`legacy-site-audit.md`](legacy-site-audit.md).
+
+## Confirmed
+
+**1. Goal — re-platform *and* redesign.**
+Same content, modern responsive design replacing the fixed 960 px layout and the
+JavaScript-driven `#PC` / `#mobile` duplication. A CMS is explicitly **out of
+scope for this phase**, but the content model should not foreclose adding one
+later.
+
+**2. Design direction — fresh.**
+Not a faithful reproduction of the current look. The existing teal accents and
+960 px proportions are not constraints. **The logo is kept** (`FRAlogo.png`,
+`FRAnameCH.svg`, and the sibling wordmarks) — everything else is open.
+
+**3. Images — optimized derivatives in the repo, originals stay on S3.**
+The measured 3.39 GB of originals is not committed. The build carries web-sized
+derivatives only; the full-resolution files remain in the existing S3 bucket as
+the archive of record. Target: comfortably under 1 GB in-repo (see decision 5).
+
+**4. Content scope — migrate everything.**
+All ~210 event entries, all three languages (繁中 / 日本語 / English), every year
+archive from 2018 to 2026. No content is left behind on the old site.
+
+**5. Deployment — GitHub Pages first, as a preview.**
+The site ships to GitHub Pages so the organisation's owner can review it on a
+real URL. The production deployment decision (stay on S3 + CloudFront, or move
+to Cloudflare Pages / Netlify) is deferred until after that review.
+
+*Constraints this imposes:* GitHub Pages enforces a **1 GB repository soft limit**
+and a **100 GB/month bandwidth** allowance. The image budget in decision 3 must
+respect these. Pages also serves from a subpath unless a custom domain is
+configured, so internal links must be base-path aware from the start rather than
+assuming they sit at the domain root.
+
+**6. Stack — Astro.**
+Chosen over Eleventy and Next.js because the two hardest parts of this migration
+are the 3.39 GB of unoptimized images and the correctness of ~210 hand-converted
+entries across three languages. Astro addresses both directly: build-time image
+derivatives via `astro:assets`, and schema-validated content collections that
+fail the build on a malformed entry rather than shipping it. Ships no JavaScript
+by default, which suits a pure content site.
+
+*Verified 2026-08-11* against a real **Astro 7.2.0** build (not documentation
+alone). Requires **Node ≥ 22.12.0**; odd-numbered Node releases are unsupported.
+
+- **`base` path and generated images — works.** With `base: '/myrepo'`, every
+  emitted URL is prefixed: `<img src>`, *every* `srcset` entry, `<Picture>`'s
+  AVIF and WebP `<source srcset>`, and `getImage().src`. The old base-path bugs
+  are Astro 1–2 era and do not reproduce. `dist/` stays flat, which is what
+  Pages needs.
+- **Gotcha: `public/` images get no base prefix and no optimisation.** A
+  `public/` image on a project subpath 404s. Everything image-shaped therefore
+  lives in `src/`, not `public/`.
+- **Gotcha: internal `<a href>` links are not auto-prefixed either.** Links must
+  go through `getRelativeLocaleUrl()` or `import.meta.env.BASE_URL`.
+- **Build volume.** Measured: 200 images → 1,400 derivatives in 11.6 s cold;
+  0.67 s warm. Extrapolated, ~1,100 images ≈ 7,700 derivatives, ~65 s cold on a
+  developer Mac and materially slower on a 2-core CI runner. Derivatives cache
+  in `node_modules/.astro`, which CI does **not** preserve by default — the
+  deploy workflow needs an `actions/cache` step, or every build is cold. Trimming
+  `image.breakpoints` from the default eight cuts the derivative count directly.
+- `image.responsiveStyles` defaults to `false` and must be enabled explicitly.
+
+*Unconfirmed:* Astro emits no `.nojekyll`. The Actions-based deploy does not run
+Jekyll, so `_astro/` should serve, but this was not tested against live Pages —
+if assets 404, add `.nojekyll` or set `build.assets`. Build timings came from
+synthetic PNGs; real JPEGs will differ.
+
+**7. Locale routing — path-based (`/ja/…`, `/en/…`), not `?lang=`.**
+A search-parameter locale was considered and rejected on technical grounds.
+Static hosts (GitHub Pages, S3, CloudFront) serve by path and ignore the query
+string, so `/about?lang=ja` and `/about?lang=en` return byte-identical HTML. The
+only way to honour `?lang=` is client-side switching, which would have meant:
+
+- JavaScript becomes mandatory, forfeiting Astro's zero-JS default, with a flash
+  of the wrong language on slow connections.
+- Page weight roughly triples — every visitor downloads all three languages.
+- Search engines index one URL per page, so only one language would be indexed,
+  and `hreflang` requires distinct URLs to function at all. For an organisation
+  doing international outreach in Japanese and English, that is a permanent loss
+  of reach.
+
+Astro's built-in i18n supports path-based routing only, so `?lang=` would also
+have meant hand-rolling the locale layer.
+
+*Verified 2026-08-11.* Astro's i18n documentation contains no mention of query
+strings or `URLSearchParams`; routing is folder-driven, and folder names must
+match the configured `locales` exactly. The one non-path option, `domains`,
+requires SSR and is unusable on Pages. Google independently lists URL parameters
+(`site.com?loc=de`) as **"Not recommended"** for localised sites, and `hreflang`
+requires a distinct URL per language to function at all.
+
+*Resolution:* path-based URLs, with a header language switcher that preserves the
+current page — visitors get the same click-to-switch experience, while each
+language version stays independently linkable, indexable, and shareable.
+
+**8. Content model — hybrid split per event.**
+Language-neutral facts are stored once per event: the date, the ordered gallery
+list (`YYYYMMDD_NN.jpg`), and external report links. Translated prose lives in a
+sibling file per locale — `20251211.zh-tw.md`, `.ja.md`, `.en.md` — carrying
+title, subtitle and body only.
+
+Chosen because the data genuinely divides that way. A 37-image gallery list is
+identical in all three languages; storing it three times creates three chances
+to drift, which is the exact failure mode being removed with the `#PC` /
+`#mobile` duplication. A missing locale file simply means that translation does
+not exist yet, which matches the current uneven coverage (EN and JP have the
+current-year sections and About, almost no year archives). Translators receive
+prose files only and cannot disturb image data.
+
+Entries are schema-validated, so a malformed event fails the build rather than
+shipping.
+
+**9. URL structure — symmetric locale prefixes.**
+All three locales are prefixed: `/zh-tw/`, `/ja/`, `/en/`, with `/` redirecting
+to `/zh-tw/`. Sections become `/zh-tw/domestic/`, `/zh-tw/international/`,
+`/zh-tw/about/`, `/zh-tw/conservative-values/`; year archives nest as
+`/zh-tw/domestic/2019/`.
+
+Chosen over keeping Chinese at the root because a bare `/` is ambiguous between
+"the site" and "the Chinese site", which complicates `hreflang` and `x-default`,
+and because it would give Chinese pages a different URL shape from the other two
+— a special case the language switcher and the redirect map would both carry.
+Accepted cost: one redirect hop on the homepage.
+
+Every legacy path (`Domestic.html`, `DomesticEN.html`, `Domestic2019.html`,
+`About.html`, `DailyNews.html`, `LeftorRight.html`, `2020news/Z*.html`, …)
+survives as a generated stub carrying a canonical link to its new home. The
+stubs are generated from a mapping table, not hand-written.
+
+**10. Events are individual pages; year pages become listings.**
+Each event gets its own URL — `/zh-tw/events/20251211/`, `/ja/events/20251211/`
+— mapping 1:1 onto the per-event content files from decision 8. Year and section
+pages become listings: hero thumbnail plus excerpt per event, linking through.
+
+This replaces the `#YYYYMMDD` anchor scheme rather than reproducing it. Today
+only 39 of ~210 entries carry an `id`, so most are unlinkable; as pages, all of
+them are addressable. Browsing a year drops from over a gigabyte
+(`Domestic2025.html`, 334 thumbnails) to a few hundred KB, with galleries loaded
+only by visitors who open an event. Each event also gets its own title and
+Open Graph data, so a shared link previews as that event.
+
+*Anchors were considered as URL search params and rejected.* A fragment is
+resolved in the browser — never sent to the server, native scrolling, position
+restored on back/forward. A query param is sent to the server, but a static host
+returns byte-identical HTML for every value, so scrolling would have to be
+reimplemented in JavaScript; it also fragments the CDN cache and creates URLs
+that search engines can index as separate pages with identical content. Same
+failure mode as `?lang=` (decision 7).
+
+*Legacy anchor handling:* the redirect stubs already need an inline script to
+read `location.hash`; that script maps `#YYYYMMDD` to the corresponding event
+page. `Domestic.html#recent` maps to the newest event.
+
+*Accepted cost:* visitors who scrolled a whole year in one page now click into
+events. The listing view is judged the better trade, given that the current
+scroll costs a gigabyte.
+
+**11. Untranslated events — symmetric pages with a 繁中 prose fallback.**
+Every event has a page in all three locales. The language-neutral data from
+decision 8 — date, gallery, external links — renders identically everywhere,
+because it exists regardless of translation. Where a locale's prose file is
+missing, the page shows the 繁中 prose wrapped in `<div lang="zh-Hant">`, under a
+notice naming the gap and linking to the Chinese page. Listings show every event
+in every locale, falling back to the Chinese title.
+
+The `lang` attribute is load-bearing, not decoration: it is what makes Chrome and
+Safari offer to translate that block, and what stops a screen reader pronouncing
+Chinese with an English voice. It is what makes "the visitor can translate it
+themselves" actually true.
+
+Rejected: hiding untranslated events from EN and JP, which would leave those
+archives nearly empty — a handful of entries against ~150 — so an international
+visitor would see an organisation with almost no history, and 2018–2024 would be
+invisible to them. Also rejected: sending the visitor to the Chinese page, which
+throws them out of their locale with no way back and makes the language
+switcher's notion of "the current page" ambiguous.
+
+*Accepted cost:* EN and JP archive pages are thin on native prose, which is weak
+SEO. Mitigated by `hreflang`, and these archive pages are not traffic drivers.
+
+Three states exist per event per locale, and the renderer keys off them:
+file absent → fallback as above; `translation: ai` → translated prose under an
+"AI-generated, not yet reviewed" notice; `translation: human` → translated prose,
+no notice.
+
+**12. AI translations — deferred, not designed out.**
+The `translation: ai` state is supported by the schema and the renderer from day
+one, but **no AI translations are generated in this phase**. Adding them later
+means writing files: the build, the URLs and the renderer do not change.
+
+Deferred rather than adopted because the deferral is free and the risk is not
+ours to accept. The material is political advocacy — defence policy,
+cross-strait security, citizen diplomacy — and a subtly shifted translation is
+published under 福和會's name, where it can be quoted back at them. The
+"not yet reviewed" label helps but does not transfer that risk. Per decision 5
+the owner has not yet seen the preview, so has had no opportunity to accept the
+trade; the better sequence is to hand over a working site and ask.
+
+Also noted: Google's spam policy names *"translated by an automated tool without
+human review or curation before publishing"* as scaled content abuse, though the
+stated test is primary purpose and added value rather than automation itself, so
+a genuine event archive is not the pattern being targeted. A moderate risk, not
+a disqualifying one — it did not decide this on its own.
+
+Because the frontmatter records the distinction permanently, AI drafts can later
+be upgraded to reviewed translations one event at a time, with no bulk migration.
+
+**13. Visual direction — institutional archive, with a civic listing layer.**
+Typography, palette and overall register follow the "檔案 / institutional archive"
+direction: serif titles (Songti TC / Noto Serif TC), thin rules, restrained
+ink-on-paper palette, a single muted accent, photography present but subordinate
+to text. Chosen over the photo-led and card-grid alternatives because 福和會
+promotes conservative values, and a traditional register reads as more credible
+for that mission.
+
+Two elements are taken from the civic direction and grafted on:
+
+*Year navigation.* A horizontal tab row at the top of each section listing. The
+current year is labelled **最新 / Recent** rather than by number — matching the
+legacy structure, where `Domestic.html` holds the current year and
+`Domestic2025.html` and earlier are archives, and matching decision 9's URL
+shape, where the section root `/zh-tw/domestic/` *is* the current year and older
+years nest as `/zh-tw/domestic/2019/`. **Each tab carries its event count** —
+最新 (12), 2025 (14), 2024 (11) — so the depth of the archive is visible before
+clicking into it.
+
+*Event listing card.* The archive card — hero thumbnail, date, serif title,
+summary — with two fields elevated out of the event page into the listing: the
+**photo count** and the **external report links**. A "more…" affordance makes it
+explicit that the card opens a fuller page.
+
+**Cards are deliberately not clickable as a whole.** Visitors must be able to
+select the title and summary text — to copy it, and specifically to paste it into
+a translation tool, which is the mechanism decision 11 depends on for
+untranslated events. A full-card click target would swallow text selection and
+quietly undermine that. The link targets are therefore the title, the thumbnail,
+and the explicit "more…" link; the prose between them stays selectable.
+
+*Hero image.* Section listing pages open with a full-width hero drawn from the
+**newest event**, borrowed from the photo-led direction. Rationale: 福和會 is an
+active organisation, and a current photograph at the top conveys that the work is
+ongoing rather than archival — the one place where photography leads rather than
+supports. On a year archive the hero is that year's newest event, so the pattern
+holds throughout (this generalisation is an inference, not something the user
+stated — confirm if it matters).
+
+*Year tabs at width.* The row holds at most **eight slots** on desktop. 最新 takes
+the first. When the archive has more years than the remaining slots, the last
+slot is labelled **更早** and opens a dropdown of the years it covers. For 國內活動
+today that renders as 最新 · 2025 · 2024 · 2023 · 2022 · 2021 · 2020 · 更早, with
+2019 and 2018 inside 更早. Each section gains a year annually, so 更早 absorbs the
+growth and the row never wraps.
+
+更早 rather than a `2019 ~ 2018` range label: the range is a second thing to read
+and parse in a row whose other entries are single tokens, it changes width as the
+archive grows, and it is redundant once opened — the dropdown lists those years
+anyway. 更早 is also the same word in all three locales' mental model
+(更早 / もっと前 / Earlier), so it translates without reflowing the row.
+
+On **mobile the tab row is replaced by a single dropdown**, which lists **every
+year individually** — 最新, then each year down to 2018, nothing collapsed. There
+is no width pressure inside a dropdown, so the desktop reason for 更早 does not
+apply; a vertical list is cheap to scan and every year stays one tap away.
+
+*Confirmed 2026-08-11:* the eight slots count **both** 最新 and 更早. So when 更早
+is needed the visible row is 最新 + **six years** + 更早, exactly as the worked
+example above shows; with eight or fewer entries in total, all show and 更早 does
+not appear.
+
+*Report links.* **All links show in the listing card** — no cap, no overflow
+count. They are the evidence that an event was covered by outside press, and
+truncating that undersells the organisation's reach for a few pixels. Every one
+opens in a new tab with `rel="noopener noreferrer"`, since all are external; the
+legacy site already uses `target="_blank"` for these, so the behaviour is
+unchanged for returning visitors.
+
+No **↗ text arrow**. Its glyph comes from whichever font falls through, which for
+CJK stacks is inconsistent and often mis-baselined next to Chinese text. If an
+external-link indicator is wanted it is a small inline SVG at reduced opacity,
+`aria-hidden`, defined once and reused. New-tab behaviour is announced to screen
+readers with visually-hidden text rather than by the icon, since an icon conveys
+nothing to a screen reader either way.
+
+**14. Responsive strategy — one DOM and media queries, with two named exceptions.**
+The default and overwhelming majority case is **a single markup tree restyled by
+CSS**: the header, the hero, listing cards, galleries, event pages and the footer
+all have one source of truth in the DOM, and the breakpoints change arrangement
+only — flex direction, grid columns, type scale, whether a thumbnail sits beside
+the text or above it. No element is emitted twice.
+
+This is the actual fix for the legacy problem, and it is worth being precise
+about what that problem was, because it was two problems:
+
+1. *Authoring duplication.* `#PC` and `#mobile` held the same content written out
+   twice, by hand, on 40 pages. Nothing enforced agreement, so they drifted, and
+   the drift was invisible until someone resized the window.
+2. *JavaScript-driven layout.* ~50 inline scripts read `window.innerWidth` and
+   reparented nodes — **once, at load**. Rotating a phone or dragging a window
+   across the breakpoint did nothing, because nothing re-ran.
+
+A media query has neither property: it is re-evaluated continuously by the
+browser, and there is only one copy of the content to begin with.
+
+*The two exceptions* are the site navigation and the year selector. In both, the
+desktop and mobile forms are **different interaction models** — a permanently
+visible row of links versus a disclosure control that opens and closes — not one
+element restyled. CSS cannot unify them, because bridging them means toggling a
+`<details>` element's `open` attribute across a breakpoint and CSS cannot set or
+remove attributes. (`::details-content` now exists, but relying on it to override
+the UA's hiding of closed content is not uniformly safe across the browsers this
+audience uses; that would need verification before being depended on.)
+
+For those two, **both forms are emitted and one is hidden with `display: none`** —
+`display: none` specifically, so the hidden copy leaves the accessibility tree
+rather than being read out twice.
+
+This is not a return to `#PC` / `#mobile`. Both forms are generated from the same
+year list or the same nav array in one template, so they cannot disagree — the
+authoring duplication is gone even though there are two copies in the output. And
+the switch is a media query, so it responds to resize and rotation. The cost is
+bytes: roughly ten links and four nav items, on the order of a kilobyte, against
+a legacy pattern that duplicated entire pages including their galleries.
+
+*Rejected:* ~15 lines of JavaScript to collapse those two into single markup.
+It buys back a kilobyte at the price of the zero-JS default from decision 6, and
+makes the navigation the one part of the site that fails without scripting.
+Revisitable later; not worth it for the preview build.
+
+**15. Galleries render from the repo; S3 originals are metadata, not links.**
+Refines decision 3. What a visitor sees and can click is the committed web-sized
+derivative — there is no user-facing link to the full-resolution original. The S3
+URL travels with each image as **hidden metadata**: a `data-archive` attribute on
+the `<img>`, present in the markup, never rendered.
+
+Chosen so the archive stays findable without becoming a dependency. A visible
+link would have meant the published site stops working correctly if the bucket is
+ever retired or reorganised — and that hosting decision is explicitly still open
+per decision 5. As metadata, a stale URL degrades to a dead string in an attribute
+nobody sees, rather than a broken link a visitor clicks.
+
+The attribute is necessary rather than merely convenient: Astro fingerprints
+derivative filenames (`20251211_02.abc123_1200w.jpg`), so the original filename —
+and with it the `YYYYMMDD_NN.jpg` convention that makes the S3 URL derivable — is
+**destroyed in the rendered output**. Without the attribute there is no path back
+from a page to its source photograph.
+
+Practical consequence for the owner: every original for an event is recoverable
+from that event's page in one devtools expression —
+`$$('[data-archive]').map(e => e.dataset.archive)`. That is the intended use.
+
+## Open
+
+- Fate of the Elfsight embed (see Notes).
+- Fate of `FRAregulation2020.pdf` (see Notes).
+- Image derivative budget: which `image.breakpoints` to keep, and the resulting
+  repo size against the 1 GB Pages soft limit.
+
+*Resolved and moved into Confirmed:* content authoring format (8), URL structure
+and legacy-URL preservation (9), anchor strategy (10), untranslated-event
+behaviour (11), AI translation deferral (12), visual direction (13), responsive
+strategy (14).
+
+## Notes carried forward
+
+- No forms exist anywhere on the current site — nothing to migrate there.
+- One third-party embed (Elfsight) on two pages; its fate is undecided.
+- `FRAregulation2020.pdf` is linked from the About page but returns 403 — already
+  broken on the live site, needs a decision (restore from the owner, or drop).
+- 226 photos over 6 MB account for 70 % of the 3.39 GB payload; handling those
+  alone reclaims 2.4 GB.
+
+## Where we are
+
+Process: the `superpowers:brainstorming` skill, invoked 2026-08-10. Its
+hard gate is still in force — **no code, no scaffolding, no implementation skill
+until a design has been presented and the user has approved it.** The only skill
+to invoke afterwards is `writing-plans`.
+
+Checklist state:
+
+1. Explore project context — done.
+2. Ask clarifying questions — done.
+3. Propose approaches — done (decisions 8–14).
+4. Present design and get approval — **done, approved 2026-08-11.**
+5. **Complete.** Spec approved 2026-08-11; implementation plan written to
+   [`superpowers/plans/2026-08-11-fratwn-rewrite.md`](superpowers/plans/2026-08-11-fratwn-rewrite.md)
+   (16 tasks). Brainstorming is finished; the gate is lifted.
+
+   Spec written to
+   [`superpowers/specs/2026-08-11-fratwn-rewrite-design.md`](superpowers/specs/2026-08-11-fratwn-rewrite-design.md)
+   and self-reviewed. **Awaiting the user review gate.**
+
+The self-review added four items to the spec's Open list that the decisions log
+had not surfaced: About's 27 `<p class="title">` blocks (modelled as prose, may
+need a schema), locale coverage for `daily-news` / `forum` (繁中-only today),
+whether gallery images link to the S3 full-resolution originals, and the
+`2020news/Z*.html` orphans. None changes the architecture.
+
+Repository state: `/Users/etblue/Code/GitHub/fratwn` is **not yet a git repo**
+— `git init` was deliberately deferred until the design is approved. Nothing has
+been scaffolded. What exists is the `legacy/` snapshot and this `docs/` folder.
+
+Next step: checklist item 4 — present the design as a whole for approval, section
+by section. All content and visual proposals are settled (decisions 8–13); the
+three items still under Open are scoping details, not blockers.
+
+A visual companion server is running for this session, with mockups persisted in
+`.superpowers/brainstorm/`. **That directory must go in `.gitignore` at
+`git init`.**
