@@ -17,6 +17,14 @@ describe('formatEventDate', () => {
 
   // The regression guard. Run under `npm run test:tz` (TZ=America/New_York)
   // this must still say the 2nd, not the 1st.
+  //
+  // This only guards the western half of the Date.UTC + timeZone:'UTC' pair:
+  // dropping Date.UTC (constructing local midnight, then formatting it as UTC)
+  // shifts the day *earlier* only in zones east of UTC, so a west-of-UTC run
+  // alone can't catch it. `npm run test:tz` therefore runs the whole suite
+  // twice — once under TZ=America/New_York (west) and once under
+  // TZ=Asia/Tokyo (east) — so together the two runs cover both directions.
+  // Don't remove either pass as "redundant."
   it('does not shift the day in a timezone west of UTC', () => {
     expect(formatEventDate('2026-05-02', 'en')).toBe('2 May 2026');
     expect(formatEventDate('2026-01-01', 'en')).toBe('1 January 2026');
