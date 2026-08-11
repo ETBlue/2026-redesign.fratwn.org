@@ -90,14 +90,14 @@ dist/
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "test:tz": "TZ=America/New_York vitest run"
+    "test:tz": "TZ=America/New_York vitest run && TZ=Asia/Tokyo vitest run"
   },
   "dependencies": { "astro": "^7.2.0" },
   "devDependencies": { "vitest": "^3.0.0", "linkedom": "^0.18.0" }
 }
 ```
 
-`linkedom` is the HTML parser used by the migration script in Task 14. `test:tz` exists to prove the date bug named in Global Constraints cannot recur.
+`linkedom` is the HTML parser used by the migration script in Task 14. `test:tz` runs the suite twice, once **west** of UTC and once **east**, because the two halves of the date guard fail in opposite directions. Dropping `timeZone: 'UTC'` shows up west of UTC; dropping `Date.UTC(...)` shows up only **east** of UTC, since local midnight then lands on the previous UTC day. A single western zone would leave half the guard untested — and CI, which usually defaults to UTC, would catch neither.
 
 - [ ] **Step 4: Write `astro.config.mjs`**
 
@@ -3466,6 +3466,8 @@ jobs:
 
       - run: npm ci
       - run: npm test
+      # Both timezone directions; see the test:tz note in Task 1.
+      - run: npm run test:tz
       - run: npm run build
 
       - uses: actions/configure-pages@v5
