@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "test:tz": "TZ=America/New_York vitest run && TZ=Asia/Tokyo vitest run"
+    "test:tz": "TZ=America/New_York vitest run && TZ=Asia/Tokyo vitest run",
+    "images": "node scripts/prepare-images.mjs"
   },
   "dependencies": {
     "astro": "^7.2.0",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "linkedom": "^0.18.0",
+    "sharp": "^0.35.3",
     "vitest": "^3.0.0"
   }
 }
