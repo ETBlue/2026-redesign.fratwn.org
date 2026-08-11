@@ -104,8 +104,8 @@ migration until it is verified complete.
 ### 5.1 `event.yaml` — language-neutral
 
 ```yaml
-date: 2025-12-11              # required, ISO. Sole source of ordering.
-dateEnd: 2025-12-13           # optional; multi-day events only
+date: "2025-12-11"            # required, ISO string. Quotes mandatory — see below.
+dateEnd: "2025-12-13"         # optional; multi-day events only
 section: domestic             # domestic | international
 gallery:                      # ordered; filenames relative to src/images/
   - 20251211_01.jpg
@@ -154,6 +154,14 @@ obvious.
 `2019年2月27日~2019年3月2日`, `2019年8月31日、2019年9月1日`, `2019年2月17日 至3月2日` — and
 `2026041113` is the same fact encoded in an id. `date` is always the first day and
 remains the only ordering key; `dateEnd` is display-only.
+
+**Date values must be quoted in YAML.** Discovered during implementation, not
+design: YAML 1.1 implicit typing resolves an unquoted `2026-05-02` scalar to a
+native timestamp, so `js-yaml` — the parser Astro's `glob()` loader uses — hands
+the schema a `Date` object rather than a string. The schema rejects `Date` by
+design, so unquoted dates fail the build. This is the string-storage rule
+enforcing itself one layer earlier than expected, and it applies to every
+hand-written fixture and to everything the migration script emits.
 
 **Dates are calendar dates, never instants.** They carry no time and no timezone,
 and are never converted to the viewer's timezone. `2026-05-02` is the Taipei

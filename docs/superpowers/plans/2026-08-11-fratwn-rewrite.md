@@ -395,7 +395,7 @@ export const collections = { events, eventProse };
 
 ```yaml
 # src/content/events/20260502/event.yaml
-date: 2026-05-02
+date: "2026-05-02"
 section: domestic
 gallery:
   - 20260502_01.jpg
@@ -432,7 +432,7 @@ FRA held the 2026 National Forum on Anti-Fraud Governance for Digital Platforms 
 
 ```yaml
 # src/content/events/20260117/event.yaml
-date: 2026-01-17
+date: "2026-01-17"
 section: domestic
 gallery:
   - 20260117_01.jpg
@@ -3246,8 +3246,11 @@ export async function migrate() {
     await mkdir(dir, { recursive: true });
 
     const yaml = [
-      `date: ${data.date}`,
-      ...(data.dateEnd ? [`dateEnd: ${data.dateEnd}`] : []),
+      // Quotes are mandatory. YAML 1.1 implicit typing resolves an unquoted
+      // YYYY-MM-DD scalar to a native timestamp, so js-yaml hands Astro a Date
+      // object and eventSchema — which rejects Date by design — fails the entry.
+      `date: "${data.date}"`,
+      ...(data.dateEnd ? [`dateEnd: "${data.dateEnd}"`] : []),
       `section: ${data.section}`,
       `hero: ${data.hero}`,
       'gallery:',
