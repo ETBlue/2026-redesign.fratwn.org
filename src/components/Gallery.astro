@@ -15,13 +15,15 @@ const LABEL: Record<Locale, (n: number) => string> = {
 ---
 <section class="gallery" aria-label={LABEL[locale](files.length)}>
   {images.map((img, i) => (
-    <Image
-      src={img}
-      alt=""
-      loading="lazy"
-      width={640}
-      height={427}
-      data-archive={`${ARCHIVE_BASE}/${files[i]}`}
-    />
+    <a href={img.src} class="gallery-item">
+      <Image
+        src={img}
+        alt=""
+        loading="lazy"
+        width={640}
+        height={427}
+        data-archive={`${ARCHIVE_BASE}/${files[i]}`}
+      />
+    </a>
   ))}
 </section>

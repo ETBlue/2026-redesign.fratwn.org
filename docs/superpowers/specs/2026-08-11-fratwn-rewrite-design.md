@@ -451,8 +451,12 @@ Title, date, prose, then the gallery. Where the locale has no translation, the
 notice from §5.4 sits above the prose.
 
 **Galleries render entirely from the repo.** There is no user-facing link to the
-S3 full-resolution original; the committed derivative is what a visitor sees and
-clicks. The S3 URL travels with each image as hidden metadata:
+S3 full-resolution original. Tiles render at a uniform 3:2 crop and **link to the
+full-size committed derivative** (~1600px) so nothing is permanently hidden:
+Astro's default `fit: 'cover'` discards roughly 28% of a panoramic frame such as
+the 1600x765 `20260502_01.jpg`, and without a click-through that cropped tile
+would be the only view of the photograph anywhere on the site. The link targets
+the repo's own asset, not S3, so it introduces no external dependency. The S3 URL travels with each image as hidden metadata:
 
 ```html
 <img src="/_astro/20251211_02.abc123_1200w.jpg"
