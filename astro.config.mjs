@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://etblue.github.io',
-  base: '/fratwn',
+  base: '/2026-redesign.fratwn.org',
   trailingSlash: 'always',
   i18n: {
     defaultLocale: 'zh-tw',

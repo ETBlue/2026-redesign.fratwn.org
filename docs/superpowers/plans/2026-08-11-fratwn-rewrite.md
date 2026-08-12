@@ -16,7 +16,7 @@
 - Locales are exactly `zh-tw`, `ja`, `en`. Default `zh-tw`. Folder names must match these strings exactly — Astro i18n routing is folder-driven.
 - **Zero JavaScript shipped to the browser** on every page except the legacy redirect stubs (§7 of spec) and the root redirect, which uses `<meta http-equiv="refresh">`, not script.
 - **No image may live in `public/`.** `public/` assets receive neither the base-path prefix nor optimisation, and 404 on a project subpath.
-- **Every internal link goes through `getRelativeLocaleUrl()`** from `astro:i18n`, or `import.meta.env.BASE_URL`. Astro does not auto-prefix `<a href>`. Verified: with `base: '/fratwn'`, `getRelativeLocaleUrl('zh-tw','events/20251211/')` returns `/fratwn/zh-tw/events/20251211/`.
+- **Every internal link goes through `getRelativeLocaleUrl()`** from `astro:i18n`, or `import.meta.env.BASE_URL`. Astro does not auto-prefix `<a href>`. Verified: with `base: '/2026-redesign.fratwn.org'`, `getRelativeLocaleUrl('zh-tw','events/20251211/')` returns `/2026-redesign.fratwn.org/zh-tw/events/20251211/`.
 - **Never construct a `Date` from a date-only string and format it in local time.** Verified: `new Date('2025-12-11').toLocaleDateString('en-CA', {timeZone:'America/New_York'})` yields `2025-12-10`. All event dates are stored as `YYYY-MM-DD` strings and formatted via `Date.UTC(...)` with `timeZone: 'UTC'`.
 - `image.responsiveStyles` defaults to `false` and must be set explicitly.
 - `image.breakpoints` is `[640, 960, 1280, 1600]` — trimmed from the default eight to halve derivative count and cold-build time.
@@ -54,7 +54,7 @@
 
 **Interfaces:**
 - Consumes: nothing.
-- Produces: a working `npm run build`, `npm test`, and a git repository. Every later task assumes `astro.config.mjs` exports `base: '/fratwn'` and the three locales.
+- Produces: a working `npm run build`, `npm test`, and a git repository. Every later task assumes `astro.config.mjs` exports `base: '/2026-redesign.fratwn.org'` and the three locales.
 
 - [ ] **Step 1: Initialise the repository**
 
@@ -107,7 +107,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://etblue.github.io',
-  base: '/fratwn',
+  base: '/2026-redesign.fratwn.org',
   trailingSlash: 'always',
   i18n: {
     defaultLocale: 'zh-tw',
@@ -1900,7 +1900,7 @@ The hero on a year archive is that year's newest event, so the pattern holds thr
 - [ ] **Step 10: Verify**
 
 Run: `npm run build && npx astro preview`
-Expected: six section index pages (3 locales × 2 sections). Visit `/fratwn/en/domestic/` and confirm the `20260117` card shows the English fallback notice with its title in a `lang="zh-Hant"` element, while `20260502` shows English prose with no notice. Confirm the year row and the mobile dropdown swap at 720 px on resize with no reload.
+Expected: six section index pages (3 locales × 2 sections). Visit `/2026-redesign.fratwn.org/en/domestic/` and confirm the `20260117` card shows the English fallback notice with its title in a `lang="zh-Hant"` element, while `20260502` shows English prose with no notice. Confirm the year row and the mobile dropdown swap at 720 px on resize with no reload.
 
 Note: with only two fixture events there is a single year, so 更早 will not appear yet. Task 15 exercises it with real data.
 
@@ -2051,8 +2051,8 @@ The `lang` attribute on the fallback prose is load-bearing, not decoration: it i
 Run: `npm run build && npx astro preview`
 Expected: six event pages (2 fixtures × 3 locales). Check:
 
-- `/fratwn/en/events/20260117/` shows the fallback notice and Chinese prose inside `lang="zh-Hant"`.
-- `/fratwn/en/events/20260502/` shows English prose with no notice.
+- `/2026-redesign.fratwn.org/en/events/20260117/` shows the fallback notice and Chinese prose inside `lang="zh-Hant"`.
+- `/2026-redesign.fratwn.org/en/events/20260502/` shows English prose with no notice.
 - View source on any gallery image and confirm `data-archive` carries a `https://www.fratwn.org/images/…` URL while `src` carries a fingerprinted local path.
 - No `<script>` tag appears in the output.
 
@@ -2190,7 +2190,7 @@ and use `chineseHref` in the anchor. Pass `href={getRelativeLocaleUrl('zh-tw', `
 - [ ] **Step 5: Verify**
 
 Run: `npm run build && npx astro preview`
-Expected: 12 page routes build. `/fratwn/ja/conservative-values/` shows the Chinese placeholder under a Japanese fallback notice whose link goes to `/fratwn/zh-tw/conservative-values/` — **not** to an events URL.
+Expected: 12 page routes build. `/2026-redesign.fratwn.org/ja/conservative-values/` shows the Chinese placeholder under a Japanese fallback notice whose link goes to `/2026-redesign.fratwn.org/zh-tw/conservative-values/` — **not** to an events URL.
 
 - [ ] **Step 6: Commit**
 
@@ -2309,7 +2309,7 @@ Expected: `dist/sitemap-index.xml` and `dist/robots.txt` exist. Then:
 grep -c 'hreflang' dist/en/events/20260502/index.html
 ```
 
-Expected: 4 (three locales plus `x-default`). Confirm every `hreflang` href is absolute and contains `/fratwn/`.
+Expected: 4 (three locales plus `x-default`). Confirm every `hreflang` href is absolute and contains `/2026-redesign.fratwn.org/`.
 
 - [ ] **Step 7: Commit**
 
@@ -2632,7 +2632,7 @@ Expected: **32** stubs — 3 home (zh-tw/ja/en) + 12 section (4 sections × 3 lo
 + 1 `International2020JP` + 2 standalone (`DailyNews`, `LeftorRight`). The count
 must equal `Object.keys(LEGACY_PATHS).length`; assert that rather than eyeballing it.
 
-**Note the trailing-slash mismatch:** legacy URLs end in `.html`, and this route emits `dist/Domestic/index.html`, which serves at `/fratwn/Domestic/` — not `/fratwn/Domestic.html`. GitHub Pages will **not** serve the old `.html` URL. If preserving the literal `.html` URL matters, set `build: { format: 'file' }` for these routes or emit them via an endpoint that writes `Domestic.html` directly. **Resolve this before marking the task done** — spec §7 requires every legacy path to survive, and `/Domestic.html` is the actual inbound URL.
+**Note the trailing-slash mismatch:** legacy URLs end in `.html`, and this route emits `dist/Domestic/index.html`, which serves at `/2026-redesign.fratwn.org/Domestic/` — not `/2026-redesign.fratwn.org/Domestic.html`. GitHub Pages will **not** serve the old `.html` URL. If preserving the literal `.html` URL matters, set `build: { format: 'file' }` for these routes or emit them via an endpoint that writes `Domestic.html` directly. **Resolve this before marking the task done** — spec §7 requires every legacy path to survive, and `/Domestic.html` is the actual inbound URL.
 
 - [ ] **Step 10: Commit**
 
@@ -3405,7 +3405,7 @@ If they are datable events, add them to `SOURCES` and re-run. If not, add them a
 Run: `npm test && npm run build && npm run test:tz`
 Expected: all green. Then confirm in `npx astro preview`:
 
-- 更早 now appears on `/fratwn/zh-tw/domestic/`, since there are nine year entries.
+- 更早 now appears on `/2026-redesign.fratwn.org/zh-tw/domestic/`, since there are nine year entries.
 - The mobile dropdown lists every year individually.
 - An EN year archive shows Chinese fallback cards with the notice.
 
@@ -3496,9 +3496,9 @@ git push -u origin main
 
 Open the deployment URL and check:
 
-- `/fratwn/` redirects to `/fratwn/zh-tw/`.
+- `/2026-redesign.fratwn.org/` redirects to `/2026-redesign.fratwn.org/zh-tw/`.
 - `_astro/` CSS and images load. **If they 404, the `.nojekyll` risk from spec §13 has materialised** — add an empty `public/.nojekyll` and redeploy.
-- A legacy stub such as `/fratwn/Domestic/` redirects correctly, and `/fratwn/Domestic/#20260502` lands on the event page.
+- A legacy stub such as `/2026-redesign.fratwn.org/Domestic/` redirects correctly, and `/2026-redesign.fratwn.org/Domestic/#20260502` lands on the event page.
 - View source on a listing page: no `<script>` tag.
 - On a phone or a narrow window, the ☰ menu and the year dropdown work with JavaScript disabled.
 
