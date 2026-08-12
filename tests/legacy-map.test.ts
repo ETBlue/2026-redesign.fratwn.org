@@ -1,7 +1,24 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { LEGACY_PATHS, anchorTarget } from '../src/lib/legacy-map';
+import { LOCALES } from '../src/lib/locale';
+
+const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
 describe('LEGACY_PATHS', () => {
+  it('maps exactly the expected number of legacy paths', () => {
+    // Guards against a path being added to LEGACY_PATHS without the corresponding
+    // stub being emitted, or removed without noticing. 32 = 3 home + 12 section
+    // (4 sections x 3 locales) + 8 Domestic years + 6 International years
+    // + International2020JP + DailyNews + LeftorRight.
+    expect(Object.keys(LEGACY_PATHS)).toHaveLength(32);
+  });
+  it('maps every legacy path to a target with a known locale', () => {
+    for (const [file, target] of Object.entries(LEGACY_PATHS)) {
+      expect(LOCALES, `${file} has an unknown locale`).toContain(target.locale);
+    }
+  });
   it('maps the Chinese section pages', () => {
     expect(LEGACY_PATHS['Domestic.html']).toEqual({ locale: 'zh-tw', path: 'domestic/' });
     expect(LEGACY_PATHS['International.html']).toEqual({ locale: 'zh-tw', path: 'international/' });
@@ -50,5 +67,18 @@ describe('anchorTarget', () => {
   });
   it('handles a missing hash', () => {
     expect(anchorTarget('Domestic.html', '')).toEqual({ locale: 'zh-tw', path: 'domestic/' });
+  });
+});
+
+// Cheap end-to-end confirmation that every LEGACY_PATHS entry actually lands
+// on disk as its own literal file, not just that the map has the right shape.
+// Skipped when dist/ doesn't exist (e.g. before the first `npm run build`)
+// rather than building the site here, which would be slow and duplicate
+// what `npm run build` already verifies in CI.
+describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run build`)', () => {
+  it('emits one physical .html file per LEGACY_PATHS entry', () => {
+    for (const file of Object.keys(LEGACY_PATHS)) {
+      expect(existsSync(`${distDir}${file}`), `${file} missing from dist/`).toBe(true);
+    }
   });
 });
