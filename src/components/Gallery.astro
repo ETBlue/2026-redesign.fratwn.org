@@ -1,0 +1,27 @@
+---
+// src/components/Gallery.astro
+import { Image } from 'astro:assets';
+import type { Locale } from '../lib/locale';
+
+interface Props { locale: Locale; files: string[]; images: ImageMetadata[] }
+const { locale, files, images } = Astro.props;
+
+const S3_BASE = 'https://www.fratwn.org/images';
+const LABEL: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `活動照片,共 ${n} 張`,
+  ja: (n) => `イベント写真 全 ${n} 枚`,
+  en: (n) => `Event photographs, ${n} in total`,
+};
+---
+<section class="gallery" aria-label={LABEL[locale](files.length)}>
+  {images.map((img, i) => (
+    <Image
+      src={img}
+      alt=""
+      loading="lazy"
+      width={640}
+      height={427}
+      data-archive={`${S3_BASE}/${files[i]}`}
+    />
+  ))}
+</section>

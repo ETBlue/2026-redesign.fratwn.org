@@ -1,0 +1,66 @@
+---
+// src/pages/[locale]/events/[slug].astro
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Gallery from '../../../components/Gallery.astro';
+import TranslationNotice from '../../../components/TranslationNotice.astro';
+import { formatEventDateRange, LOCALES, type Locale } from '../../../lib/locale';
+import { resolveProse } from '../../../lib/translation';
+import { loadImage } from '../../../lib/images';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events');
+  return events.flatMap((e) => LOCALES.map((locale) => ({ params: { locale, slug: e.id } })));
+}
+
+const { locale, slug } = Astro.params as { locale: Locale; slug: string };
+
+const event = (await getCollection('events')).find((e) => e.id === slug)!;
+const prose = await getCollection('eventProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+
+const resolved = resolveProse(slug, locale, proseIds, (id) => proseById.get(id)?.data.translation);
+const entry = proseById.get(resolved.entryId)!;
+const { Content } = await render(entry);
+
+const gallery = await Promise.all(event.data.gallery.map(loadImage));
+
+const isFallback = resolved.state === 'fallback';
+---
+<BaseLayout
+  locale={locale}
+  title={`${entry.data.title} — 福和會`}
+  description={entry.data.summary}
+  path={`events/${slug}/`}
+>
+  <article class="event">
+    <p class="event-date">
+      <time datetime={event.data.date}>
+        {formatEventDateRange(event.data.date, event.data.dateEnd, locale)}
+      </time>
+    </p>
+    <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>
+    {entry.data.subtitle && (
+      <p class="event-subtitle" lang={isFallback ? resolved.lang : undefined}>
+        {entry.data.subtitle}
+      </p>
+    )}
+
+    <TranslationNotice state={resolved.state} locale={locale} slug={slug} />
+
+    <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
+      <Content />
+    </div>
+
+    {event.data.links.length > 0 && (
+      <ul class="event-links">
+        {event.data.links.map((l) => (
+          <li><a href={l.url} target="_blank" rel="noopener noreferrer">{l.source}</a></li>
+        ))}
+      </ul>
+    )}
+  </article>
+
+  <Gallery locale={locale} files={event.data.gallery} images={gallery} />
+</BaseLayout>
