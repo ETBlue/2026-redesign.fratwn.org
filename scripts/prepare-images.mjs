@@ -2,8 +2,8 @@
 import { readFile, mkdir, access, rename, unlink, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { ARCHIVE_BASE } from '../src/lib/site-config.mjs';
 
-const SRC = 'https://www.fratwn.org/images';
 const OUT = 'src/images';
 const MAX_EDGE = 1600;
 const QUALITY = 80;
@@ -63,7 +63,7 @@ async function one(name) {
   // Resumable: an existing derivative is never refetched, so a partial run continues.
   try { await access(out); skipped++; return; } catch {}
 
-  const res = await fetch(`${SRC}/${name}`);
+  const res = await fetch(`${ARCHIVE_BASE}/${name}`);
   if (!res.ok) { failed.push([name, res.status]); return; }
 
   const buf = Buffer.from(await res.arrayBuffer());

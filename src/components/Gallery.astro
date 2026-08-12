@@ -2,11 +2,11 @@
 // src/components/Gallery.astro
 import { Image } from 'astro:assets';
 import type { Locale } from '../lib/locale';
+import { ARCHIVE_BASE } from '../lib/site-config.mjs';
 
 interface Props { locale: Locale; files: string[]; images: ImageMetadata[] }
 const { locale, files, images } = Astro.props;
 
-const S3_BASE = 'https://www.fratwn.org/images';
 const LABEL: Record<Locale, (n: number) => string> = {
   'zh-tw': (n) => `活動照片,共 ${n} 張`,
   ja: (n) => `イベント写真 全 ${n} 枚`,
@@ -21,7 +21,7 @@ const LABEL: Record<Locale, (n: number) => string> = {
       loading="lazy"
       width={640}
       height={427}
-      data-archive={`${S3_BASE}/${files[i]}`}
+      data-archive={`${ARCHIVE_BASE}/${files[i]}`}
     />
   ))}
 </section>
