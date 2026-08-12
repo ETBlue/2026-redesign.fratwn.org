@@ -12,10 +12,16 @@ const LABEL: Record<Locale, (n: number) => string> = {
   ja: (n) => `イベント写真 全 ${n} 枚`,
   en: (n) => `Event photographs, ${n} in total`,
 };
+
+const ITEM_LABEL: Record<Locale, (i: number, n: number) => string> = {
+  'zh-tw': (i, n) => `照片 ${i} / ${n},檢視大圖`,
+  ja: (i, n) => `写真 ${i} / ${n} を拡大表示`,
+  en: (i, n) => `Photo ${i} of ${n}, view full size`,
+};
 ---
 <section class="gallery" aria-label={LABEL[locale](files.length)}>
   {images.map((img, i) => (
-    <a href={img.src} class="gallery-item">
+    <a href={img.src} class="gallery-item" aria-label={ITEM_LABEL[locale](i + 1, images.length)}>
       <Image
         src={img}
         alt=""
