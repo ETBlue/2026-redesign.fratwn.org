@@ -29,7 +29,7 @@ describe('resolveProse', () => {
 
   it('throws when even the Chinese source is missing, so the build fails loudly', () => {
     expect(() => resolveProse('19990101', 'en', ids, translation)).toThrow(
-      /no zh-tw prose/i,
+      /no zh-tw source/i,
     );
   });
 });

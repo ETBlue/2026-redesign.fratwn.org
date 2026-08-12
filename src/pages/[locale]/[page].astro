@@ -4,7 +4,8 @@ import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
-import { LOCALES, htmlLang, DEFAULT_LOCALE, type Locale } from '../../lib/locale';
+import { LOCALES, type Locale } from '../../lib/locale';
+import { resolveProse } from '../../lib/translation';
 
 export async function getStaticPaths() {
   const SLUGS = ['about', 'conservative-values', 'daily-news', 'forum'] as const;
@@ -14,32 +15,26 @@ export async function getStaticPaths() {
 const { locale, page } = Astro.params as { locale: Locale; page: string };
 
 const all = await getCollection('pages');
+const pageIds = new Set(all.map((p) => p.id));
 const byId = new Map(all.map((p) => [p.id, p]));
+const translationOf = (id: string) => byId.get(id)?.data.translation;
 
-const wanted = byId.get(`${page}/${locale}`);
-const fallback = byId.get(`${page}/${DEFAULT_LOCALE}`);
-const entry = wanted ?? fallback;
-
-if (!entry) {
-  throw new Error(
-    `Page "${page}" has no ${DEFAULT_LOCALE} content. Every page needs a zh-tw.md.`,
-  );
-}
-
-const state = wanted ? (wanted.data.translation === 'ai' ? 'ai' : 'native') : 'fallback';
-const lang = wanted ? htmlLang(locale) : htmlLang(DEFAULT_LOCALE);
+const resolved = resolveProse(page, locale, pageIds, translationOf);
+const entry = byId.get(resolved.entryId)!;
 const { Content } = await render(entry);
+
+const isFallback = resolved.state === 'fallback';
 ---
 <BaseLayout locale={locale} title={`${entry.data.title} — 福和會`} path={`${page}/`}>
   <article class="event">
-    <h1 lang={state === 'fallback' ? lang : undefined}>{entry.data.title}</h1>
+    <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>
     <TranslationNotice
-      state={state}
+      state={resolved.state}
       locale={locale}
       slug={page}
       href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
     />
-    <div class="event-body" lang={state === 'fallback' ? lang : undefined}>
+    <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
       <Content />
     </div>
   </article>

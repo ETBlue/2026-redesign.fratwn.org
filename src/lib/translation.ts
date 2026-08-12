@@ -10,12 +10,12 @@ export interface ResolvedProse {
 }
 
 export function resolveProse(
-  eventId: string,
+  id: string,
   requested: Locale,
   availableIds: ReadonlySet<string>,
   translationOf: (entryId: string) => 'human' | 'ai' | undefined,
 ): ResolvedProse {
-  const wanted = `${eventId}/${requested}`;
+  const wanted = `${id}/${requested}`;
 
   if (availableIds.has(wanted)) {
     const kind = translationOf(wanted) ?? 'human';
@@ -27,11 +27,11 @@ export function resolveProse(
     };
   }
 
-  const fallback = `${eventId}/${DEFAULT_LOCALE}`;
+  const fallback = `${id}/${DEFAULT_LOCALE}`;
   if (!availableIds.has(fallback)) {
     throw new Error(
-      `Event "${eventId}" has no zh-tw prose. Every event must have zh-tw.md; ` +
-        `it is the source every other locale falls back to.`,
+      `"${id}" has no zh-tw source. Every event and page needs a zh-tw.md; ` +
+        `it is what every other locale falls back to.`,
     );
   }
 
