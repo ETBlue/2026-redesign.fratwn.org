@@ -8,6 +8,7 @@ import EventCard from '../../../components/EventCard.astro';
 import { groupByYear } from '../../../lib/events';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
+import { loadImage } from '../../../lib/images';
 
 export async function getStaticPaths() {
   const sections = ['domestic', 'international'] as const;
@@ -35,9 +36,6 @@ const translationOf = (id: string) => proseById.get(id)?.data.translation;
 
 const groups = groupByYear(allEvents.map((e) => ({ slug: e.id, data: e.data })));
 const group = groups.find((g) => String(g.year) === year)!;
-
-const images = import.meta.glob<{ default: ImageMetadata }>('../../../images/*.jpg');
-const loadImage = async (file: string) => (await images[`../../../images/${file}`]()).default;
 
 const cards = await Promise.all(
   group.events.map(async (e) => {
