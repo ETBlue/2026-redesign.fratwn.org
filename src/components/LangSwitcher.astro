@@ -1,0 +1,18 @@
+---
+// src/components/LangSwitcher.astro
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { LOCALES, localeLabel, type Locale } from '../lib/locale';
+
+interface Props { locale: Locale; path: string }
+const { locale, path } = Astro.props;
+---
+<nav class="lang" aria-label="Language">
+  {LOCALES.map((l, i) => (
+    <>
+      {i > 0 && <span aria-hidden="true"> · </span>}
+      {l === locale
+        ? <span aria-current="true">{localeLabel(l)}</span>
+        : <a href={getRelativeLocaleUrl(l, path)} lang={l === 'zh-tw' ? 'zh-Hant' : l}>{localeLabel(l)}</a>}
+    </>
+  ))}
+</nav>

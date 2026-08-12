@@ -1,0 +1,53 @@
+---
+// src/components/SiteHeader.astro
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import LangSwitcher from './LangSwitcher.astro';
+import logo from '../images/logo/FRAlogo.png';
+import type { Locale } from '../lib/locale';
+
+interface Props { locale: Locale; path: string }
+const { locale, path } = Astro.props;
+
+const NAV: Record<Locale, Array<{ href: string; label: string }>> = {
+  'zh-tw': [
+    { href: 'conservative-values/', label: '保守價值' },
+    { href: 'domestic/', label: '國內活動' },
+    { href: 'international/', label: '國際交流' },
+    { href: 'about/', label: '關於本會' },
+  ],
+  ja: [
+    { href: 'conservative-values/', label: '保守的価値' },
+    { href: 'domestic/', label: '国内活動' },
+    { href: 'international/', label: '国際交流' },
+    { href: 'about/', label: '当会について' },
+  ],
+  en: [
+    { href: 'conservative-values/', label: 'Values' },
+    { href: 'domestic/', label: 'Domestic' },
+    { href: 'international/', label: 'International' },
+    { href: 'about/', label: 'About' },
+  ],
+};
+const items = NAV[locale];
+---
+<header class="site-header">
+  <a class="brand" href={getRelativeLocaleUrl(locale, '')}>
+    <Image src={logo} alt="福和會" width={26} height={26} />
+  </a>
+
+  <!-- Wide: the full row. Narrow: a no-JS disclosure. Both are generated from
+       `items`, so they cannot drift from each other. -->
+  <nav class="wide-only" aria-label="Sections">
+    {items.map((i) => <a href={getRelativeLocaleUrl(locale, i.href)}>{i.label}</a>)}
+  </nav>
+
+  <details class="narrow-only">
+    <summary aria-label="Menu">☰</summary>
+    <nav aria-label="Sections">
+      {items.map((i) => <a href={getRelativeLocaleUrl(locale, i.href)}>{i.label}</a>)}
+    </nav>
+  </details>
+
+  <LangSwitcher locale={locale} path={path} />
+</header>

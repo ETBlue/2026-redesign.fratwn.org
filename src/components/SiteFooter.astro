@@ -1,0 +1,12 @@
+---
+// src/components/SiteFooter.astro
+import type { Locale } from '../lib/locale';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const RIGHTS: Record<Locale, string> = {
+  'zh-tw': '社團法人台灣福和會',
+  ja: '台湾福和会',
+  en: 'FRA Taiwan',
+};
+---
+<footer class="site-footer"><p>{RIGHTS[locale]}</p></footer>

@@ -1,0 +1,17 @@
+/* src/styles/tokens.css */
+:root {
+  --paper: #faf9f6;
+  --ink: #12161c;
+  --accent: #8c2f24;
+  --rule-strong: #d8d4cb;
+  --rule-hair: #e6e2d9;
+  --notice-border: #c9b458;
+  --notice-bg: rgba(201, 180, 88, 0.09);
+
+  --serif: 'Songti TC', 'Noto Serif TC', serif;
+  --sans: 'PingFang TC', 'Noto Sans TC', sans-serif;
+
+  --measure: 34em;
+  --gutter: 20px;
+  --bp-wide: 720px;
+}

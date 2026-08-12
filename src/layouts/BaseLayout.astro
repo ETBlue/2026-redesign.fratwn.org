@@ -1,0 +1,25 @@
+---
+// src/layouts/BaseLayout.astro
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { htmlLang, type Locale } from '../lib/locale';
+import '../styles/base.css';
+
+interface Props { locale: Locale; title: string; description?: string; path: string }
+const { locale, title, description, path } = Astro.props;
+---
+<!doctype html>
+<html lang={htmlLang(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要內容</a>
+    <SiteHeader locale={locale} path={path} />
+    <main id="main"><slot /></main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>
