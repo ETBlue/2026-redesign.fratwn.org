@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  parseEvents, parseChineseDate, parseChineseDates, assignSlugs,
+  parseEvents, parseChineseDate, parseChineseDates, assignSlugs, yamlEscape,
 } from '../scripts/migrate-legacy.mjs';
 
 describe('assignSlugs', () => {
@@ -117,6 +117,51 @@ describe('parseChineseDates', () => {
       date: '2019-08-31', dateEnd: null,
     });
   });
+
+  // Translated (EN/JP) pages never use 年月日 — they write dates as
+  // "YYYY.M.D", sometimes zero-padded, sometimes with a trailing dot, and
+  // sometimes with a compact same-month end day. Real lines from the legacy
+  // EN/JP files; an earlier draft only tried FULL_DATE, which matches none
+  // of them, so every translated page parsed to zero events.
+  it.each([
+    ['2025.10.18', '2025-10-18', null],
+    ['2025.1.6.', '2025-01-06', null], // trailing dot ignored
+    ['2019.02.27', '2019-02-27', null], // zero-padded
+    ['2025.4.26-27', '2025-04-26', '2025-04-27'], // compact range
+    ['2022.3.2.', '2022-03-02', null],
+  ])('parses the dot-format date %s', (text, date, dateEnd) => {
+    expect(parseChineseDates(text)).toEqual({ date, dateEnd });
+  });
+
+  it('does not mistake a version-like string for a dot-format date', () => {
+    expect(parseChineseDates('1.2.3')).toBeNull();
+  });
+});
+
+describe('parseChineseDate (dot format)', () => {
+  it('parses a dot-format date via the same fallback as parseChineseDates', () => {
+    expect(parseChineseDate('2025.10.18')).toBe('2025-10-18');
+  });
+});
+
+describe('yamlEscape', () => {
+  it('leaves a plain string unquoted', () => {
+    expect(yamlEscape('自由時報')).toBe('自由時報');
+  });
+
+  it('quotes a string containing a colon', () => {
+    expect(yamlEscape('報導: 標題')).toBe(JSON.stringify('報導: 標題'));
+  });
+
+  // The real bug: a link label that wraps across a line break in the source
+  // markup, e.g. Domestic.html's id="2026041113" block, which has
+  // "新唐人電視台報導·\n之一". Writing that raw into a YAML scalar produces
+  // a malformed event.yaml. yamlEscape must detect and quote/escape it
+  // regardless of whether the caller already normalised the whitespace.
+  it('quotes a string containing an embedded newline', () => {
+    const label = '新唐人電視台報導·\n之一';
+    expect(yamlEscape(label)).toBe(JSON.stringify(label));
+  });
 });
 
 const html = `
@@ -185,5 +230,28 @@ describe('parseEvents', () => {
 
   it('does not treat gallery anchors as report links', () => {
     expect(events[0].links.every((l) => !l.url.includes('images/'))).toBe(true);
+  });
+});
+
+// The real markup, verbatim from Domestic.html's id="2026041113" block: the
+// link label wraps across a line break, "新唐人電視台報導·\n之一".
+const wrappedLabelHtml = `
+<div id="20260411"><p class="title">福和會2026民防聯合演訓</p>
+<article><b>2026年04月11日<br></b>
+<p>正文。</p>
+<a target="_blank" href="https://example.com/report"><p>新唐人電視台報導·
+之一</p></a>
+</article>
+<img src="images/20260411_01.jpg" style="float: left;"/>
+</div>
+`;
+
+describe('parseEvents (link label normalization)', () => {
+  const events = parseEvents(wrappedLabelHtml, 'domestic');
+
+  it('collapses a link label that wraps across a line break into one line', () => {
+    expect(events[0].links).toEqual([
+      { url: 'https://example.com/report', source: '新唐人電視台報導· 之一' },
+    ]);
   });
 });

@@ -35,13 +35,24 @@ const TRAILING_END = new RegExp(
   `^[\\s${RANGE_SEP.slice(1, -1)}]+(?:(\\d{4})年\\s*)?(?:(\\d{1,2})月\\s*)?(\\d{1,2})日`,
 );
 
+/**
+ * The dot format used on translated (EN/JP) pages, which never use 年月日:
+ * "2025.10.18", "2019.02.27" (zero-padded), "2025.1.6." (trailing dot),
+ * and "2025.4.26-27" (compact same-month end day, same idea as FULL_DATE's
+ * compact group). Tried only when FULL_DATE does not match, so Chinese
+ * pages are parsed exactly as before.
+ *
+ * The 4-digit year is required so a version-like string such as "1.2.3"
+ * is never mistaken for a date.
+ */
+const DOT_DATE = /(\d{4})\.(\d{1,2})\.(\d{1,2})(?:-(\d{1,2}))?\.?/;
+
 export function parseChineseDate(text) {
-  const m = text?.match(FULL_DATE);
-  return m ? iso(m[1], m[2], m[3]) : null;
+  return parseChineseDates(text)?.date ?? null;
 }
 
 export function parseChineseDates(text) {
-  const m = text?.match(FULL_DATE);
+  const m = text?.match(FULL_DATE) ?? text?.match(DOT_DATE);
   if (!m) return null;
 
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -81,10 +92,13 @@ function parseOne(block, section) {
     .map((p) => p.textContent.trim())
     .filter(Boolean);
 
-  // Report links: anchors inside <article>, excluding gallery anchors.
+  // Report links: anchors inside <article>, excluding gallery anchors. Labels
+  // sometimes wrap across a line break in the source markup (e.g. "新唐人電視
+  // 台報導·\n之一"); collapse that to a single space so it survives as one
+  // YAML scalar line instead of an embedded newline.
   const links = [...(article?.querySelectorAll('a[href]') ?? [])]
     .filter((a) => /^https?:/i.test(a.getAttribute('href')))
-    .map((a) => ({ url: a.getAttribute('href'), source: a.textContent.trim() }))
+    .map((a) => ({ url: a.getAttribute('href'), source: a.textContent.replace(/\s+/g, ' ').trim() }))
     .filter((l) => l.source);
 
   // Hero: the img that is NOT class="thumbnail".
@@ -189,7 +203,10 @@ const SOURCES = [
   ['legacy/International2020JP.html', 'international', 'ja'],
 ];
 
-const yamlEscape = (s) => (/[:#\-?[\]{},&*!|>'"%@`]/.test(s) ? JSON.stringify(s) : s);
+// \x00-\x1f covers control characters, including a literal newline or tab
+// that a source label might still carry — belt-and-suspenders alongside
+// normalising link-label whitespace at the point of extraction.
+export const yamlEscape = (s) => (/[\x00-\x1f:#\-?[\]{},&*!|>'"%@`]/.test(s) ? JSON.stringify(s) : s);
 
 export async function migrate() {
   const report = [];
@@ -251,7 +268,7 @@ export async function migrate() {
       `date: "${data.date}"`,
       ...(data.dateEnd ? [`dateEnd: "${data.dateEnd}"`] : []),
       `section: ${data.section}`,
-      `hero: ${data.hero}`,
+      `hero: ${yamlEscape(data.hero)}`,
       'gallery:',
       ...data.gallery.map((g) => `  - ${g}`),
       ...(data.links.length
