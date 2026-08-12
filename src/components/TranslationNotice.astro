@@ -4,8 +4,9 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '../lib/locale';
 import type { ProseState } from '../lib/translation';
 
-interface Props { state: ProseState; locale: Locale; slug: string }
-const { state, locale, slug } = Astro.props;
+interface Props { state: ProseState; locale: Locale; slug: string; href?: string }
+const { state, locale, slug, href } = Astro.props;
+const chineseHref = href ?? getRelativeLocaleUrl('zh-tw', `events/${slug}/`);
 
 const FALLBACK: Record<Locale, string> = {
   'zh-tw': '',
@@ -26,7 +27,7 @@ const CHINESE_PAGE: Record<Locale, string> = {
 {state === 'fallback' && (
   <p class="notice">
     {FALLBACK[locale]}
-    <a href={getRelativeLocaleUrl('zh-tw', `events/${slug}/`)}>{CHINESE_PAGE[locale]}</a>
+    <a href={chineseHref}>{CHINESE_PAGE[locale]}</a>
   </p>
 )}
 {state === 'ai' && <p class="notice">{AI[locale]}</p>}

@@ -1,5 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'zod';
 import { eventSchema, proseSchema } from './content/schema';
 
 const events = defineCollection({
@@ -20,4 +21,17 @@ const eventProse = defineCollection({
   schema: proseSchema,
 });
 
-export const collections = { events, eventProse };
+const pages = defineCollection({
+  loader: glob({
+    pattern: '**/{zh-tw,ja,en}.md',
+    base: './src/content/pages',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: z.object({
+    title: z.string().min(1),
+    order: z.number().default(0),
+    translation: z.enum(['human', 'ai']).default('human'),
+  }),
+});
+
+export const collections = { events, eventProse, pages };
