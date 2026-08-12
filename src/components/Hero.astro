@@ -1,0 +1,27 @@
+---
+// src/components/Hero.astro
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { formatEventDateRange, type Locale } from '../lib/locale';
+
+interface Props {
+  locale: Locale; slug: string; title: string; date: string; dateEnd?: string;
+  photoCount: number; image: ImageMetadata; lang?: string;
+}
+const { locale, slug, title, date, dateEnd, photoCount, image, lang } = Astro.props;
+const href = getRelativeLocaleUrl(locale, `events/${slug}/`);
+const PHOTOS: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `${n} 張照片`,
+  ja: (n) => `写真 ${n} 枚`,
+  en: (n) => (n === 1 ? '1 photo' : `${n} photos`),
+};
+---
+<section class="hero">
+  <a href={href} tabindex="-1" aria-hidden="true">
+    <Image src={image} alt="" width={1600} height={720} loading="eager" />
+  </a>
+  <div class="hero-caption">
+    <p class="hero-meta">{formatEventDateRange(date, dateEnd, locale)} · {PHOTOS[locale](photoCount)}</p>
+    <h2 class="hero-title"><a href={href} lang={lang}>{title}</a></h2>
+  </div>
+</section>

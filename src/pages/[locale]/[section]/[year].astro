@@ -1,0 +1,80 @@
+---
+// src/pages/[locale]/[section]/[year].astro
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import YearNav from '../../../components/YearNav.astro';
+import Hero from '../../../components/Hero.astro';
+import EventCard from '../../../components/EventCard.astro';
+import { groupByYear } from '../../../lib/events';
+import { resolveProse } from '../../../lib/translation';
+import { LOCALES, type Locale } from '../../../lib/locale';
+
+export async function getStaticPaths() {
+  const sections = ['domestic', 'international'] as const;
+  const paths = [];
+  for (const section of sections) {
+    const events = await getCollection('events', (e) => e.data.section === section);
+    const groups = groupByYear(events.map((e) => ({ slug: e.id, data: e.data })));
+    // Skip groups[0]: the newest year is served by index.astro as 最新.
+    for (const g of groups.slice(1)) {
+      for (const locale of LOCALES) {
+        paths.push({ params: { locale, section, year: String(g.year) } });
+      }
+    }
+  }
+  return paths;
+}
+
+const { locale, section, year } = Astro.params as { locale: Locale; section: string; year: string };
+
+const allEvents = await getCollection('events', (e) => e.data.section === section);
+const prose = await getCollection('eventProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+const translationOf = (id: string) => proseById.get(id)?.data.translation;
+
+const groups = groupByYear(allEvents.map((e) => ({ slug: e.id, data: e.data })));
+const group = groups.find((g) => String(g.year) === year)!;
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../../../images/*.jpg');
+const loadImage = async (file: string) => (await images[`../../../images/${file}`]()).default;
+
+const cards = await Promise.all(
+  group.events.map(async (e) => {
+    const r = resolveProse(e.slug, locale, proseIds, translationOf);
+    const p = proseById.get(r.entryId)!;
+    return { ...e, resolved: r, prose: p.data, heroImage: await loadImage(e.data.hero) };
+  }),
+);
+
+const TITLES: Record<string, Record<Locale, string>> = {
+  domestic: { 'zh-tw': '國內活動', ja: '国内活動', en: 'Domestic Activities' },
+  international: { 'zh-tw': '國際交流', ja: '国際交流', en: 'International Exchange' },
+};
+const heading = TITLES[section][locale];
+const lead = cards[0];
+---
+<BaseLayout locale={locale} title={`${heading} ${year} — 福和會`} path={`${section}/${year}/`}>
+  {lead && (
+    <Hero
+      locale={locale} slug={lead.slug} title={lead.prose.title}
+      date={lead.data.date} dateEnd={lead.data.dateEnd}
+      photoCount={lead.data.gallery.length} image={lead.heroImage}
+      lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}
+    />
+  )}
+  <h1 class="section-label">{heading} {year}</h1>
+  <YearNav
+    locale={locale} section={section} currentKey={year}
+    years={groups.map((g) => ({ year: g.year, count: g.count }))}
+  />
+  <div class="listing">
+    {cards.map((c) => (
+      <EventCard
+        locale={locale} slug={c.slug} data={c.data}
+        prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
+        heroImage={c.heroImage}
+      />
+    ))}
+  </div>
+</BaseLayout>

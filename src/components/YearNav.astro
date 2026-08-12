@@ -1,0 +1,58 @@
+---
+// src/components/YearNav.astro
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { buildYearNav } from '../lib/year-nav';
+import type { Locale } from '../lib/locale';
+
+interface Props {
+  locale: Locale;
+  section: string;
+  years: Array<{ year: number; count: number }>;
+  currentKey: string;
+}
+const { locale, section, years, currentKey } = Astro.props;
+
+const RECENT: Record<Locale, string> = { 'zh-tw': '最新', ja: '最新', en: 'Recent' };
+const EARLIER: Record<Locale, string> = { 'zh-tw': '更早', ja: 'もっと前', en: 'Earlier' };
+
+const nav = buildYearNav(years, { currentKey, recentLabel: RECENT[locale] });
+const hrefFor = (key: string) =>
+  getRelativeLocaleUrl(locale, key === 'recent' ? `${section}/` : `${section}/${key}/`);
+const all = [...nav.tabs, ...nav.collapsed];
+---
+<!-- Wide: up to eight slots, the last being 更早 when anything is collapsed. -->
+<nav class="year-nav wide-only" aria-label="Year">
+  {nav.tabs.map((t) => (
+    <a href={hrefFor(t.key)} aria-current={t.current ? 'page' : undefined}>
+      {t.label} <span class="count">{t.count}</span>
+    </a>
+  ))}
+  {nav.collapsed.length > 0 && (
+    <details class="year-more">
+      <summary>{EARLIER[locale]}</summary>
+      <div class="year-more-panel">
+        {nav.collapsed.map((c) => (
+          <a href={hrefFor(c.key)} aria-current={c.current ? 'page' : undefined}>
+            {c.label} <span class="count">{c.count}</span>
+          </a>
+        ))}
+      </div>
+    </details>
+  )}
+</nav>
+
+<!-- Narrow: one disclosure listing every year individually, nothing collapsed.
+     There is no width pressure inside a dropdown, so 更早 does not apply here. -->
+<details class="year-select narrow-only">
+  <summary>
+    {all.find((e) => e.current)?.label ?? RECENT[locale]}
+    <span class="count">{all.find((e) => e.current)?.count}</span>
+  </summary>
+  <div class="year-select-panel">
+    {all.map((e) => (
+      <a href={hrefFor(e.key)} aria-current={e.current ? 'page' : undefined}>
+        {e.label} <span class="count">{e.count}</span>
+      </a>
+    ))}
+  </div>
+</details>
