@@ -550,13 +550,29 @@ Carried forward unresolved; none blocks implementation starting.
    migrate everything, so they cannot simply be dropped.
 4. **Year-archive hero** — assumed to be "that year's newest event". Inferred
    from the rule for section listings, not stated.
-5. **About's internal structure.** The audit counts **27 `<p class="title">`
-   blocks** on `About.html` (23 EN, 21 JP) — the same markup shape as an event,
-   but About is almost certainly not 27 events. §4 models it as a single prose
-   page per locale. If those blocks are structured records (officers, milestones,
-   founding documents), About needs its own small schema rather than free prose.
-   **Resolve by reading `legacy/About.html` before implementing** — it changes
-   one content collection, not the architecture.
+5. **About's internal structure — RESOLVED 2026-08-12 by reading the source.**
+   The 27 `<p class="title">` blocks are **not** prose and not duplication: they
+   are a board roster. Each `<div class="nameblock">` holds a role
+   (理事長 / 終身榮譽理事長‧常務理事 / 發起人 / 榮譽常務理事 / 理事 …), a name in
+   `<b class="name">`, an optional life-span for deceased members
+   (`(1950-2020.9.14)`, rendered with a grey title background), and a list of
+   credentials separated by `<br>`.
+
+   *The hybrid split of decision 8 does not apply to the name.* English romanises
+   ("Jason Chen", "Tommy Y. Lin"), Japanese keeps the Chinese characters
+   (陳彥升). Name, role and credentials are therefore all per-locale prose. Only
+   **display order** and **deceased status/dates** are language-neutral.
+
+   Model: a `people` collection mirroring events —
+   `src/content/people/<slug>/person.yaml` carrying `order` and optional `died`,
+   with `zh-tw.md` / `ja.md` / `en.md` each carrying `name` and `role` in
+   frontmatter and the credentials as the body. The About route renders its own
+   prose page plus this roster. EN has 23 entries and JP 21 against 繁中's 27, so
+   the existing per-locale fallback machinery covers the gap.
+
+   *Sequencing:* the routing shell is built in plan Task 10 as a prose page; the
+   roster is populated in Task 15 alongside the rest of the real content.
+
 6. **Locale coverage for the standalone pages.** §6.2 gives `daily-news` and
    `forum` all three locale prefixes, but both exist only in 繁中 today. Either
    they use the §5.4 fallback like events, or they are 繁中-only and the
