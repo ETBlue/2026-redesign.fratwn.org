@@ -34,6 +34,7 @@
 | `src/lib/locale.ts` | locale constants, date formatting, alternate-URL set |
 | `src/lib/translation.ts` | three-state prose resolution (native / ai / fallback) |
 | `src/lib/year-nav.ts` | the eight-slot / 更早 model |
+| `src/lib/images.ts` | the single `import.meta.glob` over `src/images/`, and `loadImage()` |
 | `src/lib/legacy-map.ts` | legacy path → new URL table, and legacy anchor → event slug table |
 | `src/components/` | `SiteHeader`, `SiteFooter`, `LangSwitcher`, `EventCard`, `YearNav`, `Hero`, `Gallery`, `TranslationNotice`, `ExternalIcon`, `SeoHead` |
 | `src/layouts/BaseLayout.astro` | `<html lang>`, head, skip link, header, footer |
@@ -1724,8 +1725,7 @@ const translationOf = (id: string) => proseById.get(id)?.data.translation;
 const groups = groupByYear(allEvents.map((e) => ({ slug: e.id, data: e.data })));
 const current = groups[0];
 
-const images = import.meta.glob<{ default: ImageMetadata }>('../../../images/*.jpg');
-const loadImage = async (file: string) => (await images[`../../../images/${file}`]()).default;
+import { loadImage } from '../../../lib/images';
 
 const cards = await Promise.all(
   (current?.events ?? []).map(async (e) => {
@@ -1814,8 +1814,7 @@ const translationOf = (id: string) => proseById.get(id)?.data.translation;
 const groups = groupByYear(allEvents.map((e) => ({ slug: e.id, data: e.data })));
 const group = groups.find((g) => String(g.year) === year)!;
 
-const images = import.meta.glob<{ default: ImageMetadata }>('../../../images/*.jpg');
-const loadImage = async (file: string) => (await images[`../../../images/${file}`]()).default;
+import { loadImage } from '../../../lib/images';
 
 const cards = await Promise.all(
   group.events.map(async (e) => {
@@ -1988,10 +1987,7 @@ const resolved = resolveProse(slug, locale, proseIds, (id) => proseById.get(id)?
 const entry = proseById.get(resolved.entryId)!;
 const { Content } = await render(entry);
 
-const images = import.meta.glob<{ default: ImageMetadata }>('../../../images/*.jpg');
-const gallery = await Promise.all(
-  event.data.gallery.map(async (f) => (await images[`../../../images/${f}`]()).default),
-);
+const gallery = await Promise.all(event.data.gallery.map(loadImage));
 
 const isFallback = resolved.state === 'fallback';
 ---
@@ -2591,8 +2587,7 @@ const proseById = new Map(prose.map((p) => [p.id, p]));
 
 const recent = sortNewestFirst(events.map((e) => ({ slug: e.id, data: e.data }))).slice(0, 6);
 
-const images = import.meta.glob<{ default: ImageMetadata }>('../../images/*.jpg');
-const loadImage = async (f: string) => (await images[`../../images/${f}`]()).default;
+import { loadImage } from '../../lib/images';
 
 const cards = await Promise.all(
   recent.map(async (e) => {
