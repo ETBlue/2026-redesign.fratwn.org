@@ -1,0 +1,32 @@
+---
+// src/components/SeoHead.astro
+//
+// Canonical link, hreflang alternates, and Open Graph/Twitter tags for every
+// page. The legacy site had none of this: og:url pointed at http://, and
+// there was no hreflang at all, so search engines never learned that the
+// zh-tw/ja/en pages were the same content in three languages.
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { alternates, type Locale } from '../lib/locale';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description?: string;
+  path: string;
+  image?: string;
+}
+const { locale, title, description, path, image } = Astro.props;
+const canonical = getAbsoluteLocaleUrl(locale, path);
+const alts = alternates(path);
+---
+<link rel="canonical" href={canonical} />
+{alts.map((a) => (
+  <link rel="alternate" hreflang={a.hreflang} href={getAbsoluteLocaleUrl(a.locale, a.path)} />
+))}
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:url" content={canonical} />
+{image && <meta property="og:image" content={image} />}
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />

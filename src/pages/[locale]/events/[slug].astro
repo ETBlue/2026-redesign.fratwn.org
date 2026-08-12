@@ -27,12 +27,16 @@ const { Content } = await render(entry);
 const gallery = await Promise.all(event.data.gallery.map(loadImage));
 
 const isFallback = resolved.state === 'fallback';
+
+// Absolute so it works as og:image regardless of where the link is shared.
+const ogImage = new URL(gallery[0].src, Astro.site).href;
 ---
 <BaseLayout
   locale={locale}
   title={`${entry.data.title} — 福和會`}
   description={entry.data.summary}
   path={`events/${slug}/`}
+  image={ogImage}
 >
   <article class="event">
     <p class="event-date">
