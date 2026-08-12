@@ -1,0 +1,66 @@
+---
+// src/components/EventCard.astro
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import ExternalIcon from './ExternalIcon.astro';
+import TranslationNotice from './TranslationNotice.astro';
+import { formatEventDateRange, type Locale } from '../lib/locale';
+import type { ProseState } from '../lib/translation';
+import type { EventData } from '../content/schema';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+  data: EventData;
+  prose: { title: string; summary?: string };
+  state: ProseState;
+  lang: string;
+  heroImage: ImageMetadata;
+}
+const { locale, slug, data, prose, state, lang, heroImage } = Astro.props;
+const href = getRelativeLocaleUrl(locale, `events/${slug}/`);
+
+const PHOTOS: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `${n} 張照片`,
+  ja: (n) => `写真 ${n} 枚`,
+  en: (n) => (n === 1 ? '1 photo' : `${n} photos`),
+};
+const MORE: Record<Locale, string> = { 'zh-tw': '更多…', ja: '詳細…', en: 'more…' };
+const REPORTS: Record<Locale, string> = { 'zh-tw': '相關報導', ja: '関連報道', en: 'Coverage' };
+const isFallback = state === 'fallback';
+---
+<article class="card">
+  <a href={href} class="card-thumb" tabindex="-1" aria-hidden="true">
+    <Image src={heroImage} alt="" width={336} height={224} loading="lazy" />
+  </a>
+
+  <div class="card-body">
+    <p class="card-meta">
+      {formatEventDateRange(data.date, data.dateEnd, locale)} · {PHOTOS[locale](data.gallery.length)}
+    </p>
+
+    <h3 class="card-title">
+      <a href={href} lang={isFallback ? lang : undefined}>{prose.title}</a>
+    </h3>
+
+    <TranslationNotice state={state} locale={locale} slug={slug} />
+
+    {prose.summary && (
+      <p class="card-summary" lang={isFallback ? lang : undefined}>
+        {prose.summary}
+        <a href={href} class="card-more">{MORE[locale]}</a>
+      </p>
+    )}
+
+    {data.links.length > 0 && (
+      <p class="card-links">
+        <span class="card-links-label">{REPORTS[locale]}</span>
+        {data.links.map((l) => (
+          <a href={l.url} target="_blank" rel="noopener noreferrer">
+            {l.source}<ExternalIcon />
+          </a>
+        ))}
+      </p>
+    )}
+  </div>
+</article>
