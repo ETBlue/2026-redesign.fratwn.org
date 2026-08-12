@@ -1,7 +1,27 @@
 ---
-// src/pages/index.astro — temporary, replaced in Task 12
-import BaseLayout from '../layouts/BaseLayout.astro';
+// src/pages/index.astro
+//
+// The unlocalized root has no content of its own — it's a redirect stub to
+// the zh-tw home, the same pattern every legacy-URL stub in
+// [...legacy].html.ts uses. It used to render actual page content here
+// (Task 6 placeholder), which meant its canonical pointed at "/" while the
+// content underneath it was really the zh-tw home page — two different
+// URLs claiming to be canonical for the same content. This file now does
+// nothing but redirect, so there's only one canonical: /zh-tw/.
+import { getRelativeLocaleUrl, getAbsoluteLocaleUrl } from 'astro:i18n';
+
+const dest = getRelativeLocaleUrl('zh-tw', '');
+const canonical = getAbsoluteLocaleUrl('zh-tw', '');
 ---
-<BaseLayout locale="zh-tw" title="福和會" path="">
-  <p>建置中</p>
-</BaseLayout>
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0; url=${dest}`} />
+    <title>福和會</title>
+  </head>
+  <body>
+    <p><a href={dest}>福和會</a></p>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+---
+// src/pages/[locale]/index.astro
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import EventCard from '../../components/EventCard.astro';
+import { sortNewestFirst } from '../../lib/events';
+import { resolveProse } from '../../lib/translation';
+import { LOCALES, type Locale } from '../../lib/locale';
+import { loadImage } from '../../lib/images';
+
+export async function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+
+const allEvents = await getCollection('events');
+const prose = await getCollection('eventProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+const translationOf = (id: string) => proseById.get(id)?.data.translation;
+
+// The home page mixes both sections together, newest first, regardless of
+// which section they belong to — unlike [section]/index.astro, which only
+// ever shows one section's events.
+const recent = sortNewestFirst(allEvents.map((e) => ({ slug: e.id, data: e.data }))).slice(0, 6);
+
+const cards = await Promise.all(
+  recent.map(async (e) => {
+    const r = resolveProse(e.slug, locale, proseIds, translationOf);
+    const p = proseById.get(r.entryId)!;
+    return { ...e, resolved: r, prose: p.data, heroImage: await loadImage(e.data.hero) };
+  }),
+);
+const lead = cards[0];
+---
+<BaseLayout locale={locale} title="福和會" path="">
+  {lead && (
+    <Hero
+      locale={locale} slug={lead.slug} title={lead.prose.title}
+      date={lead.data.date} dateEnd={lead.data.dateEnd}
+      photoCount={lead.data.gallery.length} image={lead.heroImage}
+      lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}
+    />
+  )}
+
+  <div class="listing">
+    {cards.slice(1).map((c) => (
+      <EventCard
+        locale={locale} slug={c.slug} data={c.data}
+        prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
+        heroImage={c.heroImage}
+      />
+    ))}
+  </div>
+</BaseLayout>
