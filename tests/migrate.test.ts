@@ -255,3 +255,132 @@ describe('parseEvents (link label normalization)', () => {
     ]);
   });
 });
+
+// The real bug: 2022-03-02's desktop and mobile copies both lack an id, and
+// their titles drifted by one character ("龐培歐" vs "培歐"), so the old
+// `${date}::${title}` dedup key hashed them to two different events and
+// minted a spurious 20220302-2. Neither block has a legacyId here either, so
+// the fallback key must fall through to the shared gallery image instead.
+const driftedTitleHtml = `
+<div><p class="title">福和會歡迎美國前國務卿龐培歐訪台</p>
+<article><b>2022年3月2日<br></b><p>正文一。</p></article>
+<img src="images/20220303_07.jpg" style="float: left;"/>
+</div>
+<div><p class="title">福和會歡迎美前國務卿培歐訪台</p>
+<article><b>2022年3月2日<br></b><p>正文一。</p></article>
+<img src="images/20220303_07.jpg" style="float: left;"/>
+</div>
+`;
+
+describe('parseEvents (dedup on drifted titles)', () => {
+  const events = parseEvents(driftedTitleHtml, 'domestic');
+
+  it('merges same-date same-section same-gallery blocks into one event, keyed by the shared image rather than the drifted title', () => {
+    expect(events).toHaveLength(1);
+  });
+
+  it('flags the merged event as drifted', () => {
+    expect(events[0].drift).toBe(true);
+  });
+});
+
+// The real bug: "PCT" and "mobileT" are the ids of the desktop/mobile layout
+// *containers*, not events — but every event block nested directly inside one
+// picked up that same id as its own legacyId (no more-specific id was set),
+// so translations for unrelated events all collided into byLegacyId.get('PCT')
+// and byLegacyId.get('mobileT'). A plausible legacy event id always starts
+// with a run of digits (the date); a bare word must not be treated as one.
+const containerIdHtml = `
+<div id="PCT"><p class="title">場站活動</p>
+<article><b>2022年1月27日<br></b><p>正文。</p></article>
+<img src="images/20220127_01.jpg" style="float: left;"/>
+</div>
+`;
+
+describe('parseEvents (layout container ids are not legacy ids)', () => {
+  const events = parseEvents(containerIdHtml, 'domestic');
+
+  it('does not treat a non-numeric container id as the legacyId', () => {
+    expect(events[0].legacyId).toBeNull();
+  });
+});
+
+// The real bug: 2020-04-28's two copies share an identical title and body,
+// but reference *different* lead images (20190428_1.jpg vs 20190428_3.jpg —
+// an apparent legacy filename typo carried into both). Neither copy has a
+// legacyId, so the gallery-based fallback key alone hashes them to two
+// different events. An exact title match within the same date+section is
+// also sufficient evidence of identity, and must merge them even though the
+// gallery signal disagrees.
+const matchingTitleDifferentGalleryHtml = `
+<div><p class="title">福和會捐贈防護衣及防護面罩助日本防疫</p>
+<article><b>2020年4月28日<br></b><p>正文。</p></article>
+<img src="images/20190428_1.jpg" style="float: left;"/>
+</div>
+<div><p class="title">福和會捐贈防護衣及防護面罩助日本防疫</p>
+<article><b>2020年4月28日<br></b><p>正文。</p></article>
+<img src="images/20190428_3.jpg" style="float: left;"/>
+</div>
+`;
+
+describe('parseEvents (dedup on matching title despite differing gallery)', () => {
+  const events = parseEvents(matchingTitleDifferentGalleryHtml, 'domestic');
+
+  it('merges same-date same-section same-title blocks into one event even though the lead image differs', () => {
+    expect(events).toHaveLength(1);
+  });
+
+  it('does not flag identical title+body copies as drifted', () => {
+    expect(events[0].drift).toBeFalsy();
+  });
+});
+
+// A variant of the "asymmetric legacy id" case: only one copy carries the
+// legacy id (the other has none at all, e.g. no id attribute), and the two
+// copies also disagree on their lead image — so the id-bearing copy and the
+// id-less copy can only be linked via their matching title. The merge must
+// still happen, and the surviving event must keep the real legacy id.
+const asymmetricIdDifferentGalleryHtml = `
+<div id="20220115"><p class="title">場站活動</p>
+<article><b>2022年1月15日<br></b><p>正文。</p></article>
+<img src="images/20220115_a.jpg" style="float: left;"/>
+</div>
+<div><p class="title">場站活動</p>
+<article><b>2022年1月15日<br></b><p>正文。</p></article>
+<img src="images/20220115_b.jpg" style="float: left;"/>
+</div>
+`;
+
+describe('parseEvents (asymmetric legacy id, differing gallery, linked by title)', () => {
+  const events = parseEvents(asymmetricIdDifferentGalleryHtml, 'domestic');
+
+  it('merges the id-bearing and id-less copies into one event', () => {
+    expect(events).toHaveLength(1);
+  });
+
+  it('keeps the real legacy id on the surviving event', () => {
+    expect(events[0].legacyId).toBe('20220115');
+  });
+});
+
+// Two genuinely different events sharing a date, section, and even a title
+// prefix pattern must NOT merge just because they are close in the file.
+// Different titles and different galleries mean no signal links them.
+const legitimateSameDayHtml = `
+<div><p class="title">福和會10月憲政研討會</p>
+<article><b>2019年10月27日<br></b><p>正文一。</p></article>
+<img src="images/d01.jpg" style="float: left;"/>
+</div>
+<div><p class="title">福和會慶祝晚宴</p>
+<article><b>2019年10月27日<br></b><p>正文二。</p></article>
+<img src="images/n01.jpg" style="float: left;"/>
+</div>
+`;
+
+describe('parseEvents (legitimate distinct events sharing a date are not merged)', () => {
+  const events = parseEvents(legitimateSameDayHtml, 'domestic');
+
+  it('keeps both events separate', () => {
+    expect(events).toHaveLength(2);
+  });
+});

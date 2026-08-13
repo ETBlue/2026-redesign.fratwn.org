@@ -113,8 +113,16 @@ function parseOne(block, section) {
   const gallery = [...new Set([hero, ...thumbs].filter(Boolean))];
   if (gallery.length === 0) return null;
 
+  // Layout containers ("PCT", "mobileT") also carry an id attribute, and every
+  // event block nested directly inside one inherits that id unless it has its
+  // own — which is never true for the true containers, only for events. A
+  // plausible legacy event id always starts with a run of digits (the date,
+  // e.g. "20230413", "2026041113", "20251018-2"); a bare word like "PCT" does
+  // not. Treating those container ids as legacyId collided two unrelated
+  // events together in the byLegacyId lookup used for translation-matching.
+  const rawId = block.getAttribute('id') || '';
   return {
-    legacyId: block.getAttribute('id') || null,
+    legacyId: /^\d{6,}/.test(rawId) ? rawId : null,
     // Provisional slug, derived from the start date. assignSlugs() fully
     // recomputes this once the whole corpus is known (it needs to see every
     // event to resolve cross-file collisions) — but a standalone parseEvents()
@@ -128,6 +136,27 @@ function parseOne(block, section) {
   };
 }
 
+/**
+ * Merge desktop/mobile duplicates of the same event within one file.
+ *
+ * A single signal is not enough. The legacy markup gives us three, each
+ * unreliable on its own:
+ *   - legacyId: authoritative when both copies have it, but frequently only
+ *     one copy does — the other has no id, or carried a layout-container id
+ *     ("PCT"/"mobileT") that parseOne already nulled out above.
+ *   - gallery[0] (the lead photo): steady even when the title has drifted
+ *     by a character ("龐培歐" vs "培歐"), but not always — some copies of
+ *     the same event reference *different* lead images (20200428's two
+ *     copies use 20190428_1.jpg and 20190428_3.jpg, an apparent legacy
+ *     filename typo carried into both).
+ *   - title: steady when the images differ, but not when the title itself
+ *     drifted, and unsafe on its own across different events.
+ *
+ * Two blocks are the same event if they share a date and section AND agree
+ * on *any one* of: legacyId, gallery[0], or title. Union-find over all
+ * blocks in the file captures this without picking one signal as primary and
+ * silently failing whenever that particular pair disagrees on it.
+ */
 export function parseEvents(html, section) {
   const { document } = parseHTML(`<body>${stripComments(html)}</body>`);
 
@@ -135,21 +164,58 @@ export function parseEvents(html, section) {
   // ancestor of a p.title.
   const blocks = [...document.querySelectorAll('div')].filter((d) => d.querySelector(':scope > p.title'));
 
-  const byKey = new Map();
+  const events = [];
   for (const block of blocks) {
     const ev = parseOne(block, section);
-    if (!ev) continue;
-    const key = ev.legacyId ?? `${ev.date}::${ev.title}`;
-    const seen = byKey.get(key);
-    if (!seen) {
-      byKey.set(key, ev);
-    } else if (seen.body !== ev.body || seen.title !== ev.title) {
-      // Keep the first occurrence, flag the disagreement for a human.
-      seen.drift = true;
-    }
+    if (ev) events.push(ev);
   }
 
-  return [...byKey.values()];
+  const parent = events.map((_, i) => i);
+  const find = (i) => {
+    while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+    return i;
+  };
+  const union = (i, j) => {
+    const a = find(i);
+    const b = find(j);
+    if (a !== b) parent[a] = b;
+  };
+
+  const bySignal = new Map(); // signal string -> first index seen with it
+  const link = (signal, i) => {
+    if (signal == null) return;
+    const prev = bySignal.get(signal);
+    if (prev === undefined) bySignal.set(signal, i);
+    else union(i, prev);
+  };
+
+  events.forEach((ev, i) => {
+    if (ev.legacyId) link(`id::${ev.legacyId}`, i);
+    if (ev.gallery[0]) link(`gal::${ev.date}::${ev.section}::${ev.gallery[0]}`, i);
+    link(`title::${ev.date}::${ev.section}::${ev.title}`, i);
+  });
+
+  const groups = new Map();
+  events.forEach((ev, i) => {
+    const root = find(i);
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root).push(ev);
+  });
+
+  const merged = [];
+  for (const group of groups.values()) {
+    // Keep the copy that carries the real legacy id, so assignSlugs and the
+    // alias map see it; otherwise keep the first occurrence.
+    const canonical = group.find((e) => e.legacyId) ?? group[0];
+    for (const ev of group) {
+      if (ev !== canonical && (ev.body !== canonical.body || ev.title !== canonical.title)) {
+        canonical.drift = true;
+      }
+    }
+    merged.push(canonical);
+  }
+
+  return merged;
 }
 
 /**
@@ -226,7 +292,32 @@ export async function migrate() {
 
   // Pass 2: assign slugs from the Chinese corpus, which is the canonical one —
   // every event has zh-tw prose, and it is what other locales fall back to.
-  const canonical = parsed.filter((p) => p.locale === 'zh-tw').map((p) => p.ev);
+  //
+  // parseEvents() only dedupes within a single source file. Some events (e.g.
+  // id="20240521") are cross-posted verbatim, with the same explicit legacy
+  // id, onto *two* category pages (Domestic2024.html and
+  // International2024.html) — a real duplication in the original site, not a
+  // desktop/mobile split. Nothing catches that until the whole corpus is in
+  // hand, so merge same-legacy-id duplicates across files here, keeping the
+  // first occurrence (SOURCES lists Domestic files before International
+  // ones, so the domestic copy wins, matching how these were resolved by
+  // hand previously). Events without a legacy id are left untouched: two
+  // different real events can legitimately share a date (and even a section)
+  // without sharing an id, and merging on title/gallery alone across the
+  // whole corpus risks collapsing them.
+  const rawCanonical = parsed.filter((p) => p.locale === 'zh-tw').map((p) => p.ev);
+  const byLegacyIdCorpus = new Map();
+  const canonical = [];
+  for (const ev of rawCanonical) {
+    if (!ev.legacyId) { canonical.push(ev); continue; }
+    const seen = byLegacyIdCorpus.get(ev.legacyId);
+    if (!seen) {
+      byLegacyIdCorpus.set(ev.legacyId, ev);
+      canonical.push(ev);
+    } else if (seen.body !== ev.body || seen.title !== ev.title) {
+      seen.drift = true;
+    }
+  }
   const aliases = assignSlugs(canonical);
 
   // Pass 3: attach translations. legacyId is the only reliable cross-locale link,
@@ -268,7 +359,14 @@ export async function migrate() {
       `date: "${data.date}"`,
       ...(data.dateEnd ? [`dateEnd: "${data.dateEnd}"`] : []),
       `section: ${data.section}`,
-      `hero: ${yamlEscape(data.hero)}`,
+      // Every block in gallery.length's guard has at least one image, but not
+      // every block has a non-thumbnail one — some legacy blocks mark every
+      // <img> class="thumbnail". Omit the line rather than writing `hero:
+      // null`: eventSchema's hero is optional and its .transform() already
+      // falls back to gallery[0], so a missing key gets the same result a
+      // present one would, without handing Zod a null where it expects a
+      // string.
+      ...(data.hero ? [`hero: ${yamlEscape(data.hero)}`] : []),
       'gallery:',
       ...data.gallery.map((g) => `  - ${g}`),
       ...(data.links.length
