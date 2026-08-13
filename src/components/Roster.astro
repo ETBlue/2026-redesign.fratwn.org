@@ -1,0 +1,62 @@
+---
+// src/components/Roster.astro
+// Renders the board roster (src/content/people) for the About page, ordered by
+// `order`, with each person's own prose independently falling back to zh-tw.
+import { getCollection, render } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import TranslationNotice from './TranslationNotice.astro';
+import { formatEventDate, type Locale } from '../lib/locale';
+import { resolveProse } from '../lib/translation';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const people = (await getCollection('people')).sort((a, b) => a.data.order - b.data.order);
+const prose = await getCollection('peopleProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+const translationOf = (id: string) => proseById.get(id)?.data.translation;
+
+const roster = await Promise.all(
+  people.map(async (person) => {
+    const resolved = resolveProse(person.id, locale, proseIds, translationOf);
+    const entry = proseById.get(resolved.entryId)!;
+    const { Content } = await render(entry);
+    return { person, entry, resolved, Content };
+  }),
+);
+
+const DIED_LABEL: Record<Locale, string> = {
+  'zh-tw': '逝世',
+  ja: '逝去',
+  en: 'd.',
+};
+---
+<section class="roster">
+  {roster.map(({ person, entry, resolved, Content }) => {
+    const isFallback = resolved.state === 'fallback';
+    const lang = isFallback ? resolved.lang : undefined;
+    return (
+      <article class={person.data.died ? 'person person-deceased' : 'person'}>
+        <h2 class="person-name" lang={lang}>
+          {entry.data.name}
+          {person.data.died && (
+            <span class="person-dates">
+              {' '}({DIED_LABEL[locale]} {formatEventDate(person.data.died, locale)})
+            </span>
+          )}
+        </h2>
+        <p class="person-role" lang={lang}>{entry.data.role}</p>
+        <TranslationNotice
+          state={resolved.state}
+          locale={locale}
+          slug={person.id}
+          href={getRelativeLocaleUrl('zh-tw', 'about/')}
+        />
+        <div class="person-credentials" lang={lang}>
+          <Content />
+        </div>
+      </article>
+    );
+  })}
+</section>

@@ -27,5 +27,18 @@ export const proseSchema = z.object({
   translation: z.enum(['human', 'ai']).default('human'),
 });
 
+export const personSchema = z.object({
+  order: z.number().int(),
+  died: z.string().regex(ISO_DATE, 'died must be YYYY-MM-DD').optional(),
+});
+
+export const personProseSchema = z.object({
+  name: z.string().min(1),
+  role: z.string().min(1),
+  translation: z.enum(['human', 'ai']).default('human'),
+});
+
 export type EventData = z.infer<typeof eventSchema>;
 export type ProseData = z.infer<typeof proseSchema>;
+export type PersonData = z.infer<typeof personSchema>;
+export type PersonProseData = z.infer<typeof personProseSchema>;

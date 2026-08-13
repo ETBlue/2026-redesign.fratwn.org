@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'zod';
-import { eventSchema, proseSchema } from './content/schema';
+import { eventSchema, proseSchema, personSchema, personProseSchema } from './content/schema';
 
 const events = defineCollection({
   loader: glob({
@@ -21,6 +21,24 @@ const eventProse = defineCollection({
   schema: proseSchema,
 });
 
+const people = defineCollection({
+  loader: glob({
+    pattern: '**/person.yaml',
+    base: './src/content/people',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: personSchema,
+});
+
+const peopleProse = defineCollection({
+  loader: glob({
+    pattern: '**/{zh-tw,ja,en}.md',
+    base: './src/content/people',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: personProseSchema,
+});
+
 const pages = defineCollection({
   loader: glob({
     pattern: '**/{zh-tw,ja,en}.md',
@@ -34,4 +52,4 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { events, eventProse, pages };
+export const collections = { events, eventProse, people, peopleProse, pages };

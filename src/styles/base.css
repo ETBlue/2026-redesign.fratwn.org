@@ -109,3 +109,13 @@ img { max-width: 100%; height: auto; }
   gap: 8px; padding: 0 var(--gutter) var(--gutter); }
 .gallery img { width: 100%; height: 120px; object-fit: cover; display: block; }
 .gallery-item { display: block; line-height: 0; }
+
+.roster { padding: 8px var(--gutter) var(--gutter); max-width: 42em;
+  display: flex; flex-direction: column; gap: 22px; }
+.person { padding-top: 18px; border-top: 1px solid var(--rule-hair); }
+.person-name { margin: 0; font-size: 17px; font-weight: 600; }
+.person-dates { font-weight: 400; opacity: .6; font-size: 13px; }
+.person-role { margin: 3px 0 0; font-size: 13px; opacity: .72; }
+.person-credentials { margin: 8px 0 0; padding-left: 1.2em; font-size: 13px; opacity: .85; }
+.person-deceased .person-name { opacity: .55; }
+.person-deceased .person-role { opacity: .5; }

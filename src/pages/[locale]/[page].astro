@@ -4,6 +4,7 @@ import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
+import Roster from '../../components/Roster.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
 
@@ -38,4 +39,5 @@ const isFallback = resolved.state === 'fallback';
       <Content />
     </div>
   </article>
+  {page === 'about' && <Roster locale={locale} />}
 </BaseLayout>
