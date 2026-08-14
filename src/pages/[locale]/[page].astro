@@ -6,6 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
 import Roster from '../../components/Roster.astro';
 import OpinionList from '../../components/OpinionList.astro';
+import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
 
@@ -42,4 +43,5 @@ const isFallback = resolved.state === 'fallback';
   </article>
   {page === 'about' && <Roster locale={locale} />}
   {page === 'conservative-values' && <OpinionList locale={locale} />}
+  {page === 'daily-news' && <DailyNewsArchive locale={locale} />}
 </BaseLayout>

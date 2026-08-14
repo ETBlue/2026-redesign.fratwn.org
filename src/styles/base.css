@@ -140,6 +140,26 @@ img { max-width: 100%; height: auto; }
 .opinion-title > span { opacity: .72; }
 .opinion-date { margin: 3px 0 0; font-size: 11px; letter-spacing: .16em; opacity: .55; }
 
+/* The 十分鐘知天下 archive: 2,088 date links, so density is the whole design.
+   The list is a grid rather than the 42em prose column the opinions list uses —
+   at one date per line this page would be roughly forty screens long. */
+.daily-archive { padding: 8px var(--gutter) var(--gutter); }
+.daily-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
+  font-weight: 400; margin: 24px 0 4px; }
+.daily-note { margin: 0 0 14px; font-size: 13px; opacity: .7; max-width: var(--measure); }
+/* The year nav supplies its own gutter, this section already has one. */
+.daily-archive .year-nav, .daily-archive .year-select { margin-left: 0; margin-right: 0;
+  padding-left: 0; padding-right: 0; }
+/* The year nav jumps to this section, so leave it some air above. */
+.daily-year { padding-top: 18px; scroll-margin-top: 12px; }
+.daily-year-heading { margin: 0 0 10px; font-size: 15px;
+  font-weight: 600; border-bottom: 1px solid var(--rule-hair); padding-bottom: 6px; }
+.daily-list { list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr)); gap: 2px 14px; }
+.daily-list a { font-size: 13px; line-height: 1.9; text-decoration: none;
+  white-space: nowrap; border-bottom: 1px solid transparent; }
+.daily-list a:hover { border-bottom-color: rgba(140, 47, 36, .3); }
+
 @media (max-width: 719px) {
   .opinion-thumb { width: 64px; height: 43px; }
 }

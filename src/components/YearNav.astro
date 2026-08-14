@@ -6,19 +6,36 @@ import type { Locale } from '../lib/locale';
 
 interface Props {
   locale: Locale;
-  section: string;
+  /**
+   * `pages` (default) — each year is its own route, /<section>/<year>/, and the
+   * newest is 最新 at /<section>/. Requires `section` and `currentKey`.
+   *
+   * `anchors` — every year is a heading on this one page, so the nav jumps to
+   * #<year>. Nothing is the "current page", every year is an equal peer, and
+   * `section` does not apply. Used by the daily-news archive, whose 2,088 dates
+   * are one document.
+   */
+  mode?: 'pages' | 'anchors';
+  section?: string;
   years: Array<{ year: number; count: number }>;
-  currentKey: string;
+  currentKey?: string;
 }
-const { locale, section, years, currentKey } = Astro.props;
+const { locale, mode = 'pages', section, years, currentKey = '' } = Astro.props;
+const anchors = mode === 'anchors';
 
 const RECENT: Record<Locale, string> = { 'zh-tw': '最新', ja: '最新', en: 'Recent' };
 const EARLIER: Record<Locale, string> = { 'zh-tw': '更早', ja: 'もっと前', en: 'Earlier' };
+// What the narrow disclosure is called when no year is the current one, which
+// on a single-page archive is always.
+const PICK_YEAR: Record<Locale, string> = { 'zh-tw': '年份', ja: '年', en: 'Year' };
 
-const nav = buildYearNav(years, { currentKey, recentLabel: RECENT[locale] });
+const nav = buildYearNav(years, anchors ? { currentKey } : { currentKey, recentLabel: RECENT[locale] });
 const hrefFor = (key: string) =>
-  getRelativeLocaleUrl(locale, key === 'recent' ? `${section}/` : `${section}/${key}/`);
+  anchors
+    ? `#${key}`
+    : getRelativeLocaleUrl(locale, key === 'recent' ? `${section}/` : `${section}/${key}/`);
 const all = [...nav.tabs, ...nav.collapsed];
+const current = all.find((e) => e.current);
 ---
 <!-- Wide: up to eight slots, the last being 更早 when anything is collapsed. -->
 <nav class="year-nav wide-only" aria-label="Year">
@@ -45,8 +62,8 @@ const all = [...nav.tabs, ...nav.collapsed];
      There is no width pressure inside a dropdown, so 更早 does not apply here. -->
 <details class="year-select narrow-only">
   <summary>
-    {all.find((e) => e.current)?.label ?? RECENT[locale]}
-    <span class="count">{all.find((e) => e.current)?.count}</span>
+    {current?.label ?? (anchors ? PICK_YEAR[locale] : RECENT[locale])}
+    {current && <span class="count">{current.count}</span>}
   </summary>
   <div class="year-select-panel">
     {all.map((e) => (

@@ -7,6 +7,7 @@ import {
   personSchema,
   personProseSchema,
   opinionListSchema,
+  dailyNewsArchiveSchema,
 } from './content/schema';
 
 const events = defineCollection({
@@ -70,4 +71,25 @@ const opinions = defineCollection({
   schema: opinionListSchema,
 });
 
-export const collections = { events, eventProse, people, peopleProse, pages, opinions };
+// A single entry, `archive`, holding all 2,088 十分鐘知天下 day pages. The legacy
+// archive exists in Traditional Chinese only, so there is nothing to key by
+// locale: the one list is rendered in all three, with the dates formatted per
+// locale.
+const dailyNews = defineCollection({
+  loader: glob({
+    pattern: 'archive.yaml',
+    base: './src/content/daily-news',
+    generateId: ({ entry }) => entry.replace(/\.yaml$/, ''),
+  }),
+  schema: dailyNewsArchiveSchema,
+});
+
+export const collections = {
+  events,
+  eventProse,
+  people,
+  peopleProse,
+  pages,
+  opinions,
+  dailyNews,
+};

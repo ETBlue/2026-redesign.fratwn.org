@@ -1,0 +1,81 @@
+---
+// src/components/DailyNewsArchive.astro
+// The 十分鐘知天下 archive index: 2,088 daily editions, 2020–2026.
+//
+// Only the index was migrated. Every day page is still served by the legacy
+// site, so every link here leaves this site — hence the note above the list and
+// the ↗ on each entry.
+//
+// The archive is Traditional Chinese only (there is no DailyNewsEN/JP.html), so
+// all three locales get the same list; what changes per locale is the date
+// format, which comes from the ISO date rather than the legacy "8月10日" label.
+import { getCollection } from 'astro:content';
+import ExternalIcon from './ExternalIcon.astro';
+import YearNav from './YearNav.astro';
+import { formatEventDate, type Locale } from '../lib/locale';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const HEADING: Record<Locale, string> = {
+  'zh-tw': '歷年彙整',
+  ja: 'アーカイブ',
+  en: 'Archive',
+};
+
+const NOTE: Record<Locale, string> = {
+  'zh-tw': '以下日期連結將另開新視窗，前往舊站上的存檔頁面。',
+  ja: '以下の日付リンクは、旧サイトに保存されたページを新しいタブで開きます。',
+  en: 'These date links open the archived pages on the old site, in a new tab.',
+};
+
+const yearLabel = (year: number, l: Locale) => (l === 'en' ? String(year) : `${year}年`);
+
+const entry = (await getCollection('dailyNews')).find((e) => e.id === 'archive');
+if (!entry) {
+  throw new Error(
+    'No src/content/daily-news/archive.yaml. Run `node scripts/extract-daily-news.mjs`.',
+  );
+}
+
+// The YAML is written newest-first, but sorting here means the page does not
+// depend on that: ISO dates sort lexicographically, so no Date parsing.
+const items = [...entry.data.items].sort((a, b) => b.date.localeCompare(a.date));
+
+const groups: Array<{ year: number; days: typeof items }> = [];
+for (const it of items) {
+  const year = Number(it.date.slice(0, 4));
+  if (groups.at(-1)?.year !== year) groups.push({ year, days: [] });
+  groups.at(-1)!.days.push(it);
+}
+---
+<section class="daily-archive">
+  <h2 class="daily-heading" id="archive">{HEADING[locale]}</h2>
+  <p class="daily-note">{NOTE[locale]}</p>
+
+  {/* Every year is on this one page, so the nav jumps to a heading rather than
+      navigating — see the `anchors` mode in YearNav. */}
+  <YearNav
+    locale={locale} mode="anchors"
+    years={groups.map((g) => ({ year: g.year, count: g.days.length }))}
+  />
+
+  {groups.map((g) => (
+    <section class="daily-year" id={String(g.year)} aria-labelledby={`y${g.year}`}>
+      <h3 class="daily-year-heading" id={`y${g.year}`}>
+        {yearLabel(g.year, locale)} <span class="count">{g.days.length}</span>
+      </h3>
+      {/* role="list" is not redundant: WebKit drops list semantics from a
+          list-style:none list, and there are 365 of them in here. */}
+      <ul class="daily-list" role="list">
+        {g.days.map((d) => (
+          <li>
+            <a href={d.href} target="_blank" rel="noopener noreferrer">
+              {formatEventDate(d.date, locale)}<ExternalIcon />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</section>

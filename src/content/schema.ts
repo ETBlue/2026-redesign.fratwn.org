@@ -67,6 +67,34 @@ export const opinionListSchema = z.object({
   items: z.array(opinionSchema).min(1),
 });
 
+/**
+ * One day of 十分鐘知天下.
+ *
+ * `href` is absolute and points at the legacy origin: the index is migrated but
+ * the 2,088 day pages are not. The no-whitespace check is not decoration — the
+ * legacy hrefs are authored as `"\n20260810\n.html"`, and a URL that kept those
+ * newlines would still look plausible in the YAML.
+ */
+export const dailyNewsSchema = z.object({
+  // A string, never a Date — see eventSchema.date. Present on every entry: the
+  // date is the filename, so coverage here is 100%.
+  date: z.string().regex(ISO_DATE, 'date must be YYYY-MM-DD'),
+  href: z
+    .string()
+    .regex(/^https:\/\/\S+$/, 'href must be an absolute https URL with no whitespace'),
+});
+
+/**
+ * One file for the whole archive, in one language.
+ *
+ * The legacy site has no DailyNewsEN/JP.html, so unlike opinions there is not
+ * even a per-locale list to split — the same 2,088 dates are shown to every
+ * visitor, formatted for their locale at render time.
+ */
+export const dailyNewsArchiveSchema = z.object({
+  items: z.array(dailyNewsSchema).min(1),
+});
+
 export const personProseSchema = z.object({
   name: z.string().min(1),
   role: z.string().min(1),
@@ -78,3 +106,4 @@ export type ProseData = z.infer<typeof proseSchema>;
 export type PersonData = z.infer<typeof personSchema>;
 export type PersonProseData = z.infer<typeof personProseSchema>;
 export type OpinionData = z.infer<typeof opinionSchema>;
+export type DailyNewsData = z.infer<typeof dailyNewsSchema>;
