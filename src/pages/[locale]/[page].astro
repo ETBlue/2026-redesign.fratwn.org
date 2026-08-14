@@ -5,6 +5,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
 import Roster from '../../components/Roster.astro';
+import Publications from '../../components/Publications.astro';
 import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
@@ -42,6 +43,9 @@ const isFallback = resolved.state === 'fallback';
     </div>
   </article>
   {page === 'about' && <Roster locale={locale} />}
+  {/* After the roster, not before it: the roster has no heading of its own, so
+      a headed section above it would look like the roster's own contents. */}
+  {page === 'about' && <Publications locale={locale} />}
   {page === 'conservative-values' && <OpinionList locale={locale} />}
   {page === 'daily-news' && <DailyNewsArchive locale={locale} />}
 </BaseLayout>

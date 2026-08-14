@@ -359,21 +359,21 @@ from that event's page in one devtools expression —
 ## Open
 
 - Fate of the Elfsight embed (see Notes).
-- Fate of `FRAregulation2020.pdf` (see Notes).
 - Image derivative budget: which `image.breakpoints` to keep, and the resulting
   repo size against the 1 GB Pages soft limit.
 
 *Resolved and moved into Confirmed:* content authoring format (8), URL structure
 and legacy-URL preservation (9), anchor strategy (10), untranslated-event
 behaviour (11), AI translation deferral (12), visual direction (13), responsive
-strategy (14).
+strategy (14), fate of `FRAregulation2020.pdf` (17).
 
 ## Notes carried forward
 
 - No forms exist anywhere on the current site — nothing to migrate there.
 - One third-party embed (Elfsight) on two pages; its fate is undecided.
-- `FRAregulation2020.pdf` is linked from the About page but returns 403 — already
-  broken on the live site, needs a decision (restore from the owner, or drop).
+- ~~`FRAregulation2020.pdf` is linked from the About page but returns 403~~ —
+  resolved by decision 17: only the drifted `#mobile` tree links it, and the
+  desktop tree's `FRAregulation2024.pdf` supersedes it at 200.
 - 226 photos over 6 MB account for 70 % of the 3.39 GB payload; handling those
   alone reclaims 2.4 GB.
 
@@ -448,3 +448,54 @@ pages — the decision should be revisited *before* any DNS change, not after.
 
 The five yearly index files have been fetched and committed into `legacy/`, so
 the extraction is reproducible offline even though its link targets are not.
+
+## 17. About's publications come from the desktop tree, and are deep-linked
+
+**2026-08-14.**
+
+The legacy About page shows sixteen PDFs — the charter, the magazine's issues,
+and a booklet per forum — as a row of buttons in its header. They exist on that
+page and nowhere else on the site. The extract the new About page was migrated
+from had had every `href` stripped, so the list arrived as sixteen dead labels
+and was dropped; this restores it as a section at the foot of the page.
+
+**Which sixteen.** `#PC` and `#mobile` disagree, exactly as decision 14 predicts:
+the mobile tree stops in 2021 with ten entries, and two of those ten point
+somewhere else. **The desktop tree is authoritative** — it is current, it is
+longer, and every one of its sixteen returns 200, checked. Concretely:
+
+- Mobile's `FRAregulation2020.pdf` **403s**; desktop's `FRAregulation2024.pdf` is
+  a later charter and returns 200. **This closes the open question about that
+  file**: nothing was lost and there is nothing for the owner to restore — the
+  only page still pointing at the 403 is a mobile layout that stopped being
+  updated. Recorded here because the Open list carried it as a possible content
+  loss for three days.
+- Mobile's `20210425manual.pdf` and desktop's `20210425.pdf` both resolve; the
+  desktop spelling is kept for consistency with the other fifteen.
+
+**Where they point.** At `https://www.fratwn.org/images/…`, under decision 16's
+precedent — nothing is copied in, and `LEGACY_ORIGIN` remains one constant. It
+has moved to `src/lib/site-config.mjs`, since the site build now needs it too and
+importing an extractor into a component would drag `linkedom` into the build;
+`scripts/extract-opinions.mjs` re-exports it, so nothing else changed.
+
+**All three locales get the list**, with Chinese titles under `lang="zh-Hant"`,
+following the 十分鐘知天下 treatment: `AboutEN.html` and `AboutJP.html` have no
+publications section at all, so there is no translation to fall back to, and
+withholding the charter would leave those pages a roster and nothing else.
+
+Rejected: **(a) put it in `src/content/pages/about/*.md`** — the obvious home,
+but Markdown cannot give an external link `target="_blank"`, `rel`, and the ↗ the
+rest of the site uses without sixteen copies of raw HTML, cannot reference
+`LEGACY_ORIGIN`, and would need the list written into all three locale files,
+which is the drift this rewrite exists to remove. **(b) a content collection with
+a schema and an extractor**, as opinions and daily-news have — sixteen entries of
+two string fields, from a frozen snapshot, is not worth a pipeline. What it did
+need from that pattern is the *test*: `tests/publications.test.ts` diffs the list
+against `legacy/About.html` so a mistyped filename fails the suite rather than
+404ing in production, where nothing else would catch it.
+
+Left alone: the `3ttt.net` link. It is not a sponsor credit — it hangs off
+常務監事 黃海富's credential line ("銘豐節能系統有限公司負責人"), which is already
+migrated as prose in all three locales, and it is the only employer on the roster
+the old page linked at all.

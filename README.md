@@ -133,6 +133,20 @@ the source are worth knowing before touching it:
   from the nav links in the same document. A test pins the three counts, because
   a selector that silently stops matching empties the page instead of failing.
 
+### The About page's publications are sixteen links, kept by hand
+
+`src/lib/publications.ts` holds the 出版品 list — charter, magazine issues, one
+booklet per forum — that the legacy About page showed as a row of buttons in its
+header. **Do not write an extractor for it**: sixteen entries of two string
+fields, from a frozen snapshot, does not need one. What it does have is
+`tests/publications.test.ts`, which diffs the list against `legacy/About.html`,
+because the PDFs are not in this repo and a mistyped filename would otherwise
+surface as a 404 on the deployed site and nowhere else.
+
+The list is taken from the legacy `#PC` tree, not `#mobile` — the two drifted and
+the mobile one is four years stale. Decision 17 has the details, including why
+`FRAregulation2020.pdf`'s 403 turned out not to be a missing document.
+
 ### 十分鐘知天下 is an index of pages that stay on the old site
 
 `src/content/daily-news/archive.yaml` holds the 2,088 daily editions of
@@ -241,13 +255,15 @@ making structural changes:
 | Document | What it covers |
 |---|---|
 | [`docs/legacy-site-audit.md`](docs/legacy-site-audit.md) | What the old site is, measured |
-| [`docs/decisions.md`](docs/decisions.md) | Decisions 1–15, with rejected alternatives |
+| [`docs/decisions.md`](docs/decisions.md) | Decisions 1–17, with rejected alternatives |
 | [`docs/superpowers/specs/`](docs/superpowers/specs/) | The approved design spec |
 | [`docs/superpowers/plans/`](docs/superpowers/plans/) | The implementation plan |
 
 Open questions still outstanding are listed in the spec's "Open questions"
-section — notably the fate of the Elfsight embed and of `FRAregulation2020.pdf`,
-which returns 403 on the live site.
+section — notably the fate of the Elfsight embed. `FRAregulation2020.pdf`, which
+returns 403 on the live site, is no longer among them: it is the *mobile* tree's
+stale copy of a charter the desktop tree links as `FRAregulation2024.pdf`, which
+returns 200 (decision 17).
 
 ## Deployment
 

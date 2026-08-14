@@ -1,0 +1,54 @@
+---
+// src/components/Publications.astro
+// The 出版品 list for the About page: charter, magazine issues, forum booklets.
+//
+// None of the PDFs is in this repo — every link leaves for the legacy origin,
+// so every one gets a new tab and the same ↗ the event cards and the opinion
+// list use, and the note above the list says so before the visitor clicks.
+//
+// Shown in all three locales with Chinese titles, like the 十分鐘知天下 archive:
+// the legacy EN and JP About pages carry no publications section at all, so
+// there is nothing to translate *from*, and hiding the charter and the forum
+// booklets would leave those pages with a roster and nothing else. What the
+// other locales get instead of a translation is a `lang` attribute — the same
+// one the untranslated-event notice relies on, and the reason Chrome and Safari
+// offer to translate the block rather than a screen reader reading it aloud in
+// the wrong language.
+import ExternalIcon from './ExternalIcon.astro';
+import type { Locale } from '../lib/locale';
+import { PUBLICATIONS, publicationUrl } from '../lib/publications';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const HEADING: Record<Locale, string> = {
+  'zh-tw': '出版品',
+  ja: '刊行物',
+  en: 'Publications',
+};
+
+const NOTE: Record<Locale, string> = {
+  'zh-tw': '以下文件為 PDF，將另開新視窗，前往舊站上的檔案。',
+  ja: '以下は旧サイトにある PDF ファイルです。新しいタブで開きます。中国語のみ。',
+  en: 'These are PDF documents in Chinese, hosted on the old site and opening in a new tab.',
+};
+
+// Only where the titles are foreign to the page's own language.
+const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
+---
+<section class="publications">
+  <h2 class="publications-heading">{HEADING[locale]}</h2>
+  <p class="publications-note">{NOTE[locale]}</p>
+
+  {/* role="list" is not redundant: WebKit drops list semantics from a
+      list-style:none list. */}
+  <ul class="publication-list" role="list" lang={lang}>
+    {PUBLICATIONS.map((p) => (
+      <li>
+        <a href={publicationUrl(p.file)} target="_blank" rel="noopener noreferrer">
+          {p.title}<ExternalIcon />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

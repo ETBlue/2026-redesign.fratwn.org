@@ -168,6 +168,11 @@ placeholder filenames (`_____.jpg` and similar, all inside HTML comments in
 `index.html`) and `FRAregulation2020.pdf`, which is linked from the About page
 but returns 403.
 
+*Later, on decision 17:* the fifth is dead but not lost. Only About's `#mobile`
+tree links it; the `#PC` tree links `FRAregulation2024.pdf` — a later charter,
+200 — for the same button. The 403 is drift between the two trees, not a missing
+document.
+
 ## Other observations
 
 - **No forms anywhere** — no contact form, no newsletter signup, no membership

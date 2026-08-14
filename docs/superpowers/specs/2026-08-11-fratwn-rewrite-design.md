@@ -542,8 +542,11 @@ Carried forward unresolved; none blocks implementation starting.
 
 1. **Elfsight embed** on two pages — keep, replace, or drop. It is the only
    third-party script on the site and would be the only one in the rewrite.
-2. **`FRAregulation2020.pdf`** — linked from About, returns **403 on the live
-   site**. Already broken; needs the owner to supply it or agree to drop the link.
+2. **`FRAregulation2020.pdf` — RESOLVED 2026-08-14 by reading the source.** It is
+   linked only from About's `#mobile` tree, which drifted and stopped being
+   updated in 2021. The `#PC` tree links `FRAregulation2024.pdf` for the same
+   button, and that returns 200. The charter is not missing, it is superseded;
+   the migrated list takes the desktop tree. See decision 17.
 3. **`2020news/Z*.html`** — 8 pages from 2020–2021, orphaned from navigation.
    Proposed default: convert to events under their dates if datable, otherwise a
    flat `/{locale}/archive/news/` index. Needs a decision; decision 4 says

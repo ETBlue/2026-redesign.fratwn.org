@@ -10,6 +10,7 @@
 import { parseHTML } from 'linkedom';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { yamlEscape } from './migrate-legacy.mjs';
+import { LEGACY_ORIGIN } from '../src/lib/site-config.mjs';
 
 export const SOURCES = [
   { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 309 },
@@ -17,8 +18,15 @@ export const SOURCES = [
   { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57 },
 ];
 
-/** Origin still serving the legacy PDFs and 2020news/ article pages. */
-export const LEGACY_ORIGIN = 'https://www.fratwn.org';
+/**
+ * Origin still serving the legacy PDFs and 2020news/ article pages.
+ *
+ * Defined in src/lib/site-config.mjs because the site build needs it too — the
+ * About page's publications list links the same origin — and a component must
+ * not import this file, which pulls in linkedom. Re-exported here so the
+ * extractors and their tests keep their existing import path.
+ */
+export { LEGACY_ORIGIN };
 
 /** The daily-news page, as a path to hand to getRelativeLocaleUrl(). */
 export const DAILY_NEWS_PATH = 'daily-news/';

@@ -140,6 +140,18 @@ img { max-width: 100%; height: auto; }
 .opinion-title > span { opacity: .72; }
 .opinion-date { margin: 3px 0 0; font-size: 11px; letter-spacing: .16em; opacity: .55; }
 
+/* The About page's 出版品. Sixteen short labels, so they wrap into columns the
+   way the legacy page's row of buttons did, rather than making sixteen lines. */
+.publications { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
+.publications-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
+  font-weight: 400; margin: 24px 0 4px; }
+.publications-note { margin: 0 0 12px; font-size: 13px; opacity: .7; max-width: var(--measure); }
+.publication-list { list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 2px 14px; }
+.publication-list a { font-size: 13px; line-height: 1.9; text-decoration: none;
+  border-bottom: 1px solid transparent; }
+.publication-list a:hover { border-bottom-color: rgba(140, 47, 36, .3); }
+
 /* The 十分鐘知天下 archive: 2,088 date links, so density is the whole design.
    The list is a grid rather than the 42em prose column the opinions list uses —
    at one date per line this page would be roughly forty screens long. */
