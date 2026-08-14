@@ -1,0 +1,82 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time. Runs queued behind the current one collapse to the
+# latest, but a run that is already deploying is allowed to finish — cancelling
+# mid-deploy can leave the Pages deployment half-applied.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Before the build, not after: if Pages is still disabled on the
+      # repository this fails in seconds instead of after a full image build.
+      - uses: actions/configure-pages@v6
+
+      # .nvmrc is the single source of truth for the Node line; package.json
+      # engines pins the floor (>=22.12.0, which Astro 7 also requires).
+      # Must stay an even major — odd majors are never LTS.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Also runs `astro sync` via the `prepare` script.
+      - run: npm ci
+
+      # MUST come after `npm ci`. npm ci deletes node_modules wholesale, so a
+      # cache restored before it is thrown away and every build re-encodes
+      # ~1,060 derivatives from scratch.
+      #
+      # Astro's default cacheDir is ./node_modules/.astro and the image cache
+      # is its assets/ subdirectory (~34 MB, ~1,070 entries). Cache only that
+      # subdirectory, not the whole cacheDir, so a stale content-layer
+      # data-store.json is never restored alongside it.
+      #
+      # The key covers the Astro version (package-lock.json) and the image
+      # config (astro.config.mjs) as well as the sources, because a change to
+      # either alters the derivative hashes and makes every cached entry
+      # unreachable.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: astro-assets-${{ hashFiles('package-lock.json', 'astro.config.mjs', 'src/images/**') }}
+          restore-keys: astro-assets-
+
+      # Tests run before the build, so a broken date helper fails the deploy
+      # rather than shipping. `npm test` covers the runner's own timezone (UTC);
+      # `test:tz` re-runs the suite either side of the date line.
+      - run: npm test
+      - run: npm run test:tz
+
+      - run: npm run build
+
+      # No .nojekyll needed: the artifact path serves `dist` verbatim and never
+      # invokes Jekyll, so the `_astro/` directory survives untouched.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
