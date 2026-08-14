@@ -58,11 +58,73 @@ const utc = (iso: string) => {
  */
 const RANGE_DASH = '–';
 
+/** U+2009 THIN SPACE — the padding CLDR 47 puts around a multi-token range dash. */
+const THIN_SPACE = ' ';
+
+/** Separator for single-token operands: "11–13 April 2026". */
+const TIGHT_RANGE_SEP = RANGE_DASH;
+
+/** Separator for multi-token operands: "27 February – 2 March 2019". */
+const SPACED_RANGE_SEP = `${THIN_SPACE}${RANGE_DASH}${THIN_SPACE}`;
+
+/**
+ * English range, with the separator pinned and everything else left to Intl.
+ *
+ * Intl.formatRange gets the hard parts right — month names, day/month order, and
+ * eliding the repeated month or year — so those stay delegated. What it does *not*
+ * give is a stable separator: the spacing around the dash comes from CLDR, and
+ * CLDR changed it between Node 22.17 (ICU 77 / CLDR 47, "11–13 April 2026") and
+ * Node 22.23 ("11 – 13 April 2026"). The site is built once in CI, so inheriting
+ * that would mean English dates rendering however the build machine's ICU happened
+ * to feel that week, and silently changing under a Node bump. We pin CLDR 47's rule:
+ *
+ *   - both operands a single field (only the day differs) -> tight en dash
+ *   - either operand multi-field                          -> thin space either side
+ *
+ * The rewrite works on formatRangeToParts, not on the string, so it keys off the
+ * `source` tags rather than pattern-matching for a dash. Only the literal parts
+ * strictly between the last startRange field and the first endRange field are
+ * replaced; a month name, a year, or an intra-operand space can never be touched,
+ * because those parts are copied through verbatim. If the part sequence is ever
+ * shaped in a way this cannot read, it falls back to Intl's own string rather than
+ * dropping a field.
+ */
+function formatEnglishRange(startMs: number, endMs: number): string {
+  const parts = new Intl.DateTimeFormat(INTL_LOCALE.en, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).formatRangeToParts(startMs, endMs);
+
+  const join = (ps: typeof parts) => ps.map((p) => p.value).join('');
+
+  let lastStart = -1;
+  let firstEnd = -1;
+  parts.forEach((part, i) => {
+    if (part.source === 'startRange') lastStart = i;
+    if (part.source === 'endRange' && firstEnd === -1) firstEnd = i;
+  });
+
+  if (lastStart === -1 || firstEnd <= lastStart) return join(parts);
+
+  const between = parts.slice(lastStart + 1, firstEnd);
+  if (between.some((p) => p.type !== 'literal')) return join(parts);
+
+  const fields = (source: 'startRange' | 'endRange') =>
+    parts.filter((p) => p.source === source && p.type !== 'literal').length;
+  const separator =
+    fields('startRange') === 1 && fields('endRange') === 1 ? TIGHT_RANGE_SEP : SPACED_RANGE_SEP;
+
+  return join(parts.slice(0, lastStart + 1)) + separator + join(parts.slice(firstEnd));
+}
+
 /**
  * Render a date, or a date range for a multi-day event.
  *
  * English delegates to Intl.formatRange, which elides repeated parts correctly
- * ("11–13 April 2026", "27 February – 2 March 2019").
+ * ("11–13 April 2026", "27 February – 2 March 2019"); only the separator is
+ * normalised afterwards, see formatEnglishRange.
  *
  * Chinese and Japanese are assembled by hand because ICU drops the 年月日 form for
  * ranges and emits "2026/4/11至2026/4/13" — jarring beside the single-date form
@@ -76,14 +138,7 @@ export function formatEventDateRange(
 ): string {
   if (!end || end === start) return formatEventDate(start, locale);
 
-  if (locale === 'en') {
-    return new Intl.DateTimeFormat(INTL_LOCALE.en, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'UTC',
-    }).formatRange(utc(start).ms, utc(end).ms);
-  }
+  if (locale === 'en') return formatEnglishRange(utc(start).ms, utc(end).ms);
 
   const a = utc(start);
   const b = utc(end);

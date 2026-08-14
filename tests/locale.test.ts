@@ -62,25 +62,65 @@ describe('formatEventDateRange', () => {
     expect(out).not.toContain('—');
   });
 
-  // ICU wraps the en dash in U+2009 THIN SPACE when both sides are multi-token
-  // ("27 February[U+2009]–[U+2009]2 March 2019") but uses a bare dash when only the
-  // day differs ("11–13 April 2026"). That is correct typography and it ships as-is;
-  // the tests normalise it so a future CLDR update cannot fail the suite over
-  // invisible whitespace. Verified against Node 22.17.1.
-  const norm = (s: string) => s.replace(/[\u2009\u202f]/g, ' ');
+  // The English separator is pinned by formatEventDateRange, NOT inherited from ICU,
+  // so these expectations are exact and must stay exact.
+  //
+  // An earlier version of this file normalised U+2009/U+202F to a plain space and
+  // claimed that made it immune to CLDR updates. It did not: it only smoothed
+  // thin-space-vs-regular-space, never space-vs-no-space. CLDR 47 (Node 22.17)
+  // renders a same-month range "11-13 April 2026" tight; the CLDR shipped with Node
+  // 22.23 renders it "11 - 13 April 2026". That killed a CI deploy, and worse, it
+  // meant the built site's date spacing depended on the build machine's ICU.
+  //
+  // These assertions must fail if the spacing rule changes, and must not vary with
+  // the host's ICU version. Spell every separator out.
+  const TIGHT = '\u2013'; // en dash, no padding
+  const SPACED = '\u2009\u2013\u2009'; // thin space, en dash, thin space
 
-  it('delegates English to Intl, which elides correctly', () => {
-    expect(norm(formatEventDateRange('2026-04-11', '2026-04-13', 'en'))).toBe('11–13 April 2026');
-    expect(norm(formatEventDateRange('2019-02-27', '2019-03-02', 'en'))).toBe(
-      '27 February – 2 March 2019',
+  it('lets Intl elide the repeated month and year, with the separator pinned', () => {
+    expect(formatEventDateRange('2026-04-11', '2026-04-13', 'en')).toBe(`11${TIGHT}13 April 2026`);
+    expect(formatEventDateRange('2019-02-27', '2019-03-02', 'en')).toBe(
+      `27 February${SPACED}2 March 2019`,
     );
-    expect(norm(formatEventDateRange('2019-12-30', '2020-01-02', 'en'))).toBe(
-      '30 December 2019 – 2 January 2020',
+    expect(formatEventDateRange('2019-12-30', '2020-01-02', 'en')).toBe(
+      `30 December 2019${SPACED}2 January 2020`,
     );
   });
 
+  it('pins the exact separator bytes for both English range shapes', () => {
+    const tight = formatEventDateRange('2026-04-11', '2026-04-13', 'en');
+    const spaced = formatEventDateRange('2019-02-27', '2019-03-02', 'en');
+
+    for (const out of [tight, spaced]) {
+      // Exactly one dash-like character, and it is U+2013 -- never a hyphen, a
+      // figure/em dash, or a minus sign, whichever of those ICU happens to emit.
+      expect(out.match(/[-\u2010-\u2015\u2212]/g)).toEqual(['\u2013']);
+      expect(out).not.toContain('\u202f'); // NARROW NO-BREAK SPACE, ICU's other thin space
+      expect(out).not.toContain('\u00a0'); // NO-BREAK SPACE
+    }
+
+    // Same-month range: digits hard against the dash, no whitespace of any kind.
+    expect(tight[tight.indexOf(TIGHT) - 1]).toBe('1');
+    expect(tight[tight.indexOf(TIGHT) + 1]).toBe('1');
+    expect(tight).not.toContain('\u2009');
+
+    // Multi-token range: exactly two thin spaces, one either side of the dash.
+    expect(spaced.match(/\u2009/g)).toEqual(['\u2009', '\u2009']);
+    expect(spaced[spaced.indexOf(TIGHT) - 1]).toBe('\u2009');
+    expect(spaced[spaced.indexOf(TIGHT) + 1]).toBe('\u2009');
+  });
+
   it('does not shift the day at a year boundary west of UTC', () => {
-    expect(norm(formatEventDateRange('2026-01-01', '2026-01-03', 'en'))).toBe('1–3 January 2026');
+    expect(formatEventDateRange('2026-01-01', '2026-01-03', 'en')).toBe(`1${TIGHT}3 January 2026`);
+  });
+
+  // formatEventDate is a plain format() with no range separator for CLDR to respace,
+  // but the single date sits beside the ranges in the same listing -- so pin its
+  // whitespace rather than assume it.
+  it('separates the English single date with plain spaces only', () => {
+    const out = formatEventDate('2026-05-02', 'en');
+    expect(out).toBe('2 May 2026');
+    expect(out.match(/\s/g)).toEqual([' ', ' ']);
   });
 });
 
