@@ -415,3 +415,36 @@ three items still under Open are scoping details, not blockers.
 A visual companion server is running for this session, with mockups persisted in
 `.superpowers/brainstorm/`. **That directory must go in `.gitignore` at
 `git init`.**
+
+---
+
+## 16. 十分鐘知天下 is migrated as an index, deep-linking to the live legacy site
+
+**2026-08-14, owner decision.**
+
+The daily-news archive is 2,088 dated pages spanning 2020-11 to 2026-08-10,
+each ~10 KB with about 13 images. None of them, and none of the five yearly
+index pages that list them, were captured in the `legacy/` snapshot — only the
+top-level `DailyNews.html` was. They are all live and return 200.
+
+Migrating them in full would roughly double the repository's image budget for a
+section that is a daily link feed rather than the organisation's own record of
+its work. The events archive is the thing worth owning; this is a reading list.
+
+**Decision:** reproduce the *index* — all 2,088 dated entries, grouped by year —
+and deep-link each one to `https://www.fratwn.org/…`. Nothing is copied in.
+
+Rejected: **(a) migrate everything** — faithful, but the cost is concentrated
+entirely in content nobody navigates by. **(c) treat it as a living feed starting
+at cutover** — cheapest, but silently discards a six-year archive that the old
+site does present as an archive.
+
+**Consequence, and the reason this is a decision rather than an implementation
+detail:** the new site now depends on `www.fratwn.org` continuing to serve those
+paths. If that origin is ever retired or the domain is repointed at this rewrite,
+2,088 links break at once. `LEGACY_ORIGIN` is a single constant in the extractor
+so the decision can be reversed, but reversing it means actually fetching the
+pages — the decision should be revisited *before* any DNS change, not after.
+
+The five yearly index files have been fetched and committed into `legacy/`, so
+the extraction is reproducible offline even though its link targets are not.
