@@ -3,6 +3,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
+import Slogan from '../../components/Slogan.astro';
 import EventCard from '../../components/EventCard.astro';
 import { sortNewestFirst } from '../../lib/events';
 import { resolveProse } from '../../lib/translation';
@@ -36,6 +37,11 @@ const cards = await Promise.all(
 const lead = cards[0];
 ---
 <BaseLayout locale={locale} title="福和會" path="">
+  {/* The slogan opens the home page only — it is the organisation introducing
+      itself, which the section listings and the event pages do not need to
+      repeat. */}
+  <Slogan locale={locale} />
+
   {lead && (
     <Hero
       locale={locale} slug={lead.slug} title={lead.prose.title}

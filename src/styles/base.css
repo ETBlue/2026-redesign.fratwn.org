@@ -66,6 +66,34 @@ img { max-width: 100%; height: auto; }
   .card-thumb img { width: 100%; height: 180px; }
 }
 
+/* The slogan above the home page hero. Set as text, from src/lib/slogan.ts.
+
+   Deliberately quieter than the photograph below it: this is a tagline, and the
+   hero is still the page's lead, so the headline stays under .hero-title's 23px
+   and the accent colour is spent on the claim alone — the values and the bridge
+   line are ink at reduced opacity, not a second colour. No background, no box:
+   the block reads as the first line of the page rather than a banner. */
+.slogan { padding: 22px var(--gutter) 18px; max-width: 42em; }
+.slogan-headline { margin: 0; font-size: 19px; line-height: 1.45;
+  font-weight: 600; color: var(--accent); }
+/* The secondary half: smaller and in ink, which is what keeps English legible —
+   its `rest` is a 62-character sentence where Chinese has four characters. */
+.slogan-rest { font-size: .74em; font-weight: 400; color: var(--ink); opacity: .78; }
+/* Four short words on one row. The gap is in em and the row is allowed to wrap
+   as a whole, so the narrowest phone gets even pairs rather than an overflow;
+   at this size all four fit on one line well below 320px. */
+.slogan-values { list-style: none; margin: 11px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 2px 1.7em;
+  font-size: 12.5px; line-height: 1.6; letter-spacing: .2em; opacity: .6; }
+.slogan-bridge { margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--rule-hair); }
+.slogan-bridge p { margin: 0; font-size: 13px; line-height: 1.7; opacity: .72; }
+
+@media (min-width: 720px) {
+  .slogan { padding: 30px var(--gutter) 24px; }
+  .slogan-headline { font-size: 22px; }
+}
+
 .hero { position: relative; }
 .hero img { width: 100%; height: 230px; object-fit: cover; display: block; }
 .hero-caption { position: absolute; inset: auto 0 0 0; padding: 26px 22px 18px;

@@ -147,6 +147,30 @@ The list is taken from the legacy `#PC` tree, not `#mobile` — the two drifted 
 the mobile one is four years stale. Decision 17 has the details, including why
 `FRAregulation2020.pdf`'s 403 turned out not to be a missing document.
 
+### The slogan is text, and the three wordings are not translations
+
+`src/lib/slogan.ts` holds the slogan at the top of the home page — 保守價值 並非守舊,
+the four values, and the bridge line under the rule. It is a hand-kept typed
+module for the same reasons the publications list is one.
+
+**The legacy site has this only as `images/FRAslogan{,JP,EN}.svg`, with the type
+converted to outlines** — no `<text>` element, so no search engine, screen reader
+or browser translation can read a word of it, and 424 KB of path data for the
+Japanese one. The words were transcribed and are re-set as HTML text; a test
+fails if anything under `src/` imports or links those SVGs again.
+
+Like the opinion lists, **the three locales are independent copy, not
+translations**, and the structure differs with them: English has *no* four-value
+line and *two* bridge lines where Chinese and Japanese have four values and one.
+The type makes the values optional rather than sometimes-empty, and
+`tests/slogan.test.ts` pins the asymmetry along with the fact that no line is
+shared between two locales — a copy-paste between them would render perfectly
+and be invisible to anyone who does not read all three languages.
+
+The headline's two halves are joined by a per-locale `separator`, which is copy
+and not a CSS margin: Japanese takes none, because its second half opens with the
+particle は.
+
 ### 十分鐘知天下 is an index of pages that stay on the old site
 
 `src/content/daily-news/archive.yaml` holds the 2,088 daily editions of
@@ -206,8 +230,8 @@ src/
 ├── content/opinions/ # one generated YAML list per locale — see below
 ├── content/daily-news/ # the generated 十分鐘知天下 archive index — see below
 ├── images/           # 1,087 committed web-sized derivatives (~160 MB)
-├── lib/              # locale, translation, year-nav, events, images, legacy-map
-├── components/       # EventCard, Gallery, Hero, YearNav, SeoHead, …
+├── lib/              # locale, translation, year-nav, events, images, legacy-map, slogan
+├── components/       # EventCard, Gallery, Hero, Slogan, YearNav, SeoHead, …
 ├── layouts/          # BaseLayout
 ├── pages/            # routes
 └── styles/           # tokens.css, base.css
