@@ -1,6 +1,6 @@
 ---
-name: "Yu-His Liu"
-role: "Supervisor"
+name: "Gene Yeh"
+role: "Director Dr."
 ---
 
-- Associate Professor at the Department of Communication Management, Shih Hsin University Member of the Presidential Office's All-Society Defense Resilience Committee
+- CEO of Formosa Grain Capital Company, Taiwan

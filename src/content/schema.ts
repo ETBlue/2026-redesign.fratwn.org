@@ -30,6 +30,7 @@ export const proseSchema = z.object({
 export const personSchema = z.object({
   order: z.number().int(),
   died: z.string().regex(ISO_DATE, 'died must be YYYY-MM-DD').optional(),
+  image: z.string().optional(),
 });
 
 export const personProseSchema = z.object({

@@ -1,6 +1,6 @@
 ---
-name: "Yi Ho"
-role: "Supervisor"
+name: "Rick Huang"
+role: "Chairman of the Board of Supervisors"
 ---
 
-- Laser photonic engineer & machine learning engineer
+- President of 3ttt Energy Saving System Company

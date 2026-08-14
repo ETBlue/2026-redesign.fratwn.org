@@ -1,0 +1,155 @@
+---
+name: "Yi Ho"
+role: "Supervisor"
+---
+
+- Laser photonic engineer & machine learning engineer Events FRA Declaration Press Conference
+- FRA members participated in ACU's CPAC 2019
+- "Straying Taiwan : Faulty Economic and Financial Policies" Forum
+- FRA joined J-CPAC 2019 held by JCU,gave a keynote speech, and participated in 2 sessions of Forums
+- FRA Constiutional Forum and FRA celebration banquet
+- Dr. Tommy Lin as President of FRA
+- FRA helped Japan fight COVID-19 by sending medical equipments
+- FRA mourned Dr. Lee Teng-hui, former President of Taiwan
+- FRA 2020 Healthcare National Confluence
+- FRA helped Hokkaido in pandemic with 200 thousands pieces of medical face masks
+- "Caring for Koalas: A Taste of Australia for Conservation"Cocktail party
+- FRA 2021 Healthcare National Confluence
+- FTaiwanese Companies and Organizationss Thanked Japan on Sankei Shimbun for Delivering Vaccines to Taiwan
+- FRA donated 400,000 masks to Japan in return of Japan's vaccines
+- FRA 2022 Youth National Security Confluence
+- FRA Donated 100 Oximeters to Japan
+- FRA co-hosted former prime minister of Japan Shinzo Abe Memorial concert
+- FRA 2022 Labor Force Confluence
+- FRA 2023 Labor Force Confluence
+- FRA 2023 National Security Confluence
+- FRA 2023 Civil Defence Confluence
+- US Taiwan Relations Act 45th Anniversary Confluence
+- Mike Pompeo "Never Give an Inch" Taipei keynote speech and book launch
+- FRA co-organized JFSS's 4th Taiwan Strait war game
+- FRA 2024 Energy and Carbon-Zero Confluence
+- FRA 2024 Food Security Confluence
+- FRA "Towards Permanent World Peace: The Shared Mission of the U.S. and Taiwan" Confluence with Mike Pompeo's keynote speech
+- Dr. Jason Chen takes over as Chairman of FRA, and Dr. Tommy Y. Lin becomes the Honorary Lifetime Chairman of FRA.
+- FRA 2025 Civil Defense Joint Exercise
+- FRA Hosts First“Left-Right Forum.”
+- Memorial for Charlie Kirk in Ximending
+- FRA 2025 Civil Defense Forum
+- The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk– Calls Echo Across Society to Defend Freedom and Faith
+- FRA Hosts Second “Left-Right Forum.”
+- FRA Hosts Third“Left-Right Forum.”
+- 2018.12.10
+- 2019.02.27
+- ~03.02
+- 2019.03.17
+- 2019.08.31
+- ~09.01
+- 2019.10.27
+- 2019.12.14
+- 2020.2.10
+- 2020.4.18
+- 2020.7.11
+- 2020.10.03
+- 2021.2.8
+- 2021.2.19
+- 2021.4.25
+- 2021.6.13
+- 2021.6.25
+- 2022.1.15
+- 2022.1.27
+- 2022.8.20
+- 2022.10.22
+- 2023.4.8
+- 2023.7.1
+- 2023.8.24~28
+- 2023.10.28
+- 2024.4.13
+- 2024.5.21
+- 2024.7.12~15
+- 2024.9.7
+- 2024.12.21
+- 2025.1.6
+- 2025.3.18
+- 2025.4.26~27
+- 2025.8.16
+- 2025.9.21
+- 2025.9.27
+- 2025.10.18
+- 2025.10.18
+- 2026.1.7
+- Events 2018.12.10
+- FRA Declaration Press Conference
+- 2019.02.27~03.02
+- FRA members participated in ACU's CPAC 2019
+- 2019.03.17
+- "Straying Taiwan : Faulty Economic and Financial Policies" Forum
+- 2019.08.31~09.01
+- FRA joined J-CPAC 2019 held by JCU,gave a keynote speech, and participated in 2 sessions of Forums
+- 2019.10.27
+- FRA Constiutional Forum and FRA celebration banquet
+- 2019.12.14
+- 2020.2.10
+- Dr. Tommy Lin as President of FRA
+- 2020.4.18
+- FRA helped Japan fight COVID-19 by sending medical equipments
+- 2020.10.03
+- FRA 2020 Healthcare National Confluence
+- 2021.02.08
+- FRA helped Hokkaido in pandemic with 200 thousands pieces of medical face masks
+- 2021.04.25
+- FRA 2021 Healthcare National Confluence
+- 2021.06.25
+- FTaiwanese Companies and Organizationss Thanked Japan on Sankei Shimbun for Delivering Vaccines to Taiwan
+- 2021.06.13
+- FRA donated 400,000 masks to Japan in return of Japan's vaccines
+- 2022.01.15
+- FRA 2022 Youth National Security Confluence
+- 2022.01.27
+- FRA Donated 100 Oximeters to Japan
+- 2022.08.20
+- FRA co-hosted former prime minister of Japan Shinzo Abe Memorial concert
+- 2022.10.22
+- FRA 2022 Labor Force Confluence
+- 2023.04.08
+- FRA 2023 Labor Force Confluence
+- 2023.07.01
+- FRA 2023 National Security Confluence
+- 2023.08.24~28
+- 2023.10.28
+- FRA 2023 Civil Defence Confluence
+- 2024.4.13
+- US Taiwan Relations Act 45th Anniversary Confluence
+- 2024.5.21
+- Mike Pompeo "Never Give an Inch" Taipei keynote speech and book launch
+- 2024.7.12~15
+- FRA co-organized JFSS's 4th Taiwan Strait war game
+- 2024.9.7
+- FRA 2024 Energy and Carbon-Zero Confluence
+- 2024.12.21
+- RA 2024 Food Security Confluence
+- 2025.1.6
+- FRA "Towards Permanent World Peace: The Shared Mission of the U.S. and Taiwan" Confluence with Mike Pompeo's keynote speech
+- 2025.3.18
+- Dr. Jason Chen takes over as Chairman of FRA, and Dr. Tommy Y. Lin becomes the Honorary Lifetime Chairman of FRA.
+- 2025.4.26~27
+- FRA 2025 Civil Defense Joint Exercise
+- 2025.8.16
+- FRA Hosts First“Left-Right Forum.”
+- 2025.9.21
+- Memorial for Charlie Kirk in Ximending
+- 2025.9.27
+- FRA 2025 Civil Defense Forum
+- 2025.10.18
+- The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk– Calls Echo Across Society to Defend Freedom and Faith
+- 2025.10.18
+- FRA Hosts Second “Left-Right Forum.”
+- 2026.1.7
+- FRA Hosts Third“Left-Right Forum.”
+- 福和會 Formosa Republican Association Tel：+886-2-2716-6180
+- e-mail：fratwn2018@gmail.com
+- Address：
+- 3F, No. 346, Sec 3, Nanjing E. Rd., Songshan Dist.
+- Taipei City 105, Taiwan
+- Account：
+- Taiwan Business Bank Nan King East Road Branch
+- 050-0902 090-12-095195

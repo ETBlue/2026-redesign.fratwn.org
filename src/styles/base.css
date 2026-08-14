@@ -113,6 +113,8 @@ img { max-width: 100%; height: auto; }
 .roster { padding: 8px var(--gutter) var(--gutter); max-width: 42em;
   display: flex; flex-direction: column; gap: 22px; }
 .person { padding-top: 18px; border-top: 1px solid var(--rule-hair); }
+.person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+  float: left; margin: 0 12px 6px 0; }
 .person-name { margin: 0; font-size: 17px; font-weight: 600; }
 .person-dates { font-weight: 400; opacity: .6; font-size: 13px; }
 .person-role { margin: 3px 0 0; font-size: 13px; opacity: .72; }

@@ -4,9 +4,11 @@
 // `order`, with each person's own prose independently falling back to zh-tw.
 import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { Image } from 'astro:assets';
 import TranslationNotice from './TranslationNotice.astro';
 import { formatEventDate, type Locale } from '../lib/locale';
 import { resolveProse } from '../lib/translation';
+import { loadImage } from '../lib/images';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -22,7 +24,8 @@ const roster = await Promise.all(
     const resolved = resolveProse(person.id, locale, proseIds, translationOf);
     const entry = proseById.get(resolved.entryId)!;
     const { Content } = await render(entry);
-    return { person, entry, resolved, Content };
+    const portrait = person.data.image ? await loadImage(person.data.image) : undefined;
+    return { person, entry, resolved, Content, portrait };
   }),
 );
 
@@ -33,11 +36,14 @@ const DIED_LABEL: Record<Locale, string> = {
 };
 ---
 <section class="roster">
-  {roster.map(({ person, entry, resolved, Content }) => {
+  {roster.map(({ person, entry, resolved, Content, portrait }) => {
     const isFallback = resolved.state === 'fallback';
     const lang = isFallback ? resolved.lang : undefined;
     return (
       <article class={person.data.died ? 'person person-deceased' : 'person'}>
+        {portrait && (
+          <Image class="person-portrait" src={portrait} alt="" width={96} height={96} loading="lazy" />
+        )}
         <h2 class="person-name" lang={lang}>
           {entry.data.name}
           {person.data.died && (
