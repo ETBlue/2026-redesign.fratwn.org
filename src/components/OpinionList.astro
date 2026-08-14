@@ -1,0 +1,79 @@
+---
+// src/components/OpinionList.astro
+// The 保守觀點 list for the conservative-values page: a flat, ordered,
+// reverse-chronological list of the organisation's published opinion pieces.
+//
+// Deliberately no year tabs, unlike the event archive. 59% of these cards carry
+// no date at all — the date is only ever inferred from a YYYYMMDD in the
+// thumbnail filename — so a year filter would hide most of the list behind a
+// control that cannot see them.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import ExternalIcon from './ExternalIcon.astro';
+import { formatEventDate, type Locale } from '../lib/locale';
+import { loadImage } from '../lib/images';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const HEADING: Record<Locale, string> = {
+  'zh-tw': '保守觀點',
+  ja: '保守観点',
+  en: 'FRA Points of View',
+};
+
+const entry = (await getCollection('opinions')).find((e) => e.id === locale);
+if (!entry) {
+  throw new Error(
+    `No src/content/opinions/${locale}.yaml. Run \`node scripts/extract-opinions.mjs\`.`,
+  );
+}
+
+const items = await Promise.all(
+  entry.data.items.map(async (o) => ({
+    ...o,
+    thumb: o.image ? await loadImage(o.image) : undefined,
+    // `internal` stores a bare site path; everything else is already absolute.
+    // Astro does not prefix href with the base path, so this has to be resolved.
+    href: o.kind === 'internal' ? getRelativeLocaleUrl(locale, o.href!) : o.href,
+    // Off-site: new tab plus the same ↗ affordance the event cards use for
+    // their press links. `internal` stays in the tab; `broken` is not a link.
+    offsite: o.kind !== 'internal' && o.kind !== 'broken',
+  })),
+);
+---
+<section class="opinions">
+  <h2 class="opinions-heading">{HEADING[locale]}</h2>
+  {/* role="list" is not redundant: WebKit drops list semantics from a
+      list-style:none list, and this one has 309 items worth of them. */}
+  <ol class="opinion-list" role="list">
+    {items.map((o) => (
+      <li class="opinion">
+        {o.thumb ? (
+          <Image class="opinion-thumb" src={o.thumb} alt="" width={168} height={112} loading="lazy" />
+        ) : (
+          <span class="opinion-thumb opinion-thumb-none" aria-hidden="true"></span>
+        )}
+        <div class="opinion-body">
+          <p class="opinion-title">
+            {o.href ? (
+              <a
+                href={o.href}
+                target={o.offsite ? '_blank' : undefined}
+                rel={o.offsite ? 'noopener noreferrer' : undefined}
+              >
+                {o.title}{o.offsite && <ExternalIcon />}
+              </a>
+            ) : (
+              // The one card whose href holds the article title instead of a
+              // URL. There is nothing to link to and nothing to guess.
+              <span>{o.title}</span>
+            )}
+          </p>
+          {o.date && <p class="opinion-date">{formatEventDate(o.date, locale)}</p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

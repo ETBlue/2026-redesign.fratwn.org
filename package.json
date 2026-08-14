@@ -12,7 +12,8 @@
     "prepare": "astro sync",
     "test": "vitest run",
     "test:tz": "TZ=America/New_York vitest run && TZ=Asia/Tokyo vitest run",
-    "images": "node scripts/prepare-images.mjs"
+    "images": "node scripts/prepare-images.mjs",
+    "opinions": "node scripts/extract-opinions.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
@@ -20,6 +21,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "js-yaml": "^4.1.0",
     "linkedom": "^0.18.0",
     "sharp": "^0.35.3",
     "vitest": "^3.0.0"

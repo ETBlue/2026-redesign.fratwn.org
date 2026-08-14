@@ -33,6 +33,40 @@ export const personSchema = z.object({
   image: z.string().optional(),
 });
 
+/**
+ * How an opinion card links out. See scripts/extract-opinions.mjs for what each
+ * kind means and why `broken` exists.
+ */
+export const OPINION_KINDS = ['external', 'pdf', 'local', 'internal', 'broken'] as const;
+
+export const opinionSchema = z
+  .object({
+    title: z.string().min(1),
+    kind: z.enum(OPINION_KINDS),
+    // Absolute for external/pdf/local; a site-relative path for `internal`,
+    // which the renderer feeds to getRelativeLocaleUrl(). Absent iff `broken`.
+    href: z.string().min(1).optional(),
+    image: z.string().min(1).optional(),
+    // A string, never a Date — see eventSchema.date. Optional because only 41%
+    // of the Chinese cards carry a date at all, and none may be invented.
+    date: z.string().regex(ISO_DATE, 'date must be YYYY-MM-DD').optional(),
+  })
+  .refine((o) => (o.kind === 'broken') === (o.href === undefined), {
+    message: 'every opinion needs an href except the one whose href is broken, which must have none',
+    path: ['href'],
+  });
+
+/**
+ * One file per locale, each holding a whole ordered list.
+ *
+ * The three lists are independent — zh-tw has 309 entries, en 57, ja 59, and
+ * they point at different articles — so unlike events there is no per-locale
+ * prose to fall back to, and no shared language-neutral half to split out.
+ */
+export const opinionListSchema = z.object({
+  items: z.array(opinionSchema).min(1),
+});
+
 export const personProseSchema = z.object({
   name: z.string().min(1),
   role: z.string().min(1),
@@ -43,3 +77,4 @@ export type EventData = z.infer<typeof eventSchema>;
 export type ProseData = z.infer<typeof proseSchema>;
 export type PersonData = z.infer<typeof personSchema>;
 export type PersonProseData = z.infer<typeof personProseSchema>;
+export type OpinionData = z.infer<typeof opinionSchema>;

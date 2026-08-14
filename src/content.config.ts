@@ -1,7 +1,13 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'zod';
-import { eventSchema, proseSchema, personSchema, personProseSchema } from './content/schema';
+import {
+  eventSchema,
+  proseSchema,
+  personSchema,
+  personProseSchema,
+  opinionListSchema,
+} from './content/schema';
 
 const events = defineCollection({
   loader: glob({
@@ -52,4 +58,16 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { events, eventProse, people, peopleProse, pages };
+// One entry per locale, each the whole 保守觀點 list for that language. The
+// three lists are independent rather than translations of each other, so the
+// id is the locale and there is no fallback chain.
+const opinions = defineCollection({
+  loader: glob({
+    pattern: '{zh-tw,ja,en}.yaml',
+    base: './src/content/opinions',
+    generateId: ({ entry }) => entry.replace(/\.yaml$/, ''),
+  }),
+  schema: opinionListSchema,
+});
+
+export const collections = { events, eventProse, people, peopleProse, pages, opinions };

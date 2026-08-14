@@ -121,3 +121,25 @@ img { max-width: 100%; height: auto; }
 .person-credentials { margin: 8px 0 0; padding-left: 1.2em; font-size: 13px; opacity: .85; }
 .person-deceased .person-name { opacity: .55; }
 .person-deceased .person-role { opacity: .5; }
+
+.opinions { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
+.opinions-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
+  font-weight: 400; margin: 24px 0 4px; }
+.opinion-list { list-style: none; margin: 0; padding: 0; }
+.opinion { display: flex; gap: 14px; align-items: flex-start;
+  padding: 12px 0; border-bottom: 1px solid var(--rule-hair); }
+/* The placeholder keeps the 173 thumbnail-less cards on the same text column as
+   the rest, so the list reads as one column and not two ragged ones. */
+.opinion-thumb { flex: none; width: 84px; height: 56px; object-fit: cover; display: block; }
+.opinion-thumb-none { border: 1px solid var(--rule-hair); }
+.opinion-body { min-width: 0; }
+.opinion-title { margin: 0; font-size: 14.5px; line-height: 1.55; }
+.opinion-title a { text-decoration: none;
+  border-bottom: 1px solid rgba(140, 47, 36, .3); }
+/* The one card with no recoverable URL: present, but visibly not a link. */
+.opinion-title > span { opacity: .72; }
+.opinion-date { margin: 3px 0 0; font-size: 11px; letter-spacing: .16em; opacity: .55; }
+
+@media (max-width: 719px) {
+  .opinion-thumb { width: 64px; height: 43px; }
+}

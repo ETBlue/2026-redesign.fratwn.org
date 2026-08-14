@@ -1,0 +1,243 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import yaml from 'js-yaml';
+import {
+  classify,
+  dateFromThumb,
+  parseOpinions,
+  squash,
+  tighten,
+  toYaml,
+  SOURCES,
+  LEGACY_ORIGIN,
+} from '../scripts/extract-opinions.mjs';
+import { opinionSchema, opinionListSchema } from '../src/content/schema';
+
+interface Opinion {
+  title: string;
+  kind: string;
+  href?: string;
+  image?: string;
+  date?: string;
+}
+
+const legacy = (file: string) => readFileSync(file, 'utf8');
+const written = (locale: string) =>
+  yaml.load(readFileSync(`src/content/opinions/${locale}.yaml`, 'utf8')) as { items: Opinion[] };
+
+describe('parseOpinions — the card selector', () => {
+  // This is the regression that matters most. `p.colp` is the only thing that
+  // separates an opinion card from the nav links in the same document; if the
+  // selector ever stops matching, the page silently empties instead of failing.
+  it.each(SOURCES)('finds exactly $expected cards in $file', ({ file, expected }) => {
+    expect(parseOpinions(legacy(file))).toHaveLength(expected);
+  });
+
+  it.each(SOURCES)('$locale.yaml holds the same count as $file', ({ locale, file, expected }) => {
+    expect(parseOpinions(legacy(file))).toHaveLength(expected);
+    expect(written(locale).items).toHaveLength(expected);
+  });
+
+  it('gives every card a non-empty title', () => {
+    for (const { file } of SOURCES) {
+      for (const o of parseOpinions(legacy(file))) expect(o.title.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('reads the title of a card that has no thumbnail at all', () => {
+    // 173 of the 309 Chinese cards are text-only. An earlier shape of this
+    // parser assumed <img> was always present inside p.colp.
+    const zh = parseOpinions(legacy('legacy/Conserve.html'));
+    const textOnly = zh.filter((o) => !o.image);
+    expect(textOnly.length).toBe(173);
+    for (const o of textOnly) expect(o.title).not.toBe('');
+  });
+});
+
+describe('whitespace normalisation', () => {
+  it('collapses the literal tabs inside a title to single spaces', () => {
+    expect(squash('【福和觀點】\t患難見真情\t')).toBe('【福和觀點】 患難見真情');
+  });
+
+  it('strips whitespace from the middle of a padded attribute', () => {
+    // The legacy markup really does contain src="images/\tFraPoint\t.jpg".
+    expect(tighten('images/\tFraPoint\t.jpg')).toBe('images/FraPoint.jpg');
+  });
+
+  it('every thumbnail written, padded or not, resolves to a file in src/images/', () => {
+    for (const { locale } of SOURCES) {
+      for (const o of written(locale).items) {
+        if (!o.image) continue;
+        expect(existsSync(`src/images/${o.image}`), `${locale}: ${o.image}`).toBe(true);
+      }
+    }
+  });
+
+  it('resolves the padded thumbnails specifically', () => {
+    const padded = ['FraPoint.jpg', 'ITN20240227.jpg', 'LeeAbe.jpg'];
+    for (const f of padded) expect(existsSync(`src/images/${f}`), f).toBe(true);
+  });
+});
+
+describe('classify', () => {
+  it('treats an http(s) href as external and strips its padding', () => {
+    expect(classify('\thttps://talk.ltn.com.tw/article/paper/1629916\t')).toEqual({
+      kind: 'external',
+      href: 'https://talk.ltn.com.tw/article/paper/1629916',
+    });
+  });
+
+  it('rewrites a legacy PDF to the origin that still serves it', () => {
+    // The PDFs are absent from legacy/ but return 200 at fratwn.org.
+    expect(classify('images/OpenLetterCH.pdf')).toEqual({
+      kind: 'pdf',
+      href: `${LEGACY_ORIGIN}/images/OpenLetterCH.pdf`,
+    });
+  });
+
+  it('rewrites a 2020news article page to an absolute legacy URL', () => {
+    expect(classify('2020news/Z20210309.html')).toEqual({
+      kind: 'local',
+      href: `${LEGACY_ORIGIN}/2020news/Z20210309.html`,
+    });
+  });
+
+  it('maps the DailyNews promo card to the site-relative daily-news path', () => {
+    expect(classify('DailyNews.html')).toEqual({ kind: 'internal', href: 'daily-news/' });
+  });
+
+  it('reports an href that is actually an article title as broken, with no url', () => {
+    const bad = '自由廣場》美日澳緊密結合菲律賓，確保台灣安全 - 自由評論網 (ltn.com.tw)';
+    expect(classify(bad)).toEqual({ kind: 'broken' });
+  });
+});
+
+describe('the broken-href card', () => {
+  const brokenOf = (locale: string) => written(locale).items.filter((o) => o.kind === 'broken');
+
+  it('is the only one, and only in zh-tw', () => {
+    expect(brokenOf('zh-tw')).toHaveLength(1);
+    expect(brokenOf('en')).toHaveLength(0);
+    expect(brokenOf('ja')).toHaveLength(0);
+  });
+
+  it('keeps its title but carries no href, so nothing can render it as a link', () => {
+    const [card] = brokenOf('zh-tw');
+    expect(card.title).toContain('美日澳緊密結合菲律賓');
+    expect(card.href).toBeUndefined();
+  });
+
+  it('is rejected by the schema if an href is put back without changing the kind', () => {
+    const [card] = brokenOf('zh-tw');
+    expect(() => opinionSchema.parse({ ...card, href: 'https://example.com' })).toThrow();
+  });
+});
+
+describe('dateFromThumb', () => {
+  it('reads a plain YYYYMMDD filename', () => {
+    expect(dateFromThumb('20260804.jpg')).toBe('2026-08-04');
+  });
+
+  it('reads a date embedded after a prefix', () => {
+    expect(dateFromThumb('ITN20240227.jpg')).toBe('2024-02-27');
+  });
+
+  it('reads a date followed by a suffix', () => {
+    expect(dateFromThumb('20190317_0.jpg')).toBe('2019-03-17');
+  });
+
+  it('returns null for an undated thumbnail rather than inventing a date', () => {
+    expect(dateFromThumb('FraPoint.jpg')).toBeNull();
+    expect(dateFromThumb(null)).toBeNull();
+  });
+
+  it('refuses the nine-digit typo 202000529 instead of guessing which zero is spare', () => {
+    // A naive "first eight digits" reader yields month 00, day 52.
+    expect(dateFromThumb('202000529_1.jpg')).toBeNull();
+  });
+
+  it('rejects a run of digits that is not a real calendar date', () => {
+    expect(dateFromThumb('20210230.jpg')).toBeNull();
+    expect(dateFromThumb('19000101.jpg')).toBeNull();
+  });
+});
+
+describe('the written YAML', () => {
+  it('parses under the collection schema in every locale', () => {
+    for (const { locale } of SOURCES) {
+      expect(() => opinionListSchema.parse(written(locale))).not.toThrow();
+    }
+  });
+
+  it('quotes every date, so none of them becomes a native Date', () => {
+    for (const { locale } of SOURCES) {
+      const text = readFileSync(`src/content/opinions/${locale}.yaml`, 'utf8');
+      for (const line of text.split('\n')) {
+        if (line.trimStart().startsWith('date:')) {
+          expect(line, `${locale}: ${line}`).toMatch(/^\s*date: "\d{4}-\d{2}-\d{2}"$/);
+        }
+      }
+    }
+  });
+
+  it('gives every date as a string once parsed, never a Date', () => {
+    for (const { locale } of SOURCES) {
+      for (const o of written(locale).items) {
+        if (o.date === undefined) continue;
+        expect(typeof o.date, `${locale}: ${String(o.date)}`).toBe('string');
+        expect(o.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
+    }
+  });
+
+  it('rejects a Date object at the schema, which is what keeps unquoted YAML out', () => {
+    expect(() =>
+      opinionSchema.parse({ title: 'x', kind: 'external', href: 'https://a.b', date: new Date() }),
+    ).toThrow();
+  });
+
+  it('has the dated share the legacy pages actually support', () => {
+    const dated = (l: string) => written(l).items.filter((o) => o.date).length;
+    expect(dated('zh-tw')).toBe(128);
+    expect(dated('en')).toBe(26);
+    expect(dated('ja')).toBe(27);
+  });
+
+  it('classifies every non-http legacy href, leaving none unaccounted for', () => {
+    const kinds = (l: string) =>
+      written(l).items.reduce<Record<string, number>>(
+        (acc, o) => ({ ...acc, [o.kind]: (acc[o.kind] ?? 0) + 1 }),
+        {},
+      );
+    expect(kinds('zh-tw')).toEqual({ external: 292, pdf: 7, local: 8, internal: 1, broken: 1 });
+    expect(kinds('en')).toEqual({ external: 56, pdf: 1 });
+    expect(kinds('ja')).toEqual({ external: 55, pdf: 4 });
+  });
+
+  it('preserves the legacy reverse-chronological order rather than re-sorting', () => {
+    // Legacy order is not perfectly sorted — six of the 127 dated adjacencies
+    // in zh-tw run the wrong way. Source order is the sort key precisely
+    // because 59% of the cards have no date to sort by.
+    const dates = written('zh-tw').items.flatMap((o) => (o.date ? [o.date] : []));
+    const inversions = dates.filter((d, i) => i > 0 && d > dates[i - 1]).length;
+    expect(inversions).toBe(6);
+    expect(dates[0]).toBe('2026-08-04');
+  });
+});
+
+describe('toYaml', () => {
+  it('quotes a title containing a YAML-significant character', () => {
+    // One real title contains a stray ">" from the legacy source.
+    const out = toYaml('zh-tw', 'legacy/Conserve.html', [
+      { title: '得>民心', kind: 'external', href: 'https://a.b', image: null, date: null },
+    ]);
+    expect(out).toContain('- title: "得>民心"');
+  });
+
+  it('omits href entirely for a broken card', () => {
+    const out = toYaml('zh-tw', 'legacy/Conserve.html', [
+      { title: 'x', kind: 'broken', href: null, image: null, date: null },
+    ]);
+    expect(out).not.toContain('href:');
+  });
+});
