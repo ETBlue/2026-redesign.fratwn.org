@@ -52,3 +52,29 @@ _None._
 - `20210625` — the desktop and mobile copies differ; the first was kept. Check it.
 - `20220127` — the desktop and mobile copies differ; the first was kept. Check it.
 - `20240712` — the desktop and mobile copies differ; the first was kept. Check it.
+
+---
+
+## Repository size (acceptance criterion 7: under 400 MB)
+
+Measured 2026-08-14, at commit `1ebd6d8`.
+
+| | |
+|---|---|
+| Tracked working tree | 164 MB across 1,418 files |
+| `.git` | 163 MB |
+| GitHub's own measure of the repository | **158 MB** |
+| `src/images/` | 161 MB, 1,088 derivatives |
+| `legacy/` snapshot | 1.6 MB |
+| `dist/` (build output, untracked) | 184 MB |
+
+Comfortably inside the 400 MB criterion and far below the 1 GB GitHub Pages
+soft limit. Nearly all of it is `src/images/`: 1,088 web-sized derivatives at a
+1600 px longest edge, the largest being 588 KB. Full-resolution originals stay
+on S3 and are reachable from any rendered gallery through the `data-archive`
+attribute.
+
+The headroom matters because it is what makes the daily-news decision
+reversible. Migrating those 2,088 day pages and their images in full — rejected
+as decision 16 — would have been the one change capable of pushing this past
+the limit.
