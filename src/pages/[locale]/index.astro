@@ -3,7 +3,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
-import Slogan from '../../components/Slogan.astro';
 import EventCard from '../../components/EventCard.astro';
 import { sortNewestFirst } from '../../lib/events';
 import { resolveProse } from '../../lib/translation';
@@ -37,13 +36,14 @@ const cards = await Promise.all(
 const lead = cards[0];
 ---
 <BaseLayout locale={locale} title="福和會" path="">
-  {/* The slogan opens the home page only — it is the organisation introducing
-      itself, which the section listings and the event pages do not need to
-      repeat. */}
-  <Slogan locale={locale} />
-
+  {/* as="h1" — the only call site that overrides Hero's h2 default. This page
+      has no section name above the lead event, so the lead event is what the
+      page is about and the outline should open there. The slogan used to hold
+      this h1; it now lives on conservative-values/, where it is the subject
+      rather than an introduction (src/pages/[locale]/[page].astro). */}
   {lead && (
     <Hero
+      as="h1"
       locale={locale} slug={lead.slug} title={lead.prose.title}
       date={lead.data.date} dateEnd={lead.data.dateEnd}
       photoCount={lead.data.gallery.length} image={lead.heroImage}

@@ -1,28 +1,33 @@
 ---
 // src/components/Slogan.astro
-// The organisation's slogan, at the top of the home page and nowhere else.
+// The organisation's slogan, on conservative-values/ and nowhere else.
 //
 // Real HTML text, not the legacy outlined-type SVG — see src/lib/slogan.ts for
 // what that costs and why the words are transcribed instead.
 //
-// The headline is the home page's <h1>, and the only one. Every other page type
-// has an h1 — the section name, the event title, 關於本會 — but the home page had
-// none at all: Hero renders the lead event as <h2>, correctly, because on a
-// listing page the section name outranks it. That left the site's most important
-// page starting its outline at h2.
+// Nothing here is a heading, the headline included. It sits under that page's
+// h1 — 保守價值 / 保守主義 / Conservatism, from the front matter — and says the
+// same thing at greater length: 保守價值 並非守舊 is the page's argument, not a
+// second title for it. A heading would claim to open a section, and no section
+// follows; what follows is the page's own prose under its own h1. So the
+// headline is a <p>, and the page keeps exactly one h1.
 //
-// The headline is the right element to fix it with: it is the largest text on
-// the page and it says what the organisation is, so making it the h1 lines the
-// semantic outline up with the visual one instead of hiding a second title
-// somewhere to satisfy a validator.
+// It kept an <h1> while it opened the home page, which had none of its own —
+// Hero rendered the lead event as <h2>, right on a listing page where the
+// section name outranks it. Moving the slogan here would have left that page
+// with no h1 again, so Hero now takes an `as` prop and the home page renders
+// the lead event as its h1: the outline opens on what the page is actually
+// about, which is a better answer than the one the slogan was standing in for.
 //
-// Nothing else here is a heading. Promoting the four values to <h2>s would put
-// "穩健 務實 傳承 發展" above the lead event in every screen-reader heading list,
-// so they stay a list — which is what they are — and the bridge lines stay
-// paragraphs.
+// Promoting the four values to headings would be worse still — it would put
+// "穩健 務實 傳承 發展" into every screen-reader heading list above the page's
+// real content. They stay a list, which is what they are, and the bridge lines
+// stay paragraphs.
 //
 // Nor does it get a `lang` — unlike the About page's publications, every word
-// here is already in the page's own language.
+// here is already in the page's own language, in all three. That is also why
+// the call site keeps this block outside .event-body, which is the div that
+// carries `lang` when the page's prose has fallen back to Chinese.
 import { SLOGANS } from '../lib/slogan';
 import type { Locale } from '../lib/locale';
 
@@ -33,11 +38,14 @@ const { headline, values, bridge } = SLOGANS[locale];
 ---
 <div class="slogan">
   {/* <strong> rather than a styling-only span: the accent phrase is the claim
-      the whole slogan is making, which is importance, not just colour. */}
-  <h1 class="slogan-headline">
+      the whole slogan is making, which is importance, not just colour. It
+      survives the headline's demotion from <h1> to <p> for that reason — it
+      never marked the heading level, it marks which half of the sentence
+      carries the assertion. */}
+  <p class="slogan-headline">
     <strong>{headline.emphasis}</strong>{headline.separator}<span
       class="slogan-rest">{headline.rest}</span>
-  </h1>
+  </p>
 
   {/* English has no four-value line at all, so it gets no empty <ul>. */}
   {values && (

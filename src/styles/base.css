@@ -200,14 +200,26 @@ img { max-width: 100%; height: auto; }
   .card-thumb img { width: 100%; height: 180px; }
 }
 
-/* The slogan above the home page hero. Set as text, from src/lib/slogan.ts.
+/* The slogan on conservative-values/. Set as text, from src/lib/slogan.ts.
 
-   Deliberately quieter than the photograph below it: this is a tagline, and the
-   hero is still the page's lead, so the headline stays under .hero-title's 23px
-   and the accent colour is spent on the claim alone — the values and the bridge
-   line are ink at reduced opacity, not a second colour. No background, no box:
-   the block reads as the first line of the page rather than a banner. */
-.slogan { padding: 22px var(--gutter) 18px; max-width: 42em; }
+   It sits inside .event, between that page's h1 and .event-body, so it takes no
+   gutter and no max-width of its own — the article already supplies both, and
+   repeating them here would indent the block a second time. All it needs is a
+   top margin, and it borrows .event-body's 18px: the h1 above has margin:0, so
+   that 18px is the whole gap under the title, and .event-body's own 18px is the
+   gap below the slogan — one rhythm down the article rather than a third number.
+
+   Deliberately quieter than the h1 above it: this is the page restating its own
+   title at length, not a second title, so the headline stays well under
+   .event h1's 26px and the accent colour is spent on the claim alone — the
+   values and the bridge line are ink at reduced opacity, not a second colour.
+   No background, no box: it reads as the page's opening line, not a banner.
+
+   19px flat, with no wide-viewport bump. The old 22px was there to hold the
+   block's own against a 23px .hero-title on the photograph below it; there is
+   no hero here, and at 22px against a 26px h1 the two would read as competing
+   headings on the one page where the distinction has to be obvious. */
+.slogan { margin-top: 18px; }
 .slogan-headline { margin: 0; font-size: 19px; line-height: 1.45;
   font-weight: 600; color: var(--accent); }
 /* The secondary half: smaller and in ink, which is what keeps English legible —
@@ -222,11 +234,6 @@ img { max-width: 100%; height: auto; }
 .slogan-bridge { margin-top: 12px; padding-top: 10px;
   border-top: 1px solid var(--rule-hair); }
 .slogan-bridge p { margin: 0; font-size: 13px; line-height: 1.7; opacity: .72; }
-
-@media (min-width: 720px) {
-  .slogan { padding: 30px var(--gutter) 24px; }
-  .slogan-headline { font-size: 22px; }
-}
 
 .hero { position: relative; }
 .hero img { width: 100%; height: 230px; object-fit: cover; display: block; }

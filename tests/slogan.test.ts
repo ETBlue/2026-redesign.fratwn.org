@@ -115,22 +115,90 @@ describe('the slogan', () => {
 // Skipped when dist/ doesn't exist, matching tests/legacy-map.test.ts — building
 // the site here would be slow and duplicate what `npm run build` does in CI.
 describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run build`)', () => {
-  // The home page shipped with NO <h1> at all until the slogan was added: Hero
-  // renders the lead event as <h2>, which is right on a listing page where the
-  // section name outranks it, so nothing was left to open the outline on the one
-  // page that matters most. The slogan headline is now that h1. If someone later
-  // demotes it back to a <p> for styling reasons, this fails.
-  it('gives every home page exactly one h1, and it is the slogan headline', () => {
+  const headlineText = (locale: Locale) => {
+    const { headline } = SLOGANS[locale];
+    return `${headline.emphasis}${headline.separator}${headline.rest}`;
+  };
+
+  const textOfFirstH1 = (html: string) =>
+    (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<[^>]+>/g, '');
+
+  /**
+   * The slogan moved off the home page and onto conservative-values/, where it
+   * restates that page's own title instead of introducing the organisation. It
+   * is one block of copy and it belongs in one place: a well-meant edit that
+   * puts it back on the front page as well would have the site making its
+   * headline claim twice, in two different roles.
+   */
+  it('renders the slogan headline on conservative-values/ and on no home page', () => {
+    for (const locale of LOCALES) {
+      const home = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
+      const values = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
+
+      // Matched through the element, not as a bare substring of the page. The
+      // zh-tw emphasis is 保守價值, which is also this page's nav label in
+      // src/lib/site-nav.ts — and the header ships on every page, so a substring
+      // test would report the slogan as present on the home page forever.
+      const headline = (html: string) =>
+        (html.match(/<p class="slogan-headline"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
+          .replace(/<[^>]+>/g, '');
+
+      expect(headline(values), `${locale} conservative-values slogan headline`)
+        .toBe(headlineText(locale));
+
+      // Nothing of the block on the home page: not the headline, and not the
+      // values row or the bridge line either.
+      expect(headline(home), `${locale} home page still renders the slogan headline`).toBe('');
+      expect(home.includes('class="slogan'), `${locale} home page still renders the slogan`)
+        .toBe(false);
+      for (const line of SLOGANS[locale].bridge) {
+        expect(home.includes(line), `${locale} home page still carries a bridge line`).toBe(false);
+      }
+    }
+  });
+
+  /**
+   * The home page had NO <h1> at all before the slogan was put there: Hero
+   * rendered the lead event as <h2>, which is right on a listing page where the
+   * section name outranks it, but wrong here, where there is no section name.
+   * With the slogan gone, Hero's `as` prop is what keeps the outline open — if
+   * that call site loses `as="h1"`, the site's most important page starts at h2
+   * again, and this is what says so.
+   */
+  it('gives every home page exactly one h1, and it is the lead event title', () => {
     for (const locale of LOCALES) {
       const html = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
       expect(html.match(/<h1[ >]/g) ?? [], `${locale} home page h1 count`).toHaveLength(1);
 
-      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '';
-      const text = h1.replace(/<[^>]+>/g, '');
-      const { headline } = SLOGANS[locale];
-      expect(text, `${locale} h1 is not the slogan headline`).toBe(
-        `${headline.emphasis}${headline.separator}${headline.rest}`,
-      );
+      // The one h1 is the hero's, and the hero's title is the lead event's — the
+      // link it wraps proves it, since nothing else on the page is an h1 linking
+      // into events/.
+      const h1 = html.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '';
+      expect(h1, `${locale} h1 is not the hero title`).toContain('class="hero-title"');
+      expect(h1, `${locale} h1 does not link to the lead event`).toMatch(/href="[^"]*\/events\//);
+      expect(textOfFirstH1(html).trim(), `${locale} h1 is empty`).not.toBe('');
+    }
+  });
+
+  /**
+   * conservative-values/ keeps its front-matter title as its h1. The slogan
+   * headline is a <p> there precisely so that stays true; demoting it was the
+   * point of the move, and re-promoting it for styling reasons would give the
+   * page two h1s saying nearly the same thing.
+   */
+  it('gives conservative-values/ one h1, and it is the front-matter title', () => {
+    const TITLES: Record<Locale, string> = {
+      'zh-tw': '保守價值',
+      ja: '保守主義',
+      en: 'Conservatism',
+    };
+    for (const locale of LOCALES) {
+      const html = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
+      expect(html.match(/<h1[ >]/g) ?? [], `${locale} conservative-values h1 count`)
+        .toHaveLength(1);
+      expect(textOfFirstH1(html).trim(), `${locale} conservative-values h1`).toBe(TITLES[locale]);
+      expect(html, `${locale} slogan headline is not a <p>`).toContain('<p class="slogan-headline"');
+      expect(headlineText(locale)).not.toBe(TITLES[locale]);
     }
   });
 

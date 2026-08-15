@@ -1,5 +1,5 @@
 // src/lib/slogan.ts
-// The organisation's slogan, shown at the top of the home page.
+// The organisation's slogan, shown on the conservative-values/ page.
 //
 // The legacy site carries this only as `images/FRAslogan{,JP,EN}.svg`: three
 // files in which the type has been converted to outlines. There is no <text>

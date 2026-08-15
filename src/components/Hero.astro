@@ -6,9 +6,17 @@ import { formatEventDateRange, type Locale } from '../lib/locale';
 
 interface Props {
   locale: Locale; slug: string; title: string; date: string; dateEnd?: string;
-  photoCount: number; image: ImageMetadata; lang?: string;
+  photoCount: number; image: ImageMetadata; lang?: string; as?: 'h1' | 'h2';
 }
-const { locale, slug, title, date, dateEnd, photoCount, image, lang } = Astro.props;
+// `as` defaults to h2 because two of the three callers are listing pages, where
+// the section name is the page's h1 and the lead event must rank under it. That
+// is also the safer default: a listing page added later and given no `as` gets
+// the heading level its own h1 already implies, whereas a default of h1 would
+// quietly give such a page two. Only the home page overrides it — it has no
+// section name, so the lead event is what the page is about.
+const {
+  locale, slug, title, date, dateEnd, photoCount, image, lang, as: Tag = 'h2',
+} = Astro.props;
 const href = getRelativeLocaleUrl(locale, `events/${slug}/`);
 const PHOTOS: Record<Locale, (n: number) => string> = {
   'zh-tw': (n) => `${n} 張照片`,
@@ -22,6 +30,6 @@ const PHOTOS: Record<Locale, (n: number) => string> = {
   </a>
   <div class="hero-caption">
     <p class="hero-meta">{formatEventDateRange(date, dateEnd, locale)} · {PHOTOS[locale](photoCount)}</p>
-    <h2 class="hero-title"><a href={href} lang={lang}>{title}</a></h2>
+    <Tag class="hero-title"><a href={href} lang={lang}>{title}</a></Tag>
   </div>
 </section>

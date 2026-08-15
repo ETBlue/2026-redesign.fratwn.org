@@ -5,6 +5,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
 import AboutTabs from '../../components/AboutTabs.astro';
+import Slogan from '../../components/Slogan.astro';
 import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
@@ -42,6 +43,13 @@ const isFallback = resolved.state === 'fallback';
 // falls back to Chinese.
 const isAbout = page === 'about';
 const heading = isAbout ? ABOUT_SECTION_LABEL[locale] : entry.data.title;
+
+// conservative-values/ is where the slogan lives — 保守價值 並非守舊 is the same
+// claim this page's title makes, so here it reads as the page stating itself
+// rather than as an organisational introduction bolted to the top of the home
+// page. It is not the page's heading, though: the front-matter title still is,
+// and the slogan headline is a <p> (see Slogan.astro).
+const isValues = page === 'conservative-values';
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${page}/`}>
   {isAbout && (
@@ -58,10 +66,15 @@ const heading = isAbout ? ABOUT_SECTION_LABEL[locale] : entry.data.title;
       slug={page}
       href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
     />
+    {/* Above .event-body, never inside it: that div carries `lang` when the
+        prose has fallen back to Chinese, and the slogan never falls back —
+        SLOGANS has native copy for all three locales and no fallback chain, so
+        nesting it there would label its own language as the fallback's. */}
+    {isValues && <Slogan locale={locale} />}
     <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
       <Content />
     </div>
   </article>
-  {page === 'conservative-values' && <OpinionList locale={locale} />}
+  {isValues && <OpinionList locale={locale} />}
   {page === 'daily-news' && <DailyNewsArchive locale={locale} />}
 </BaseLayout>
