@@ -46,10 +46,14 @@ img { max-width: 100%; height: auto; }
    right, one hairline rule under the whole bar. Mobile-first, so the narrow
    shape is the base and the 720px query swaps in the wide one. */
 .site-header {
+  /* Named because the current-section marker below has to reach past it to land
+     on the bar's own rule, and the two values differ per breakpoint. Set it in
+     one place and the marker follows; hard-code 11/12px twice and they drift. */
+  --bar-pad-b: 11px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px var(--gutter);
+  padding: var(--bar-pad-b) var(--gutter);
   border-bottom: 1px solid var(--rule-strong);
   font-size: 12px;
 }
@@ -80,21 +84,19 @@ img { max-width: 100%; height: auto; }
 .site-header .narrow-only > nav a:last-child { border-bottom: 0; }
 
 /* The section you are currently in, in both copies of the nav: full-strength
-   ink against the others' .75 and a 2px accent rule under the label — the same
-   marking .about-tabs and .year-nav give their current link.
+   ink against the others' .75, plus a 2px accent rule. The rule is drawn two
+   different ways, because the two copies of the nav sit in two different places.
 
-   Two properties those two use are deliberately not borrowed:
+   The wide row's is drawn *at* the bar's own hairline — the tab reads as
+   attached to the rule the way .year-nav's and .about-tabs' do, instead of
+   floating under the label. See the wide-only block in the 720px query below
+   for the mechanism and the arithmetic.
 
-   - border-bottom. Both strips grow their box by the rule's 2px, which is free
-     where the strip is its own row. This bar is a centred flex row against a
-     26px logo, so a taller link either lifts the labels off the logo's centre
-     line or makes the whole bar a pixel taller. text-decoration draws the same
-     line and never takes part in layout. It also stays out of the way of the
-     disclosure panel's hairline row separators, which are border-bottom.
-   - font-weight: 600. The wide row lays its four labels left to right at 12px
-     with .14em of tracking, so bolding one label widens it and shifts every
-     label after it — the bar would visibly jump as you moved between sections. */
-.site-header .wide-only a[aria-current="page"],
+   The narrow copy keeps text-decoration, and that is not an oversight: the
+   <details> panel is absolutely positioned *below* the bar, so "at the bar's
+   rule" has no meaning inside it, and its items already spend border-bottom on
+   their row separators. This selector is deliberately narrowed to that panel so
+   the wide row can be styled independently. */
 .site-header .narrow-only > nav a[aria-current="page"] {
   opacity: 1;
   text-decoration: underline;
@@ -107,13 +109,69 @@ img { max-width: 100%; height: auto; }
 .site-header .lang a { text-decoration: none; }
 
 @media (min-width: 720px) {
-  .site-header { gap: 18px; padding: 12px var(--gutter); letter-spacing: .14em; }
+  .site-header { gap: 18px; --bar-pad-b: 12px; letter-spacing: .14em; }
   /* `revert` would give this <nav> display:block. The four links are inline and
      the markup has no whitespace between them, so they would run together as
-     one word — the row and its gap have to be stated, not inherited. */
-  .site-header .wide-only { display: flex; flex-wrap: wrap; gap: 2px 18px; min-width: 0; }
+     one word — the row and its gap have to be stated, not inherited.
+
+     align-self:stretch is what makes the current-section rule placeable. The bar
+     is align-items:center against a 26px logo, so a centred nav's box bottom
+     sits (26 - lineHeight)/2 above the content box — a fractional number that
+     moves with the font's line height, and no constant reach can be written
+     against it. Stretched, the nav's box bottom *is* the content box bottom, so
+     the drop to the bar's rule is exactly --bar-pad-b + 1px. The bar does not
+     get taller: the 26px logo still sets the row's height, and the nav's own
+     21px line box is shorter than that either way.
+
+     align-content:stretch is that height's second step and is stated rather
+     than left to the initial value, because the whole construct depends on it:
+     the nav stretches to 26px, the flex *line* stretches to the nav, and only
+     then do the links stretch to the line. It is what `normal` already computes
+     to here, but a reader tracing where the links get their height should not
+     have to know that, and if the line did not stretch the band would sit a few
+     pixels high with nothing to say so. */
+  .site-header .wide-only { display: flex; flex-wrap: wrap; gap: 2px 18px; min-width: 0;
+    align-self: stretch; align-content: stretch; }
+  /* Full-height flex children of the stretched nav, each centring its own text,
+     so the labels stay on the logo's centre line exactly where centring the nav
+     used to put them. position:relative is the anchor for ::after below. */
   .site-header .wide-only a { text-decoration: none; color: inherit; white-space: nowrap;
-    opacity: .75; }
+    opacity: .75; position: relative; display: flex; align-items: center; }
+  .site-header .wide-only a[aria-current="page"] { opacity: 1; }
+  /* The rule is an out-of-flow ::after, not a border. A border would grow the
+     link box, and on a centred row against a fixed-height logo that either
+     lifts the labels off the logo's centre line or makes the whole bar a pixel
+     taller. Out of flow it costs nothing: a marked and an unmarked link have
+     byte-identical boxes, so the bar cannot jump as you move between sections —
+     only the band appears. It also stays clear of the disclosure panel's
+     border-bottom row separators.
+
+     Geometry. .wide-only only exists at >=720px, so --bar-pad-b is 12px here
+     and the reach is a single constant, not a per-breakpoint one. The link's
+     padding box bottom is the header's content box bottom (align-self:stretch,
+     no padding or border on the link), so the header's 1px rule spans 12-13px
+     below it. bottom:-13px + height:2px puts the band at 11-13px: the hairline
+     covered exactly, plus 1px above it. That is the same relationship
+     .year-nav gets from 9px padding + 2px border against its own 10px padding.
+
+     The one hazard left is wrapping — flex-wrap:wrap, and a first-row link's
+     band would be drawn across a second row. Measured at 720px, the tightest
+     width this row is ever laid out at: the widest of the three locales (ja,
+     314px) plus the 26px logo, two 18px gaps and the 124px language switcher
+     comes to 500px against 680px of content width, 36% of slack, and every
+     wider viewport has more. The 720px query is itself the floor; no extra one
+     is needed.
+
+     font-weight: 600 is still not borrowed from .about-tabs and .year-nav.
+     These four labels sit left to right at 12px with .14em of tracking, so
+     bolding one widens it and shifts every label after it — the bar would
+     visibly jump between sections. Nothing above changes that; the marker is
+     colour only. */
+  .site-header .wide-only a[aria-current="page"]::after {
+    content: ''; position: absolute; left: 0; right: 0;
+    bottom: calc(-1 * (var(--bar-pad-b) + 1px));
+    height: 2px; background: var(--accent);
+  }
   .site-header .lang { margin-left: auto; }
 }
 
@@ -215,11 +273,11 @@ img { max-width: 100%; height: auto; }
 .gallery-item { display: block; line-height: 0; }
 
 /* The 關於本會 tab strip: three route links, the current one flagged with
-   aria-current. Deliberately not .year-nav's exact treatment — that one lifts
-   the current tab's underline onto the container's own rule with a negative
-   margin, which only lands while the strip is a single row. These three labels
-   are "Events / Board Members / Publications" in English, so the row is allowed
-   to wrap at 320px and the underline stays attached to its own link.
+   aria-current. Above 360px this is .year-nav's exact treatment, and it can be,
+   because the container is already the same shape — same 10px bottom padding,
+   same 1px rule — so the same three numbers land the accent on the hairline.
+   See the floor query under the base rules for the arithmetic and for why the
+   floor exists at all.
 
    No margin-top: the strip is always preceded by the section's own
    h1.section-label, whose 12px bottom margin sets the gap — the same spacing
@@ -231,6 +289,42 @@ img { max-width: 100%; height: auto; }
   white-space: nowrap; border-bottom: 2px solid transparent; padding-bottom: 2px; }
 .about-tabs a[aria-current="page"] { opacity: 1; font-weight: 600;
   border-bottom-color: var(--accent); }
+
+/* The descend, and the floor it sits behind.
+
+   Geometry, identical to .year-nav because the container is: 9px padding + 2px
+   border is 11px of reach, margin-bottom:-11px cancels it so the link's *content*
+   bottom — not its border bottom — is what the flex line measures, and the strip's
+   height is the same whichever tab is current. The container's 10px padding then
+   puts its 1px rule at 10-11px below that content bottom, and the accent band
+   spans 9-11px: the hairline covered exactly, plus 1px above it. The base rule's
+   own 2px padding and transparent border are zeroed here, because they were only
+   ever reserving space for an attached underline and would otherwise push the
+   hairline 4px further down than the reach can meet.
+
+   Why a floor rather than shipping this at every width: the negative margin only
+   lands while the strip is one row. If it wrapped, a first-row tab's band would be
+   dragged down across the second row's labels. English is the binding case —
+   "Events / Board Members / Publications" at 13px with one of the three at 600
+   measures 254px across the widest serif available to measure against, and a
+   320px viewport offers 280px of content width. It fits, but by 10%, and the
+   font here is a fallback chain ending in generic `serif`, so 10% is not a margin
+   worth betting an obvious visual break on. At 360px there is 320px of content
+   and 26% of slack, which absorbs a fallback serif a quarter wider than anything
+   measurable here. Below the floor the underline simply stays attached to its own
+   link, as it did before — a 9px difference in where the rule sits, on the
+   narrowest phones only.
+
+   row-gap goes to 12px above the floor as the second line of defence: 12px clears
+   the 11px of reach, so even a wrap nobody predicted puts a first-row band in the
+   gap instead of through a label. It costs nothing when the strip is one row,
+   which is the only case it ever is. */
+@media (min-width: 360px) {
+  .about-tabs { row-gap: 12px; }
+  .about-tabs a { padding-bottom: 0; border-bottom-width: 0; }
+  .about-tabs a[aria-current="page"] { border-bottom: 2px solid var(--accent);
+    padding-bottom: 9px; margin-bottom: -11px; }
+}
 
 .roster { padding: 8px var(--gutter) var(--gutter); max-width: 42em;
   display: flex; flex-direction: column; gap: 22px; }
