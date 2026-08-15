@@ -2,4 +2,42 @@
 title: About
 ---
 
-Content migration pending.
+## Events
+
+- **2018.12.10** FRA Declaration Press Conference
+- **2019.02.27~03.02** FRA members participated in ACU's CPAC 2019
+- **2019.03.17** "Straying Taiwan : Faulty Economic and Financial Policies" Forum
+- **2019.08.31~09.01** FRA joined J-CPAC 2019 held by JCU, gave a keynote speech, and participated in 2 sessions of Forums
+- **2019.10.27** FRA Constiutional Forum and FRA celebration banquet
+- **2019.12.14** FRA hosted "Strengthening Strategic Partnership between Japan and Taiwan" forum, with Japanese speakers: Professor Gemki Fujii, Professor Katsuhiko Umehara, Admiral Hideaki Kaneda(ret.). Steve Bannon, adviser of US President Trump, gave a pre-recoded vedio speech
+- **2020.02.10** Dr. Tommy Lin as President of FRA
+- **2020.04.18** FRA helped Japan fight COVID-19 by sending medical equipments
+- **2020.07.11** FRA mourned Dr. Lee Teng-hui, former President of Taiwan
+- **2020.10.03** FRA 2020 Healthcare National Confluence
+- **2021.02.08** FRA helped Hokkaido in pandemic with 200 thousands pieces of medical face masks
+- **2021.02.19** "Caring for Koalas: A Taste of Australia for Conservation" Cocktail party
+- **2021.04.25** FRA 2021 Healthcare National Confluence
+- **2021.06.25** FTaiwanese Companies and Organizationss Thanked Japan on Sankei Shimbun for Delivering Vaccines to Taiwan
+- **2021.06.13** FRA donated 400,000 masks to Japan in return of Japan's vaccines
+- **2022.01.15** FRA 2022 Youth National Security Confluence
+- **2022.01.27** FRA Donated 100 Oximeters to Japan
+- **2022.08.20** FRA co-hosted former prime minister of Japan Shinzo Abe Memorial concert
+- **2022.10.22** FRA 2022 Labor Force Confluence
+- **2023.04.08** FRA 2023 Labor Force Confluence
+- **2023.07.01** FRA 2023 National Security Confluence
+- **2023.08.24~28** FRA Japan Tour, visiting Minister of State for Economic Security Sanae Takaichi, mayor of Kyoto City Daisaku Kadokawa, governor of Shiga Prefecture Taizo Mikazuki
+- **2023.10.28** FRA 2023 Civil Defence Confluence
+- **2024.04.13** US Taiwan Relations Act 45th Anniversary Confluence
+- **2024.05.21** Mike Pompeo "Never Give an Inch" Taipei keynote speech and book launch
+- **2024.07.12~15** FRA co-organized JFSS's 4th Taiwan Strait war game
+- **2024.09.07** FRA 2024 Energy and Carbon-Zero Confluence
+- **2024.12.21** FRA 2024 Food Security Confluence
+- **2025.01.06** FRA "Towards Permanent World Peace: The Shared Mission of the U.S. and Taiwan" Confluence with Mike Pompeo's keynote speech
+- **2025.03.18** Dr. Jason Chen takes over as Chairman of FRA, and Dr. Tommy Y. Lin becomes the Honorary Lifetime Chairman of FRA.
+- **2025.04.26~27** FRA 2025 Civil Defense Joint Exercise
+- **2025.08.16** FRA Hosts First “Left-Right Forum.”
+- **2025.09.21** Memorial for Charlie Kirk in Ximending
+- **2025.09.27** FRA 2025 Civil Defense Forum
+- **2025.10.18** The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk – Calls Echo Across Society to Defend Freedom and Faith
+- **2025.10.18** FRA Hosts Second “Left-Right Forum.”
+- **2026.01.07** FRA Hosts Third “Left-Right Forum.”
