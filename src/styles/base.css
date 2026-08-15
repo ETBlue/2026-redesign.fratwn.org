@@ -189,8 +189,26 @@ img { max-width: 100%; height: auto; }
 .gallery img { width: 100%; height: 120px; object-fit: cover; display: block; }
 .gallery-item { display: block; line-height: 0; }
 
+/* The 關於本會 tab strip: three route links, the current one flagged with
+   aria-current. Deliberately not .year-nav's exact treatment — that one lifts
+   the current tab's underline onto the container's own rule with a negative
+   margin, which only lands while the strip is a single row. These three labels
+   are "Events / Board Members / Publications" in English, so the row is allowed
+   to wrap at 320px and the underline stays attached to its own link. */
+.about-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
+  font-size: 13px; margin-top: 18px;
+  border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
+.about-tabs a { text-decoration: none; color: inherit; opacity: .75;
+  white-space: nowrap; border-bottom: 2px solid transparent; padding-bottom: 2px; }
+.about-tabs a[aria-current="page"] { opacity: 1; font-weight: 600;
+  border-bottom-color: var(--accent); }
+
 .roster { padding: 8px var(--gutter) var(--gutter); max-width: 42em;
   display: flex; flex-direction: column; gap: 22px; }
+/* No bottom margin, unlike its siblings: .roster is a flex column, so the 22px
+   gap already separates this from the first person. */
+.roster-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
+  font-weight: 400; margin: 24px 0 0; }
 .person { padding-top: 18px; border-top: 1px solid var(--rule-hair); }
 .person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
   float: left; margin: 0 12px 6px 0; }

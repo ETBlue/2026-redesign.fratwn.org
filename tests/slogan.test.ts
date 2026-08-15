@@ -140,7 +140,13 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     const pages = [
       'zh-tw/domestic/index.html',
       'zh-tw/international/index.html',
+      // 關於本會 is three routes, and each carries its own h1 — the timeline
+      // page keeps the section title, the other two are named for their own
+      // contents. If a later change gives all three the same heading they stop
+      // being distinguishable in search results and in a heading list.
       'zh-tw/about/index.html',
+      'zh-tw/about/roster/index.html',
+      'zh-tw/about/publications/index.html',
       'zh-tw/forum/index.html',
       'zh-tw/conservative-values/index.html',
       'zh-tw/daily-news/index.html',

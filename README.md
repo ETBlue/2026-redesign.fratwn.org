@@ -248,7 +248,16 @@ All three locales are prefixed; `/` redirects to `/zh-tw/`.
 /zh-tw/                      /zh-tw/domestic/          # current year
 /zh-tw/domestic/2019/        /zh-tw/events/20260502/
 /zh-tw/about/                /Domestic.html            # legacy, redirects
+/zh-tw/about/roster/         /zh-tw/about/publications/
 ```
+
+關於本會 is three routes, not one page: the 大事紀 timeline on `about/` itself,
+the board roster, and the 出版品 list. The strip across the top of all three is
+ordinary navigation — links with `aria-current` — for the same reason the year
+selector is: a panel switcher would need JavaScript, or would leave the three
+states sharing one URL, one `<title>` and one `<h1>`. The timeline keeps the
+bare `about/` so existing links and the `About.html` stub still land on it.
+
 
 Every legacy URL survives as a stub with a canonical link, and `#YYYYMMDD`
 anchors map to their event page.

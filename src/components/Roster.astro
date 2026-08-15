@@ -1,7 +1,8 @@
 ---
 // src/components/Roster.astro
-// Renders the board roster (src/content/people) for the About page, ordered by
-// `order`, with each person's own prose independently falling back to zh-tw.
+// Renders the board roster (src/content/people) for the About section's roster
+// tab, ordered by `order`, with each person's own prose independently falling
+// back to zh-tw.
 import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
@@ -9,9 +10,24 @@ import TranslationNotice from './TranslationNotice.astro';
 import { formatEventDate, type Locale } from '../lib/locale';
 import { resolveProse } from '../lib/translation';
 import { loadImage } from '../lib/images';
+import { TAB_LABEL, TAB_PATH } from '../lib/about-tabs';
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props {
+  locale: Locale;
+  /**
+   * 1 on /about/roster/, where this section *is* the page and its heading is
+   * therefore the page's only h1. Defaults to 2 so the section stays safe to
+   * drop under someone else's h1 later.
+   */
+  headingLevel?: 1 | 2;
+}
+const { locale, headingLevel = 2 } = Astro.props;
+
+// The heading doubles as the tab's label, so both read the one record. The
+// roster had none while it sat unheaded under the About page's own h1; on its
+// own route it needs one, and the words are the legacy page's — 福和會成員 /
+// 会員 / Board Members. See src/lib/about-tabs.ts.
+const Heading = `h${headingLevel}` as 'h1' | 'h2';
 
 const people = (await getCollection('people')).sort((a, b) => a.data.order - b.data.order);
 const prose = await getCollection('peopleProse');
@@ -36,6 +52,7 @@ const DIED_LABEL: Record<Locale, string> = {
 };
 ---
 <section class="roster">
+  <Heading class="roster-heading">{TAB_LABEL.roster[locale]}</Heading>
   {roster.map(({ person, entry, resolved, Content, portrait }) => {
     const isFallback = resolved.state === 'fallback';
     const lang = isFallback ? resolved.lang : undefined;
@@ -57,7 +74,7 @@ const DIED_LABEL: Record<Locale, string> = {
           state={resolved.state}
           locale={locale}
           slug={person.id}
-          href={getRelativeLocaleUrl('zh-tw', 'about/')}
+          href={getRelativeLocaleUrl('zh-tw', TAB_PATH.roster)}
         />
         <div class="person-credentials" lang={lang}>
           <Content />

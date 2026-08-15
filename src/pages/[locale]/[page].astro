@@ -4,8 +4,7 @@ import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
-import Roster from '../../components/Roster.astro';
-import Publications from '../../components/Publications.astro';
+import AboutTabs from '../../components/AboutTabs.astro';
 import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
@@ -30,6 +29,10 @@ const { Content } = await render(entry);
 const isFallback = resolved.state === 'fallback';
 ---
 <BaseLayout locale={locale} title={`${entry.data.title} — 福和會`} path={`${page}/`}>
+  {/* about/ is the first of three tabs — the 大事紀 timeline. The roster and the
+      出版品 list are their own routes under src/pages/[locale]/about/, so this
+      page renders only the markdown; see src/lib/about-tabs.ts. */}
+  {page === 'about' && <AboutTabs locale={locale} current="milestones" />}
   <article class="event">
     <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>
     <TranslationNotice
@@ -42,10 +45,6 @@ const isFallback = resolved.state === 'fallback';
       <Content />
     </div>
   </article>
-  {page === 'about' && <Roster locale={locale} />}
-  {/* After the roster, not before it: the roster has no heading of its own, so
-      a headed section above it would look like the roster's own contents. */}
-  {page === 'about' && <Publications locale={locale} />}
   {page === 'conservative-values' && <OpinionList locale={locale} />}
   {page === 'daily-news' && <DailyNewsArchive locale={locale} />}
 </BaseLayout>

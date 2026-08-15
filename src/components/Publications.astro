@@ -1,6 +1,8 @@
 ---
 // src/components/Publications.astro
-// The 出版品 list for the About page: charter, magazine issues, forum booklets.
+// The 出版品 list, the third tab of 關於本會: charter, magazine issues, forum
+// booklets. It has its own route, /[locale]/about/publications/ — see
+// src/lib/about-tabs.ts.
 //
 // None of the PDFs is in this repo — every link leaves for the legacy origin,
 // so every one gets a new tab and the same ↗ the event cards and the opinion
@@ -9,7 +11,7 @@
 // Shown in all three locales with Chinese titles, like the 十分鐘知天下 archive:
 // the legacy EN and JP About pages carry no publications section at all, so
 // there is nothing to translate *from*, and hiding the charter and the forum
-// booklets would leave those pages with a roster and nothing else. What the
+// booklets would leave the EN and JP tab empty. What the
 // other locales get instead of a translation is a `lang` attribute — the same
 // one the untranslated-event notice relies on, and the reason Chrome and Safari
 // offer to translate the block rather than a screen reader reading it aloud in
@@ -17,15 +19,21 @@
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
 import { PUBLICATIONS, publicationUrl } from '../lib/publications';
+import { TAB_LABEL } from '../lib/about-tabs';
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props {
+  locale: Locale;
+  /**
+   * 1 on /about/publications/, where this section *is* the page and its heading
+   * is therefore the page's only h1. Defaults to 2 so the section stays safe to
+   * drop under someone else's h1 later.
+   */
+  headingLevel?: 1 | 2;
+}
+const { locale, headingLevel = 2 } = Astro.props;
 
-const HEADING: Record<Locale, string> = {
-  'zh-tw': '出版品',
-  ja: '刊行物',
-  en: 'Publications',
-};
+// The heading doubles as the tab's label, so both read the one record.
+const Heading = `h${headingLevel}` as 'h1' | 'h2';
 
 const NOTE: Record<Locale, string> = {
   'zh-tw': '以下文件為 PDF，將另開新視窗，前往舊站上的檔案。',
@@ -37,7 +45,7 @@ const NOTE: Record<Locale, string> = {
 const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
 <section class="publications">
-  <h2 class="publications-heading">{HEADING[locale]}</h2>
+  <Heading class="publications-heading">{TAB_LABEL.publications[locale]}</Heading>
   <p class="publications-note">{NOTE[locale]}</p>
 
   {/* role="list" is not redundant: WebKit drops list semantics from a

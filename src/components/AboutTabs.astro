@@ -1,0 +1,32 @@
+---
+// src/components/AboutTabs.astro
+// The 關於本會 tab strip. Three routes, three links, the current one flagged
+// with aria-current="page" — the same construct as YearNav.astro, which is the
+// site's other route-as-tab strip.
+//
+// YearNav itself is not reused: its entries are `{ year, count }` and
+// buildYearNav() derives every label from the year number, so three text labels
+// cannot be passed through it, and its two extra mechanisms — the 更早 overflow
+// past eight slots and the narrow-width dropdown — are both wrong for three
+// short labels that fit on one row at 320px.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../lib/locale';
+import {
+  ABOUT_TABS,
+  ABOUT_SECTION_LABEL,
+  TAB_LABEL,
+  TAB_PATH,
+  type AboutTab,
+} from '../lib/about-tabs';
+
+interface Props { locale: Locale; current: AboutTab }
+const { locale, current } = Astro.props;
+---
+<nav class="about-tabs" aria-label={ABOUT_SECTION_LABEL[locale]}>
+  {ABOUT_TABS.map((tab) => (
+    <a
+      href={getRelativeLocaleUrl(locale, TAB_PATH[tab])}
+      aria-current={tab === current ? 'page' : undefined}
+    >{TAB_LABEL[tab][locale]}</a>
+  ))}
+</nav>
