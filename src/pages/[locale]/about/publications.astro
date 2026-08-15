@@ -6,17 +6,19 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AboutTabs from '../../../components/AboutTabs.astro';
 import Publications from '../../../components/Publications.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
-import { TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
+import { ABOUT_SECTION_LABEL, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
 }
 
 const { locale } = Astro.params as { locale: Locale };
+
+// The h1 is the section's name, not this tab's — see about/roster.astro.
 const heading = TAB_LABEL.publications[locale];
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.publications}>
+  <h1 class="section-label">{ABOUT_SECTION_LABEL[locale]}</h1>
   <AboutTabs locale={locale} current="publications" />
-  {/* The section's own heading, promoted to this page's h1 — see Publications.astro. */}
-  <Publications locale={locale} headingLevel={1} />
+  <Publications locale={locale} />
 </BaseLayout>

@@ -140,10 +140,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     const pages = [
       'zh-tw/domestic/index.html',
       'zh-tw/international/index.html',
-      // 關於本會 is three routes, and each carries its own h1 — the timeline
-      // page keeps the section title, the other two are named for their own
-      // contents. If a later change gives all three the same heading they stop
-      // being distinguishable in search results and in a heading list.
+      // 關於本會 is three routes, and all three carry the section's name as
+      // their h1 — deliberately, the way the event listings do; what tells them
+      // apart is the h2 under the tab strip. tests/about-tabs.test.ts pins that
+      // shape. What matters here is only that each still has exactly one.
       'zh-tw/about/index.html',
       'zh-tw/about/roster/index.html',
       'zh-tw/about/publications/index.html',

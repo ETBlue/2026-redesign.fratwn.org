@@ -6,17 +6,22 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AboutTabs from '../../../components/AboutTabs.astro';
 import Roster from '../../../components/Roster.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
-import { TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
+import { ABOUT_SECTION_LABEL, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
 }
 
 const { locale } = Astro.params as { locale: Locale };
+
+// The h1 is the section's name, not this tab's: all three About routes carry
+// 關於本會 as an eyebrow above the strip, the way /domestic/ and /domestic/2023/
+// both carry 國內活動. The title is what tells the three apart, so that stays
+// this tab's own name, and the roster's heading below the strip is an h2.
 const heading = TAB_LABEL.roster[locale];
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.roster}>
+  <h1 class="section-label">{ABOUT_SECTION_LABEL[locale]}</h1>
   <AboutTabs locale={locale} current="roster" />
-  {/* The roster's own heading, promoted to this page's h1 — see Roster.astro. */}
-  <Roster locale={locale} headingLevel={1} />
+  <Roster locale={locale} />
 </BaseLayout>

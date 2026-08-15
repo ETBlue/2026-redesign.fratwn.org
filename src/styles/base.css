@@ -74,10 +74,34 @@ img { max-width: 100%; height: auto; }
   font-size: 13px;
 }
 .site-header .narrow-only > nav a {
-  padding: 8px 14px; text-decoration: none; color: inherit;
+  padding: 8px 14px; text-decoration: none; color: inherit; opacity: .75;
   border-bottom: 1px solid var(--rule-hair);
 }
 .site-header .narrow-only > nav a:last-child { border-bottom: 0; }
+
+/* The section you are currently in, in both copies of the nav: full-strength
+   ink against the others' .75 and a 2px accent rule under the label — the same
+   marking .about-tabs and .year-nav give their current link.
+
+   Two properties those two use are deliberately not borrowed:
+
+   - border-bottom. Both strips grow their box by the rule's 2px, which is free
+     where the strip is its own row. This bar is a centred flex row against a
+     26px logo, so a taller link either lifts the labels off the logo's centre
+     line or makes the whole bar a pixel taller. text-decoration draws the same
+     line and never takes part in layout. It also stays out of the way of the
+     disclosure panel's hairline row separators, which are border-bottom.
+   - font-weight: 600. The wide row lays its four labels left to right at 12px
+     with .14em of tracking, so bolding one label widens it and shifts every
+     label after it — the bar would visibly jump as you moved between sections. */
+.site-header .wide-only a[aria-current="page"],
+.site-header .narrow-only > nav a[aria-current="page"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
 
 .site-header .lang { flex: none; font-size: 11px; opacity: .6; white-space: nowrap; }
 .site-header .lang a { text-decoration: none; }
@@ -88,7 +112,8 @@ img { max-width: 100%; height: auto; }
      the markup has no whitespace between them, so they would run together as
      one word — the row and its gap have to be stated, not inherited. */
   .site-header .wide-only { display: flex; flex-wrap: wrap; gap: 2px 18px; min-width: 0; }
-  .site-header .wide-only a { text-decoration: none; color: inherit; white-space: nowrap; }
+  .site-header .wide-only a { text-decoration: none; color: inherit; white-space: nowrap;
+    opacity: .75; }
   .site-header .lang { margin-left: auto; }
 }
 
@@ -194,9 +219,13 @@ img { max-width: 100%; height: auto; }
    the current tab's underline onto the container's own rule with a negative
    margin, which only lands while the strip is a single row. These three labels
    are "Events / Board Members / Publications" in English, so the row is allowed
-   to wrap at 320px and the underline stays attached to its own link. */
+   to wrap at 320px and the underline stays attached to its own link.
+
+   No margin-top: the strip is always preceded by the section's own
+   h1.section-label, whose 12px bottom margin sets the gap — the same spacing
+   .year-nav gets under the same heading on the event listings. */
 .about-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
-  font-size: 13px; margin-top: 18px;
+  font-size: 13px;
   border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
 .about-tabs a { text-decoration: none; color: inherit; opacity: .75;
   white-space: nowrap; border-bottom: 2px solid transparent; padding-bottom: 2px; }

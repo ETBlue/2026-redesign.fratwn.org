@@ -5,31 +5,18 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import LangSwitcher from './LangSwitcher.astro';
 import logo from '../images/logo/FRAlogo.png';
 import type { Locale } from '../lib/locale';
+import { SITE_NAV, isCurrentSection } from '../lib/site-nav';
 
 interface Props { locale: Locale; path: string }
 const { locale, path } = Astro.props;
 
-const NAV: Record<Locale, Array<{ href: string; label: string }>> = {
-  'zh-tw': [
-    { href: 'conservative-values/', label: '保守價值' },
-    { href: 'domestic/', label: '國內活動' },
-    { href: 'international/', label: '國際交流' },
-    { href: 'about/', label: '關於本會' },
-  ],
-  ja: [
-    { href: 'conservative-values/', label: '保守的価値' },
-    { href: 'domestic/', label: '国内活動' },
-    { href: 'international/', label: '国際交流' },
-    { href: 'about/', label: '当会について' },
-  ],
-  en: [
-    { href: 'conservative-values/', label: 'Values' },
-    { href: 'domestic/', label: 'Domestic' },
-    { href: 'international/', label: 'International' },
-    { href: 'about/', label: 'About' },
-  ],
-};
-const items = NAV[locale];
+const items = SITE_NAV[locale];
+
+// The section you are in is flagged the way the year selector and the About tab
+// strip flag theirs — aria-current, plus a style hung off it. It is a prefix
+// match on the item's own href, not equality, so about/roster/ and
+// domestic/2023/ still mark their section; see src/lib/site-nav.ts.
+const current = (href: string) => (isCurrentSection(path, href) ? 'page' : undefined);
 ---
 <header class="site-header">
   <a class="brand" href={getRelativeLocaleUrl(locale, '')}>
@@ -39,13 +26,17 @@ const items = NAV[locale];
   <!-- Wide: the full row. Narrow: a no-JS disclosure. Both are generated from
        `items`, so they cannot drift from each other. -->
   <nav class="wide-only" aria-label="Sections">
-    {items.map((i) => <a href={getRelativeLocaleUrl(locale, i.href)}>{i.label}</a>)}
+    {items.map((i) => (
+      <a href={getRelativeLocaleUrl(locale, i.href)} aria-current={current(i.href)}>{i.label}</a>
+    ))}
   </nav>
 
   <details class="narrow-only">
     <summary aria-label="Menu">☰</summary>
     <nav aria-label="Sections">
-      {items.map((i) => <a href={getRelativeLocaleUrl(locale, i.href)}>{i.label}</a>)}
+      {items.map((i) => (
+        <a href={getRelativeLocaleUrl(locale, i.href)} aria-current={current(i.href)}>{i.label}</a>
+      ))}
     </nav>
   </details>
 

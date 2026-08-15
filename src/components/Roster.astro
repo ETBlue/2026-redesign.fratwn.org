@@ -3,6 +3,13 @@
 // Renders the board roster (src/content/people) for the About section's roster
 // tab, ordered by `order`, with each person's own prose independently falling
 // back to zh-tw.
+//
+// The section's heading is an h2 and each person's name an h3, both fixed: the
+// page's h1 is 關於本會, the section name, which every About route carries above
+// the tab strip (src/pages/[locale]/about/roster.astro). This used to take a
+// headingLevel prop so the roster could be its own page's h1; there is no
+// longer a level for it to be, and offering one would only be a way to put a
+// second h1 on the page.
 import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
@@ -14,20 +21,8 @@ import { TAB_LABEL, TAB_PATH } from '../lib/about-tabs';
 
 interface Props {
   locale: Locale;
-  /**
-   * 1 on /about/roster/, where this section *is* the page and its heading is
-   * therefore the page's only h1. Defaults to 2 so the section stays safe to
-   * drop under someone else's h1 later.
-   */
-  headingLevel?: 1 | 2;
 }
-const { locale, headingLevel = 2 } = Astro.props;
-
-// The heading doubles as the tab's label, so both read the one record. The
-// roster had none while it sat unheaded under the About page's own h1; on its
-// own route it needs one, and the words are the legacy page's — 福和會成員 /
-// 会員 / Board Members. See src/lib/about-tabs.ts.
-const Heading = `h${headingLevel}` as 'h1' | 'h2';
+const { locale } = Astro.props;
 
 const people = (await getCollection('people')).sort((a, b) => a.data.order - b.data.order);
 const prose = await getCollection('peopleProse');
@@ -52,7 +47,9 @@ const DIED_LABEL: Record<Locale, string> = {
 };
 ---
 <section class="roster">
-  <Heading class="roster-heading">{TAB_LABEL.roster[locale]}</Heading>
+  {/* The heading doubles as the tab's label, so both read the one record. The
+      words are the legacy page's — 福和會成員 / 会員 / Board Members. */}
+  <h2 class="roster-heading">{TAB_LABEL.roster[locale]}</h2>
   {roster.map(({ person, entry, resolved, Content, portrait }) => {
     const isFallback = resolved.state === 'fallback';
     const lang = isFallback ? resolved.lang : undefined;
@@ -61,14 +58,14 @@ const DIED_LABEL: Record<Locale, string> = {
         {portrait && (
           <Image class="person-portrait" src={portrait} alt="" width={96} height={96} loading="lazy" />
         )}
-        <h2 class="person-name" lang={lang}>
+        <h3 class="person-name" lang={lang}>
           {entry.data.name}
           {person.data.died && (
             <span class="person-dates">
               {' '}({DIED_LABEL[locale]} {formatEventDate(person.data.died, locale)})
             </span>
           )}
-        </h2>
+        </h3>
         <p class="person-role" lang={lang}>{entry.data.role}</p>
         <TranslationNotice
           state={resolved.state}

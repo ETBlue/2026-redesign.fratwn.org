@@ -9,6 +9,7 @@ import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
+import { ABOUT_SECTION_LABEL } from '../../lib/about-tabs';
 
 export async function getStaticPaths() {
   const SLUGS = ['about', 'conservative-values', 'daily-news', 'forum'] as const;
@@ -27,14 +28,30 @@ const entry = byId.get(resolved.entryId)!;
 const { Content } = await render(entry);
 
 const isFallback = resolved.state === 'fallback';
+
+// about/ is not a page but the first of a section's three routes — the 大事紀
+// timeline; the roster and the 出版品 list are their own routes under
+// src/pages/[locale]/about/. So the section's name is not this page's subject:
+// it is an eyebrow above the tab strip, exactly as 國內活動 sits above the year
+// selector (src/pages/[locale]/[section]/index.astro), and the page's own
+// heading is the ## the markdown already opens with. The other three slugs are
+// ordinary single pages and keep their front-matter title as their h1.
+//
+// The label is read from ABOUT_SECTION_LABEL rather than from entry.data.title
+// so that it stays in the page's own language even if the prose below it ever
+// falls back to Chinese.
+const isAbout = page === 'about';
+const heading = isAbout ? ABOUT_SECTION_LABEL[locale] : entry.data.title;
 ---
-<BaseLayout locale={locale} title={`${entry.data.title} — 福和會`} path={`${page}/`}>
-  {/* about/ is the first of three tabs — the 大事紀 timeline. The roster and the
-      出版品 list are their own routes under src/pages/[locale]/about/, so this
-      page renders only the markdown; see src/lib/about-tabs.ts. */}
-  {page === 'about' && <AboutTabs locale={locale} current="milestones" />}
+<BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${page}/`}>
+  {isAbout && (
+    <Fragment>
+      <h1 class="section-label">{heading}</h1>
+      <AboutTabs locale={locale} current="milestones" />
+    </Fragment>
+  )}
   <article class="event">
-    <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>
+    {!isAbout && <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>}
     <TranslationNotice
       state={resolved.state}
       locale={locale}

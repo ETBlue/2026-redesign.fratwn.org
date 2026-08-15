@@ -16,6 +16,10 @@
 // one the untranslated-event notice relies on, and the reason Chrome and Safari
 // offer to translate the block rather than a screen reader reading it aloud in
 // the wrong language.
+//
+// The heading is an h2, fixed: the page's h1 is 關於本會, the section name that
+// every About route carries above the tab strip. See Roster.astro, which lost
+// the same headingLevel prop for the same reason.
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
 import { PUBLICATIONS, publicationUrl } from '../lib/publications';
@@ -23,17 +27,8 @@ import { TAB_LABEL } from '../lib/about-tabs';
 
 interface Props {
   locale: Locale;
-  /**
-   * 1 on /about/publications/, where this section *is* the page and its heading
-   * is therefore the page's only h1. Defaults to 2 so the section stays safe to
-   * drop under someone else's h1 later.
-   */
-  headingLevel?: 1 | 2;
 }
-const { locale, headingLevel = 2 } = Astro.props;
-
-// The heading doubles as the tab's label, so both read the one record.
-const Heading = `h${headingLevel}` as 'h1' | 'h2';
+const { locale } = Astro.props;
 
 const NOTE: Record<Locale, string> = {
   'zh-tw': '以下文件為 PDF，將另開新視窗，前往舊站上的檔案。',
@@ -45,7 +40,8 @@ const NOTE: Record<Locale, string> = {
 const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
 <section class="publications">
-  <Heading class="publications-heading">{TAB_LABEL.publications[locale]}</Heading>
+  {/* The heading doubles as the tab's label, so both read the one record. */}
+  <h2 class="publications-heading">{TAB_LABEL.publications[locale]}</h2>
   <p class="publications-note">{NOTE[locale]}</p>
 
   {/* role="list" is not redundant: WebKit drops list semantics from a

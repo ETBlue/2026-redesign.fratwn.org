@@ -70,22 +70,48 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * Three pages under one section is exactly where a shared h1 gets copied in.
-   * The tab pages take their own tab's label; the timeline keeps the section
-   * title, which is the only heading of the three that may be 關於本會.
+   * All three routes carry the same h1 — the section's name, set as the small
+   * accent eyebrow above the tab strip, which is what /domestic/ and
+   * /domestic/2023/ already do with 國內活動 (src/pages/[locale]/[section]/).
+   * What distinguishes the three is the h2 under the strip, and the <title>.
+   *
+   * Still exactly one h1 per route: a page that loses its heading, or that
+   * grows a second one by promoting its section heading back to h1, fails here.
    */
-  it.each(LOCALES)('gives %s three distinct about h1s', (locale) => {
-    const h1s = ABOUT_TABS.map((tab) => {
-      const html = readFileSync(pageFor(locale, tab), 'utf8');
-      const all = html.match(/<h1[ >][\s\S]*?<\/h1>/g) ?? [];
-      expect(all, `${locale}/${TAB_PATH[tab]} h1 count`).toHaveLength(1);
-      return all[0].replace(/<[^>]+>/g, '').trim();
-    });
-    expect(new Set(h1s).size, `${locale} about h1s: ${h1s.join(' | ')}`).toBe(h1s.length);
-    expect(h1s[1]).toBe(TAB_LABEL.roster[locale]);
-    expect(h1s[2]).toBe(TAB_LABEL.publications[locale]);
+  const text = (html: string) => html.replace(/<[^>]+>/g, '').trim();
+
+  it.each(cases)('heads $locale $tab with the section name over its own h2', ({ locale, tab }) => {
+    const html = readFileSync(pageFor(locale, tab), 'utf8');
+
+    const h1s = html.match(/<h1[ >][\s\S]*?<\/h1>/g) ?? [];
+    expect(h1s, `${locale}/${TAB_PATH[tab]} h1 count`).toHaveLength(1);
+    expect(text(h1s[0]), `${locale}/${TAB_PATH[tab]} h1`).toBe(ABOUT_SECTION_LABEL[locale]);
+    expect(h1s[0], "the section name is the strip's eyebrow, not a heading over the content")
+      .toContain('class="section-label"');
+
+    // The tab's own name, one level down: the markdown's ## on the timeline,
+    // .roster-heading and .publications-heading on the other two.
+    const h2s = (html.match(/<h2[ >][\s\S]*?<\/h2>/g) ?? []).map(text);
+    expect(h2s[0], `${locale}/${TAB_PATH[tab]} first h2`).toBe(TAB_LABEL[tab][locale]);
   });
 
+  /** The eyebrow belongs to the subnav, not to the content: h1, strip, then h2. */
+  it.each(cases)('puts the $locale $tab h1 above the tab strip', ({ locale, tab }) => {
+    const html = readFileSync(pageFor(locale, tab), 'utf8');
+    const h1 = html.search(/<h1[ >]/);
+    const strip = html.search(/<nav class="about-tabs"/);
+    const h2 = html.search(/<h2[ >]/);
+    expect(h1, 'no h1').toBeGreaterThan(-1);
+    expect(strip, 'the tab strip is not below the h1').toBeGreaterThan(h1);
+    expect(h2, 'the first h2 is not below the tab strip').toBeGreaterThan(strip);
+  });
+
+  /**
+   * Now that the three share an h1, the title is the only thing that tells them
+   * apart in a search result or a browser tab. The timeline's is the section's
+   * own name — it is the section's landing page, and the About.html legacy stub
+   * lands on it; the other two are named for their own contents.
+   */
   it.each(LOCALES)('gives %s three distinct about titles', (locale) => {
     const titles = ABOUT_TABS.map((tab) => {
       const html = readFileSync(pageFor(locale, tab), 'utf8');
