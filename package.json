@@ -15,6 +15,7 @@
     "images": "node scripts/prepare-images.mjs",
     "opinions": "node scripts/extract-opinions.mjs",
     "daily-news": "node scripts/extract-daily-news.mjs",
+    "daily-news:fetch": "node scripts/fetch-daily-news.mjs",
     "publications": "node scripts/fetch-publications.mjs",
     "coverage": "node scripts/build-coverage-inventory.mjs"
   },
