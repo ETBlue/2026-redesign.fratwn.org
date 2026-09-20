@@ -257,7 +257,7 @@ export function assignSlugs(events) {
   return aliases;
 }
 
-const SOURCES = [
+export const SOURCES = [
   ['legacy/Domestic.html', 'domestic', 'zh-tw'],
   ['legacy/DomesticEN.html', 'domestic', 'en'],
   ['legacy/DomesticJP.html', 'domestic', 'ja'],
@@ -273,6 +273,40 @@ const SOURCES = [
 // that a source label might still carry — belt-and-suspenders alongside
 // normalising link-label whitespace at the point of extraction.
 export const yamlEscape = (s) => (/[\x00-\x1f:#\-?[\]{},&*!|>'"%@`]/.test(s) ? JSON.stringify(s) : s);
+
+/**
+ * Collapse the cross-file duplicates that parseEvents() cannot see.
+ *
+ * parseEvents() only dedupes within a single source file. Some events (e.g.
+ * id="20240521") are cross-posted verbatim, with the same explicit legacy id,
+ * onto *two* category pages (Domestic2024.html and International2024.html) — a
+ * real duplication in the original site, not a desktop/mobile split. Nothing
+ * catches that until the whole corpus is in hand, so same-legacy-id duplicates
+ * are merged here, keeping the first occurrence (SOURCES lists Domestic files
+ * before International ones, so the domestic copy wins, matching how these were
+ * resolved by hand previously). Events without a legacy id are left untouched:
+ * two different real events can legitimately share a date (and even a section)
+ * without sharing an id, and merging on title/gallery alone across the whole
+ * corpus risks collapsing them.
+ *
+ * Exported because scripts/build-coverage-inventory.mjs has to count the same
+ * events this writes, and a second copy of the rule would drift.
+ */
+export function mergeCrossFileDuplicates(events) {
+  const byLegacyId = new Map();
+  const canonical = [];
+  for (const ev of events) {
+    if (!ev.legacyId) { canonical.push(ev); continue; }
+    const seen = byLegacyId.get(ev.legacyId);
+    if (!seen) {
+      byLegacyId.set(ev.legacyId, ev);
+      canonical.push(ev);
+    } else if (seen.body !== ev.body || seen.title !== ev.title) {
+      seen.drift = true;
+    }
+  }
+  return canonical;
+}
 
 export async function migrate() {
   const report = [];
@@ -293,31 +327,10 @@ export async function migrate() {
   // Pass 2: assign slugs from the Chinese corpus, which is the canonical one —
   // every event has zh-tw prose, and it is what other locales fall back to.
   //
-  // parseEvents() only dedupes within a single source file. Some events (e.g.
-  // id="20240521") are cross-posted verbatim, with the same explicit legacy
-  // id, onto *two* category pages (Domestic2024.html and
-  // International2024.html) — a real duplication in the original site, not a
-  // desktop/mobile split. Nothing catches that until the whole corpus is in
-  // hand, so merge same-legacy-id duplicates across files here, keeping the
-  // first occurrence (SOURCES lists Domestic files before International
-  // ones, so the domestic copy wins, matching how these were resolved by
-  // hand previously). Events without a legacy id are left untouched: two
-  // different real events can legitimately share a date (and even a section)
-  // without sharing an id, and merging on title/gallery alone across the
-  // whole corpus risks collapsing them.
-  const rawCanonical = parsed.filter((p) => p.locale === 'zh-tw').map((p) => p.ev);
-  const byLegacyIdCorpus = new Map();
-  const canonical = [];
-  for (const ev of rawCanonical) {
-    if (!ev.legacyId) { canonical.push(ev); continue; }
-    const seen = byLegacyIdCorpus.get(ev.legacyId);
-    if (!seen) {
-      byLegacyIdCorpus.set(ev.legacyId, ev);
-      canonical.push(ev);
-    } else if (seen.body !== ev.body || seen.title !== ev.title) {
-      seen.drift = true;
-    }
-  }
+  // See mergeCrossFileDuplicates() above for why a second pass is needed.
+  const canonical = mergeCrossFileDuplicates(
+    parsed.filter((p) => p.locale === 'zh-tw').map((p) => p.ev),
+  );
   const aliases = assignSlugs(canonical);
 
   // Pass 3: attach translations. legacyId is the only reliable cross-locale link,
