@@ -111,9 +111,17 @@ no hit from the publications list. Record the new repository size in
 - [ ] **Step 3: Route and link.** `/{locale}/articles/{slug}/`. The 保守觀點 list
   turns each `kind: local` entry into an internal link. Add the 8 legacy paths to
   `legacy-map.ts` so `2020news/Z20210121.html` redirects.
-- [ ] **Step 4: Test** that all 8 exist, that each has prose, and that no
-  `kind: local` entry in `opinions/zh-tw.yaml` still holds an absolute
-  `www.fratwn.org` URL.
+- [ ] **Step 4: The opinion cards' own PDFs.** Found by the Task 2 agent, and
+  missed by this plan. Eight cards in `src/content/opinions/zh-tw.yaml` link a
+  PDF at `www.fratwn.org/images/`. Two of them, `20190317.pdf` and
+  `EnterpSpirit.pdf`, are already in `src/assets/publications/` — point those
+  cards at the local copy. Fetch the other six with
+  `scripts/fetch-publications.mjs`, extended to take this list:
+  `FRAonTrumpQuitWHO.pdf`, `HealthCare.pdf`, `OpenLetterCH.pdf`,
+  `OpenLetterEN.pdf`, `TheHills0604.pdf`, `Trump20202529.pdf`. A file that 403s
+  is reported, not silently skipped.
+- [ ] **Step 5: Test** that all 8 articles exist, that each has prose, and that
+  no entry in `opinions/*.yaml` still holds a `www.fratwn.org` URL of any kind.
 
 **Verification:** `npm test` green; coverage report's `article` gap is zero.
 
