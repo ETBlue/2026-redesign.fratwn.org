@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import { PUBLICATIONS, publicationUrl } from '../src/lib/publications';
-import { LEGACY_ORIGIN } from '../src/lib/site-config.mjs';
 
 /**
  * The list is hand-kept — there is no extractor — so what pins it is a diff
- * against the legacy page it came from. A mistyped filename here is a 404 on
- * the deployed site and nothing else complains, since the PDFs are not in this
- * repo to resolve against.
+ * against the legacy page it came from. A mistyped filename here used to be a
+ * 404 on the deployed site with nothing to catch it. The PDFs now live in
+ * src/assets/publications/, so a second check can resolve each name against
+ * the disk.
  */
 const legacyButtons = (tree: '#PC' | '#mobile') => {
   const { document } = parseHTML(readFileSync('legacy/About.html', 'utf8'));
@@ -30,9 +30,28 @@ describe('About page publications', () => {
     expect(PUBLICATIONS).toHaveLength(16);
   });
 
-  it('links every file at the legacy origin, which still serves the PDFs', () => {
+  /**
+   * Decision 18: the old origin is shut down at launch, so a link to it is a
+   * dead link. Every PDF is served by this site now.
+   */
+  it('links no file at the old origin', () => {
     for (const p of PUBLICATIONS) {
-      expect(publicationUrl(p.file)).toBe(`${LEGACY_ORIGIN}/images/${p.file}`);
+      const url = publicationUrl(p.file);
+      expect(url).not.toContain('fratwn.org');
+      expect(url).not.toMatch(/^https?:/);
+      expect(url).toContain(p.file.replace(/\.pdf$/, ''));
+    }
+  });
+
+  /**
+   * The names come from a frozen HTML snapshot, so nothing else would notice a
+   * file that was never fetched or was written empty by a failed download.
+   */
+  it('has every file on disk, with a non-zero size', () => {
+    for (const p of PUBLICATIONS) {
+      const path = `src/assets/publications/${p.file}`;
+      const size = statSync(path).size;
+      expect(size, `${path} is empty`).toBeGreaterThan(0);
     }
   });
 

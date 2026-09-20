@@ -13,10 +13,29 @@
 // for two string fields, and nothing to re-extract, since the legacy snapshot is
 // frozen. tests/publications.test.ts diffs this list against legacy/About.html
 // so a hand edit that mistypes a filename fails rather than 404s.
-import { LEGACY_ORIGIN } from './site-config.mjs';
+
+/**
+ * Every PDF in src/assets/publications/, as a built URL.
+ *
+ * `?url` keeps the 76 MB out of the JavaScript: Vite copies each file to the
+ * output and hands back its path. `eager` is safe for the same reason — the
+ * value is a string, not the file.
+ *
+ * Why src/assets/ and not public/: a file in public/ is served at the domain
+ * root with no prefix, and this site is served from a subdirectory
+ * (`base` in astro.config.mjs). A public/ PDF would 404 on the deployed site.
+ * An asset imported from src/ gets the base prefix.
+ *
+ * scripts/fetch-publications.mjs fills the directory.
+ */
+const files = import.meta.glob<string>('../assets/publications/*.pdf', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
 export interface Publication {
-  /** Filename under the legacy origin's images/ directory. */
+  /** Filename under src/assets/publications/. */
   file: string;
   /** The button's label on the legacy page. Chinese in every locale. */
   title: string;
@@ -58,8 +77,24 @@ export const PUBLICATIONS: Publication[] = [
 ];
 
 /**
- * Where a publication actually lives. None of these PDFs is in this repo —
- * they stay on the legacy origin and are deep-linked, the same treatment
- * decision 16 gives the 十分鐘知天下 day pages and the opinion cards' PDFs.
+ * Where a publication actually lives: in this repository, served by this site.
+ *
+ * It used to be `${LEGACY_ORIGIN}/images/${file}` (decision 17). Decision 18
+ * reverses that — the old origin is shut down at launch, so every one of those
+ * links would die. The files are copied in and this returns the built URL,
+ * base prefix included.
+ *
+ * A missing file throws at build time rather than 404ing in production, the
+ * same contract loadImage() gives event photos.
  */
-export const publicationUrl = (file: string) => `${LEGACY_ORIGIN}/images/${file}`;
+export const publicationUrl = (file: string): string => {
+  const url = files[`../assets/publications/${file}`];
+  if (!url) {
+    throw new Error(
+      `Publication "${file}" is listed in PUBLICATIONS but is not present in ` +
+        `src/assets/publications/. Run \`npm run publications\`, or correct the ` +
+        `filename in src/lib/publications.ts.`,
+    );
+  }
+  return url;
+};

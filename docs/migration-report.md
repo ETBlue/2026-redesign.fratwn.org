@@ -78,3 +78,16 @@ The headroom matters because it is what makes the daily-news decision
 reversible. Migrating those 2,088 day pages and their images in full — rejected
 as decision 16 — would have been the one change capable of pushing this past
 the limit.
+
+### After the 16 publication PDFs were copied in (Task 2)
+
+Measured 2026-09-21. Decision 18 says the old origin is shut down at launch, so
+the PDFs the About page linked there are now files in this repository.
+
+| | Before | After |
+|---|---|---|
+| Tracked working tree | 161 MiB, 1,430 files | 237 MiB, 1,446 files |
+| `src/assets/publications/` | — | 75.7 MiB, 16 files |
+| `.git` | 164 MB | 164 MB before the commit |
+
+Still inside the 400 MB criterion, with about 160 MB of room left.

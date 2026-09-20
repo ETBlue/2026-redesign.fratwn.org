@@ -4,9 +4,10 @@
 // booklets. It has its own route, /[locale]/about/publications/ — see
 // src/lib/about-tabs.ts.
 //
-// None of the PDFs is in this repo — every link leaves for the legacy origin,
-// so every one gets a new tab and the same ↗ the event cards and the opinion
-// list use, and the note above the list says so before the visitor clicks.
+// The PDFs are in this repo, under src/assets/publications/, and served by this
+// site (decision 18). They are still documents rather than pages, so each link
+// opens in a new tab and keeps the ↗ the event cards and the opinion list use,
+// and the note above the list warns that a PDF is coming.
 //
 // Shown in all three locales with Chinese titles, like the 十分鐘知天下 archive:
 // the legacy EN and JP About pages carry no publications section at all, so
@@ -31,9 +32,9 @@ interface Props {
 const { locale } = Astro.props;
 
 const NOTE: Record<Locale, string> = {
-  'zh-tw': '以下文件為 PDF，將另開新視窗，前往舊站上的檔案。',
-  ja: '以下は旧サイトにある PDF ファイルです。新しいタブで開きます。中国語のみ。',
-  en: 'These are PDF documents in Chinese, hosted on the old site and opening in a new tab.',
+  'zh-tw': '以下文件為 PDF，將另開新視窗。',
+  ja: '以下は PDF ファイルです。新しいタブで開きます。中国語のみ。',
+  en: 'These are PDF documents in Chinese. Each opens in a new tab.',
 };
 
 // Only where the titles are foreign to the page's own language.
