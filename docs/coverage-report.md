@@ -15,10 +15,10 @@ link that dies on launch day.
 | `event` | 54 | 54 | 0 |
 | `opinion` | 425 | 425 | 0 |
 | `publication` | 16 | 16 | 0 |
-| `article` | 8 | 0 | 8 |
+| `article` | 8 | 8 | 0 |
 | `page-prose` | 8 | 8 | 0 |
 | `day-index` | 2088 | 0 | 2088 |
-| **Total** | **2599** | **503** | **2096** |
+| **Total** | **2599** | **511** | **2088** |
 
 ## What "covered" means, per kind
 
@@ -30,17 +30,6 @@ link that dies on launch day.
 - `day-index` — the day's own content, in `src/content/daily-news/days/<YYYY>/<YYYYMMDD>.yaml`. The index in `src/content/daily-news/archive.yaml` has all 2,088 dates, but every href in it points at the old origin, so the index alone covers nothing.
 
 ## Missing items
-
-### `article` — 8 missing
-
-- `20201110` — 變動時代更不能自斷外貿與盟友執政者應謙卑坦然面對昨非今是
-- `20201117` — 台灣不是中國的一部分不應又退回「中華民國」空殼
-- `20201207` — 逞口舌之快無法得民心政院應誠心向人民說明昨非今是
-- `20201229` — 美國國會支持駐美代表處正名台灣應團結呼應美國友人善意
-- `20210106` — 美國重大法案連續挺台抗中台灣應堅定立場勿再觀望搖擺
-- `20210114` — 美國國務院取消美台交往限制不會是曇花一現
-- `20210121` — 美國國策不因政權交接有根本變動斷章取義見縫插針只是貽笑大方
-- `20210309` — 環保法利賽人
 
 ### `day-index` — 2088 missing
 
@@ -66,6 +55,13 @@ link that dies on launch day.
 - `2026-07-22`
 - …and 2068 more.
 
+## In the redesign but not on the old site
+
+Not a fault — new content is allowed. A sudden jump here usually means an id
+rule changed rather than that content appeared.
+
+- `publication`: 6 — `FRAonTrumpQuitWHO.pdf`, `HealthCare.pdf`, `OpenLetterCH.pdf`, `OpenLetterEN.pdf`, `TheHills0604.pdf`, `Trump20202529.pdf`
+
 ## Links that still point at www.fratwn.org
 
 Counted in `src/content/` and `src/lib/`.
@@ -73,11 +69,8 @@ Counted in `src/content/` and `src/lib/`.
 | File | Links |
 |---|---:|
 | `src/content/daily-news/archive.yaml` | 2088 |
-| `src/content/opinions/en.yaml` | 1 |
-| `src/content/opinions/ja.yaml` | 4 |
-| `src/content/opinions/zh-tw.yaml` | 15 |
 | `src/lib/site-config.mjs` | 2 |
-| **Total** | **2110** |
+| **Total** | **2090** |
 
 ## Legacy files no inventory item claims
 

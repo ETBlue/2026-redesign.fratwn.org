@@ -19,12 +19,13 @@ export const SOURCES = [
 ];
 
 /**
- * Origin still serving the legacy PDFs and 2020news/ article pages.
+ * Re-exported only for scripts/extract-daily-news.mjs and the two tests that
+ * import it through this module.
  *
- * Defined in src/lib/site-config.mjs because the site build needs it too — the
- * About page's publications list links the same origin — and a component must
- * not import this file, which pulls in linkedom. Re-exported here so the
- * extractors and their tests keep their existing import path.
+ * classify() no longer uses it. The PDFs and the 2020news/ statement pages are
+ * both served by this repository now (decisions 18 and 21), so nothing in the
+ * opinions list points at the old origin. The daily-news extractor is the last
+ * caller; Task 7 replaces its use, and Task 9 deletes the constant.
  */
 export { LEGACY_ORIGIN };
 
@@ -50,13 +51,22 @@ export const tighten = (s) => (s ?? '').replace(/\s+/g, '');
 /**
  * Where a card points, and what that means for rendering.
  *
+ * Under decision 18 nothing here may point at www.fratwn.org any more: the old
+ * site is replaced on the same domain at launch, so such a link dies that day.
+ * `pdf` and `local` used to be rewritten to that origin; both are now stored as
+ * a key into this repository and resolved at render time.
+ *
  * - `external` — an ordinary off-site article; opens in a new tab
- * - `pdf`      — `images/*.pdf`, absent from the legacy snapshot but still
- *                served at fratwn.org, so it is rewritten to an absolute URL
- * - `local`    — `2020news/Z*.html`, legacy article pages the rewrite does not
- *                reproduce; likewise rewritten to the live absolute URL
+ * - `pdf`      — a bare filename under src/assets/publications/, e.g.
+ *                `OpenLetterCH.pdf`. OpinionList.astro turns it into a built
+ *                URL with publicationUrl(), which throws if the file is
+ *                missing, so a typo fails the build instead of 404ing.
+ * - `local`    — a statement page's id, `YYYYMMDD`, migrated into
+ *                src/content/articles/ (decision 21). OpinionList.astro turns
+ *                it into the article's path with articlePathById().
  * - `internal` — the one promo card pointing at DailyNews.html, which the new
- *                site does have; resolved per locale at render time
+ *                site does have; a site-relative path, resolved per locale at
+ *                render time
  * - `broken`   — one zh-tw card where the article *title* was pasted into the
  *                href. There is no URL to recover, so it renders as plain text.
  */
@@ -68,10 +78,10 @@ export function classify(rawHref) {
   const tight = tighten(href);
 
   const pdf = tight.match(/^images\/(.+\.pdf)$/i);
-  if (pdf) return { kind: 'pdf', href: `${LEGACY_ORIGIN}/images/${pdf[1]}` };
+  if (pdf) return { kind: 'pdf', href: pdf[1] };
 
-  const local = tight.match(/^(2020news\/Z\d+\.html)$/i);
-  if (local) return { kind: 'local', href: `${LEGACY_ORIGIN}/${local[1]}` };
+  const local = tight.match(/^2020news\/Z(\d{8})\.html$/i);
+  if (local) return { kind: 'local', href: local[1] };
 
   if (/^DailyNews\.html$/i.test(tight)) return { kind: 'internal', href: DAILY_NEWS_PATH };
 

@@ -274,6 +274,18 @@ img { max-width: 100%; height: auto; }
 .event-subtitle { font-size: 15px; opacity: .8; margin: 8px 0 0; }
 .event-body { margin-top: 18px; }
 .event-links { margin-top: 20px; padding-left: 1.2em; font-size: 13px; }
+/* An article's signature line — "福和會，2021年1月21日", or an author's name on
+   the one signed piece. Right-aligned and quiet, the way the legacy page set
+   it, and inside .event's 42em column so it lines up with the prose above. */
+.article-byline { margin: 20px 0 0; font-size: 13px; opacity: .6; text-align: right; }
+
+/* An article's illustrations. Wider cells than .gallery: an article has at
+   most five and they are figures inside the argument, not a photo contact
+   sheet, so they are shown whole (object-fit: contain) rather than cropped. */
+.article-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px; padding: 0 var(--gutter) var(--gutter); max-width: 42em; }
+.article-figures img { width: 100%; height: auto; display: block; }
+
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 8px; padding: 0 var(--gutter) var(--gutter); }
 .gallery img { width: 100%; height: 120px; object-fit: cover; display: block; }

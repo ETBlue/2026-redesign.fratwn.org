@@ -11,6 +11,7 @@
 // file per entry) and by src/pages/index.astro's alias-only anchor script.
 import type { Locale } from './locale';
 import aliasData from './legacy-aliases.json';
+import { ARTICLES, articlePath } from './articles';
 
 export interface LegacyTarget {
   locale: Locale;
@@ -53,13 +54,25 @@ function build(): Record<string, LegacyTarget> {
     map[`International${y}.html`] = { locale: 'zh-tw', path: `international/${y}/` };
   }
 
+  // The 8 statement pages (decision 21). Unlike every other key here these
+  // carry a directory segment, `2020news/Z20210121.html`. The stub endpoint is
+  // a rest route, so a slash in the key is a slash in the emitted path and the
+  // old URL is served at its exact spelling.
+  //
+  // They are Chinese-only pages and the old site had no translated copy, so
+  // every one targets zh-tw.
+  for (const article of ARTICLES) {
+    map[`2020news/Z${article.id}.html`] = { locale: 'zh-tw', path: articlePath(article) };
+  }
+
   return map;
 }
 
-// 32 entries: 6 standalone + 4 sections x 3 locales (12) + 8 Domestic years
-// + 6 International years. Every consumer that iterates this map (the
-// legacy-stub endpoint, the report's file count) should assert against this
-// length rather than hardcoding 32 a second time.
+// 40 entries: 6 standalone + 4 sections x 3 locales (12) + 8 Domestic years
+// + 6 International years + the 8 `2020news/Z*.html` statement pages. Every
+// consumer that iterates this map (the legacy-stub endpoint, the report's file
+// count) should assert against this length rather than hardcoding 40 a second
+// time.
 export const LEGACY_PATHS: Record<string, LegacyTarget> = build();
 
 /**

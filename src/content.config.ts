@@ -4,6 +4,8 @@ import { z } from 'zod';
 import {
   eventSchema,
   proseSchema,
+  articleSchema,
+  articleProseSchema,
   personSchema,
   personProseSchema,
   opinionListSchema,
@@ -26,6 +28,27 @@ const eventProse = defineCollection({
     generateId: ({ entry }) => entry.replace(/\.md$/, ''),
   }),
   schema: proseSchema,
+});
+
+// The 8 statement pages from 2020news/Z*.html (decision 21). Same two-file
+// shape as an event: language-neutral facts in article.yaml, prose per locale.
+// Only zh-tw.md exists today — all eight are Traditional Chinese only.
+const articles = defineCollection({
+  loader: glob({
+    pattern: '**/article.yaml',
+    base: './src/content/articles',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: articleSchema,
+});
+
+const articleProse = defineCollection({
+  loader: glob({
+    pattern: '**/{zh-tw,ja,en}.md',
+    base: './src/content/articles',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: articleProseSchema,
 });
 
 const people = defineCollection({
@@ -87,6 +110,8 @@ const dailyNews = defineCollection({
 export const collections = {
   events,
   eventProse,
+  articles,
+  articleProse,
   people,
   peopleProse,
   pages,

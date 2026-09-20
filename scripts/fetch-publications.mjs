@@ -1,5 +1,12 @@
 // scripts/fetch-publications.mjs
-// Copies the 出版品 PDFs from the old site into src/assets/publications/.
+// Copies the PDFs the new site serves from the old site into
+// src/assets/publications/.
+//
+// Two lists, one directory:
+//   1. the 出版品 row on the About page — the charter, the magazine issues and
+//      a booklet per forum (16 files, decision 17)
+//   2. the PDFs that 保守觀點 cards link, in all three locales (8 files, two of
+//      which are already in list 1)
 //
 // Why copy at all: decision 18. The old site is shut down at launch, so a
 // deep link to www.fratwn.org becomes a dead link. Decision 17 chose the
@@ -21,6 +28,7 @@
 import { mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseHTML } from 'linkedom';
+import { parseOpinions, SOURCES as OPINION_SOURCES } from './extract-opinions.mjs';
 
 const ORIGIN = 'https://www.fratwn.org';
 const OUT_DIR = 'src/assets/publications';
@@ -44,7 +52,32 @@ function onDiskSize(path) {
   }
 }
 
-const files = legacyPublications();
+/**
+ * The PDFs the 保守觀點 cards link, across all three legacy Conserve pages.
+ *
+ * Read through parseOpinions() rather than with a second regex, so this list
+ * and src/content/opinions/*.yaml can never disagree about which files are
+ * needed. classify() returns a bare filename for `kind: pdf`, which is exactly
+ * the name under src/assets/publications/ that OpinionList.astro resolves.
+ *
+ * Eight distinct files. 20190317.pdf and EnterpSpirit.pdf are also in the
+ * About list above, so they arrive with it; the other six are new here.
+ */
+function opinionPdfs() {
+  const names = new Set();
+  for (const { file } of OPINION_SOURCES) {
+    for (const card of parseOpinions(readFileSync(file, 'utf8'))) {
+      if (card.kind === 'pdf') names.add(card.href);
+    }
+  }
+  return [...names].sort();
+}
+
+// About's list first, in its page order, then the opinion PDFs the first list
+// does not already cover. A file is fetched once.
+const publications = legacyPublications();
+const seen = new Set(publications);
+const files = [...publications, ...opinionPdfs().filter((f) => !seen.has(f))];
 mkdirSync(OUT_DIR, { recursive: true });
 
 let fetched = 0;

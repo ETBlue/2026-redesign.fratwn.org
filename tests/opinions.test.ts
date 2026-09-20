@@ -87,19 +87,31 @@ describe('classify', () => {
     });
   });
 
-  it('rewrites a legacy PDF to the origin that still serves it', () => {
-    // The PDFs are absent from legacy/ but return 200 at fratwn.org.
+  it('reduces a legacy PDF to the filename this repository serves it under', () => {
+    // It used to be rewritten to `${LEGACY_ORIGIN}/images/OpenLetterCH.pdf`.
+    // Decision 18 shuts that origin down at launch, so the file is copied into
+    // src/assets/publications/ and the card holds the key, not a URL.
     expect(classify('images/OpenLetterCH.pdf')).toEqual({
       kind: 'pdf',
-      href: `${LEGACY_ORIGIN}/images/OpenLetterCH.pdf`,
+      href: 'OpenLetterCH.pdf',
     });
   });
 
-  it('rewrites a 2020news article page to an absolute legacy URL', () => {
+  it('reduces a 2020news statement page to the article id it was migrated to', () => {
     expect(classify('2020news/Z20210309.html')).toEqual({
       kind: 'local',
-      href: `${LEGACY_ORIGIN}/2020news/Z20210309.html`,
+      href: '20210309',
     });
+  });
+
+  it('never returns a www.fratwn.org URL for any legacy href', () => {
+    const hrefs = [
+      'images/OpenLetterCH.pdf',
+      '2020news/Z20210309.html',
+      'DailyNews.html',
+      'https://talk.ltn.com.tw/article/paper/1629916',
+    ].map((h) => classify(h).href ?? '');
+    for (const href of hrefs) expect(href).not.toContain(LEGACY_ORIGIN);
   });
 
   it('maps the DailyNews promo card to the site-relative daily-news path', () => {

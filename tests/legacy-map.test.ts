@@ -9,10 +9,10 @@ const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 describe('LEGACY_PATHS', () => {
   it('maps exactly the expected number of legacy paths', () => {
     // Guards against a path being added to LEGACY_PATHS without the corresponding
-    // stub being emitted, or removed without noticing. 32 = 3 home + 12 section
+    // stub being emitted, or removed without noticing. 40 = 3 home + 12 section
     // (4 sections x 3 locales) + 8 Domestic years + 6 International years
-    // + International2020JP + DailyNews + LeftorRight.
-    expect(Object.keys(LEGACY_PATHS)).toHaveLength(32);
+    // + International2020JP + DailyNews + LeftorRight + 8 statement pages.
+    expect(Object.keys(LEGACY_PATHS)).toHaveLength(40);
   });
   it('maps every legacy path to a target with a known locale', () => {
     for (const [file, target] of Object.entries(LEGACY_PATHS)) {
@@ -33,6 +33,17 @@ describe('LEGACY_PATHS', () => {
   });
   it('maps the one translated archive', () => {
     expect(LEGACY_PATHS['International2020JP.html']).toEqual({ locale: 'ja', path: 'international/2020/' });
+  });
+  it('maps the 8 statement pages, whose keys carry a directory segment', () => {
+    // These are the only keys with a slash in them. The stub endpoint is a rest
+    // route, so the slash survives and dist/2020news/Z20210121.html is emitted
+    // at the spelling the old site used.
+    const statements = Object.keys(LEGACY_PATHS).filter((f) => f.startsWith('2020news/'));
+    expect(statements).toHaveLength(8);
+    expect(LEGACY_PATHS['2020news/Z20210121.html']).toEqual({
+      locale: 'zh-tw',
+      path: 'articles/2021-01-21/',
+    });
   });
   it('maps the standalone pages', () => {
     expect(LEGACY_PATHS['DailyNews.html']).toEqual({ locale: 'zh-tw', path: 'daily-news/' });

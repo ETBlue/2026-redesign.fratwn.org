@@ -1,0 +1,92 @@
+---
+// src/pages/[locale]/articles/[slug].astro
+//
+// One of the organisation's own statements or opinion pieces (decision 21).
+// The old site served these at 2020news/Z<YYYYMMDD>.html; src/lib/legacy-map.ts
+// redirects those paths here.
+//
+// All eight are Traditional Chinese only, so the ja and en pages show the
+// Chinese prose under a notice, exactly as an untranslated event does
+// (decision 11). The page itself exists in all three locales so the language
+// switcher never lands on a 404.
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TranslationNotice from '../../../components/TranslationNotice.astro';
+import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
+import { resolveProse } from '../../../lib/translation';
+import { loadImage } from '../../../lib/images';
+import { articlePath, articleSegment } from '../../../lib/articles';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.flatMap((a) =>
+    LOCALES.map((locale) => ({
+      // The segment is derived from article.yaml, not from the JSON index, so
+      // the content files stay the one source of truth for what URL exists.
+      params: { locale, slug: articleSegment({ id: a.id, ...a.data }) },
+      props: { id: a.id },
+    })),
+  );
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const { id } = Astro.props as { id: string };
+
+const article = (await getCollection('articles')).find((a) => a.id === id)!;
+const prose = await getCollection('articleProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+
+const resolved = resolveProse(id, locale, proseIds, (pid) => proseById.get(pid)?.data.translation);
+const entry = proseById.get(resolved.entryId)!;
+const { Content } = await render(entry);
+
+const images = await Promise.all(article.data.images.map(loadImage));
+
+const isFallback = resolved.state === 'fallback';
+const path = articlePath({ id, ...article.data });
+const chineseHref = getRelativeLocaleUrl('zh-tw', path);
+
+// Absolute so it still resolves when the link is shared off-site. Three of the
+// eight carry no illustration at all, so there is not always one.
+const ogImage = images[0] ? new URL(images[0].src, Astro.site).href : undefined;
+---
+<BaseLayout
+  locale={locale}
+  title={`${entry.data.title} — 福和會`}
+  description={entry.data.summary}
+  path={path}
+  image={ogImage}
+>
+  <article class="event">
+    <p class="event-date">
+      <time datetime={article.data.date}>{formatEventDate(article.data.date, locale)}</time>
+    </p>
+    <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>
+
+    <TranslationNotice state={resolved.state} locale={locale} slug={id} href={chineseHref} />
+
+    <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
+      <Content />
+    </div>
+
+    {entry.data.byline && (
+      <p class="article-byline" lang={isFallback ? resolved.lang : undefined}>
+        {entry.data.byline}
+      </p>
+    )}
+  </article>
+
+  {images.length > 0 && (
+    <section class="article-figures">
+      {images.map((img) => (
+        /* alt="" on purpose: the legacy markup gave these no alt text, and an
+           invented description would be a guess presented as a fact. They
+           illustrate the prose rather than carry information of their own. */
+        <Image src={img} alt="" loading="lazy" width={640} height={427} />
+      ))}
+    </section>
+  )}
+</BaseLayout>
