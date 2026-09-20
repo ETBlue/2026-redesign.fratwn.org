@@ -1,0 +1,312 @@
+# Finish the redesign — implementation plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:subagent-driven-development to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax.
+
+**Goal:** Make the redesign serve every piece of content the old site serves, so
+`www.fratwn.org` can be switched over without losing anything, and give every
+page the approved look.
+
+**Spec:** [`../specs/2026-09-20-full-content-migration-design.md`](../specs/2026-09-20-full-content-migration-design.md).
+**Earlier spec:** [`../specs/2026-08-11-fratwn-rewrite-design.md`](../specs/2026-08-11-fratwn-rewrite-design.md).
+**Decisions:** [`../../decisions.md`](../../decisions.md).
+
+**Architecture:** unchanged. Content collections under `src/content/`, pure
+TypeScript helpers in `src/lib/` with Vitest tests, Astro components that consume
+them, one-shot scripts in `scripts/`. This plan adds two collections
+(`daily-news/days`, `articles`), one field (`slug`), and removes every runtime
+read of `LEGACY_ORIGIN`.
+
+## Global constraints
+
+Everything in the 2026-08-11 plan's "Global Constraints" still holds. In short:
+Node ≥ 22.12.0; locales exactly `zh-tw` / `ja` / `en`; no JavaScript shipped to
+the browser; no image in `public/`; every internal link through
+`getRelativeLocaleUrl()`; dates built with `Date.UTC(...)` and formatted with
+`timeZone: 'UTC'`; commit after every task with Conventional Commits.
+
+New constraints from this spec:
+
+- **No new page may link to `www.fratwn.org`.** The coverage report counts them
+  and the count has to reach zero by Task 11.
+- **`npm test` and `npm run test:tz` stay green after every task.**
+- **Repository stays under 400 MB.** Measure after Task 2 and Task 5.
+- **Nothing is written to the content collections by hand** where a script can
+  produce it. The old site is the source; the scripts are re-runnable.
+
+---
+
+## Task 1: Coverage inventory and report
+
+**Files:**
+- Create: `scripts/build-coverage-inventory.mjs`, `tests/coverage.test.ts`, `docs/coverage-report.md`
+- Read: everything in `legacy/`, `src/content/`
+
+**Interfaces:**
+- Produces: `coverageInventory()` returning `{kind, id, title, source}[]` for legacy content, and `builtInventory()` for what the site has. Later tasks shrink the gap list.
+
+- [ ] **Step 1: Write the legacy inventory**
+
+Walk `legacy/*.html` and `legacy/2020news/*.html`. Emit one item per piece of
+content: `event` (from `<p class="title">` blocks, deduplicated across the `#PC`
+and `#mobile` trees), `opinion` (from `Conserve*.html`), `publication` (the PDF
+filenames in `About.html`), `article` (the 8 `2020news/Z*.html` pages),
+`page-prose` (每 standalone page), `day-index` (the dated links in
+`DailyNews*.html`).
+
+- [ ] **Step 2: Write the built inventory**
+
+Read the content collections directly from disk — YAML and Markdown frontmatter —
+not from `dist/`. The test must run without a build.
+
+- [ ] **Step 3: Report, do not fail yet**
+
+`tests/coverage.test.ts` asserts only that the inventory builds and that the
+report is current. The strict assertion arrives in Task 11, when the gaps are
+closed. The report lists, per kind: legacy count, covered count, missing ids, and
+a separate section "links that still point at www.fratwn.org" counted from
+`src/content/` and `src/lib/`.
+
+**Verification:** `npm test` green. `docs/coverage-report.md` shows a missing
+list that matches what this plan is about to fix (2,088 day pages, 16
+publications, 8 articles).
+
+---
+
+## Task 2: Bring the 16 publication PDFs into the repository
+
+**Files:**
+- Create: `scripts/fetch-publications.mjs`, `src/assets/publications/*.pdf`
+- Modify: `src/lib/publications.ts`, `src/components/Publications.astro`, `tests/publications.test.ts`
+
+- [ ] **Step 1: Fetch** the 16 files listed in `src/lib/publications.ts` from
+  `https://www.fratwn.org/images/`. Skip `FRAregulation2020.pdf`, which 403s and
+  is superseded (decision 17). Expected total 76.3 MB.
+- [ ] **Step 2: Serve them from the site.** PDFs are not images, so `public/` is
+  wrong for a different reason than images: `public/` files get no base prefix.
+  Import them through `src/assets/` so Astro emits a based URL, and check the
+  emitted href in the built HTML.
+- [ ] **Step 3:** `publicationUrl()` no longer reads `LEGACY_ORIGIN`. The test
+  keeps diffing the list against `legacy/About.html` and gains a check that every
+  file exists on disk with a non-zero size.
+
+**Verification:** `npm run build`, then grep `dist/` for `fratwn.org/images` —
+no hit from the publications list. Record the new repository size in
+`docs/migration-report.md`.
+
+---
+
+## Task 3: The 8 statements become articles
+
+**Files:**
+- Create: `src/content/articles/<YYYYMMDD>/{article.yaml,zh-tw.md}`, `scripts/migrate-articles.mjs`, `src/pages/[locale]/articles/[slug].astro`, `tests/articles.test.ts`
+- Modify: `src/content.config.ts`, `src/content/schema.ts`, `src/content/opinions/zh-tw.yaml`, `src/components/OpinionList.astro`, `src/lib/legacy-map.ts`
+
+- [ ] **Step 1: Schema.** `article.yaml` carries `date`, `slug` (added in Task 4;
+  write the field now, leave it empty until then), `images`. `zh-tw.md` carries
+  `title` and the prose.
+- [ ] **Step 2: Migrate** the 8 pages in `legacy/2020news/Z*.html` with a script,
+  reusing the paragraph and image handling in `scripts/migrate-legacy.mjs`.
+  Images (`Z20210121_*.jpg` and the rest) go through the existing image pipeline
+  into `src/images/`; one set is already there.
+- [ ] **Step 3: Route and link.** `/{locale}/articles/{slug}/`. The 保守觀點 list
+  turns each `kind: local` entry into an internal link. Add the 8 legacy paths to
+  `legacy-map.ts` so `2020news/Z20210121.html` redirects.
+- [ ] **Step 4: Test** that all 8 exist, that each has prose, and that no
+  `kind: local` entry in `opinions/zh-tw.yaml` still holds an absolute
+  `www.fratwn.org` URL.
+
+**Verification:** `npm test` green; coverage report's `article` gap is zero.
+
+---
+
+## Task 4: English slugs and the new URL shape
+
+**Files:**
+- Create: `scripts/generate-slugs.mjs`, `src/lib/slugs.ts`, `tests/slugs.test.ts`, `docs/slug-review.md`
+- Modify: every `src/content/events/*/event.yaml`, every `src/content/articles/*/article.yaml`, `src/content/schema.ts`, `src/pages/[locale]/events/[slug].astro`, `src/pages/[locale]/articles/[slug].astro`, `src/components/EventCard.astro`, `src/lib/legacy-map.ts`
+
+**Interfaces:**
+- Produces: `eventUrl(entry, locale)` and `articleUrl(entry, locale)` in `src/lib/slugs.ts`. **Every** link to an event goes through it — no component builds the path itself.
+
+- [ ] **Step 1: The rule, tested first.** `buildPath(date, slug)` returns
+  `2026-05-02-7th-anniversary`, or `2026-05-02` when `slug` is empty. Slug rules:
+  lower case, `[a-z0-9-]` only, no leading article, at most ~40 characters.
+  Collisions get `-2`, in the same order rule events already use.
+- [ ] **Step 2: Propose slugs.** The script fills from `en.md`'s title when one
+  exists, and otherwise translates the Chinese title into a few English words.
+  It writes `docs/slug-review.md`: a table of date, Chinese title, English source
+  (translated or from `en.md`), proposed slug.
+- [ ] **Step 3: STOP. The owner reviews `docs/slug-review.md` before anything is
+  written into content files.** Do not continue past this step without their
+  reply. Apply their corrections, then write the `slug` field into each
+  `event.yaml` and `article.yaml`.
+- [ ] **Step 4: Switch the routes** to `{date}-{slug}`. The directory name stays
+  `YYYYMMDD` — it is the identity and the migration depends on it.
+- [ ] **Step 5: Aliases.** Legacy `.html` paths and `#anchor` ids keep resolving
+  through `legacy-map.ts`, now to the slug URL. The date-only form is **not** an
+  alias (owner decision).
+
+**Verification:** `npm test`; build and check that no `dist/` page links to a
+`/events/YYYYMMDD/` path; spot-check three redirect stubs.
+
+---
+
+## Task 5: Fetch the 十分鐘知天下 day pages
+
+**Files:**
+- Create: `scripts/fetch-daily-news.mjs`, `legacy/daily/{YYYY}/*.html`, `docs/daily-news-fetch-report.md`
+- Modify: `package.json`
+
+- [ ] **Step 1: Polite, resumable crawl** of the ~2,088 URLs in
+  `src/content/daily-news/archive.yaml`. One request at a time, a delay between
+  requests, skip files already on disk, retry a failure once.
+- [ ] **Step 2: Stop on trouble.** If 10 requests in a row fail, stop and report.
+  Never write an empty or error-page file.
+- [ ] **Step 3: Report** every URL that did not return 200, with its date. Those
+  are pages the old site itself has already lost; they become known gaps in the
+  coverage report, not silent holes.
+
+**Verification:** the report's fetched count plus its failure count equals the
+number of entries in `archive.yaml`. Record the repository size again.
+
+---
+
+## Task 6: Extract the day pages into content
+
+**Files:**
+- Create: `scripts/extract-daily-news-days.mjs`, `src/content/daily-news/days/{YYYY}/{YYYYMMDD}.yaml`, `tests/daily-news-days.test.ts`
+- Modify: `src/content.config.ts`, `src/content/schema.ts`, `docs/migration-report.md`
+
+- [ ] **Step 1: Schema first.** `date`, then `items[]` of
+  `{region?, text, href?, focus?}`. Reject an empty `items`.
+- [ ] **Step 2: Parse both shapes.** 2020 pages have 焦點 and no 分區; later
+  pages have both; external links appear from about 2023. Treat 分區 and `href`
+  as optional. A page that parses to nothing is an error, listed by date, not a
+  written-out empty file.
+- [ ] **Step 3: Fold 焦點 into the list.** Match a 焦點 entry to a 分區 item by
+  normalised text. A match sets `focus: true` on that item — the text is stored
+  once. An unmatched 焦點 entry becomes its own item with no region, and is
+  counted in the report.
+- [ ] **Step 4: Test with real samples,** not fixtures invented here: one page
+  from each of 2020, 2021, 2023, 2024, 2026. Assert the item counts, that no
+  `text` appears twice in one day, and that focus flags survive.
+
+**Verification:** `npm test`; the report shows how many days were written, how
+many 焦點 entries could not be matched, and the largest and smallest day.
+
+---
+
+## Task 7: Day pages, index, and the new layout
+
+**Files:**
+- Create: `src/pages/[locale]/daily-news/[date].astro`, `src/components/DailyNewsDay.astro`, `tests/daily-news-nav.test.ts`
+- Modify: `src/components/DailyNewsArchive.astro`, `src/pages/[locale]/[page].astro`, `src/lib/legacy-map.ts`, `src/styles/base.css`
+
+- [ ] **Step 1: Route** `/{locale}/daily-news/{YYYY-MM-DD}/` for all three
+  locales. The content is 繁中 only, so the prose is wrapped in `lang="zh-Hant"`
+  on the other two, following the existing treatment.
+- [ ] **Step 2: The layout the owner asked for.** Each item once, grouped by
+  region, highlights marked in place — never repeated as a separate 焦點 block.
+  Where an item has a source link, the whole item links out with the ↗ the rest
+  of the site uses.
+- [ ] **Step 3: Previous and next day** links, from the sorted date list.
+- [ ] **Step 4: The index** (`daily-news/`) now links inside the site instead of
+  to `www.fratwn.org`, keeping its year grouping and year nav.
+- [ ] **Step 5: Redirect stubs** for `/{YYYY}news/{YYYYMMDD}.html` and the
+  root-level `/{YYYYMMDD}.html`.
+
+**Verification:** build; open three day pages across different years; check no
+item text appears twice on one page; check the index links are internal.
+
+---
+
+## Task 8: Rename the quiz page, 保守價值 subnav, and the X link
+
+**Files:**
+- Create: `src/lib/values-tabs.ts`, `tests/values-tabs.test.ts`
+- Modify: `src/components/AboutTabs.astro` (or a shared `TabStrip`), `src/pages/[locale]/[page].astro`, `src/components/Publications.astro`, `src/styles/base.css`
+
+- [ ] **Step 1: Rename the quiz page** (spec §10.1). Move
+  `src/content/pages/forum/` to `src/content/pages/left-or-right/`, correct its
+  frontmatter title from 左右大論壇 — the name of a different thing, an event
+  series — to 你是左派還是右派？大測驗, update the `SLUGS` list in
+  `src/pages/[locale]/[page].astro`, and point `LeftorRight.html` in
+  `legacy-map.ts` at `left-or-right/`.
+- [ ] **Step 2: The tab table**, mirroring `src/lib/about-tabs.ts`: 保守價值,
+  左右大測驗 (ja 左右診断テスト, en Left or Right?), 十分鐘知天下, in all three
+  locales. `daily-news/` keeps its path; neither page moves under
+  `conservative-values/`.
+- [ ] **Step 3: Share the tab strip** between 關於本會 and 保守價值 rather than
+  copying the component. The two must not drift.
+- [ ] **Step 4: Header marker.** `isCurrentSection()` must light 保守價值 while a
+  visitor is on `forum/`, `daily-news/`, or a day page. This needs a rule, since
+  those paths do not start with `conservative-values/` — add the tab paths to the
+  section's match list and test each case, including `left-or-right/`.
+- [ ] **Step 5: The X link** in 關於本會, all three locales, as a plain external
+  link with the ↗. No third-party script.
+
+**Verification:** `npm test`; build; on a day page, the header shows 保守價值 as
+current and the tab strip shows 十分鐘知天下 as current.
+
+---
+
+## Task 9: Cut the last ties to the old origin
+
+**Files:**
+- Modify: `src/components/Gallery.astro`, `src/lib/site-config.mjs`, `src/lib/publications.ts`, `scripts/prepare-images.mjs`, `docs/decisions.md`
+
+- [ ] **Step 1: Remove** the `data-archive` attribute and the full-resolution
+  link from the gallery. Galleries keep the 1600 px derivatives in `src/images/`.
+- [ ] **Step 2:** `ARCHIVE_BASE` stays, used only by `scripts/prepare-images.mjs`
+  while the bucket is alive, with a comment saying the build no longer reads it.
+  Delete `LEGACY_ORIGIN` once nothing imports it.
+- [ ] **Step 3: Write the decisions entry** recording what changed today:
+  decision 16 reversed on measured grounds, the statements copied in, the
+  publications copied in, the gallery originals dropped, and **the warning the
+  NPO must act on: the 3.39 GB of original photos exist only on their bucket, so
+  they need their own backup before it is shut down.**
+
+**Verification:** `grep -r "fratwn.org" src/` returns only comments and the
+image-fetching script.
+
+---
+
+## Task 10: The visual pass
+
+**Files:**
+- Modify: `src/styles/base.css` and the components that fall short
+
+- [ ] **Step 1: Look at every page type** in the built site: home, 保守價值,
+  左右大測驗, 十分鐘知天下 index, a day page, 關於本會 and its two tabs, a section
+  listing, a year archive, an event page, an article page.
+- [ ] **Step 2: List what does not match** the approved patterns — the one-row
+  header with the current-section marker, the tab strip, `.section-label`,
+  gutters and hairlines — then fix those, in one commit per page type.
+- [ ] **Step 3: Check both widths** for each page, narrow (360 px) and wide
+  (1280 px), since the header and the tab strips change shape at 720 px.
+
+**Verification:** a short list in the task report saying, per page type, what was
+wrong and what it looks like now.
+
+---
+
+## Task 11: Close the coverage test and write the launch note
+
+**Files:**
+- Modify: `tests/coverage.test.ts`, `docs/coverage-report.md`, `docs/migration-report.md`, `README.md`
+- Create: `docs/launch-checklist.md`
+
+- [ ] **Step 1: Make the test strict.** Every legacy item must be covered. The
+  only allowed exceptions are the day pages the old site itself no longer serves,
+  listed by date with their HTTP status, from Task 5's report.
+- [ ] **Step 2: Assert zero links** to `www.fratwn.org` in the built output.
+- [ ] **Step 3: The launch checklist**, in plain language for the owner: what to
+  back up before the switch (the 3.39 GB of originals), what the redirects cover,
+  and what to check after the DNS change.
+- [ ] **Step 4: Update `README.md`** — the new collections, the new scripts, and
+  the fact that the day-page snapshot in `legacy/daily/` is the source for
+  re-extraction.
+
+**Verification:** `npm test` and `npm run test:tz` green; coverage report shows
+zero missing and zero old-origin links; repository size recorded and under
+400 MB.

@@ -358,19 +358,22 @@ from that event's page in one devtools expression —
 
 ## Open
 
-- Fate of the Elfsight embed (see Notes).
-- Image derivative budget: which `image.breakpoints` to keep, and the resulting
-  repo size against the 1 GB Pages soft limit.
+- Nothing. Every earlier open item is resolved: the Elfsight embed by decision
+  23, the image derivative budget by the measurements in
+  [`migration-report.md`](migration-report.md) (161 MB of derivatives, well
+  inside the limit).
 
 *Resolved and moved into Confirmed:* content authoring format (8), URL structure
-and legacy-URL preservation (9), anchor strategy (10), untranslated-event
-behaviour (11), AI translation deferral (12), visual direction (13), responsive
-strategy (14), fate of `FRAregulation2020.pdf` (17).
+and legacy-URL preservation (9, superseded by 22), anchor strategy (10),
+untranslated-event behaviour (11), AI translation deferral (12), visual direction
+(13), responsive strategy (14), fate of `FRAregulation2020.pdf` (17), the
+`2020news/Z*.html` pages (21), the Elfsight embed (23).
 
 ## Notes carried forward
 
 - No forms exist anywhere on the current site — nothing to migrate there.
-- One third-party embed (Elfsight) on two pages; its fate is undecided.
+- ~~One third-party embed (Elfsight) on two pages; its fate is undecided.~~ —
+  resolved by decision 23: replaced with a plain link in 關於本會.
 - ~~`FRAregulation2020.pdf` is linked from the About page but returns 403~~ —
   resolved by decision 17: only the drifted `#mobile` tree links it, and the
   desktop tree's `FRAregulation2024.pdf` supersedes it at 200.
@@ -420,6 +423,9 @@ A visual companion server is running for this session, with mockups persisted in
 
 ## 16. 十分鐘知天下 is migrated as an index, deep-linking to the live legacy site
 
+> **Superseded by decision 19 on 2026-09-20.** The cost estimate below is wrong:
+> the day pages carry no photos of their own. The archive is migrated in full.
+
 **2026-08-14, owner decision.**
 
 The daily-news archive is 2,088 dated pages spanning 2020-11 to 2026-08-10,
@@ -450,6 +456,10 @@ The five yearly index files have been fetched and committed into `legacy/`, so
 the extraction is reproducible offline even though its link targets are not.
 
 ## 17. About's publications come from the desktop tree, and are deep-linked
+
+> **Amended by decision 18 on 2026-09-20.** Which sixteen PDFs, and why the
+> desktop tree wins, still holds. The deep-linking does not: the files are copied
+> into this repository, because the origin is being shut down.
 
 **2026-08-14.**
 
@@ -499,3 +509,138 @@ Left alone: the `3ttt.net` link. It is not a sponsor credit — it hangs off
 常務監事 黃海富's credential line ("銘豐節能系統有限公司負責人"), which is already
 migrated as prose in all three locales, and it is the only employer on the roster
 the old page linked at all.
+
+## 18. The old site is shut down, so the redesign must own every file
+
+**2026-09-20, owner decision.**
+
+The contact at 福和會 approved the redesign from a screenshot. They asked for one
+thing: **every piece of content must be findable in the redesign.** URLs and
+layout details are not their concern. Real feedback comes after launch.
+
+At launch the redesign **replaces the old site on `www.fratwn.org`**, and the old
+files go away. There is no second hostname. So every link the redesign still
+points at `www.fratwn.org` becomes a dead link on launch day.
+
+That reverses the basis of decisions 16 and 17, which both chose to deep-link
+instead of copying. Those decisions were correct while the old origin was
+expected to stay up. It is not.
+
+Consequence: a content coverage test, `tests/coverage.test.ts`, now guards the
+requirement. It compares the old site's content against the redesign's and lists
+what is missing. Its report, `docs/coverage-report.md`, also counts links to
+`www.fratwn.org`. That count must reach zero before launch.
+
+## 19. 十分鐘知天下 is migrated in full — decision 16 was costed wrongly
+
+**2026-09-20.** **This reverses decision 16.**
+
+Decision 16 rejected migrating the 2,088 day pages because each has "about 13
+images" and copying them would "roughly double the repository's image budget".
+
+That was measured wrongly. The images on a day page are shared page furniture:
+`FRAlogo.png`, `FRAnameCH.svg`, `DailyNews1.jpg`, four region banners, two social
+icons. Checked on `2020news/20201231`, `2021news/20211215`, `2023news/20230301`,
+`2024news/20240815` and `20260810` — the same list every time. **No day page
+carries a photo of its own.**
+
+The archive is text: 10–25 KB of HTML per page, so 20–40 MB in total. That is
+affordable, and decision 18 makes it necessary.
+
+The raw HTML is snapshotted into `legacy/daily/` and committed, like the rest of
+`legacy/`. Once the origin is gone, that snapshot is the only source the
+extraction can be re-run from.
+
+## 20. The day pages are restructured — 焦點 becomes a flag, not a copy
+
+**2026-09-20, owner decision.**
+
+Each old day page shows 焦點 (about four highlights), then 分區 (every item,
+grouped by country). The 焦點 items are copies of 分區 items, so the same
+sentence appears twice on one screen. The owner named this as the reason to
+change the layout.
+
+New model: one record per news item — `region`, `text`, `href`, `focus`. The page
+renders the list once and marks the highlights in place. A 焦點 entry that
+matches no regional item becomes its own item and is counted in the migration
+report, so nothing is dropped silently.
+
+## 21. The 8 `2020news/Z*.html` statements are copied in
+
+**2026-09-20, owner decision.** Closes the open item from the 2026-08-11 spec's
+§12.3.
+
+They are not orphans, as that spec assumed. `Conserve.html` links to all eight
+from its 保守觀點 list, and the redesign already shows their titles — pointing at
+the old origin.
+
+They are the organisation's own statements and opinion pieces, so under decision
+18 they must live here. They become articles, not events: an article is one piece
+of writing, an event is something 福和會 did.
+
+Rejected: converting them to events, which was the 2026-08-11 spec's proposed
+default.
+
+## 22. URLs use the date plus an English slug, in all three languages
+
+**2026-09-21, owner decision.**
+
+```
+/zh-tw/events/2026-05-02-7th-anniversary/
+/ja/events/2026-05-02-7th-anniversary/
+/en/events/2026-05-02-7th-anniversary/
+/zh-tw/daily-news/2026-08-10/          # a day page has no title
+```
+
+**Why English, even in the Chinese URL.** A Chinese slug is percent-encoded the
+moment anyone copies the link into a chat app, and `%E7%A6%8F%E5%92%8C…` is
+unreadable to every reader, Chinese included. The owner weighed this and chose
+readability when copying and pasting.
+
+**Why one slug for three languages.** The language switcher keeps the path and
+swaps only the locale prefix. A per-language slug would break that and would give
+one event three identities.
+
+The slug lives in `event.yaml` beside `date`, because it is language-neutral. The
+directory name stays `YYYYMMDD`: that is the identity, and the migration, the
+alias map and the image filenames all depend on it.
+
+Most events have no English title, so the slugs are machine-translated from the
+Chinese titles and then **reviewed by the owner in one table before anything is
+committed**. After that they are frozen in the content files.
+
+Only the real old-site URLs get redirects. The date-only form
+(`/zh-tw/events/2026-05-02/`) is not kept as an alias, because it was never
+published.
+
+## 23. The quiz page is renamed, and the gallery loses its originals
+
+**2026-09-21, owner decisions.**
+
+**The quiz page.** `forum/` holds 你是左派還是右派？大測驗, a self-test about left
+and right politics. Calling it 左右大論壇 was a migration error: **左右大論壇 is a
+different thing** — an event series 福和會 ran in 2025, with three sessions in
+`Domestic2025.html` and `Domestic.html` and a booklet each in the publications
+list. The old site gave the page no text label at all; `Conserve.html` links to
+it with `LeftorRight.svg`, alt text `Left or Right?`.
+
+It becomes `/{locale}/left-or-right/`, labelled 左右大測驗 / 左右診断テスト /
+Left or Right?. `LeftorRight.html` redirects there.
+
+**The gallery originals.** Every gallery links its photos to the 3.39 GB of
+camera originals on the old bucket, through `data-archive`. Those cannot be
+copied into the repository, and under decision 18 the bucket goes away. The links
+are removed. Galleries keep the 1600 px derivatives already committed in
+`src/images/`, which is what the pages display anyway.
+
+**A warning that belongs to the NPO, not to this repository:** those 3.39 GB of
+originals exist only on that bucket. If it is shut down without a backup, the
+originals are gone. The website will not be affected — it has its own copies —
+but their photo archive would be. This is in `docs/launch-checklist.md` and must
+be said to them before any DNS change.
+
+**The X feed.** The Elfsight embed on the English home page is replaced by a
+plain link to the X account, moved to 關於本會 in all three languages, so the
+three home pages stay identical. The account's last post is 8 months old, so a
+live feed box would only make the site look abandoned. This closes the last Open
+item from 2026-08-11. No third-party script ships.
