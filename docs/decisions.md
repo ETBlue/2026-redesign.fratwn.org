@@ -358,8 +358,24 @@ from that event's page in one devtools expression —
 
 ## Open
 
-- Nothing. Every earlier open item is resolved: the Elfsight embed by decision
-  23, the image derivative budget by the measurements in
+- **The FAO photo of the Codex Alimentarius Commission.** Raised 2026-09-21,
+  Task 3b. Written up as Q1 in [`open-questions.md`](open-questions.md), which
+  is the list the owner works from; kept here in one line so this log is not
+  silent about it.
+
+  In short: `https://www.fao.org/typo3temp/pics/6b3db05a23.jpg` is FAO's own
+  material with no licence statement on the file. It illustrates the word CODEX
+  in three 萊豬 statements — 2020-11-10, 2020-12-07 and 2020-12-29 — and it is
+  the only picture on this site that a visitor's browser loads from another
+  organisation.
+
+  For now it stays a link to FAO, which is what the old site does; the only
+  change is `http://` to `https://`, because the old URL redirects anyway. The
+  owner will discuss it with 福和會 and then either copy it in with a credit, as
+  the two Wikimedia pictures now are, or drop it.
+
+  Every earlier open item is resolved: the Elfsight embed by decision 23, the
+  image derivative budget by the measurements in
   [`migration-report.md`](migration-report.md) (161 MB of derivatives, well
   inside the limit).
 
