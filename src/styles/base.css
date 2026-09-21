@@ -319,7 +319,22 @@ img { max-width: 100%; height: auto; }
    or `.event h1`'s own gap; its own top margin would double that. */
 .event-body > :is(h2, h3, h4):first-child { margin-top: 0; }
 
-.event-links { margin-top: 20px; padding-left: 1.2em; font-size: 13px; }
+/* The press links under an event. The same links the listing card prints as
+   `.card-links`, so they are printed the same way: a quiet 相關報導 label, no
+   list bullets, no browser underline, a hairline under each link and the ↗ that
+   says it leaves the site. They used to be a bare bulleted list of underlined
+   accent links with nothing saying what they were.
+
+   One link per row here rather than the card's flowing row, because an event
+   can carry 32 of them and the card at most a handful. */
+.event-links { margin-top: 24px; font-size: 13px; }
+.event-links-label { font-size: 11px; letter-spacing: .22em; color: var(--accent);
+  font-weight: 400; margin: 0 0 6px; }
+.event-links ul { list-style: none; margin: 0; padding: 0; }
+.event-links li { line-height: 2.1; }
+.event-links a { text-decoration: none;
+  border-bottom: 1px solid rgba(140, 47, 36, .3); }
+.event-links a:hover { border-bottom-color: var(--accent); }
 /* An article's signature line — "福和會，2021年1月21日", or an author's name on
    the one signed piece. Right-aligned and quiet, the way the legacy page set
    it, and inside .event's 42em column so it lines up with the prose above. */

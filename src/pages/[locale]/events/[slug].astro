@@ -5,6 +5,8 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Gallery from '../../../components/Gallery.astro';
 import TranslationNotice from '../../../components/TranslationNotice.astro';
+import ExternalIcon from '../../../components/ExternalIcon.astro';
+import { COVERAGE_LABEL } from '../../../lib/events';
 import { formatEventDateRange, LOCALES, type Locale } from '../../../lib/locale';
 import { resolveProse } from '../../../lib/translation';
 import { loadImage } from '../../../lib/images';
@@ -70,12 +72,26 @@ const ogImage = new URL(gallery[0].src, Astro.site).href;
       <Content />
     </div>
 
+    {/* The same press links the listing card prints, printed the same way: the
+        相關報導 label from COVERAGE_LABEL, no list bullets, no browser
+        underline, and the ↗ that says the link leaves the site. Until now this
+        page showed a bare bulleted list of underlined links with nothing
+        saying what they were. */}
     {event.data.links.length > 0 && (
-      <ul class="event-links">
-        {event.data.links.map((l) => (
-          <li><a href={l.url} target="_blank" rel="noopener noreferrer">{l.source}</a></li>
-        ))}
-      </ul>
+      <section class="event-links" aria-label={COVERAGE_LABEL[locale]}>
+        <h2 class="event-links-label">{COVERAGE_LABEL[locale]}</h2>
+        {/* role="list" is not redundant: WebKit drops list semantics from a
+            list-style:none list. */}
+        <ul role="list">
+          {event.data.links.map((l) => (
+            <li>
+              <a href={l.url} target="_blank" rel="noopener noreferrer">
+                {l.source}<ExternalIcon />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     )}
   </article>
 

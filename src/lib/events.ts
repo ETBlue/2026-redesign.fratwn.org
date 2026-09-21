@@ -1,4 +1,18 @@
 import type { EventData } from '../content/schema';
+import type { Locale } from './locale';
+
+/**
+ * What the list of press links under an event is called.
+ *
+ * It lives here because two places print the same list: EventCard.astro on the
+ * listings and the event page itself. They used to disagree — the card had this
+ * label and the page had none — so one table keeps them the same.
+ */
+export const COVERAGE_LABEL: Record<Locale, string> = {
+  'zh-tw': '相關報導',
+  ja: '関連報道',
+  en: 'Coverage',
+};
 
 export interface LoadedEvent {
   slug: string;

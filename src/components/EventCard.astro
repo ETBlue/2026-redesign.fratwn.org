@@ -6,6 +6,7 @@ import ExternalIcon from './ExternalIcon.astro';
 import TranslationNotice from './TranslationNotice.astro';
 import { formatEventDateRange, type Locale } from '../lib/locale';
 import { eventPath } from '../lib/slugs';
+import { COVERAGE_LABEL } from '../lib/events';
 import type { ProseState } from '../lib/translation';
 import type { EventData } from '../content/schema';
 
@@ -31,7 +32,6 @@ const PHOTOS: Record<Locale, (n: number) => string> = {
   en: (n) => (n === 1 ? '1 photo' : `${n} photos`),
 };
 const MORE: Record<Locale, string> = { 'zh-tw': '更多…', ja: '詳細…', en: 'more…' };
-const REPORTS: Record<Locale, string> = { 'zh-tw': '相關報導', ja: '関連報道', en: 'Coverage' };
 const isFallback = state === 'fallback';
 ---
 <article class="card">
@@ -59,7 +59,7 @@ const isFallback = state === 'fallback';
 
     {data.links.length > 0 && (
       <p class="card-links">
-        <span class="card-links-label">{REPORTS[locale]}</span>
+        <span class="card-links-label">{COVERAGE_LABEL[locale]}</span>
         {data.links.map((l) => (
           <a href={l.url} target="_blank" rel="noopener noreferrer">
             {l.source}<ExternalIcon />
