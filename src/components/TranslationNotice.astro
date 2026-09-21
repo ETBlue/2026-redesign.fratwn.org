@@ -1,12 +1,13 @@
 ---
 // src/components/TranslationNotice.astro
-import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '../lib/locale';
 import type { ProseState } from '../lib/translation';
 
-interface Props { state: ProseState; locale: Locale; slug: string; href?: string }
-const { state, locale, slug, href } = Astro.props;
-const chineseHref = href ?? getRelativeLocaleUrl('zh-tw', `events/${slug}/`);
+// `href` is the Chinese page to offer, already localised. The caller passes it
+// rather than a slug: since decision 22 the URL is built from the date and the
+// English slug, and only src/lib/slugs.ts knows that shape.
+interface Props { state: ProseState; locale: Locale; href: string }
+const { state, locale, href: chineseHref } = Astro.props;
 
 const FALLBACK: Record<Locale, string> = {
   'zh-tw': '',

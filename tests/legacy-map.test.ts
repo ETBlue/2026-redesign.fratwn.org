@@ -42,7 +42,7 @@ describe('LEGACY_PATHS', () => {
     expect(statements).toHaveLength(8);
     expect(LEGACY_PATHS['2020news/Z20210121.html']).toEqual({
       locale: 'zh-tw',
-      path: 'articles/2021-01-21/',
+      path: 'articles/2021-01-21-us-policy-unchanged/',
     });
   });
   it('maps the standalone pages', () => {
@@ -57,17 +57,35 @@ describe('LEGACY_PATHS', () => {
 });
 
 describe('anchorTarget', () => {
+  // Decision 22: an event is served at `{date}-{slug}`, so an anchor id can no
+  // longer be pasted into the URL. EVENT_ANCHORS is what translates it.
   it('maps a date anchor to its event page', () => {
-    expect(anchorTarget('Domestic.html', '#20260502')).toEqual({ locale: 'zh-tw', path: 'events/20260502/' });
+    expect(anchorTarget('Domestic.html', '#20260502')).toEqual({
+      locale: 'zh-tw', path: 'events/2026-05-02-digital-platform-anti-fraud-forum/',
+    });
   });
   it('resolves an irregular legacy id through the alias map', () => {
     expect(anchorTarget('Domestic.html', '#2026041113')).toEqual({
-      locale: 'zh-tw', path: 'events/20260411-2/',
+      locale: 'zh-tw', path: 'events/2026-04-11-civil-defense-joint-exercise/',
     });
   });
-  it('keeps the deep link whose id is exactly its start date on the unsuffixed slug', () => {
+  it('keeps the deep link whose id is exactly its start date on its own event', () => {
+    // Two events start on 2026-04-11. #20260411 is the real inbound link and
+    // belongs to the forum, not to the joint exercise, which #2026041113 points
+    // at above.
     expect(anchorTarget('International.html', '#20260411')).toEqual({
-      locale: 'zh-tw', path: 'events/20260411/',
+      locale: 'zh-tw', path: 'events/2026-04-11-shield-of-democracy-forum/',
+    });
+  });
+  it('sends an anchor whose event has no slug yet to its date-only URL', () => {
+    // 2022-01-15 is held pending question Q2 in docs/open-questions.md.
+    expect(anchorTarget('Domestic.html', '#20220115')).toEqual({
+      locale: 'zh-tw', path: 'events/2022-01-15/',
+    });
+  });
+  it('falls back to the page for an 8-digit id no event has', () => {
+    expect(anchorTarget('Domestic.html', '#19990101')).toEqual({
+      locale: 'zh-tw', path: 'domestic/',
     });
   });
   it('maps #recent to the section listing, which already leads with the newest event', () => {

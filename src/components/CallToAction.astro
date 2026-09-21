@@ -1,0 +1,87 @@
+---
+// src/components/CallToAction.astro
+//
+// A banner that advertises something other than the page it sits on: today the
+// booklet 迷失的台灣財經政策 at the foot of the 2020-11-10 statement.
+//
+// Two rules the owner set, 2026-09-21:
+//
+// 1. A banner like this is **not** an illustration of the article, so it does
+//    not sit in the prose. It gets its own section above the footer.
+// 2. **The text drawn inside the picture is shown as text as well.** A picture
+//    of words cannot be read aloud, searched, selected or translated. So the
+//    headline, the subhead and the three rows come out of article.yaml, and the
+//    picture itself is decorative — empty alt, meaning carried by the text.
+//
+// The whole block is one link. The target is either a PDF in
+// src/assets/publications/, resolved through publicationUrl() so it gets the
+// site's base path, or an absolute URL. Either way it opens in a new tab with
+// the ↗ that the publications list and the event cards already use, because it
+// is a document rather than a page here.
+//
+// No script: the component is a link, a picture and some text.
+import { Image } from 'astro:assets';
+import ExternalIcon from './ExternalIcon.astro';
+import { loadImage } from '../lib/images';
+import { publicationUrl } from '../lib/publications';
+import type { CtaData } from '../content/schema';
+import type { Locale } from '../lib/locale';
+
+interface Props {
+  locale: Locale;
+  cta: CtaData;
+}
+const { locale, cta } = Astro.props;
+
+const image = await loadImage(cta.image);
+const isUrl = /^https?:\/\//.test(cta.href);
+const href = isUrl ? cta.href : publicationUrl(cta.href);
+
+// What the block is. The booklet titles themselves stay Chinese in all three
+// locales, the same treatment Publications.astro gives the publications list.
+const KICKER: Record<Locale, string> = {
+  'zh-tw': '福和會出版品',
+  ja: '福和会の出版物',
+  en: 'A 福和會 publication',
+};
+
+const ACTION: Record<Locale, string> = {
+  'zh-tw': '閱讀全文（PDF，另開新視窗）',
+  ja: '全文を読む（PDF、新しいタブ）',
+  en: 'Read it in full (PDF, opens in a new tab)',
+};
+
+// Only where the Chinese is foreign to the page's own language — the same
+// attribute the untranslated-event notice relies on, so a browser offers to
+// translate the block instead of a screen reader reading it in the wrong voice.
+const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
+---
+<section class="call-to-action" aria-label={KICKER[locale]}>
+  <a class="cta-link" href={href} target="_blank" rel="noopener noreferrer">
+    {/* alt="" on purpose: every word printed on this picture is in the text
+        beside it, so a description here would only be read out twice. */}
+    <Image class="cta-image" src={image} alt="" loading="lazy" width={320} />
+
+    <div class="cta-text">
+      <p class="cta-kicker">{KICKER[locale]}</p>
+      <h2 class="cta-headline" lang={lang}>{cta.headline}</h2>
+      {cta.subhead && <p class="cta-subhead" lang={lang}>{cta.subhead}</p>}
+
+      {cta.items.length > 0 && (
+        /* An ordered list, because the banner numbers these rows 主題一,
+           主題二, 主題三. The number is the list marker rather than part of
+           the title, so it never has to be typed twice. */
+        <ol class="cta-items" lang={lang}>
+          {cta.items.map((item) => (
+            <li>
+              <span class="cta-item-title">{item.title}</span>
+              <span class="cta-item-people">{item.people}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <p class="cta-action">{ACTION[locale]}<ExternalIcon /></p>
+    </div>
+  </a>
+</section>

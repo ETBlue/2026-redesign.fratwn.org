@@ -8,6 +8,7 @@ import { sortNewestFirst } from '../../lib/events';
 import { resolveProse } from '../../lib/translation';
 import { LOCALES, type Locale } from '../../lib/locale';
 import { loadImage } from '../../lib/images';
+import { eventPath } from '../../lib/slugs';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -44,7 +45,7 @@ const lead = cards[0];
   {lead && (
     <Hero
       as="h1"
-      locale={locale} slug={lead.slug} title={lead.prose.title}
+      locale={locale} path={eventPath({ id: lead.slug, ...lead.data })} title={lead.prose.title}
       date={lead.data.date} dateEnd={lead.data.dateEnd}
       photoCount={lead.data.gallery.length} image={lead.heroImage}
       lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}

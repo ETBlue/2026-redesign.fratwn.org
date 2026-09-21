@@ -144,12 +144,12 @@ describe('localeLabel', () => {
 
 describe('alternates', () => {
   it('returns one entry per locale plus x-default', () => {
-    const alts = alternates('events/20260502/');
+    const alts = alternates('events/2026-05-02-digital-platform-anti-fraud-forum/');
     expect(alts.map((a) => a.hreflang)).toEqual(['zh-Hant-TW', 'ja', 'en', 'x-default']);
   });
 
   it('points x-default at the default locale', () => {
-    const alts = alternates('events/20260502/');
+    const alts = alternates('events/2026-05-02-digital-platform-anti-fraud-forum/');
     const xd = alts.find((a) => a.hreflang === 'x-default')!;
     expect(xd.locale).toBe('zh-tw');
   });

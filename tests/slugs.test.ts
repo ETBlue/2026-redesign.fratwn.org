@@ -1,13 +1,18 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import yaml from 'js-yaml';
 import {
   MAX_SLUG_LENGTH,
   articlePath,
   articleSegment,
   buildPath,
   dedupeSlugs,
+  eventPath,
+  eventSegment,
   slugify,
 } from '../src/lib/slugs';
-import { articleSchema } from '../src/content/schema';
+import { EVENTS } from '../src/lib/legacy-map';
+import { articleSchema, eventSchema } from '../src/content/schema';
 
 /** The shape dedupeSlugs works on: a directory id, a date, and a proposed slug. */
 const ref = (id: string, date: string, slug: string) => ({ id, date, slug });
@@ -200,5 +205,99 @@ describe('article URLs', () => {
     const r = { id: '20210121', date: '2021-01-21', slug: 'us-policy-unchanged' };
     expect(articleSegment(r)).toBe('2021-01-21-us-policy-unchanged');
     expect(articlePath(r)).toBe('articles/2021-01-21-us-policy-unchanged/');
+  });
+});
+
+describe('event URLs', () => {
+  it('builds the path from the date and the slug', () => {
+    const r = { id: '20260502', date: '2026-05-02', slug: 'digital-platform-anti-fraud-forum' };
+    expect(eventSegment(r)).toBe('2026-05-02-digital-platform-anti-fraud-forum');
+    expect(eventPath(r)).toBe('events/2026-05-02-digital-platform-anti-fraud-forum/');
+  });
+
+  it('uses the date alone when a slug is empty', () => {
+    expect(eventPath({ id: '20220115', date: '2022-01-15', slug: '' })).toBe('events/2022-01-15/');
+  });
+});
+
+/**
+ * The slugs as they are on disk. The owner approved them on 2026-09-21 and they
+ * are the public URLs now, so these tests guard the content files, not the rule.
+ */
+describe('the slugs in the content files', () => {
+  const dirs = (kind: string) =>
+    readdirSync(`src/content/${kind}`, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort();
+
+  const dataOf = (kind: string, file: string, id: string) =>
+    yaml.load(readFileSync(`src/content/${kind}/${id}/${file}`, 'utf8')) as Record<string, unknown>;
+
+  /**
+   * The four pages whose slug is held empty on purpose, pending questions Q2
+   * and Q3 in docs/open-questions.md. A guess about a person's name, or about a
+   * word 福和會 chose, must not be frozen into a public URL.
+   */
+  const HELD = ['20201029', '20220115', '20221225', '20230801'];
+
+  it('gives all 54 events an event.yaml that parses under the schema', () => {
+    const ids = dirs('events');
+    expect(ids).toHaveLength(54);
+    for (const id of ids) {
+      expect(() => eventSchema.parse(dataOf('events', 'event.yaml', id)), id).not.toThrow();
+    }
+  });
+
+  it('gives every event a slug except the four that are held', () => {
+    const empty = dirs('events').filter((id) => !dataOf('events', 'event.yaml', id).slug);
+    expect(empty.sort()).toEqual(HELD);
+  });
+
+  it('gives every article a slug — none of the eight is held', () => {
+    for (const id of dirs('articles')) {
+      expect(dataOf('articles', 'article.yaml', id).slug, id).not.toBe('');
+    }
+  });
+
+  it('quotes every slug, so an empty one cannot parse as null', () => {
+    for (const [kind, file] of [
+      ['events', 'event.yaml'],
+      ['articles', 'article.yaml'],
+    ]) {
+      for (const id of dirs(kind)) {
+        const line = readFileSync(`src/content/${kind}/${id}/${file}`, 'utf8')
+          .split('\n')
+          .find((l) => l.startsWith('slug:'));
+        expect(line, `${kind}/${id}`).toMatch(/^slug: "[a-z0-9-]*"$/);
+      }
+    }
+  });
+
+  it('never gives two pages on one day the same URL', () => {
+    const urls = [
+      ...dirs('events').map((id) => {
+        const d = dataOf('events', 'event.yaml', id);
+        return eventPath({ id, date: String(d.date), slug: String(d.slug ?? '') });
+      }),
+      ...dirs('articles').map((id) => {
+        const d = dataOf('articles', 'article.yaml', id);
+        return articlePath({ id, date: String(d.date), slug: String(d.slug ?? '') });
+      }),
+    ];
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it('keeps src/lib/event-index.json in step with the event files', () => {
+    // legacy-map.ts reads the index, not the collection — it is plain
+    // TypeScript that the tests load without an Astro runtime. A stale index
+    // would send every old deep link to a page that no longer exists.
+    const ids = dirs('events');
+    expect(EVENTS.map((e) => e.id)).toEqual(ids);
+    for (const e of EVENTS) {
+      const data = dataOf('events', 'event.yaml', e.id);
+      expect(e.date, e.id).toBe(data.date);
+      expect(e.slug, e.id).toBe(data.slug ?? '');
+    }
   });
 });

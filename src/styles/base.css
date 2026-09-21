@@ -285,6 +285,34 @@ img { max-width: 100%; height: auto; }
 .article-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px; padding: 0 var(--gutter) var(--gutter); max-width: 42em; }
 .article-figures img { width: 100%; height: auto; display: block; }
+.article-figure { margin: 0; }
+
+/* The credit under a picture this site did not make: title, holder, licence.
+   Quiet, but visible — the point of it is that a reader can check the claim,
+   so it must not be hidden from anyone. */
+.figure-credit { margin: 5px 0 0; font-size: 11px; line-height: 1.5; opacity: .65; }
+.figure-credit a { color: inherit; }
+
+/* The call to action above the footer: a banner for something other than the
+   article it follows. The picture and the text sit side by side from 560px and
+   stack below that. The whole block is one link, so nothing inside it is
+   underlined by default — the frame and the ↗ line carry the affordance. */
+.call-to-action { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
+.cta-link { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;
+  text-decoration: none; color: inherit;
+  border: 1px solid var(--rule-hair); padding: 16px; }
+.cta-link:hover { border-color: var(--rule-strong); }
+.cta-image { width: 100%; max-width: 220px; height: auto; display: block; flex: none;
+  margin: 0 auto; }
+.cta-text { flex: 1 1 15em; min-width: 0; }
+.cta-kicker { margin: 0; font-size: 11px; letter-spacing: .22em; color: var(--accent); }
+.cta-headline { margin: 4px 0 0; font-size: 19px; line-height: 1.4; font-weight: 600; }
+.cta-subhead { margin: 2px 0 0; font-size: 14px; opacity: .8; }
+.cta-items { margin: 12px 0 0; padding-left: 1.4em; font-size: 13px; line-height: 1.6; }
+.cta-items li { margin-bottom: 6px; }
+.cta-item-title { display: block; font-weight: 600; }
+.cta-item-people { display: block; font-size: 12px; opacity: .7; }
+.cta-action { margin: 12px 0 0; font-size: 13px; color: var(--accent); }
 
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 8px; padding: 0 var(--gutter) var(--gutter); }

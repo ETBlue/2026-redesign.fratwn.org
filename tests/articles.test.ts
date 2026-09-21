@@ -35,6 +35,15 @@ const dirs = () =>
 const yamlOf = (id: string) =>
   yaml.load(readFileSync(`src/content/articles/${id}/article.yaml`, 'utf8'));
 
+interface ArticleImage {
+  file?: string;
+  src?: string;
+  alt?: string;
+  credit?: { title: string; source: string; licence: string; href?: string };
+}
+
+const imagesOf = (id: string) => (yamlOf(id) as { images: ArticleImage[] }).images ?? [];
+
 const markdownOf = (id: string) => readFileSync(`src/content/articles/${id}/zh-tw.md`, 'utf8');
 
 const frontmatterOf = (id: string) => {
@@ -112,34 +121,84 @@ describe('the migrated collection', () => {
     }
   });
 
-  it("leaves every slug empty until the owner has reviewed Task 4's proposals", () => {
-    for (const id of IDS) {
-      expect((yamlOf(id) as { slug: string }).slug, id).toBe('');
-    }
+  it('gives every article the English slug the owner approved', () => {
+    // Decision 22. The owner reviewed docs/slug-review.md on 2026-09-21 and
+    // approved all eight, so unlike four of the events none of these is empty.
+    expect(Object.fromEntries(IDS.map((id) => [id, (yamlOf(id) as { slug: string }).slug]))).toEqual({
+      '20201110': 'do-not-cut-off-trade-and-allies',
+      '20201117': 'taiwan-is-not-part-of-china',
+      '20201207': 'cabinet-should-explain-itself',
+      '20201229': 'us-congress-backs-office-renaming',
+      '20210106': 'us-laws-back-taiwan-against-china',
+      '20210114': 'state-department-lifts-contact-limits',
+      '20210121': 'us-policy-unchanged',
+      '20210309': 'environmental-pharisees',
+    });
   });
 
   it('lists only images this repository actually has', () => {
     for (const id of IDS) {
-      for (const img of (yamlOf(id) as { images: string[] }).images) {
-        expect(existsSync(`src/images/${img}`), `${id}: ${img}`).toBe(true);
+      for (const img of imagesOf(id)) {
+        if (!img.file) continue;
+        expect(existsSync(`src/images/${img.file}`), `${id}: ${img.file}`).toBe(true);
       }
     }
   });
 
   it('carries the illustrations the legacy pages carried', () => {
-    const counts = Object.fromEntries(
-      IDS.map((id) => [id, (yamlOf(id) as { images: string[] }).images.length]),
-    );
+    // Task 3b changed these counts, and every change is an owner decision:
+    //   20201110 lost the 迷失的台灣財經政策 banner, which is not an illustration
+    //            of that statement — it is now the page's call to action — and
+    //            gained the FAO photo, which Task 3 had left out.
+    //   20201117, 20210309 gained a Wikimedia picture, copied in with a credit.
+    //   20201207, 20201229 gained the FAO photo.
+    const counts = Object.fromEntries(IDS.map((id) => [id, imagesOf(id).length]));
     expect(counts).toEqual({
       '20201110': 1,
-      '20201117': 1,
-      '20201207': 1,
-      '20201229': 1,
+      '20201117': 2,
+      '20201207': 2,
+      '20201229': 2,
       '20210106': 2,
       '20210114': 2,
       '20210121': 5,
-      '20210309': 0,
+      '20210309': 1,
     });
+  });
+
+  it('prints a credit under each of the two pictures it did not make', () => {
+    const credited = IDS.flatMap((id) =>
+      imagesOf(id)
+        .filter((i) => i.credit)
+        .map((i) => [id, i.file, i.credit] as const),
+    );
+    expect(credited.map(([id, file]) => `${id}/${file}`)).toEqual([
+      '20201117/DengXiaopingCarter_NARA_183300.jpg',
+      '20210309/ChristAndThePharisees_MET_DP849957.jpg',
+    ]);
+    for (const [id, , credit] of credited) {
+      // Title, holder and licence, plus the page that states the licence, so a
+      // reader can check the claim instead of trusting it.
+      expect(credit!.title, id).toBeTruthy();
+      expect(credit!.source, id).toBeTruthy();
+      expect(credit!.licence, id).toContain('public domain');
+      expect(credit!.href, id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    }
+  });
+
+  it('loads only the FAO photo from another organisation, on the three 萊豬 statements', () => {
+    const remote = IDS.flatMap((id) =>
+      imagesOf(id)
+        .filter((i) => i.src)
+        .map((i) => [id, i.src] as const),
+    );
+    expect(remote).toEqual([
+      ['20201110', 'https://www.fao.org/typo3temp/pics/6b3db05a23.jpg'],
+      ['20201207', 'https://www.fao.org/typo3temp/pics/6b3db05a23.jpg'],
+      ['20201229', 'https://www.fao.org/typo3temp/pics/6b3db05a23.jpg'],
+    ]);
+    // https, not the http:// the legacy markup writes: that URL redirects, and
+    // a redirect on an http image is one more thing that can fail.
+    for (const [id, src] of remote) expect(src, id).toMatch(/^https:\/\//);
   });
 
   it('never points at the old origin', () => {
@@ -188,17 +247,44 @@ describe('the extractor', () => {
 
   it('drops the 福和觀點 banner, which is page furniture on all eight', async () => {
     for (const a of await parseAll()) {
-      expect(a.images, a.id).not.toContain('FraPoint.jpg');
+      expect(a.images.map((i: { file?: string }) => i.file), a.id).not.toContain('FraPoint.jpg');
     }
   });
 
-  it('reports third-party images rather than re-hosting them', async () => {
-    // Five illustrations come from fao.org and Wikimedia, not from 福和會. They
-    // are not copied in, so they are listed by the script and named in the task
-    // report instead of vanishing.
-    const external = (await parseAll()).flatMap((a) => a.external);
-    expect(external).toHaveLength(5);
-    for (const url of external) expect(url).not.toContain('fratwn.org');
+  it('handles all five third-party pictures, and refuses an unknown one', async () => {
+    // Task 3 left all five out and reported them. Task 3b decides each: two
+    // Wikimedia pictures are copied into src/images/ with a credit, and the FAO
+    // photo — the same file on three pages — is still loaded from FAO.
+    const articles = await parseAll();
+    expect(articles.flatMap((a) => a.remote)).toEqual([
+      'https://www.fao.org/typo3temp/pics/6b3db05a23.jpg',
+      'https://www.fao.org/typo3temp/pics/6b3db05a23.jpg',
+      'https://www.fao.org/typo3temp/pics/6b3db05a23.jpg',
+    ]);
+    const credited = articles.flatMap((a) =>
+      a.images.filter((i: { credit?: unknown }) => i.credit),
+    );
+    expect(credited).toHaveLength(2);
+
+    // A sixth third-party picture must stop the script rather than be dropped
+    // in silence — that silence is what made Task 3 miss these five.
+    const html = readFileSync('legacy/2020news/Z20201110.html', 'utf8').replace(
+      'http://www.fao.org/typo3temp/pics/6b3db05a23.jpg',
+      'https://example.com/unknown.jpg',
+    );
+    expect(() => parseArticle('legacy/2020news/Z20201110.html', html)).toThrow(
+      /unknown third-party image/,
+    );
+  });
+
+  it('moves the 迷失的台灣財經政策 banner out of the prose and into a call to action', async () => {
+    const a = (await parseAll()).find((x) => x.id === '20201110')!;
+    expect(a.cta.image).toBe('20190317_0.jpg');
+    expect(a.cta.href).toBe('20190317.pdf');
+    expect(a.images.map((i: { file?: string }) => i.file)).not.toContain('20190317_0.jpg');
+    // The banner's own link is now the call to action's href, so nothing is
+    // left over in the "links not carried over" report.
+    expect((await parseAll()).flatMap((x) => x.links)).toEqual([]);
   });
 
   it('is re-runnable: re-parsing the sources reproduces the files on disk', async () => {
@@ -220,15 +306,15 @@ describe('article URLs', () => {
     }
   });
 
-  it('uses the date alone while the slug is empty', () => {
+  it('uses the date alone when a slug is empty', () => {
     expect(articleSegment({ id: '20210121', date: '2021-01-21', slug: '' })).toBe('2021-01-21');
-    expect(articlePathById('20210121')).toBe('articles/2021-01-21/');
   });
 
-  it('appends the slug once Task 4 fills it in', () => {
+  it('builds the path from the date and the slug', () => {
     expect(
       articlePath({ id: '20210121', date: '2021-01-21', slug: 'us-policy-unchanged' }),
     ).toBe('articles/2021-01-21-us-policy-unchanged/');
+    expect(articlePathById('20210121')).toBe('articles/2021-01-21-us-policy-unchanged/');
   });
 
   it('returns nothing for an id no article has, so a bad reference cannot render', () => {
@@ -239,9 +325,10 @@ describe('article URLs', () => {
 describe('the legacy redirects', () => {
   it('maps every 2020news/Z*.html path to its article', () => {
     for (const id of IDS) {
+      const slug = (yamlOf(id) as { slug: string }).slug;
       expect(LEGACY_PATHS[`2020news/Z${id}.html`], id).toEqual({
         locale: 'zh-tw',
-        path: `articles/${isoDate(id)}/`,
+        path: `articles/${isoDate(id)}-${slug}/`,
       });
     }
   });

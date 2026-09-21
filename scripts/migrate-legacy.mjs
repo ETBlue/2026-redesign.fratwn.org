@@ -230,6 +230,17 @@ export function parseEvents(html, section) {
  * Rule 2: everything else takes -2, -3 …, ordered by section then title, so the
  *   assignment is stable across runs instead of depending on traversal order.
  */
+/**
+ * The English slug already in `src/content/events/<dir>/event.yaml`.
+ *
+ * Empty when the file is missing (a new event) or has no slug line yet. Same
+ * rule, and same reason, as currentSlug() in scripts/migrate-articles.mjs.
+ */
+async function currentSlug(dir) {
+  const text = await readFile(`src/content/events/${dir}/event.yaml`, 'utf8').catch(() => '');
+  return text.match(/^slug:\s*"([^"]*)"\s*$/m)?.[1] ?? '';
+}
+
 export function assignSlugs(events) {
   const byDate = new Map();
   for (const ev of events) {
@@ -371,6 +382,11 @@ export async function migrate() {
       // object and eventSchema — which rejects Date by design — fails the entry.
       `date: "${data.date}"`,
       ...(data.dateEnd ? [`dateEnd: "${data.dateEnd}"`] : []),
+      // The English slug (decision 22) is the one field that does NOT come from
+      // the legacy HTML. The owner reviewed it, so it is read back off disk and
+      // written out unchanged. If this script invented one, a re-run would
+      // silently change published URLs.
+      `slug: "${await currentSlug(slug)}"`,
       `section: ${data.section}`,
       // Every block in gallery.length's guard has at least one image, but not
       // every block has a non-thumbnail one — some legacy blocks mark every

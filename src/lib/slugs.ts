@@ -43,3 +43,28 @@ export function articleSegment(ref: DatedRef): string {
 export function articlePath(ref: DatedRef): string {
   return `articles/${articleSegment(ref)}/`;
 }
+
+/**
+ * The URL segment for an event: `2026-05-02-digital-platform-anti-fraud-forum`,
+ * or `2026-05-02` for the four pages whose slug is still open.
+ */
+export function eventSegment(ref: DatedRef): string {
+  return buildPath(ref.date, ref.slug);
+}
+
+/**
+ * The site-relative path for an event, ready for getRelativeLocaleUrl().
+ *
+ * Every link to an event goes through this. No component spells out
+ * `events/…/` itself, so the shape of the URL is decided in one place.
+ *
+ * The locale prefix is NOT added here on purpose. It comes from
+ * getRelativeLocaleUrl() in astro:i18n, and importing astro:i18n into this
+ * module would break every test that loads it — tests/slugs.test.ts,
+ * tests/articles.test.ts and tests/legacy-map.test.ts all run without an Astro
+ * runtime. So this returns the path and the caller adds the locale, which is
+ * the split src/lib/articles.ts already used.
+ */
+export function eventPath(ref: DatedRef): string {
+  return `events/${eventSegment(ref)}/`;
+}

@@ -1,11 +1,20 @@
 // scripts/generate-slugs.mjs
 //
-// Propose one English slug per dated page, and write docs/slug-review.md for
-// the owner to check (decision 22, plan Task 4 step 2).
+// The slug of every dated page, in one table (decision 22, plan Task 4).
 //
-// This script PROPOSES. It writes nothing into src/content/. The owner reviews
-// the table first; a later step applies their corrections and freezes the
-// slugs into each event.yaml and article.yaml.
+// Two modes:
+//   node scripts/generate-slugs.mjs           rebuild docs/slug-review.md only
+//   node scripts/generate-slugs.mjs --write   also write the slugs into the
+//                                             content files and the two id
+//                                             indexes
+//
+// The owner reviewed docs/slug-review.md on 2026-09-21 and approved every slug
+// except four, which are held empty pending questions Q2 and Q3 in
+// docs/open-questions.md. See HELD below.
+//
+// --write touches ONE LINE of each content file, the `slug:` line. It does not
+// rewrite the file, so anything else in it — an article's `cta:` block, an
+// event's `links:` — is returned byte for byte.
 //
 // Where the English comes from, per page:
 //   1. en.md's title, when the page has one — 6 of the 54 events do.
@@ -30,6 +39,24 @@ import { dedupeSlugs, slugify } from '../src/lib/slug-rule.mjs';
 const EVENTS_DIR = 'src/content/events';
 const ARTICLES_DIR = 'src/content/articles';
 const REVIEW = 'docs/slug-review.md';
+const EVENT_INDEX = 'src/lib/event-index.json';
+const ARTICLE_INDEX = 'src/lib/article-index.json';
+
+/**
+ * The four pages that keep a date-only URL for now. Owner decision,
+ * 2026-09-21: a guess must not be frozen into a public URL.
+ *
+ * The English is still listed here and still shown in the review table, so the
+ * work is not lost — it is simply not used until the question is answered.
+ * When an answer arrives: put the word in `slug:` in that page's content file,
+ * run this script, then `npm run coverage`.
+ */
+const HELD = {
+  20220115: 'Q2 — is "Confluence" 福和會’s own word or a typo for "Conference"?',
+  20201029: 'Q3 — how does 李席舟 spell his name in English?',
+  20230801: 'Q3 — how does 林逸民 spell his name in English?',
+  20221225: 'Q3 — how does 曾聖光 spell his name in English?',
+};
 
 /**
  * Hand translations, keyed by directory id.
@@ -175,17 +202,66 @@ async function collect(dir, yamlName, id) {
   // The table shows the real en.md title, even when a shorter form was used to
   // build the slug, so the owner can see what was set aside.
   const shown = en?.title && from !== 'translated' ? en.title : source;
+  const proposed = slugify(stripRedundant(source, meta.date));
 
   return {
     id,
     date: meta.date,
     chinese: zh?.title ?? '',
     source: shown,
-    used: source,
     from,
-    slug: slugify(stripRedundant(source, meta.date)),
+    held: HELD[id] ?? '',
+    proposed,
+    // A held page keeps a date-only URL, which is exactly what buildPath()
+    // returns for an empty slug. No special case anywhere else.
+    slug: HELD[id] ? '' : proposed,
   };
 }
+
+/**
+ * Replace the `slug:` line of a YAML file, or add one after the date.
+ *
+ * Line surgery, not a YAML round-trip. Re-serialising would reformat and
+ * reorder everything else in the file, and another agent is editing these
+ * files at the same time.
+ */
+function setSlugLine(text, slug) {
+  const line = `slug: ${JSON.stringify(slug)}`;
+  const lines = text.split('\n');
+
+  const at = lines.findIndex((l) => l.startsWith('slug:'));
+  if (at !== -1) {
+    if (lines[at] === line) return text;
+    lines[at] = line;
+    return lines.join('\n');
+  }
+
+  // No slug yet: put it beside the date, after dateEnd when there is one.
+  let after = -1;
+  lines.forEach((l, i) => {
+    if (l.startsWith('date:') || l.startsWith('dateEnd:')) after = i;
+  });
+  if (after === -1) throw new Error('no date line to put the slug beside');
+  lines.splice(after + 1, 0, line);
+  return lines.join('\n');
+}
+
+/** Write the slug into one content file. Returns true when the file changed. */
+async function writeSlug(path, slug) {
+  const before = await readFile(path, 'utf8');
+  const after = setSlugLine(before, slug);
+  if (before === after) return false;
+  await writeFile(path, after);
+  return true;
+}
+
+/** The id -> {id, date, slug} list src/lib/legacy-map.ts imports. */
+const indexJson = (rows) =>
+  JSON.stringify(
+    rows.map((r) => ({ id: r.id, date: r.date, slug: r.slug })).sort((a, b) => a.id.localeCompare(b.id)),
+    null,
+    2,
+  ) + '\n';
 
 /** Newest first; same-day pages keep the directory order, which is their order. */
 const newestFirst = (rows) =>
@@ -194,14 +270,11 @@ const newestFirst = (rows) =>
 const escapeCell = (text) => text.replaceAll('|', '\\|').replaceAll('\n', ' ');
 
 function table(rows) {
-  const head = [
-    '| Date | Chinese title | English source | From | Proposed slug |',
-    '|---|---|---|---|---|',
-  ];
-  const body = rows.map(
-    (r) =>
-      `| ${r.date} | ${escapeCell(r.chinese)} | ${escapeCell(r.source)} | ${r.from} | \`${r.slug}\` |`,
-  );
+  const head = ['| Date | Chinese title | English source | From | Slug |', '|---|---|---|---|---|'];
+  const body = rows.map((r) => {
+    const slug = r.held ? '**held** — date only' : `\`${r.slug}\``;
+    return `| ${r.date} | ${escapeCell(r.chinese)} | ${escapeCell(r.source)} | ${r.from} | ${slug} |`;
+  });
   return [...head, ...body].join('\n');
 }
 
@@ -228,6 +301,8 @@ function repeatedSlugs(rows) {
 }
 
 async function main() {
+  const write = process.argv.includes('--write');
+
   const events = dedupeSlugs(
     await Promise.all((await ids(EVENTS_DIR)).map((id) => collect(EVENTS_DIR, 'event.yaml', id))),
   );
@@ -236,23 +311,30 @@ async function main() {
       (await ids(ARTICLES_DIR)).map((id) => collect(ARTICLES_DIR, 'article.yaml', id)),
     ),
   );
+  const all = [...events, ...articles];
 
-  const empty = [...events, ...articles].filter((r) => !r.slug);
-  if (empty.length) {
-    throw new Error(`empty slug for: ${empty.map((r) => r.id).join(', ')}`);
-  }
+  // A row with no English at all is a mistake. A held row is empty on purpose,
+  // so it is excluded here rather than weakening the check.
+  const missing = all.filter((r) => !r.held && !r.slug);
+  if (missing.length) throw new Error(`no slug for: ${missing.map((r) => r.id).join(', ')}`);
+
+  const clashes = sameDayClashes(all.filter((r) => r.slug));
+  if (clashes.length) throw new Error(`two pages share one URL: ${clashes.join('; ')}`);
 
   const counts = (rows) => ({
     total: rows.length,
     fromEn: rows.filter((r) => r.from.startsWith('en.md')).length,
     translated: rows.filter((r) => r.from === 'translated').length,
+    held: rows.filter((r) => r.held).length,
   });
   const e = counts(events);
   const a = counts(articles);
+  const held = all.filter((r) => r.held);
 
-  const doc = `# Proposed URL slugs — please review
+  const doc = `# URL slugs
 
-**Status:** waiting for the owner. Nothing here is in the content files yet.
+**Status:** approved by the owner on 2026-09-21 and written into the content
+files. ${held.length} of the ${e.total + a.total} are held empty; see below.
 
 Decision 22 gives every dated page a URL made of its date and an English slug,
 the same slug in all three languages:
@@ -263,30 +345,51 @@ the same slug in all three languages:
 /en/events/2025-12-11-7th-anniversary-annual-meeting/
 \`\`\`
 
-This file proposes one slug for each of the ${e.total} events and ${a.total} articles.
-**Please correct anything that reads wrongly.** After your reply the slugs are
-written into the content files and frozen: they become the public URLs.
+These slugs are now **frozen**. They are the public URLs. Changing one after
+launch needs a redirect, so changes should happen now, not later.
 
-## How to read the table
+## The ${held.length} pages still waiting on an answer
+
+These keep a date-only URL, for example \`/zh-tw/events/2022-01-15/\`. A guess
+about a person's name, or about a word 福和會 chose, must not be frozen into a
+public address. Both questions are in
+[\`open-questions.md\`](open-questions.md).
+
+| Date | Chinese title | English that is waiting | Why it is held |
+|---|---|---|---|
+${held
+  .map(
+    (r) =>
+      `| ${r.date} | ${escapeCell(r.chinese)} | \`${r.proposed}\` | ${escapeCell(r.held)} |`,
+  )
+  .join('\n')}
+
+**What to do with an answer.** Put the word in \`slug:\` in that page's
+\`event.yaml\`, run \`node scripts/generate-slugs.mjs --write\`, then
+\`npm run coverage\`, and commit.
+
+## How to read the tables
 
 | Column | What it is |
 |---|---|
-| Date | The page's date. It becomes the first half of the URL. |
-| Chinese title | The title as it is on the page today. Unchanged. |
+| Date | The page's date. It is the first half of the URL. |
+| Chinese title | The title as it is on the page. Unchanged. |
 | English source | The English the slug was built from. |
-| From | \`en.md\` — the page's own English title. \`translated\` — English written for this migration, because the page has no English title. \`en.md (shortened)\` / \`en.md (reworded)\` — the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
-| Proposed slug | What would go into the URL. |
+| From | \`en.md\` - the page's own English title. \`translated\` - English written for this migration, because the page has no English title. \`en.md (shortened)\` / \`en.md (reworded)\` - the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
+| Slug | What is in the URL now. |
 
 ## The rules the slugs follow
 
 - Lower case, only \`a-z\`, \`0-9\` and \`-\`.
 - At most 40 characters, cut at a word, never inside one.
 - No leading "the", "a" or "an".
+- American spelling, following 福和會's own English titles: \`defense\`, \`labor\`.
 - The name 福和會 / FRA is left out. Every event is 福和會's, so it would be in
   all ${e.total} URLs and tell the reader nothing.
 - A year is left out when it is the page's own year. The URL already starts
   with the full date.
-- Two pages on the same day with the same slug: the second gets \`-2\`.
+- Two pages on the same day with the same slug: the second gets \`-2\`. This
+  has not been needed: no two pages on one day share a slug.
 
 ## Where the English came from
 
@@ -295,6 +398,7 @@ written into the content files and frozen: they become the public URLs.
 | From \`en.md\` | ${e.fromEn} | ${a.fromEn} |
 | Translated here | ${e.translated} | ${a.translated} |
 | **Total** | **${e.total}** | **${a.total}** |
+| of which held empty | ${e.held} | ${a.held} |
 
 ## Events (${e.total})
 
@@ -311,30 +415,41 @@ different addresses. They are listed only so you can rename one if you would
 rather they read differently.
 
 ${
-  repeatedSlugs([...events, ...articles])
-    .map(([slug, dates]) => `- \`${slug}\` — ${dates.sort().join(', ')}`)
+  repeatedSlugs(all.filter((r) => r.slug))
+    .map(([slug, dates]) => `- \`${slug}\` - ${dates.sort().join(', ')}`)
     .join('\n') || '_None._'
 }
 
-## Clashes on the same date
-
-${sameDayClashes([...events, ...articles]).map((c) => `- ${c}`).join('\n') || '_None._'}
-
 ---
 
-_Written by \`scripts/generate-slugs.mjs\`. Re-running it rebuilds this file and
-changes nothing else._
+_Written by \`scripts/generate-slugs.mjs\`. Run it with \`--write\` to put the
+slugs back into the content files; run it without to rebuild this file alone._
 `;
 
   await writeFile(REVIEW, doc);
+
+  if (write) {
+    let changed = 0;
+    for (const r of events) {
+      if (await writeSlug(`${EVENTS_DIR}/${r.id}/event.yaml`, r.slug)) changed++;
+    }
+    for (const r of articles) {
+      if (await writeSlug(`${ARTICLES_DIR}/${r.id}/article.yaml`, r.slug)) changed++;
+    }
+    await writeFile(EVENT_INDEX, indexJson(events));
+    await writeFile(ARTICLE_INDEX, indexJson(articles));
+    console.log(`content files changed: ${changed}`);
+    console.log(`indexes written: ${EVENT_INDEX}, ${ARTICLE_INDEX}`);
+  }
+
   console.log(
     `${REVIEW}: ${e.total} events (${e.fromEn} from en.md, ${e.translated} translated), ` +
       `${a.total} articles (${a.fromEn} from en.md, ${a.translated} translated)`,
   );
-  const clashes = sameDayClashes([...events, ...articles]);
-  console.log(clashes.length ? `same-day clashes: ${clashes.join('; ')}` : 'same-day clashes: none');
-  for (const [slug, dates] of repeatedSlugs([...events, ...articles])) {
-    console.log(`repeated on another date: ${slug} — ${dates.sort().join(', ')}`);
+  console.log(`held empty: ${held.length} (${held.map((r) => r.id).join(', ')})`);
+  console.log('same-day clashes: none');
+  for (const [slug, dates] of repeatedSlugs(all.filter((r) => r.slug))) {
+    console.log(`repeated on another date: ${slug} - ${dates.sort().join(', ')}`);
   }
 }
 

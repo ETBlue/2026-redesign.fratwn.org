@@ -11,18 +11,51 @@
 // file per entry) and by src/pages/index.astro's alias-only anchor script.
 import type { Locale } from './locale';
 import aliasData from './legacy-aliases.json';
+import eventIndex from './event-index.json';
 import { ARTICLES, articlePath } from './articles';
+import { eventSegment, type DatedRef } from './slugs';
 
 export interface LegacyTarget {
   locale: Locale;
   path: string;
 }
 
-// Irregular legacy anchor ids that don't equal their event's slug — see
-// legacy-aliases.json for why (multi-day events keyed by a date that isn't
+// Irregular legacy anchor ids that don't equal their event's directory name —
+// see legacy-aliases.json for why (multi-day events keyed by a date that isn't
 // the start date, or collisions with another event already on the plain
-// start-date slug).
+// start-date directory).
 export const ALIASES: Record<string, string> = aliasData;
+
+/** Every event, by directory name. Written by scripts/generate-slugs.mjs. */
+export const EVENTS: DatedRef[] = eventIndex;
+
+const eventById = new Map(EVENTS.map((e) => [e.id, e]));
+
+/**
+ * Every legacy `#anchor` id -> the event's URL segment, `{date}-{slug}`.
+ *
+ * Decision 22 moved events off `/events/20260502/` and onto
+ * `/events/2026-05-02-digital-platform-anti-fraud-forum/`, so an anchor id can
+ * no longer be pasted into the URL. This table is what closes that gap, and it
+ * is built once here so that anchorTarget() and the inline script in
+ * src/pages/[...legacy].html.ts cannot disagree.
+ *
+ * Two kinds of key end up here:
+ *   - the directory name itself (`20260502`, `20260411-2`), which is what the
+ *     old site used for most deep links.
+ *   - the irregular ids in ALIASES (`2026041113`), which point at a directory
+ *     whose name is different.
+ */
+export const EVENT_ANCHORS: Record<string, string> = (() => {
+  const anchors: Record<string, string> = {};
+  for (const event of EVENTS) anchors[event.id] = eventSegment(event);
+  for (const [anchorId, dir] of Object.entries(ALIASES)) {
+    const event = eventById.get(dir);
+    if (!event) throw new Error(`legacy-aliases.json points at a missing event: ${dir}`);
+    anchors[anchorId] = eventSegment(event);
+  }
+  return anchors;
+})();
 
 function build(): Record<string, LegacyTarget> {
   const map: Record<string, LegacyTarget> = {
@@ -92,9 +125,12 @@ export function anchorTarget(legacyPath: string, hash: string): LegacyTarget {
   const id = hash.replace(/^#/, '');
   if (!id) return page;
 
-  const aliased = ALIASES[id];
-  if (aliased) return { locale: page.locale, path: `events/${aliased}/` };
-  if (/^\d{8}$/.test(id)) return { locale: page.locale, path: `events/${id}/` };
+  // An id with no event — including an 8-digit one — falls through to the page
+  // mapping. Before decision 22 any 8-digit id was pasted straight into the
+  // URL, which sent a visitor to a page that does not exist; now they land on
+  // the section listing instead.
+  const segment = EVENT_ANCHORS[id];
+  if (segment) return { locale: page.locale, path: `events/${segment}/` };
 
   return page;
 }

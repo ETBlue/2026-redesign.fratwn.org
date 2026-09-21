@@ -44,7 +44,7 @@ describe('the section the header marks', () => {
    * page cannot tell from its own path whether it is 國內活動 or 國際交流 — the
    * section is in its event.yaml, which the header never sees.
    */
-  const outside = ['', 'forum/', 'daily-news/', 'events/20260502/', 'events/20181210/'];
+  const outside = ['', 'forum/', 'daily-news/', 'events/2026-05-02-digital-platform-anti-fraud-forum/', 'events/2018-12-10-founding-press-conference/'];
 
   it.each(outside)('marks nothing on %s', (path) => {
     for (const locale of LOCALES) {
@@ -63,7 +63,7 @@ describe('the section the header marks', () => {
    * four items — which is exactly why they would survive a review.
    */
   it('never matches an empty href, which is a prefix of everything', () => {
-    for (const path of ['', 'about/', 'domestic/2023/', 'events/20260502/']) {
+    for (const path of ['', 'about/', 'domestic/2023/', 'events/2026-05-02-digital-platform-anti-fraud-forum/']) {
       expect(isCurrentSection(path, '')).toBe(false);
     }
   });
@@ -150,7 +150,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     ['zh-tw/international/index.html', ['國際交流', '國際交流']],
     ['zh-tw/forum/index.html', []],
     ['zh-tw/daily-news/index.html', []],
-    ['zh-tw/events/20260502/index.html', []],
+    ['zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html', []],
     ['ja/about/roster/index.html', ['当会について', '当会について']],
     ['en/domestic/2023/index.html', ['Domestic', 'Domestic']],
     ['en/index.html', []],

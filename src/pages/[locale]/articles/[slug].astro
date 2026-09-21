@@ -14,6 +14,8 @@ import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../../components/TranslationNotice.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import ExternalIcon from '../../../components/ExternalIcon.astro';
 import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
 import { resolveProse } from '../../../lib/translation';
 import { loadImage } from '../../../lib/images';
@@ -43,15 +45,26 @@ const resolved = resolveProse(id, locale, proseIds, (pid) => proseById.get(pid)?
 const entry = proseById.get(resolved.entryId)!;
 const { Content } = await render(entry);
 
-const images = await Promise.all(article.data.images.map(loadImage));
+// An illustration is either a file this site serves or, in the FAO photo's one
+// case, a URL the visitor's browser fetches from another organisation. Only the
+// first kind goes through astro:assets, so `asset` is undefined for the other.
+const figures = await Promise.all(
+  article.data.images.map(async (image) => ({
+    ...image,
+    asset: image.file ? await loadImage(image.file) : undefined,
+  })),
+);
 
 const isFallback = resolved.state === 'fallback';
 const path = articlePath({ id, ...article.data });
 const chineseHref = getRelativeLocaleUrl('zh-tw', path);
 
 // Absolute so it still resolves when the link is shared off-site. Three of the
-// eight carry no illustration at all, so there is not always one.
-const ogImage = images[0] ? new URL(images[0].src, Astro.site).href : undefined;
+// eight carry no illustration of their own, so there is not always one; a
+// picture on somebody else's server is skipped, because a share card must not
+// depend on that server still being up.
+const firstOwn = figures.find((f) => f.asset)?.asset;
+const ogImage = firstOwn ? new URL(firstOwn.src, Astro.site).href : undefined;
 ---
 <BaseLayout
   locale={locale}
@@ -79,14 +92,36 @@ const ogImage = images[0] ? new URL(images[0].src, Astro.site).href : undefined;
     )}
   </article>
 
-  {images.length > 0 && (
+  {figures.length > 0 && (
     <section class="article-figures">
-      {images.map((img) => (
-        /* alt="" on purpose: the legacy markup gave these no alt text, and an
-           invented description would be a guess presented as a fact. They
-           illustrate the prose rather than carry information of their own. */
-        <Image src={img} alt="" loading="lazy" width={640} height={427} />
+      {figures.map((figure) => (
+        /* Most alts are empty on purpose — see articleImageSchema. A picture
+           this site did not make prints its credit under it instead, as
+           visible text, so the reader can check the claim. */
+        <figure class="article-figure">
+          {figure.asset ? (
+            /* Height omitted so astro:assets keeps the file's own shape: one of
+               these is a portrait woodcut, and a fixed 3:2 box would squash it. */
+            <Image src={figure.asset} alt={figure.alt} loading="lazy" width={640} />
+          ) : (
+            <img src={figure.src} alt={figure.alt} loading="lazy" referrerpolicy="no-referrer" />
+          )}
+          {figure.credit && (
+            <figcaption class="figure-credit" lang="en">
+              {figure.credit.href ? (
+                <a href={figure.credit.href} target="_blank" rel="noopener noreferrer">
+                  {figure.credit.title}<ExternalIcon />
+                </a>
+              ) : (
+                figure.credit.title
+              )}
+              {` — ${figure.credit.source} — ${figure.credit.licence}`}
+            </figcaption>
+          )}
+        </figure>
       ))}
     </section>
   )}
+
+  {article.data.cta && <CallToAction locale={locale} cta={article.data.cta} />}
 </BaseLayout>

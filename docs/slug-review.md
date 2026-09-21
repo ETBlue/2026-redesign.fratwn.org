@@ -1,6 +1,7 @@
-# Proposed URL slugs — please review
+# URL slugs
 
-**Status:** waiting for the owner. Nothing here is in the content files yet.
+**Status:** approved by the owner on 2026-09-21 and written into the content
+files. 4 of the 62 are held empty; see below.
 
 Decision 22 gives every dated page a URL made of its date and an English slug,
 the same slug in all three languages:
@@ -11,30 +12,49 @@ the same slug in all three languages:
 /en/events/2025-12-11-7th-anniversary-annual-meeting/
 ```
 
-This file proposes one slug for each of the 54 events and 8 articles.
-**Please correct anything that reads wrongly.** After your reply the slugs are
-written into the content files and frozen: they become the public URLs.
+These slugs are now **frozen**. They are the public URLs. Changing one after
+launch needs a redirect, so changes should happen now, not later.
 
-## How to read the table
+## The 4 pages still waiting on an answer
+
+These keep a date-only URL, for example `/zh-tw/events/2022-01-15/`. A guess
+about a person's name, or about a word 福和會 chose, must not be frozen into a
+public address. Both questions are in
+[`open-questions.md`](open-questions.md).
+
+| Date | Chinese title | English that is waiting | Why it is held |
+|---|---|---|---|
+| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | `memorial-for-elder-lee-hsi-chou` | Q3 — how does 李席舟 spell his name in English? |
+| 2022-01-15 | 福和會2022青年國安論壇 | `youth-national-security-confluence` | Q2 — is "Confluence" 福和會’s own word or a typo for "Conference"? |
+| 2022-12-25 | 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會 | `memorial-concert-for-tseng-sheng-kuang` | Q3 — how does 曾聖光 spell his name in English? |
+| 2023-08-01 | 林逸民理事長新書發表會 | `lin-yi-min-book-launch` | Q3 — how does 林逸民 spell his name in English? |
+
+**What to do with an answer.** Put the word in `slug:` in that page's
+`event.yaml`, run `node scripts/generate-slugs.mjs --write`, then
+`npm run coverage`, and commit.
+
+## How to read the tables
 
 | Column | What it is |
 |---|---|
-| Date | The page's date. It becomes the first half of the URL. |
-| Chinese title | The title as it is on the page today. Unchanged. |
+| Date | The page's date. It is the first half of the URL. |
+| Chinese title | The title as it is on the page. Unchanged. |
 | English source | The English the slug was built from. |
-| From | `en.md` — the page's own English title. `translated` — English written for this migration, because the page has no English title. `en.md (shortened)` / `en.md (reworded)` — the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
-| Proposed slug | What would go into the URL. |
+| From | `en.md` - the page's own English title. `translated` - English written for this migration, because the page has no English title. `en.md (shortened)` / `en.md (reworded)` - the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
+| Slug | What is in the URL now. |
 
 ## The rules the slugs follow
 
 - Lower case, only `a-z`, `0-9` and `-`.
 - At most 40 characters, cut at a word, never inside one.
 - No leading "the", "a" or "an".
+- American spelling, following 福和會's own English titles: `defense`, `labor`.
 - The name 福和會 / FRA is left out. Every event is 福和會's, so it would be in
   all 54 URLs and tell the reader nothing.
 - A year is left out when it is the page's own year. The URL already starts
   with the full date.
-- Two pages on the same day with the same slug: the second gets `-2`.
+- Two pages on the same day with the same slug: the second gets `-2`. This
+  has not been needed: no two pages on one day share a slug.
 
 ## Where the English came from
 
@@ -43,10 +63,11 @@ written into the content files and frozen: they become the public URLs.
 | From `en.md` | 6 | 0 |
 | Translated here | 48 | 8 |
 | **Total** | **54** | **8** |
+| of which held empty | 4 | 0 |
 
 ## Events (54)
 
-| Date | Chinese title | English source | From | Proposed slug |
+| Date | Chinese title | English source | From | Slug |
 |---|---|---|---|---|
 | 2026-05-02 | 數位平台反詐欺治理國是論壇 | Digital platform anti-fraud forum | translated | `digital-platform-anti-fraud-forum` |
 | 2026-04-18 | 「走向文明或退回野蠻？台灣的抉擇」曹興誠講座 | Robert Tsao lecture | translated | `robert-tsao-lecture` |
@@ -73,15 +94,15 @@ written into the content files and frozen: they become the public URLs.
 | 2023-10-28 | 福和會2023全民國防論壇 | All-out defense forum | translated | `all-out-defense-forum` |
 | 2023-08-24 | 福和會2023訪日 | Visit to Japan | translated | `visit-to-japan` |
 | 2023-08-10 | 福和會生醫無人機參訪 | Biomedical and drone industry visit | translated | `biomedical-and-drone-industry-visit` |
-| 2023-08-01 | 林逸民理事長新書發表會 | Lin Yi-min book launch | translated | `lin-yi-min-book-launch` |
+| 2023-08-01 | 林逸民理事長新書發表會 | Lin Yi-min book launch | translated | **held** — date only |
 | 2023-07-01 | 福和會2023國安論壇 | National security forum | translated | `national-security-forum` |
 | 2023-04-08 | 福和會2023勞動力國是論壇 | Labor force forum | translated | `labor-force-forum` |
-| 2022-12-25 | 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會 | Memorial concert for Tseng Sheng-kuang | translated | `memorial-concert-for-tseng-sheng-kuang` |
+| 2022-12-25 | 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會 | Memorial concert for Tseng Sheng-kuang | translated | **held** — date only |
 | 2022-10-22 | 福和會2022勞動力國是論壇 | Labor force forum | translated | `labor-force-forum` |
 | 2022-08-20 | 福和會參與共同主辦「台灣摯友日本前首相安倍晉三慈善追思音樂會」 | Memorial concert for Shinzo Abe | translated | `memorial-concert-for-shinzo-abe` |
 | 2022-03-02 | 福和會歡迎美國前國務卿龐培歐訪台 | FRA Welcomed Former US Secretary of State Pompeo Visiting Taiwan | en.md (shortened) | `pompeo-visits-taiwan` |
 | 2022-01-27 | 日本疫情復燃，福和會承辦捐贈日本100台血氧計 | Oximeters donated to Japan | translated | `oximeters-donated-to-japan` |
-| 2022-01-15 | 福和會2022青年國安論壇 | FRA 2022 Youth National Security Confluence | en.md | `youth-national-security-confluence` |
+| 2022-01-15 | 福和會2022青年國安論壇 | FRA 2022 Youth National Security Confluence | en.md | **held** — date only |
 | 2021-06-25 | 福和會投桃報李，捐贈日本40萬片口罩回報日本贈台灣疫苗 | Masks donated to Japan | translated | `masks-donated-to-japan` |
 | 2021-06-13 | 福和會參與在產經新聞登報感謝日本贈台灣疫苗 | Sankei Shimbun vaccine thank you advert | translated | `sankei-shimbun-vaccine-thank-you-advert` |
 | 2021-04-25 | 福和會2021健保國是論壇 | National health insurance forum | translated | `national-health-insurance-forum` |
@@ -91,7 +112,7 @@ written into the content files and frozen: they become the public URLs.
 | 2021-01-05 | 「潔車自愛．擦亮台灣」彰化起跑 | Clean cars polish Taiwan, Changhua launch | translated | `clean-cars-polish-taiwan-changhua-launch` |
 | 2020-12-19 | 福和會2020年度慶祝晚會 | Annual celebration dinner | translated | `annual-celebration-dinner` |
 | 2020-11-21 | 福和會參訪台灣晉陞太空科技公司 | TiSPACE visit | translated | `tispace-visit` |
-| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | Memorial for Elder Lee Hsi-chou | translated | `memorial-for-elder-lee-hsi-chou` |
+| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | Memorial for Elder Lee Hsi-chou | translated | **held** — date only |
 | 2020-10-03 | 福和會2020健保國是論壇 | National health insurance forum | translated | `national-health-insurance-forum` |
 | 2020-08-13 | 福和會追悼李前總統登輝先生 | Memorial for President Lee Teng-hui | translated | `memorial-for-president-lee-teng-hui` |
 | 2020-07-11 | 福和會中彰產業參訪一日遊 | Taichung and Changhua industry visit | translated | `taichung-and-changhua-industry-visit` |
@@ -105,7 +126,7 @@ written into the content files and frozen: they become the public URLs.
 
 ## Articles (8)
 
-| Date | Chinese title | English source | From | Proposed slug |
+| Date | Chinese title | English source | From | Slug |
 |---|---|---|---|---|
 | 2021-03-09 | 環保法利賽人 | Environmental Pharisees | translated | `environmental-pharisees` |
 | 2021-01-21 | 美國國策不因政權交接有根本變動，斷章取義見縫插針只是貽笑大方 | US policy unchanged | translated | `us-policy-unchanged` |
@@ -122,15 +143,11 @@ These are fine: the date is part of the URL, so the two pages still have
 different addresses. They are listed only so you can rename one if you would
 rather they read differently.
 
-- `national-health-insurance-forum` — 2020-10-03, 2021-04-25
-- `labor-force-forum` — 2022-10-22, 2023-04-08
-- `civil-defense-joint-exercise` — 2025-04-26, 2026-04-11
-
-## Clashes on the same date
-
-_None._
+- `national-health-insurance-forum` - 2020-10-03, 2021-04-25
+- `labor-force-forum` - 2022-10-22, 2023-04-08
+- `civil-defense-joint-exercise` - 2025-04-26, 2026-04-11
 
 ---
 
-_Written by `scripts/generate-slugs.mjs`. Re-running it rebuilds this file and
-changes nothing else._
+_Written by `scripts/generate-slugs.mjs`. Run it with `--write` to put the
+slugs back into the content files; run it without to rebuild this file alone._

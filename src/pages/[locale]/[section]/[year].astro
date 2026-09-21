@@ -9,6 +9,7 @@ import { groupByYear } from '../../../lib/events';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
+import { eventPath } from '../../../lib/slugs';
 
 export async function getStaticPaths() {
   const sections = ['domestic', 'international'] as const;
@@ -55,7 +56,7 @@ const lead = cards[0];
 <BaseLayout locale={locale} title={`${heading} ${year} — 福和會`} path={`${section}/${year}/`}>
   {lead && (
     <Hero
-      locale={locale} slug={lead.slug} title={lead.prose.title}
+      locale={locale} path={eventPath({ id: lead.slug, ...lead.data })} title={lead.prose.title}
       date={lead.data.date} dateEnd={lead.data.dateEnd}
       photoCount={lead.data.gallery.length} image={lead.heroImage}
       lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}

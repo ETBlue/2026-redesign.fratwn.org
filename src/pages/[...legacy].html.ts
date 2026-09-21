@@ -30,7 +30,7 @@
 // route matches.
 import type { APIRoute } from 'astro';
 import { getRelativeLocaleUrl, getAbsoluteLocaleUrl } from 'astro:i18n';
-import { LEGACY_PATHS, ALIASES, type LegacyTarget } from '../lib/legacy-map';
+import { LEGACY_PATHS, EVENT_ANCHORS, type LegacyTarget } from '../lib/legacy-map';
 
 export async function getStaticPaths() {
   return Object.entries(LEGACY_PATHS)
@@ -68,13 +68,17 @@ export const GET: APIRoute = ({ props }) => {
         // is the only place that redirect can happen — and it has to fail
         // silently into the meta refresh above if the hash isn't one we
         // recognize.
+        //
+        // The table is the whole anchor id -> URL segment map, not just the
+        // irregular ids: decision 22 made the URL date-plus-slug, so an
+        // anchor id can no longer be pasted into the path.
         var locale = ${JSON.stringify(target.locale)};
         var base = ${JSON.stringify(base)};
-        var aliases = ${JSON.stringify(ALIASES)};
+        var anchors = ${JSON.stringify(EVENT_ANCHORS)};
         var id = location.hash.replace(/^#/, '');
         if (!id) return;
-        var slug = aliases[id] || (/^\\d{8}$/.test(id) ? id : null);
-        if (slug) location.replace(base + locale + '/events/' + slug + '/');
+        var segment = anchors[id];
+        if (segment) location.replace(base + locale + '/events/' + segment + '/');
       })();
     </script>
   </head>

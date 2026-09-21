@@ -2,10 +2,28 @@ import { z } from 'zod';
 
 export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * The title half of a dated page's URL, without the date prefix (decision 22).
+ *
+ * Lower case, `a-z`, `0-9` and single hyphens, at most 40 characters — the
+ * rule slugify() in src/lib/slug-rule.mjs applies, stated again here so a
+ * hand-edited content file cannot smuggle in a URL the rule would never write.
+ *
+ * Empty is allowed and means "no title half yet": the page is served at its
+ * date alone. Four pages are in that state on purpose, waiting on questions Q2
+ * and Q3 in docs/open-questions.md.
+ */
+const slugField = z
+  .string()
+  .regex(/^$|^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be lower-case a-z, 0-9 and single hyphens')
+  .max(40, 'slug must be at most 40 characters')
+  .default('');
+
 export const eventSchema = z
   .object({
     date: z.string().regex(ISO_DATE, 'date must be YYYY-MM-DD'),
     dateEnd: z.string().regex(ISO_DATE, 'dateEnd must be YYYY-MM-DD').optional(),
+    slug: slugField,
     section: z.enum(['domestic', 'international']),
     gallery: z.array(z.string()).min(1, 'an event needs at least one image'),
     hero: z.string().optional(),
@@ -28,6 +46,75 @@ export const proseSchema = z.object({
 });
 
 /**
+ * Who made a picture this site did not make, printed under it.
+ *
+ * Three parts, because that is what a usable credit needs: what the picture is,
+ * who holds it, and what allows this site to show it. `href` is the page that
+ * carries the licence statement, so the claim can be checked rather than
+ * trusted.
+ *
+ * It lives in the content file, not in the component: the component must not
+ * know that one particular picture came from a museum.
+ */
+export const imageCreditSchema = z.object({
+  title: z.string().min(1),
+  source: z.string().min(1),
+  licence: z.string().min(1),
+  href: z.string().url().optional(),
+});
+
+/**
+ * One illustration inside an article's prose.
+ *
+ * Exactly one of `file` and `src`:
+ *   file — a picture in src/images/, which this site serves itself
+ *   src  — an absolute https URL, which the visitor's browser fetches from
+ *          another organisation. Only the FAO photo uses it; see the Open item
+ *          in docs/decisions.md.
+ *
+ * `alt` is empty on almost all of them on purpose. The legacy markup gave most
+ * of these no alt text, and several of the rest carry a copy-and-paste mistake
+ * (three unrelated photos are all labelled "CODEX"). An invented description
+ * would be a guess printed as a fact.
+ */
+export const articleImageSchema = z
+  .object({
+    file: z.string().min(1).optional(),
+    src: z.string().regex(/^https:\/\/\S+$/, 'src must be an absolute https URL').optional(),
+    alt: z.string().default(''),
+    credit: imageCreditSchema.optional(),
+  })
+  .refine((i) => (i.file === undefined) !== (i.src === undefined), {
+    message: 'an image needs either a `file` in src/images/ or an absolute `src`, not both',
+    path: ['file'],
+  });
+
+/**
+ * A banner that advertises something other than the page it sits on.
+ *
+ * `20190317_0.jpg` at the foot of Z20201110.html is the case that forced this:
+ * it is not an illustration of that statement at all, it advertises 福和會's own
+ * booklet. So it is not an image in the prose — it is its own section above the
+ * footer, and **the text drawn inside the picture is stored here as text**, so a
+ * reader, a search engine and a translator can all get at it. The picture is
+ * then decorative and carries an empty alt.
+ *
+ * `href` is either a filename in src/assets/publications/ or an absolute URL.
+ *
+ * Shared on purpose: an event can carry the same block without a second schema.
+ */
+export const ctaSchema = z.object({
+  image: z.string().min(1),
+  href: z.string().min(1),
+  headline: z.string().min(1),
+  subhead: z.string().optional(),
+  // The rows printed on the banner, in the order they are printed.
+  items: z
+    .array(z.object({ title: z.string().min(1), people: z.string().min(1) }))
+    .default([]),
+});
+
+/**
  * One of the 8 statement pages the old site served at `2020news/Z*.html`.
  *
  * An article is one piece of writing; an event is something 福和會 did
@@ -42,16 +129,10 @@ export const proseSchema = z.object({
  */
 export const articleSchema = z.object({
   date: z.string().regex(ISO_DATE, 'date must be YYYY-MM-DD'),
-  // The title half of the URL, without the date prefix (decision 22). Empty
-  // until Task 4: the slugs are machine-translated from the Chinese titles and
-  // the owner reviews them before they are frozen. While it is empty the route
-  // is the date alone.
-  slug: z
-    .string()
-    .regex(/^$|^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be lower-case a-z, 0-9 and single hyphens')
-    .max(40, 'slug must be at most 40 characters')
-    .default(''),
-  images: z.array(z.string()).default([]),
+  // The same field an event carries, and the same rule. See slugField above.
+  slug: slugField,
+  images: z.array(articleImageSchema).default([]),
+  cta: ctaSchema.optional(),
 });
 
 /**
@@ -146,6 +227,9 @@ export const personProseSchema = z.object({
 
 export type EventData = z.infer<typeof eventSchema>;
 export type ArticleData = z.infer<typeof articleSchema>;
+export type ArticleImageData = z.infer<typeof articleImageSchema>;
+export type ImageCreditData = z.infer<typeof imageCreditSchema>;
+export type CtaData = z.infer<typeof ctaSchema>;
 export type ArticleProseData = z.infer<typeof articleProseSchema>;
 export type ProseData = z.infer<typeof proseSchema>;
 export type PersonData = z.infer<typeof personSchema>;

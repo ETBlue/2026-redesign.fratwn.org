@@ -49,8 +49,9 @@ one event is left empty, so the URL is the date alone:
 `/zh-tw/events/2022-01-15/`.
 
 **What to do with the answer.** Put the word in `slug:` in
-`src/content/events/20220115/event.yaml`, then run `npm run coverage` and commit.
-Nothing else changes: no other page links to this by slug.
+`src/content/events/20220115/event.yaml`, run `node scripts/generate-slugs.mjs
+--write`, then `npm run coverage`, and commit. Nothing else changes: no other
+page links to this by slug.
 
 ---
 
@@ -60,7 +61,10 @@ Nothing else changes: no other page links to this by slug.
 translated for this migration and are **guesses**. A person's name should be
 spelled the way they spell it.
 
-| Date | Person | Guessed spelling in the URL |
+The three URLs stay at their date alone until an answer arrives, for example
+`/zh-tw/events/2023-08-01/`.
+
+| Date | Person | Guess, waiting and NOT in the URL |
 |---|---|---|
 | 2020-10-29 | 李席舟長老 | `lee-hsi-chou` |
 | 2023-08-01 | 林逸民理事長 | `lin-yi-min` |
@@ -73,8 +77,10 @@ after he died in Ukraine, so a published spelling exists.
 These names are safe and need no check: Charlie Kirk, Mike Pompeo, Robert Tsao
 (曹興誠), Lee Teng-hui (李登輝).
 
-**What to do with the answer.** Correct the `slug:` in that event's `event.yaml`.
-Do it before launch: once a URL is public, changing it needs a redirect.
+**What to do with the answer.** Put the spelling in `slug:` in that event's
+`event.yaml`, run `node scripts/generate-slugs.mjs --write`, then
+`npm run coverage`, and commit. Do it before launch: once a URL is public,
+changing it needs a redirect.
 
 ---
 

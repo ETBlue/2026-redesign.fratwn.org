@@ -5,7 +5,9 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import { formatEventDateRange, type Locale } from '../lib/locale';
 
 interface Props {
-  locale: Locale; slug: string; title: string; date: string; dateEnd?: string;
+  // `path` is the site-relative path from eventPath() in src/lib/slugs.ts, not
+  // a slug: the caller builds it there so no component spells out an event URL.
+  locale: Locale; path: string; title: string; date: string; dateEnd?: string;
   photoCount: number; image: ImageMetadata; lang?: string; as?: 'h1' | 'h2';
 }
 // `as` defaults to h2 because two of the three callers are listing pages, where
@@ -15,9 +17,9 @@ interface Props {
 // quietly give such a page two. Only the home page overrides it — it has no
 // section name, so the lead event is what the page is about.
 const {
-  locale, slug, title, date, dateEnd, photoCount, image, lang, as: Tag = 'h2',
+  locale, path, title, date, dateEnd, photoCount, image, lang, as: Tag = 'h2',
 } = Astro.props;
-const href = getRelativeLocaleUrl(locale, `events/${slug}/`);
+const href = getRelativeLocaleUrl(locale, path);
 const PHOTOS: Record<Locale, (n: number) => string> = {
   'zh-tw': (n) => `${n} 張照片`,
   ja: (n) => `写真 ${n} 枚`,

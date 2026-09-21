@@ -5,6 +5,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import ExternalIcon from './ExternalIcon.astro';
 import TranslationNotice from './TranslationNotice.astro';
 import { formatEventDateRange, type Locale } from '../lib/locale';
+import { eventPath } from '../lib/slugs';
 import type { ProseState } from '../lib/translation';
 import type { EventData } from '../content/schema';
 
@@ -18,7 +19,11 @@ interface Props {
   heroImage: ImageMetadata;
 }
 const { locale, slug, data, prose, state, lang, heroImage } = Astro.props;
-const href = getRelativeLocaleUrl(locale, `events/${slug}/`);
+// `slug` is the directory name, the event's identity. The URL is built from
+// the date and the reviewed English slug (decision 22) by eventPath(), which
+// is the only place that shape is written down.
+const path = eventPath({ id: slug, ...data });
+const href = getRelativeLocaleUrl(locale, path);
 
 const PHOTOS: Record<Locale, (n: number) => string> = {
   'zh-tw': (n) => `${n} 張照片`,
@@ -43,7 +48,7 @@ const isFallback = state === 'fallback';
       <a href={href} lang={isFallback ? lang : undefined}>{prose.title}</a>
     </h3>
 
-    <TranslationNotice state={state} locale={locale} slug={slug} />
+    <TranslationNotice state={state} locale={locale} href={getRelativeLocaleUrl('zh-tw', path)} />
 
     {prose.summary && (
       <p class="card-summary" lang={isFallback ? lang : undefined}>

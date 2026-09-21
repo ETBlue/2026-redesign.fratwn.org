@@ -218,7 +218,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
       'zh-tw/forum/index.html',
       'zh-tw/conservative-values/index.html',
       'zh-tw/daily-news/index.html',
-      'zh-tw/events/20260502/index.html',
+      'zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html',
     ];
     for (const page of pages) {
       const html = readFileSync(`${distDir}${page}`, 'utf8');

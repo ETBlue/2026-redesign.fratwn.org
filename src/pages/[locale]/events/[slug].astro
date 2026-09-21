@@ -1,32 +1,45 @@
 ---
 // src/pages/[locale]/events/[slug].astro
 import { getCollection, render } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Gallery from '../../../components/Gallery.astro';
 import TranslationNotice from '../../../components/TranslationNotice.astro';
 import { formatEventDateRange, LOCALES, type Locale } from '../../../lib/locale';
 import { resolveProse } from '../../../lib/translation';
 import { loadImage } from '../../../lib/images';
+import { eventPath, eventSegment } from '../../../lib/slugs';
 
 export async function getStaticPaths() {
   const events = await getCollection('events');
-  return events.flatMap((e) => LOCALES.map((locale) => ({ params: { locale, slug: e.id } })));
+  return events.flatMap((e) =>
+    LOCALES.map((locale) => ({
+      // The URL segment is `{date}-{slug}` (decision 22), derived from
+      // event.yaml rather than from the directory name. The directory name is
+      // still the identity, so it travels as a prop.
+      params: { locale, slug: eventSegment({ id: e.id, ...e.data }) },
+      props: { id: e.id },
+    })),
+  );
 }
 
-const { locale, slug } = Astro.params as { locale: Locale; slug: string };
+const { locale } = Astro.params as { locale: Locale };
+const { id } = Astro.props as { id: string };
 
-const event = (await getCollection('events')).find((e) => e.id === slug)!;
+const event = (await getCollection('events')).find((e) => e.id === id)!;
 const prose = await getCollection('eventProse');
 const proseIds = new Set(prose.map((p) => p.id));
 const proseById = new Map(prose.map((p) => [p.id, p]));
 
-const resolved = resolveProse(slug, locale, proseIds, (id) => proseById.get(id)?.data.translation);
+const resolved = resolveProse(id, locale, proseIds, (pid) => proseById.get(pid)?.data.translation);
 const entry = proseById.get(resolved.entryId)!;
 const { Content } = await render(entry);
 
 const gallery = await Promise.all(event.data.gallery.map(loadImage));
 
 const isFallback = resolved.state === 'fallback';
+const path = eventPath({ id, ...event.data });
+const chineseHref = getRelativeLocaleUrl('zh-tw', path);
 
 // Absolute so it works as og:image regardless of where the link is shared.
 const ogImage = new URL(gallery[0].src, Astro.site).href;
@@ -35,7 +48,7 @@ const ogImage = new URL(gallery[0].src, Astro.site).href;
   locale={locale}
   title={`${entry.data.title} — 福和會`}
   description={entry.data.summary}
-  path={`events/${slug}/`}
+  path={path}
   image={ogImage}
 >
   <article class="event">
@@ -51,7 +64,7 @@ const ogImage = new URL(gallery[0].src, Astro.site).href;
       </p>
     )}
 
-    <TranslationNotice state={resolved.state} locale={locale} slug={slug} />
+    <TranslationNotice state={resolved.state} locale={locale} href={chineseHref} />
 
     <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
       <Content />
