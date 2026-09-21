@@ -1,0 +1,55 @@
+---
+// src/pages/[locale]/daily-news/[date].astro
+//
+// One day of 十分鐘知天下, at /{locale}/daily-news/{YYYY-MM-DD}/.
+//
+// The URL is the date alone: a day page has no title, so there is no slug half
+// to add (decision 22). 2,087 days x 3 locales.
+//
+// The content is Traditional Chinese only, like the archive index, so all three
+// locales serve the same items and DailyNewsDay.astro wraps them in
+// lang="zh-Hant" on ja and en.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DailyNewsDay from '../../../components/DailyNewsDay.astro';
+import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
+import { dayPath, withNeighbours } from '../../../lib/daily-news';
+import type { DailyNewsItemData } from '../../../content/schema';
+
+export async function getStaticPaths() {
+  const days = await getCollection('dailyNewsDays');
+  const byDate = new Map(days.map((d) => [d.id, d.data.items]));
+
+  // The neighbours come from the days that exist, so the links step over the
+  // archive's gaps — see withNeighbours() in src/lib/daily-news.ts.
+  return withNeighbours([...byDate.keys()]).flatMap((day) =>
+    LOCALES.map((locale) => ({
+      params: { locale, date: day.date },
+      // The items travel as a prop so the page body does not re-read the whole
+      // 2,087-entry collection once per built page.
+      props: { date: day.date, prev: day.prev, next: day.next, items: byDate.get(day.date)! },
+    })),
+  );
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const { date, prev, next, items } = Astro.props as {
+  date: string;
+  prev?: string;
+  next?: string;
+  items: DailyNewsItemData[];
+};
+
+const SECTION: Record<Locale, string> = {
+  'zh-tw': '十分鐘知天下',
+  ja: '十分鐘知天下',
+  en: '十分鐘知天下',
+};
+
+// The date leads the title: it is the only thing that tells these 2,087 pages
+// apart in a browser tab or a search result.
+const title = `${formatEventDate(date, locale)} — ${SECTION[locale]} — 福和會`;
+---
+<BaseLayout locale={locale} title={title} path={dayPath(date)}>
+  <DailyNewsDay locale={locale} date={date} items={items} prev={prev} next={next} />
+</BaseLayout>

@@ -12,12 +12,26 @@
 import type { Locale } from './locale';
 import aliasData from './legacy-aliases.json';
 import eventIndex from './event-index.json';
+import dayIndex from './daily-news-index.json';
 import { ARTICLES, articlePath } from './articles';
 import { eventSegment, type DatedRef } from './slugs';
+import { DAILY_NEWS_PATH, dayPath } from './daily-news';
 
 export interface LegacyTarget {
   locale: Locale;
   path: string;
+  /**
+   * Does this stub need the #anchor script?
+   *
+   * Only the pages that carried `#YYYYMMDD` deep links do — the section
+   * listings and the year archives. The 2,088 day-page stubs do not, and the
+   * script inlines the whole EVENT_ANCHORS table, so shipping it on every one
+   * of them would add about 20 MB of identical JavaScript to `dist/`.
+   *
+   * Absent means yes, so the 40 hand-written entries keep the behaviour they
+   * had before the day pages arrived.
+   */
+  anchors?: boolean;
 }
 
 // Irregular legacy anchor ids that don't equal their event's directory name —
@@ -98,14 +112,37 @@ function build(): Record<string, LegacyTarget> {
     map[`2020news/Z${article.id}.html`] = { locale: 'zh-tw', path: articlePath(article) };
   }
 
+  // The 2,088 十分鐘知天下 day pages. The old site filed them under two shapes —
+  // `20260810.html` at the root and `2024news/20241231.html` in a yearly
+  // directory — and both are real inbound URLs, so each day is served back at
+  // the exact spelling it had. Which shape a day used is in
+  // daily-news-index.json, read off the old index pages.
+  //
+  // The index lists one date, 2025-10-29, that never had a page: the old site
+  // answers it with a 140-byte stub. Its redirect goes to the archive index, so
+  // the inbound link lands somewhere real instead of on a missing day.
+  for (const day of DAY_PAGES) {
+    map[day.legacy] = {
+      locale: 'zh-tw',
+      path: MISSING_DAYS.has(day.date) ? DAILY_NEWS_PATH : dayPath(day.date),
+      anchors: false,
+    };
+  }
+
   return map;
 }
 
-// 40 entries: 6 standalone + 4 sections x 3 locales (12) + 8 Domestic years
-// + 6 International years + the 8 `2020news/Z*.html` statement pages. Every
-// consumer that iterates this map (the legacy-stub endpoint, the report's file
-// count) should assert against this length rather than hardcoding 40 a second
-// time.
+/** Every 十分鐘知天下 day the old index lists, newest first. */
+export const DAY_PAGES: ReadonlyArray<{ date: string; legacy: string }> = dayIndex.days;
+
+/** The dates the index lists but no day page exists for. See build() below. */
+export const MISSING_DAYS: ReadonlySet<string> = new Set(dayIndex.missing);
+
+// 2,128 entries: 6 standalone + 4 sections x 3 locales (12) + 8 Domestic years
+// + 6 International years + the 8 `2020news/Z*.html` statement pages + the
+// 2,088 day pages. Every consumer that iterates this map (the legacy-stub
+// endpoint, the report's file count) should assert against this length rather
+// than hardcoding the number a second time.
 export const LEGACY_PATHS: Record<string, LegacyTarget> = build();
 
 /**

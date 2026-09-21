@@ -438,7 +438,54 @@ img { max-width: 100%; height: auto; }
 .daily-list a { font-size: 13px; line-height: 1.9; text-decoration: none;
   white-space: nowrap; border-bottom: 1px solid transparent; }
 .daily-list a:hover { border-bottom-color: rgba(140, 47, 36, .3); }
+/* 2025-10-29: listed on the old index, but the old site never served a page for
+   it. Printed, and visibly not a link — the same treatment the one opinion card
+   with no recoverable URL gets. */
+.daily-missing { font-size: 13px; line-height: 1.9; white-space: nowrap;
+  opacity: .4; cursor: help; }
+
+/* One day of 十分鐘知天下. Grouped by world region, the country on each row, a
+   highlight marked in place — never a separate 焦點 block that repeats the same
+   sentences (decision 20). */
+.day { padding: 8px var(--gutter) var(--gutter); max-width: 46em; }
+.day-date { margin: 18px 0 4px; font-size: 22px; font-weight: 600; letter-spacing: .01em; }
+.day-area { padding-top: 16px; }
+.day-area-heading { margin: 0 0 6px; font-size: 11px; letter-spacing: .22em;
+  color: var(--accent); font-weight: 400;
+  border-bottom: 1px solid var(--rule-hair); padding-bottom: 5px; }
+.day-items { list-style: none; margin: 0; padding: 0; }
+/* The country sits in its own column on a wide screen, so the sentences line up
+   down the page and the eye can run the list. Below 720px it becomes a label
+   above the sentence instead — a 6em column leaves nothing for the text. */
+.day-item { display: grid; grid-template-columns: 6em 1fr; gap: 2px 12px;
+  padding: 7px 0; border-bottom: 1px solid var(--rule-hair);
+  font-size: 14.5px; line-height: 1.7; }
+.day-region { font-size: 12px; opacity: .6; letter-spacing: .04em;
+  padding-top: .35em; }
+/* An item can have an area but no country. The row still renders, with the
+   sentence starting in the text column. */
+.day-item > .day-text { grid-column: 2; }
+.day-text a { text-decoration: none; border-bottom: 1px solid rgba(140, 47, 36, .25); }
+.day-text a:hover { border-bottom-color: var(--accent); }
+/* The highlight mark. In the row, after the sentence — never a second copy of
+   the sentence somewhere else on the page. */
+.day-focus { color: var(--accent); font-size: 12px; margin-left: .4em;
+  vertical-align: .08em; }
+.is-focus .day-region { opacity: .85; }
+
+.day-nav { display: flex; align-items: baseline; gap: 12px;
+  margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule-strong);
+  font-size: 13px; }
+.day-nav-prev { flex: 1; }
+.day-nav-next { flex: 1; text-align: right; }
+.day-nav a { text-decoration: none; border-bottom: 1px solid transparent; }
+.day-nav a:hover { border-bottom-color: rgba(140, 47, 36, .3); }
+.day-nav-index { opacity: .7; }
+.day-nav-date { display: block; font-size: 11px; opacity: .55; }
 
 @media (max-width: 719px) {
   .opinion-thumb { width: 64px; height: 43px; }
+  .day-item { grid-template-columns: 1fr; }
+  .day-region { padding-top: 0; }
+  .day-item > .day-text { grid-column: 1; }
 }

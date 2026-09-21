@@ -9,10 +9,11 @@ const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 describe('LEGACY_PATHS', () => {
   it('maps exactly the expected number of legacy paths', () => {
     // Guards against a path being added to LEGACY_PATHS without the corresponding
-    // stub being emitted, or removed without noticing. 40 = 3 home + 12 section
-    // (4 sections x 3 locales) + 8 Domestic years + 6 International years
-    // + International2020JP + DailyNews + LeftorRight + 8 statement pages.
-    expect(Object.keys(LEGACY_PATHS)).toHaveLength(40);
+    // stub being emitted, or removed without noticing. 2,128 = 3 home
+    // + 12 section (4 sections x 3 locales) + 8 Domestic years
+    // + 6 International years + International2020JP + DailyNews + LeftorRight
+    // + 8 statement pages + the 2,088 十分鐘知天下 day pages.
+    expect(Object.keys(LEGACY_PATHS)).toHaveLength(2128);
   });
   it('maps every legacy path to a target with a known locale', () => {
     for (const [file, target] of Object.entries(LEGACY_PATHS)) {
@@ -38,8 +39,11 @@ describe('LEGACY_PATHS', () => {
     // These are the only keys with a slash in them. The stub endpoint is a rest
     // route, so the slash survives and dist/2020news/Z20210121.html is emitted
     // at the spelling the old site used.
-    const statements = Object.keys(LEGACY_PATHS).filter((f) => f.startsWith('2020news/'));
+    // `2020news/` also holds 49 day pages from November and December 2020, so
+    // the statements are the keys whose filename starts with Z.
+    const statements = Object.keys(LEGACY_PATHS).filter((f) => f.startsWith('2020news/Z'));
     expect(statements).toHaveLength(8);
+    expect(Object.keys(LEGACY_PATHS).filter((f) => f.startsWith('2020news/'))).toHaveLength(57);
     expect(LEGACY_PATHS['2020news/Z20210121.html']).toEqual({
       locale: 'zh-tw',
       path: 'articles/2021-01-21-us-policy-unchanged/',

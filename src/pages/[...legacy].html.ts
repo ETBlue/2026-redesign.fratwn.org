@@ -53,14 +53,14 @@ export const GET: APIRoute = ({ props }) => {
   const canonical = getAbsoluteLocaleUrl(target.locale, target.path);
   const base = import.meta.env.BASE_URL;
 
-  const html = `<!doctype html>
-<html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="canonical" href="${canonical}" />
-    <meta http-equiv="refresh" content="0; url=${dest}" />
-    <title>已搬遷 — 福和會</title>
-    <script>
+  // Only the pages that carried `#YYYYMMDD` deep links get the anchor script.
+  // The 2,088 day-page stubs never had a fragment, and the script embeds the
+  // whole EVENT_ANCHORS table, so putting it on all of them would add roughly
+  // 20 MB of identical JavaScript to the build for nothing.
+  const anchorScript =
+    target.anchors === false
+      ? ''
+      : `    <script>
       (function () {
         // #YYYYMMDD (or an irregular id in the alias map) points at one
         // event's write-up, not the section listing the meta refresh above
@@ -81,7 +81,16 @@ export const GET: APIRoute = ({ props }) => {
         if (segment) location.replace(base + locale + '/events/' + segment + '/');
       })();
     </script>
-  </head>
+`;
+
+  const html = `<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="canonical" href="${canonical}" />
+    <meta http-equiv="refresh" content="0; url=${dest}" />
+    <title>已搬遷 — 福和會</title>
+${anchorScript}  </head>
   <body>
     <p>此頁面已搬遷。<a href="${dest}">前往新頁面</a></p>
   </body>

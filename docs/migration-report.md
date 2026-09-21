@@ -273,3 +273,96 @@ No text, country, source link, focus flag or item order changed anywhere else.
 |---|---|
 | An item can have an `area` but no `region`. | The old page sometimes prints text straight under a banner, before any country label. 2024-01-11 and 2026-07-10 each have one. A row must render without a country. |
 | Areas are not one unbroken run per day. | The 分區 items of one area always are. But an unmatched highlight is appended at the end, keeping the 分區 order untouched, and its area can be one that already appeared. 2025-10-10 has four areas over five runs. Group on `area`; do not split on runs. |
+
+## 十分鐘知天下 — the pages themselves (Task 7)
+
+The day pages, the index that links to them, and the redirect stubs.
+
+### Routes
+
+| Route | Pages | What it is |
+|---|---:|---|
+| `/{locale}/daily-news/{YYYY-MM-DD}/` | 6,261 | one day, in all three locales — 2,087 days x 3 |
+| `/{locale}/daily-news/` | 3 | the archive index, unchanged in shape |
+| `/{YYYYMMDD}.html` | 587 | redirect stub, the old root-level URL |
+| `/{YYYY}news/{YYYYMMDD}.html` | 1,501 | redirect stub, the old yearly URL |
+
+The URL is the date alone. A day page has no title, so there is no slug half to
+add (decision 22).
+
+### What the build does now
+
+| | Before Task 7 | After Task 7 |
+|---|---:|---:|
+| Pages Astro reports | 259 | 6,520 |
+| `.html` files in `dist/` | 298 | 8,647 |
+| Build time | 4.00 s | 7.48 s |
+| `dist/` in bytes | 259.3 MB | 380.1 MB |
+
+Both builds were run on the same machine with the image cache warm. The "before"
+size is the "after" size minus the files this task adds, since nothing else in
+`dist/` changed.
+
+The day pages are 120.5 MB of the total, about 19 KB each. They carry no images
+of their own: a day page is text and links. The 2,088 redirect stubs add 0.3 MB.
+
+`du -sh dist` says 406 MB rather than 380 MB. That is the file system rounding
+8,647 small files up to a 4 KB block each, not extra content.
+
+### The layout
+
+Grouped by `area`, the country printed on each row, highlights marked in place
+with a ★. No item is printed twice. 2026-08-10, as text:
+
+```
+2026年8月10日
+
+  印太
+    南韓     前 SK 海力士員工…洩露 CMOS 影像感測器等核心技術機密…   ↗
+    中國     快時尚巨頭 Shein…最終回流中國。                     ↗ ★
+    印尼     印尼布羅莫火山山火擴大官方全面關閉景區通道。            ↗
+
+  歐俄
+    德國     …德國對中國出口大幅衰退，致使兩國貿易逆差擴大至 550 億歐元。 ↗ ★
+    俄羅斯   烏克蘭警告俄羅斯計畫部署高達 5 萬名北韓軍隊。           ↗
+    …
+```
+
+Three rules the component follows, and why:
+
+| Rule | Why |
+|---|---|
+| Group on `area`, in the fixed order 印太, 歐俄, 美洲, 亞非. | An unmatched highlight is appended at the end of the list, so an area can arrive in two runs. 2025-10-10 has four areas over five runs; splitting on runs would print 印太 twice. |
+| A row renders without a country. | Some items have an `area` but no `region`. |
+| The items with no `area` form one last group, with no heading. | 128 items across the archive, all 2020 and 2021 highlights whose own marker could not be read. They are printed, not dropped. |
+
+Previous and next come from the list of days that **have a page**, not from the
+calendar. 2025-10-28's next day is 2025-10-30, because 2025-10-29 has no page.
+
+### The old URLs
+
+2,088 redirect stubs, each at the exact spelling the old site used. Which of the
+two shapes a day used is read off the old index pages and written to
+`src/lib/daily-news-index.json` by `scripts/extract-daily-news.mjs`, so
+`src/lib/legacy-map.ts` can build the table without reading YAML.
+
+2025-10-29 is the one stub that does not point at a day page. It points at the
+archive index, because the old site never served a page for that date.
+
+The day stubs do **not** carry the `#anchor` script the section stubs carry. No
+day page ever had a fragment, and the script embeds the whole event-anchor
+table: a day stub is 494 bytes, a section stub 4,371. On 2,088 files that is
+about 8 MB saved.
+
+### Still pointing at the old origin
+
+`grep -rl "www.fratwn.org" dist/` finds 162 files, 2,535 occurrences. Every one
+is a `data-archive` attribute on a gallery photo — not a link, not an `href` or
+`src`, and none of them on a daily-news page. Task 9 Step 1 removes them.
+
+One thing this task did not clear: `src/content/daily-news/archive.yaml` still
+stores 2,088 `href` values on the old origin. Nothing renders them any more —
+the index builds its links from the date, and the stubs read the legacy path
+from `daily-news-index.json`, which carries no origin. Dropping the field means
+changing `dailyNewsSchema` and about twelve assertions in
+`tests/daily-news.test.ts`, so it belongs with Task 9.

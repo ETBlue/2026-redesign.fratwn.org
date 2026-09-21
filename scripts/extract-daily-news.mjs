@@ -12,7 +12,7 @@
 // DailyNewsEN.html or DailyNewsJP.html — so there is one list, shown in all
 // three locales, with the dates formatted per locale at render time.
 import { parseHTML } from 'linkedom';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { LEGACY_ORIGIN } from './extract-opinions.mjs';
 
 /**
@@ -151,6 +151,44 @@ export function toYaml(items) {
   return lines.join('\n') + '\n';
 }
 
+/**
+ * Where the redirect stubs for the old day URLs come from.
+ *
+ * src/lib/legacy-map.ts is plain TypeScript that the tests import without an
+ * Astro runtime, so it cannot read archive.yaml — it reads this JSON, the same
+ * way it reads event-index.json and article-index.json.
+ *
+ * Each entry gives the old path with no origin on it (`20260810.html` or
+ * `2024news/20241231.html`), because that path is the key the stub endpoint
+ * writes the file at. `missing` lists the dates the index links but no day page
+ * exists for; their stubs go to the archive index instead of to a page that is
+ * not there.
+ */
+export const DAY_INDEX_PATH = 'src/lib/daily-news-index.json';
+
+/** The day pages that were actually written, as a Set of ISO dates. */
+export async function daysOnDisk(dir = 'src/content/daily-news/days') {
+  const dates = new Set();
+  let years = [];
+  try {
+    years = (await readdir(dir, { withFileTypes: true })).filter((e) => e.isDirectory());
+  } catch {
+    return dates;
+  }
+  for (const year of years) {
+    for (const file of await readdir(`${dir}/${year.name}`)) {
+      const m = file.match(/^(\d{4})(\d{2})(\d{2})\.yaml$/);
+      if (m) dates.add(`${m[1]}-${m[2]}-${m[3]}`);
+    }
+  }
+  return dates;
+}
+
+export function toDayIndex(items, missing) {
+  const days = items.map((it) => ({ date: it.date, legacy: new URL(it.href).pathname.slice(1) }));
+  return `${JSON.stringify({ days, missing }, null, 2)}\n`;
+}
+
 export async function extract() {
   await mkdir('src/content/daily-news', { recursive: true });
 
@@ -196,6 +234,13 @@ export async function extract() {
 
   await writeFile('src/content/daily-news/archive.yaml', toYaml(all));
 
+  // The redirect-stub index. Written here rather than by the day extractor
+  // because the *index* is what knows which of the two old URL shapes each day
+  // was filed under; the day files are named by date alone.
+  const onDisk = await daysOnDisk();
+  const missing = all.map((d) => d.date).filter((d) => !onDisk.has(d)).sort();
+  await writeFile(DAY_INDEX_PATH, toDayIndex(all, missing));
+
   for (const r of report) {
     console.log(
       `${r.file}: ${r.days} day pages` +
@@ -213,7 +258,11 @@ export async function extract() {
         .map(([y, n]) => `${y}=${n}`)
         .join(' '),
   );
-  return { items: all, report, byYear };
+  console.log(
+    `wrote ${DAY_INDEX_PATH}: ${all.length} redirect targets` +
+      (missing.length ? `, ${missing.length} with no day page (${missing.join(', ')})` : ''),
+  );
+  return { items: all, report, byYear, missing };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await extract();

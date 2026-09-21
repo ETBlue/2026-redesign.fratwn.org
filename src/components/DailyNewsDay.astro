@@ -1,0 +1,110 @@
+---
+// src/components/DailyNewsDay.astro
+//
+// One day of 十分鐘知天下, laid out the way the owner asked for (decision 20).
+//
+// The old page printed 焦點 — about four highlights — and then printed the same
+// sentences again under 分區. Here every item is printed once. The items are
+// grouped by world region, the country is printed on the row, and a highlight
+// is marked where it sits with a ★. Nothing is repeated.
+//
+// The content is Traditional Chinese only, so on the ja and en pages the list
+// is wrapped in lang="zh-Hant", the same treatment an untranslated event gets.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import ExternalIcon from './ExternalIcon.astro';
+import { formatEventDate, type Locale } from '../lib/locale';
+import { groupByArea, dayPath, DAILY_NEWS_PATH } from '../lib/daily-news';
+import type { DailyNewsItemData } from '../content/schema';
+
+interface Props {
+  locale: Locale;
+  date: string;
+  items: DailyNewsItemData[];
+  prev?: string;
+  next?: string;
+}
+const { locale, date, items, prev, next } = Astro.props;
+
+const groups = groupByArea(items);
+
+// The heading is a date, not prose, so it is formatted for the reader's own
+// locale and stays outside the zh-Hant wrapper below.
+const heading = formatEventDate(date, locale);
+
+const FOCUS: Record<Locale, string> = { 'zh-tw': '焦點', ja: '焦点', en: 'Highlight' };
+const PREV: Record<Locale, string> = { 'zh-tw': '前一天', ja: '前の日', en: 'Previous day' };
+const NEXT: Record<Locale, string> = { 'zh-tw': '後一天', ja: '次の日', en: 'Next day' };
+const INDEX: Record<Locale, string> = { 'zh-tw': '歷年彙整', ja: 'アーカイブ', en: 'Archive' };
+const CHINESE_ONLY: Record<Locale, string> = {
+  'zh-tw': '',
+  ja: 'この日のニュースは繁体字中国語のみです。',
+  en: 'This day is available in Traditional Chinese only.',
+};
+
+// The prose is Chinese in every locale, so ja and en label it as such. zh-tw
+// gets no `lang` at all — the page is already Chinese.
+const proseLang = locale === 'zh-tw' ? undefined : 'zh-Hant';
+
+const dayHref = (d: string) => getRelativeLocaleUrl(locale, dayPath(d));
+---
+<article class="day">
+  <h1 class="day-date"><time datetime={date}>{heading}</time></h1>
+
+  {locale !== 'zh-tw' && <p class="notice">{CHINESE_ONLY[locale]}</p>}
+
+  <div class="day-body" lang={proseLang}>
+    {groups.map((group) => (
+      <section class="day-area">
+        {/* The last group holds the items that carry no world region — 128 of
+            them across the whole archive, all 2020 and 2021 highlights. They
+            are printed, with no heading above them, rather than dropped. */}
+        {group.area && <h2 class="day-area-heading">{group.area}</h2>}
+        {/* role="list" is not redundant: WebKit drops list semantics from a
+            list-style:none list. */}
+        <ul class="day-items" role="list">
+          {group.items.map((item) => (
+            <li class:list={['day-item', { 'is-focus': item.focus }]}>
+              {/* Absent on the first items under a banner, before the old page
+                  named a country. The row still renders. */}
+              {item.region && <span class="day-region">{item.region}</span>}
+              <span class="day-text">
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.text}<ExternalIcon />
+                  </a>
+                ) : (
+                  item.text
+                )}
+                {item.focus && (
+                  <span class="day-focus" role="img" aria-label={FOCUS[locale]}>★</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  {/* Previous and next come from the days that exist, not from the calendar,
+      so a gap in the archive is stepped over instead of linked into a 404. */}
+  <nav class="day-nav" aria-label={INDEX[locale]}>
+    <span class="day-nav-prev">
+      {prev && (
+        <a href={dayHref(prev)} rel="prev">
+          ← {PREV[locale]}<span class="day-nav-date">{formatEventDate(prev, locale)}</span>
+        </a>
+      )}
+    </span>
+    <a class="day-nav-index" href={getRelativeLocaleUrl(locale, DAILY_NEWS_PATH)}>
+      {INDEX[locale]}
+    </a>
+    <span class="day-nav-next">
+      {next && (
+        <a href={dayHref(next)} rel="next">
+          {NEXT[locale]}<span class="day-nav-date">{formatEventDate(next, locale)}</span> →
+        </a>
+      )}
+    </span>
+  </nav>
+</article>
