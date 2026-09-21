@@ -77,13 +77,18 @@ const stripComments = (html) => html.replace(/<!--[\s\S]*?-->/g, '');
 
 const imageName = (src) => src?.split('/').pop() ?? null;
 
-function parseOne(block, section) {
-  const titleEl = block.querySelector('p.title');
+/**
+ * Build one event from its parts.
+ *
+ * The parts arrive two ways, because the old site writes events two ways. See
+ * eventParts() and segmentParts() below. Everything after the parts are in hand
+ * is identical, so it lives here once.
+ */
+function buildEvent({ titleEl, article, imgs, rawId }, section) {
   if (!titleEl) return null;
   const title = titleEl.textContent.trim();
   if (!title || /^_+$/.test(title)) return null;
 
-  const article = block.querySelector('article');
   const dates = parseChineseDates(article?.querySelector('b')?.textContent ?? '');
   if (!dates) return null;
   const { date, dateEnd } = dates;
@@ -102,7 +107,6 @@ function parseOne(block, section) {
     .filter((l) => l.source);
 
   // Hero: the img that is NOT class="thumbnail".
-  const imgs = [...block.querySelectorAll('img')];
   const hero = imageName(
     imgs.find((i) => !i.classList.contains('thumbnail'))?.getAttribute('src'),
   );
@@ -120,9 +124,24 @@ function parseOne(block, section) {
   // e.g. "20230413", "2026041113", "20251018-2"); a bare word like "PCT" does
   // not. Treating those container ids as legacyId collided two unrelated
   // events together in the byLegacyId lookup used for translation-matching.
-  const rawId = block.getAttribute('id') || '';
   return {
     legacyId: /^\d{6,}/.test(rawId) ? rawId : null,
+    /**
+     * The raw anchor, whatever shape it has: "20251018", but also "F1214",
+     * "FRA1027d", "J2019". Not a legacyId — it never becomes a slug or a
+     * redirect — and kept only because it is the same string in all three
+     * languages.
+     *
+     * It settles two things nothing else can. Within one file it tells the
+     * desktop and mobile copies of one event apart from two different events,
+     * where the title has drifted («Strengthening vs "Strengthening) and the
+     * two copies lead with different photos. Across locales it matches a
+     * translation to its Chinese event: Domestic2019.html, DomesticEN2019.html
+     * and DomesticJP2019.html all mark the 27 October forum FRA1027d and the
+     * 27 October banquet FRA1027n. Date and section alone cannot tell those
+     * two apart.
+     */
+    anchor: rawId || null,
     // Provisional slug, derived from the start date. assignSlugs() fully
     // recomputes this once the whole corpus is known (it needs to see every
     // event to resolve cross-file collisions) — but a standalone parseEvents()
@@ -134,6 +153,113 @@ function parseOne(block, section) {
     links, hero, gallery,
     drift: false,
   };
+}
+
+/**
+ * The old site writes an event two ways, and only one of them is a wrapper.
+ *
+ * WRAPPED (the newer pages, and every page the 2026-08-10 snapshot held):
+ *
+ *     <div id="20251018"><p class="title">…</p><article>…</article><img …></div>
+ *
+ * FLAT (the 2018–2021 pages, Chinese and translated alike): the title, the
+ * article and the photos are plain siblings, with nothing around them. What
+ * separates one event from the next is a horizontal rule — a div styled
+ * `lightseagreen`:
+ *
+ *     <p class="title" id="F1214">…</p>
+ *     <article>…</article>
+ *     <img …> <img …>
+ *     <div style="…lightseagreen…"></div>          <- the only boundary
+ *     <img …>                                      <- the NEXT event's lead photo
+ *     <p class="title">…</p>
+ *
+ * Reading only wrapped blocks lost 32 event write-ups: 8 Chinese events that
+ * the redesign therefore never had, and 24 English and Japanese ones. The loss
+ * was invisible because scripts/build-coverage-inventory.mjs counts the old
+ * site with this same function, so both sides of the coverage diff were short
+ * by the same 8 and the report read "nothing missing".
+ *
+ * Two details of the flat shape are easy to get wrong:
+ *   - the lead photo can sit BEFORE the title, so images seen since the last
+ *     rule are held and handed to the title that follows;
+ *   - the whole run of events sits inside one container div (`id="PCT"`), and
+ *     that container has a p.title as a direct child. It looks exactly like a
+ *     wrapper. Requiring a wrapper to hold EXACTLY ONE p.title is what tells
+ *     them apart; without it the container parsed as a single mega-event that
+ *     swallowed every photo on the page.
+ */
+const isRule = (el) =>
+  el.tagName === 'DIV' && /lightseagreen/i.test(el.getAttribute('style') ?? '');
+
+const isTitle = (el) => el.tagName === 'P' && el.classList.contains('title');
+
+/** Wrappers: one p.title as a direct child, and no other p.title anywhere inside. */
+function wrappedBlocks(document) {
+  return [...document.querySelectorAll('div, section')].filter(
+    (el) =>
+      el.querySelectorAll(':scope > p.title').length === 1 &&
+      el.querySelectorAll('p.title').length === 1 &&
+      el.querySelector('img'),
+  );
+}
+
+/**
+ * Every element in document order, with each wrapper's subtree replaced by a
+ * single marker.
+ *
+ * This walks `document.querySelectorAll('*')` rather than descending from
+ * `document.body`. The legacy files are full HTML documents, and the parser is
+ * handed them inside another `<body>`, so the tree ends up `BODY > HTML > BODY`
+ * and `document.body.children` comes back empty. A descent from there yields
+ * nothing at all, silently. `querySelectorAll('*')` is already in document
+ * order and does not care which body is which.
+ */
+function* flatten(document, wrapped) {
+  const inside = new Set();
+  for (const w of wrapped) for (const d of w.querySelectorAll('*')) inside.add(d);
+
+  for (const el of document.querySelectorAll('*')) {
+    if (inside.has(el)) continue;
+    if (wrapped.has(el)) yield { wrapper: el };
+    else yield { el };
+  }
+}
+
+/** The flat shape: one parts record per rule-delimited run that has a title. */
+function segmentParts(document, wrapped) {
+  const out = [];
+  let current = null;
+  let pending = []; // images seen since the last rule, before any title opened
+  let seenTitle = false;
+
+  for (const step of flatten(document, wrapped)) {
+    if (step.wrapper) {
+      current = null;
+      pending = [];
+      continue;
+    }
+    const el = step.el;
+    if (isRule(el)) {
+      current = null;
+      pending = [];
+    } else if (isTitle(el)) {
+      current = { titleEl: el, article: null, imgs: pending, rawId: el.getAttribute('id') || '' };
+      pending = [];
+      seenTitle = true;
+      out.push(current);
+    } else if (el.tagName === 'ARTICLE') {
+      if (current && !current.article) current.article = el;
+    } else if (el.tagName === 'IMG') {
+      if (current) current.imgs.push(el);
+      // Nothing above the page's first title belongs to an event: that region
+      // is the logo, the wordmark, the menu and the year buttons. Buffering it
+      // put FRAlogo.png at the head of the first event's gallery, where the
+      // renderer reads it as the hero photo.
+      else if (seenTitle) pending.push(el);
+    }
+  }
+  return out;
 }
 
 /**
@@ -160,13 +286,29 @@ function parseOne(block, section) {
 export function parseEvents(html, section) {
   const { document } = parseHTML(`<body>${stripComments(html)}</body>`);
 
-  // Blocks are <div id="…"> wrappers where present; otherwise the nearest
-  // ancestor of a p.title.
-  const blocks = [...document.querySelectorAll('div')].filter((d) => d.querySelector(':scope > p.title'));
+  // Wrapped events first; then the flat ones, from everything the wrappers
+  // did not claim. A page may hold both shapes at once.
+  const wrapped = new Set(wrappedBlocks(document));
+  const parts = [
+    ...[...wrapped].map((block) => {
+      const titleEl = block.querySelector('p.title');
+      return {
+        titleEl,
+        article: block.querySelector('article'),
+        imgs: [...block.querySelectorAll('img')],
+        // The wrapper's id where there is one, otherwise the title's. The old
+        // site puts the anchor in either place — `<div id="20251018">` on the
+        // newer pages, `<p class="title" id="FRA1027d">` on the older ones —
+        // and reading only the wrapper's left every 2018–2019 event anchorless.
+        rawId: block.getAttribute('id') || titleEl?.getAttribute('id') || '',
+      };
+    }),
+    ...segmentParts(document, wrapped),
+  ];
 
   const events = [];
-  for (const block of blocks) {
-    const ev = parseOne(block, section);
+  for (const part of parts) {
+    const ev = buildEvent(part, section);
     if (ev) events.push(ev);
   }
 
@@ -191,6 +333,10 @@ export function parseEvents(html, section) {
 
   events.forEach((ev, i) => {
     if (ev.legacyId) link(`id::${ev.legacyId}`, i);
+    // The anchor signal carries the date, which the legacyId signal above does
+    // not. It has to: the flat-shape pages reuse one anchor for two different
+    // events, and merging on the anchor alone would collapse them.
+    if (ev.anchor) link(`anchor::${ev.date}::${ev.section}::${ev.anchor}`, i);
     if (ev.gallery[0]) link(`gal::${ev.date}::${ev.section}::${ev.gallery[0]}`, i);
     link(`title::${ev.date}::${ev.section}::${ev.title}`, i);
   });
@@ -276,8 +422,25 @@ export const SOURCES = [
   ['legacy/InternationalEN.html', 'international', 'en'],
   ['legacy/InternationalJP.html', 'international', 'ja'],
   ...Array.from({ length: 8 }, (_, i) => [`legacy/Domestic${2018 + i}.html`, 'domestic', 'zh-tw']),
-  ...Array.from({ length: 6 }, (_, i) => [`legacy/International${2019 + i}.html`, 'international', 'zh-tw']),
+  ...Array.from({ length: 7 }, (_, i) => [`legacy/International${2019 + i}.html`, 'international', 'zh-tw']),
+
+  // The 21 translated year archives, plus International2020JP.html which the
+  // snapshot already had. All 22 were live all along; only one was captured.
+  // scripts/sweep-legacy.mjs found the rest on 2026-09-21 and fetched them.
+  //
+  // The file names are the reason they were missed, and the reason this table
+  // cannot be written as one loop: Domestic puts the locale BEFORE the year,
+  // International puts it AFTER.
+  //
+  // The gaps in the year runs are real, not oversights. Domestic has no
+  // translated archive after 2021, and there is no International2020JP twin in
+  // the "after" order. Every combination was probed; these are the ones the
+  // origin serves.
+  ...Array.from({ length: 4 }, (_, i) => [`legacy/DomesticEN${2018 + i}.html`, 'domestic', 'en']),
+  ...Array.from({ length: 4 }, (_, i) => [`legacy/DomesticJP${2018 + i}.html`, 'domestic', 'ja']),
+  ...Array.from({ length: 7 }, (_, i) => [`legacy/International${2019 + i}EN.html`, 'international', 'en']),
   ['legacy/International2020JP.html', 'international', 'ja'],
+  ...[2019, 2021, 2022, 2023, 2024, 2025].map((y) => [`legacy/International${y}JP.html`, 'international', 'ja']),
 ];
 
 // \x00-\x1f covers control characters, including a literal newline or tab
@@ -319,9 +482,37 @@ export function mergeCrossFileDuplicates(events) {
   return canonical;
 }
 
-export async function migrate() {
+/**
+ * Read every source in SOURCES and return the whole corpus, matched.
+ *
+ * Exported and called by scripts/build-coverage-inventory.mjs, for the same
+ * reason mergeCrossFileDuplicates() is: the coverage report has to count
+ * exactly what this script writes. A second copy of the matching rules would
+ * drift, and a coverage report that counts the old site with different rules
+ * than it counts the new one reports "nothing missing" whatever the truth is.
+ * That is not hypothetical — it is how 8 Chinese events stayed missing.
+ *
+ * Returns:
+ *   bySlug     slug -> { data, prose: { locale -> {title, body, drift} }, sources }
+ *   aliases    legacy id -> slug, for the redirect stubs
+ *   unmatched  translated write-ups with no Chinese event, by locale and file
+ *   report     one line per source file
+ *   filesUsed  every source file that yielded at least one event
+ */
+export async function buildCorpus() {
   const report = [];
   const parsed = [];
+
+  /**
+   * Source files that yielded at least one event.
+   *
+   * Not the same as "files an inventory item names as its source". Three files
+   * — International2025.html and its EN and JP twins — hold only events that
+   * International.html also holds, so the earlier file wins and no item points
+   * at them. They are still fully read, and their content is still covered, so
+   * the coverage report must not list them as unclaimed.
+   */
+  const filesUsed = new Set();
 
   // Pass 1: parse every source. Slugs are not assigned yet, because collisions
   // cross file boundaries and can only be resolved with the whole corpus in hand.
@@ -332,7 +523,8 @@ export async function migrate() {
 
     const events = parseEvents(html, section);
     report.push(`- \`${file}\` → ${events.length} events (${locale})`);
-    for (const ev of events) parsed.push({ ev, locale });
+    if (events.length) filesUsed.add(file);
+    for (const ev of events) parsed.push({ ev, locale, file });
   }
 
   // Pass 2: assign slugs from the Chinese corpus, which is the canonical one —
@@ -348,29 +540,89 @@ export async function migrate() {
   // since titles differ by definition; un-anchored events fall back to
   // section+date, which is ambiguous only when two same-day events in one section
   // both lack ids. That case is reported rather than guessed.
+  const sourceOf = new Map(parsed.map((p) => [p.ev, p.file]));
   const bySlug = new Map();
   for (const ev of canonical) {
-    bySlug.set(ev.slug, { data: ev, prose: { 'zh-tw': { title: ev.title, body: ev.body, drift: ev.drift } } });
+    bySlug.set(ev.slug, {
+      data: ev,
+      prose: { 'zh-tw': { title: ev.title, body: ev.body, drift: ev.drift } },
+      sources: { 'zh-tw': sourceOf.get(ev) },
+    });
   }
 
   const byLegacyId = new Map(canonical.filter((e) => e.legacyId).map((e) => [e.legacyId, e]));
+
+  /**
+   * Anchor → the Chinese events carrying it. An anchor is not unique across the
+   * site — `FRA1027n` marks the October 2019 banquet and also, by copy-paste,
+   * the December 2018 launch press conference — so the date has to agree as
+   * well, and the pair must pick out exactly one event.
+   *
+   * The section is deliberately NOT part of the key. The old site files the
+   * same event under different sections in different languages: the 14 December
+   * 2019 Japan–Taiwan forum is International2019.html in Chinese and
+   * DomesticEN2019.html in English. Both mark it F1214.
+   */
+  const byAnchor = new Map();
+  for (const e of canonical) {
+    if (e.anchor) byAnchor.set(e.anchor, (byAnchor.get(e.anchor) ?? []).concat(e));
+  }
+
   const bySectionDate = new Map();
   for (const e of canonical) {
     const k = `${e.section}::${e.date}`;
     bySectionDate.set(k, (bySectionDate.get(k) ?? []).concat(e));
   }
 
+  /** Chinese events by date alone, for a translation filed under the other section. */
+  const byDate = new Map();
+  for (const e of canonical) byDate.set(e.date, (byDate.get(e.date) ?? []).concat(e));
+
   const unmatched = [];
-  for (const { ev, locale } of parsed) {
+  for (const { ev, locale, file } of parsed) {
     if (locale === 'zh-tw') continue;
+    const anchored = (ev.anchor ? (byAnchor.get(ev.anchor) ?? []) : []).filter(
+      (e) => e.date === ev.date,
+    );
     const sameDay = bySectionDate.get(`${ev.section}::${ev.date}`) ?? [];
+    const sameDate = byDate.get(ev.date) ?? [];
     const match =
       (ev.legacyId && byLegacyId.get(ev.legacyId)) ||
-      (sameDay.length === 1 ? sameDay[0] : null);
+      (anchored.length === 1 ? anchored[0] : null) ||
+      (sameDay.length === 1 ? sameDay[0] : null) ||
+      // Last resort: one Chinese event on that day anywhere on the site. This
+      // catches a translation filed under the other section with no anchor.
+      (sameDate.length === 1 ? sameDate[0] : null);
 
-    if (!match) { unmatched.push({ ev, locale }); continue; }
-    bySlug.get(match.slug).prose[locale] = { title: ev.title, body: ev.body, drift: ev.drift };
+    if (!match) { unmatched.push({ ev, locale, file }); continue; }
+    const entry = bySlug.get(match.slug);
+    const slot = entry.prose;
+    // Two sources can carry the same event in one locale — InternationalEN.html
+    // and International2025EN.html both hold the 2025 events. Keep the first,
+    // and flag a disagreement instead of letting the later file overwrite in
+    // silence.
+    if (slot[locale] && slot[locale].body !== ev.body) slot[locale].drift = true;
+    if (!slot[locale]) {
+      slot[locale] = { title: ev.title, body: ev.body, drift: ev.drift };
+      entry.sources[locale] = file;
+    }
   }
+
+  return { bySlug, aliases, unmatched, report, filesUsed };
+}
+
+export async function migrate() {
+  const { bySlug, aliases, unmatched, report } = await buildCorpus();
+
+  /**
+   * Prose files already on disk whose new text is different.
+   *
+   * A translation file is written from the old site, so a rewrite is normally
+   * the same bytes. When it is not, something changed: a source file the
+   * snapshot did not have before, or a matching rule. Overwriting in silence
+   * would hide that, so each one is listed in the report by slug and locale.
+   */
+  const rewritten = [];
 
   for (const [slug, { data, prose }] of bySlug) {
     const dir = `src/content/events/${slug}`;
@@ -417,6 +669,8 @@ export async function migrate() {
         p.body,
         '',
       ].filter((l) => l !== '').join('\n');
+      const before = await readFile(`${dir}/${locale}.md`, 'utf8').catch(() => null);
+      if (before !== null && before !== md) rewritten.push(`${slug}/${locale}`);
       await writeFile(`${dir}/${locale}.md`, md);
     }
   }
@@ -425,6 +679,16 @@ export async function migrate() {
   await writeFile('src/lib/legacy-aliases.json', JSON.stringify(aliases, null, 2) + '\n');
 
   const drifted = [...bySlug.entries()].filter(([, v]) => Object.values(v.prose).some((p) => p.drift));
+
+  const has = (locale) => [...bySlug.entries()].filter(([, v]) => v.prose[locale]);
+  const en = has('en').length;
+  const ja = has('ja').length;
+  const missingIn = (locale) =>
+    [...bySlug.entries()]
+      .filter(([, v]) => !v.prose[locale])
+      .map(([s, v]) => `- \`${s}\` — ${v.prose['zh-tw'].title}`)
+      .join('\n');
+
   const lines = [
     '# Migration report', '',
     `Generated from ${SOURCES.length} legacy files.`, '',
@@ -435,10 +699,42 @@ export async function migrate() {
       ? Object.entries(aliases).map(([k, v]) => `- \`#${k}\` → \`${v}\``).join('\n')
       : '_None — every legacy id was already its start date._',
     '',
+    '## Translations per event', '',
+    `The old site has ${en} events written in English and ${ja} in Japanese, out of ${bySlug.size}.`,
+    'Each one is written as `en.md` or `ja.md` in that event\'s own directory.',
+    '',
+    '| Locale | Events on the old site |',
+    '|---|---:|',
+    `| \`zh-tw\` | ${bySlug.size} |`,
+    `| \`en\` | ${en} |`,
+    `| \`ja\` | ${ja} |`,
+    '',
+    'Events with no English page on the old site:',
+    '',
+    missingIn('en') || '_None._',
+    '',
+    'Events with no Japanese page on the old site:',
+    '',
+    missingIn('ja') || '_None._',
+    '',
     '## Translations that could not be matched to a Chinese event', '',
+    'A translated write-up whose event has no Chinese page. None is invented; each',
+    'is listed here by date and title so it can be matched by hand.',
+    '',
     unmatched.length
-      ? unmatched.map(({ ev, locale }) => `- ${locale} \`${ev.date}\` "${ev.title}" — no anchor id and more than one same-day event in ${ev.section}. Match it by hand.`).join('\n')
+      ? unmatched
+          .map(
+            ({ ev, locale, file }) =>
+              `- ${locale} \`${ev.date}\` "${ev.title}" — from \`${file}\`, section ${ev.section}. No anchor id, and the Chinese corpus has no single event on that date. Match it by hand.`,
+          )
+          .join('\n')
       : '_None._',
+    '',
+    '## Prose files whose text changed on this run', '',
+    'A rewrite normally produces the same bytes. A file listed here changed, so a',
+    'source or a matching rule changed with it.',
+    '',
+    rewritten.length ? rewritten.map((r) => `- \`${r}\``).join('\n') : '_None._',
     '',
     '## Events whose duplicate copies disagreed', '',
     drifted.length
@@ -448,7 +744,8 @@ export async function migrate() {
   ];
   await writeFile('docs/migration-report.md', lines.join('\n'));
   console.log(
-    `wrote ${bySlug.size} events; ${drifted.length} drifted, ${unmatched.length} unmatched translations`,
+    `wrote ${bySlug.size} events (${en} en, ${ja} ja); ${drifted.length} drifted, ` +
+      `${unmatched.length} unmatched translations, ${rewritten.length} prose files changed`,
   );
 }
 

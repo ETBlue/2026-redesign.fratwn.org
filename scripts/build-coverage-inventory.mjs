@@ -23,12 +23,7 @@ import { parseHTML } from 'linkedom';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
 
-import {
-  parseEvents,
-  assignSlugs,
-  mergeCrossFileDuplicates,
-  SOURCES as EVENT_SOURCES,
-} from './migrate-legacy.mjs';
+import { buildCorpus } from './migrate-legacy.mjs';
 import {
   parseOpinions,
   squash,
@@ -40,7 +35,15 @@ import { parseDailyNews, SOURCES as DAILY_NEWS_SOURCES } from './extract-daily-n
 export const REPORT_PATH = 'docs/coverage-report.md';
 
 /** Report order. Also the set of kinds the diff knows about. */
-export const KINDS = ['event', 'opinion', 'publication', 'article', 'page-prose', 'day-index'];
+export const KINDS = [
+  'event',
+  'translation',
+  'opinion',
+  'publication',
+  'article',
+  'page-prose',
+  'day-index',
+];
 
 /**
  * What "covered" means, per kind. Printed in the report so a reader does not
@@ -48,6 +51,11 @@ export const KINDS = ['event', 'opinion', 'publication', 'article', 'page-prose'
  */
 export const COVERAGE_RULES = {
   event: 'a directory `src/content/events/<slug>/` holding an `event.yaml`',
+  translation:
+    'a file `src/content/events/<slug>/<locale>.md`. One item per event per ' +
+    'locale the OLD site wrote that event in — `zh-tw` for every event, plus ' +
+    '`en` and `ja` where a translated archive page carries it. Counting these ' +
+    'is what stops a lost translation reading as full coverage.',
   opinion: 'an entry with the same title in `src/content/opinions/<locale>.yaml`',
   publication: 'the PDF itself, in `src/assets/publications/`',
   article: 'a directory `src/content/articles/<YYYYMMDD>/` holding an `article.yaml`',
@@ -95,15 +103,13 @@ export const NOT_CONTENT = {
   'legacy/indexJP.html': 'home page — same, in Japanese',
   'legacy/indexEN.html': 'home page — same, in English',
   'legacy/fra.css': 'the old stylesheet, replaced wholesale',
-  // The event walk below reads the Chinese pages only. These five hold the same
-  // events in English and Japanese, and scripts/migrate-legacy.mjs writes their
-  // blocks as `en.md` and `ja.md` inside the Chinese event's own directory. They
-  // are translations of items already counted, not extra items.
-  'legacy/DomesticEN.html': 'the same events in English; migrated as `en.md` beside the Chinese event',
-  'legacy/DomesticJP.html': 'the same events in Japanese; migrated as `ja.md`',
-  'legacy/InternationalEN.html': 'the same events in English; migrated as `en.md`',
-  'legacy/InternationalJP.html': 'the same events in Japanese; migrated as `ja.md`',
-  'legacy/International2020JP.html': 'the same events in Japanese; migrated as `ja.md`',
+  // Until 2026-09-21 the 22 translated archive pages were listed here as "not
+  // content", on the grounds that they only repeat events already counted. The
+  // effect was that nothing counted them at all, and 21 of the 22 were not even
+  // in the snapshot. The `translation` kind counts them now. See decision 27.
+  'legacy/DailyNews2025.html':
+    'a second index of the 365 days of 2025; `legacy/DailyNews.html` lists every ' +
+    'one of those dates, and each is already a `day-index` item',
 };
 
 const exists = async (path) => {
@@ -185,22 +191,24 @@ export async function coverageInventory() {
   // the handful of events cross-posted onto two category pages; assignSlugs()
   // gives each survivor the directory name it was migrated into.
   //
-  // Only the Chinese pages are walked. An event's English and Japanese blocks
-  // are translations of the same event, not separate content, and they land in
-  // the same directory as `en.md` and `ja.md`. tests/translation.test.ts
-  // guards those.
-  const zhSources = EVENT_SOURCES.filter(([, , locale]) => locale === 'zh-tw');
-  const parsed = [];
-  for (const [file, section] of zhSources) {
-    for (const ev of parseEvents(await readFile(file, 'utf8'), section)) {
-      parsed.push({ ev, file });
+  // buildCorpus() reads every source, Chinese and translated, and matches each
+  // translated write-up to its Chinese event exactly as the migration does. It
+  // is called rather than repeated: a coverage report that counted the old site
+  // by different rules than the migration writes it would read "nothing
+  // missing" whatever the truth was, which is how 8 Chinese events and 24
+  // translated write-ups stayed lost until 2026-09-21.
+  const { bySlug } = await buildCorpus();
+  for (const [slug, { prose, sources }] of bySlug) {
+    items.push({ kind: 'event', id: slug, title: prose['zh-tw'].title, source: sources['zh-tw'] });
+    // --- translations ------------------------------------------------------
+    for (const [locale, p] of Object.entries(prose)) {
+      items.push({
+        kind: 'translation',
+        id: `${slug}/${locale}`,
+        title: p.title,
+        source: sources[locale],
+      });
     }
-  }
-  const canonical = mergeCrossFileDuplicates(parsed.map((p) => p.ev));
-  assignSlugs(canonical);
-  const fileOf = new Map(parsed.map((p) => [p.ev, p.file]));
-  for (const ev of canonical) {
-    items.push({ kind: 'event', id: ev.slug, title: ev.title, source: fileOf.get(ev) });
   }
 
   // --- opinions -----------------------------------------------------------
@@ -279,6 +287,20 @@ export async function builtInventory() {
       title: squash(prose.match(/^title:\s*(.+)$/m)?.[1] ?? ''),
       source: yamlPath,
     });
+
+    // --- translations ------------------------------------------------------
+    for (const f of await listDir(`src/content/events/${dir.name}`)) {
+      const locale = f.name.match(/^(zh-tw|ja|en)\.md$/)?.[1];
+      if (!locale) continue;
+      const path = `src/content/events/${dir.name}/${f.name}`;
+      const text = await readFile(path, 'utf8');
+      items.push({
+        kind: 'translation',
+        id: `${dir.name}/${locale}`,
+        title: squash(text.match(/^title:\s*(.+)$/m)?.[1] ?? ''),
+        source: path,
+      });
+    }
   }
 
   // --- opinions -----------------------------------------------------------
@@ -420,9 +442,11 @@ export async function oldOriginLinks(roots = ['src/content', 'src/lib']) {
 }
 
 /** Legacy HTML files that no inventory item names as its source. */
-export function unclaimedLegacyFiles(legacy, files) {
+export function unclaimedLegacyFiles(legacy, files, alsoRead = new Set()) {
   const claimed = new Set(legacy.map((i) => i.source));
-  return files.filter((f) => !claimed.has(f) && !(f in NOT_CONTENT)).sort();
+  return files
+    .filter((f) => !claimed.has(f) && !alsoRead.has(f) && !(f in NOT_CONTENT))
+    .sort();
 }
 
 /**
@@ -540,7 +564,11 @@ export async function buildCoverage() {
   const built = await builtInventory();
   const byKind = diff(legacy, built);
   const links = await oldOriginLinks();
-  const unclaimed = unclaimedLegacyFiles(legacy, await legacyHtmlFiles());
+  // `alsoRead` covers the files the event walk reads whose every event another
+  // file already carries — International2025.html and its two translations. No
+  // item names them, but nothing on them is missing either.
+  const { filesUsed } = await buildCorpus();
+  const unclaimed = unclaimedLegacyFiles(legacy, await legacyHtmlFiles(), filesUsed);
   return { legacy, built, byKind, links, unclaimed, report: renderReport({ byKind, links, unclaimed }) };
 }
 

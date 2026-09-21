@@ -1,0 +1,16 @@
+---
+title: "FRA Hosts \"Never Give an Inch\" Keynote and Book Forum by Former US Secretary of State Mike Pompeo"
+summary: "On May 20, former US Secretary of State Mike Pompeo, widely recognized as one of"
+translation: human
+---
+On May 20, former US Secretary of State Mike Pompeo, widely recognized as one of Taiwan’s staunchest allies, attended the inauguration of President Lai Ching-te in Taipei. The following day, he met with President Lai and delivered a keynote speech hosted by the Formosa Republican Association (FRA), followed by a forum on his new book. The event took place at the 11th floor International Conference Hall of the Chang Yung-Fa Foundation.
+
+In his address, Pompeo praised Taiwan, recalling his previous visit during the height of the COVID-19 pandemic. He expressed deep admiration for Taiwan's resilience and the warmth of its people, and described Taiwan as a free nation led by a capable government. He highlighted how Taiwan successfully integrates both conservative and liberal values, creating a vibrant political environment, a stable society, and a prosperous economy. In a world where radical leftist ideologies often challenge traditional values, Taiwan stands as a model of tradition and modernity coexisting in harmony.
+
+Pompeo emphasized that the United States has not only a legal obligation but a moral duty to help Taiwan strengthen its self-defense capabilities. Such support reflects the US’s commitment to democracy and the principle of self-determination—cornerstones of international law and order. Defending Taiwan, he asserted, is not merely about safeguarding a small island’s democracy; it is about upholding strategic deterrence, international law, economic interests, and global peace and stability.
+
+"If the day comes when China invades Taiwan," Pompeo declared,"We will be there." But he stressed the importance of preventing that day from ever arriving, noting that the cost of war must be made clear to Beijing. As both a former US Secretary of State and an advocate for democratic principles and the rule of law, Pompeo urged proactive deterrence.
+
+The book forum that followed Pompeo's address was moderated by former Ambassador-at-Large and FRA Executive Director Maysing Yang. Joining Pompeo on stage was his former advisor on China policy, Professor Miles Yu. Discussants included FRA President Dr. Tommy Lin, UMC Founder Mr. Robert Tsao, and Legislator Chen Kuan-Ting of the Legislative Yuan’s Foreign Affairs and National Defense Committee.
+
+Legislator Chen expressed gratitude for Pompeo's efforts during his tenure, especially regarding his role in easing internal restrictions on US-Taiwan engagement—moves that significantly deepened bilateral relations. Chen commended Pompeo’s deterrence of adversarial powers, defense of US interests, and unwavering stance in defending democratic values. With Taiwan's legislature experiencing intense debate on the same day, Chen said Pompeo’s new book gave him strength to stand firm in defending Taiwan’s national interests. He remarked that he was happy to have the chance to convey directly to Pompeo and to the international community that Taiwan will not retreat in the face of Chinese pressure.

@@ -5,6 +5,11 @@
     "slug": "founding-press-conference"
   },
   {
+    "id": "20190227",
+    "date": "2019-02-27",
+    "slug": "cpac"
+  },
+  {
     "id": "20190317",
     "date": "2019-03-17",
     "slug": "taiwans-lost-economic-policy-forum"
@@ -13,6 +18,11 @@
     "id": "20190822",
     "date": "2019-08-22",
     "slug": "g-and-g-armament-visit"
+  },
+  {
+    "id": "20190831",
+    "date": "2019-08-31",
+    "slug": "j-cpac"
   },
   {
     "id": "20191027",

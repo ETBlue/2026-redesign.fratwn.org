@@ -234,9 +234,9 @@ describe('the slugs in the content files', () => {
   const dataOf = (kind: string, file: string, id: string) =>
     yaml.load(readFileSync(`src/content/${kind}/${id}/${file}`, 'utf8')) as Record<string, unknown>;
 
-  it('gives all 54 events an event.yaml that parses under the schema', () => {
+  it('gives all 56 events an event.yaml that parses under the schema', () => {
     const ids = dirs('events');
-    expect(ids).toHaveLength(54);
+    expect(ids).toHaveLength(56);
     for (const id of ids) {
       expect(() => eventSchema.parse(dataOf('events', 'event.yaml', id)), id).not.toThrow();
     }

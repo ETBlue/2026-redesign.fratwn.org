@@ -1,7 +1,7 @@
 # URL slugs
 
 **Status:** approved by the owner on 2026-09-21 and written into the content
-files. All 62 have one.
+files. All 64 have one.
 
 Decision 22 gives every dated page a URL made of its date and an English slug,
 the same slug in all three languages:
@@ -17,7 +17,7 @@ launch needs a redirect, so changes should happen now, not later.
 
 ## Pages waiting on an answer
 
-_None. Every one of the 62 dated pages has a slug._
+_None. Every one of the 64 dated pages has a slug._
 
 A page can be held again later: see HELD in `scripts/generate-slugs.mjs`. A
 held page is served at its date alone, so a guess never reaches a public URL.
@@ -52,7 +52,7 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 - No leading "the", "a" or "an".
 - American spelling, following 福和會's own English titles: `defense`, `labor`.
 - The name 福和會 / FRA is left out. Every event is 福和會's, so it would be in
-  all 54 URLs and tell the reader nothing.
+  all 56 URLs and tell the reader nothing.
 - A year is left out when it is the page's own year. The URL already starts
   with the full date.
 - Two pages on the same day with the same slug: the second gets `-2`. This
@@ -62,13 +62,13 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 
 | | Events | Articles |
 |---|---|---|
-| From `en.md` | 6 | 0 |
+| From `en.md` | 8 | 0 |
 | Given by 福和會 | 3 | 0 |
 | Translated here | 45 | 8 |
-| **Total** | **54** | **8** |
+| **Total** | **56** | **8** |
 | of which held empty | 0 | 0 |
 
-## Events (54)
+## Events (56)
 
 | Date | Chinese title | English source | From | Slug |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 | 2022-03-02 | 福和會歡迎美國前國務卿龐培歐訪台 | FRA Welcomed Former US Secretary of State Pompeo Visiting Taiwan | en.md (shortened) | `pompeo-visits-taiwan` |
 | 2022-01-27 | 日本疫情復燃，福和會承辦捐贈日本100台血氧計 | Oximeters donated to Japan | translated | `oximeters-donated-to-japan` |
 | 2022-01-15 | 福和會2022青年國安論壇 | FRA 2022 Youth National Security Confluence | en.md | `youth-national-security-confluence` |
-| 2021-06-25 | 福和會投桃報李，捐贈日本40萬片口罩回報日本贈台灣疫苗 | Masks donated to Japan | translated | `masks-donated-to-japan` |
+| 2021-06-25 | 福和會捐贈日本40萬片口罩回報日本贈台灣疫苗 | Masks donated to Japan | translated | `masks-donated-to-japan` |
 | 2021-06-13 | 福和會參與在產經新聞登報感謝日本贈台灣疫苗 | Sankei Shimbun vaccine thank you advert | translated | `sankei-shimbun-vaccine-thank-you-advert` |
 | 2021-04-25 | 福和會2021健保國是論壇 | National health insurance forum | translated | `national-health-insurance-forum` |
 | 2021-03-27 | 福和會台南文化巡禮二日遊 | Tainan culture tour | translated | `tainan-culture-tour` |
@@ -115,7 +115,7 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 | 2021-01-05 | 「潔車自愛．擦亮台灣」彰化起跑 | Clean cars polish Taiwan, Changhua launch | translated | `clean-cars-polish-taiwan-changhua-launch` |
 | 2020-12-19 | 福和會2020年度慶祝晚會 | Annual celebration dinner | translated | `annual-celebration-dinner` |
 | 2020-11-21 | 福和會參訪台灣晉陞太空科技公司 | TiSPACE visit | translated | `tispace-visit` |
-| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | Memorial for Elder Robert Lee | owner | `memorial-for-elder-robert-lee` |
+| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | Elder Robert Lee, the founder of the FRA Memorial Initiative | owner | `memorial-for-elder-robert-lee` |
 | 2020-10-03 | 福和會2020健保國是論壇 | National health insurance forum | translated | `national-health-insurance-forum` |
 | 2020-08-13 | 福和會追悼李前總統登輝先生 | Memorial for President Lee Teng-hui | translated | `memorial-for-president-lee-teng-hui` |
 | 2020-07-11 | 福和會中彰產業參訪一日遊 | Taichung and Changhua industry visit | translated | `taichung-and-changhua-industry-visit` |
@@ -123,8 +123,10 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 | 2019-12-14 | 福和會「強化日本與台灣策略夥伴關係」國際論壇 | Japan Taiwan partnership forum | translated | `japan-taiwan-partnership-forum` |
 | 2019-10-27 | 福和會10月憲政研討會 | Constitutional seminar | translated | `constitutional-seminar` |
 | 2019-10-27 | 福和會慶祝晚宴 | Celebration banquet | translated | `celebration-banquet` |
+| 2019-08-31 | 日本保守政治行動大會J-CPAC 2019 | J-CPAC 2019 | en.md | `j-cpac` |
 | 2019-08-22 | 怪怪貿易有限公司參訪 | G and G Armament visit | translated | `g-and-g-armament-visit` |
 | 2019-03-17 | 「迷失的台灣財經政策」座談會 | Taiwan's lost economic policy forum | translated | `taiwans-lost-economic-policy-forum` |
+| 2019-02-27 | 美國保守政治行動大會CPAC 2019 | CPAC 2019 | en.md | `cpac` |
 | 2018-12-10 | 福和會宣布成立記者會 | Founding press conference | translated | `founding-press-conference` |
 
 ## Articles (8)

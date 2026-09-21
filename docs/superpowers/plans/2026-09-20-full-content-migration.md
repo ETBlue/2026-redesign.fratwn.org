@@ -278,7 +278,7 @@ These pages hold roughly 20 more of each.
   `docs/legacy-site-audit.md`, `docs/migration-report.md`, `docs/coverage-report.md`,
   `scripts/build-coverage-inventory.mjs`, `src/lib/legacy-map.ts`
 
-- [ ] **Step 1: Sweep the live site first, before fetching anything.** Write
+- [x] **Step 1: Sweep the live site first, before fetching anything.** Write
   `scripts/sweep-legacy.mjs`. Start from the three home pages, follow every
   internal link, and also try the name patterns the site uses
   (`{Section}{LOCALE}{YEAR}`, `{Section}{YEAR}{LOCALE}`, for 2018–2026, both
@@ -286,33 +286,45 @@ These pages hold roughly 20 more of each.
   Report every URL that returns 200 and is not in `legacy/`. **Do not assume the
   21 are all of them** — that assumption is what caused this gap.
 
-- [ ] **Step 2: Fetch what the sweep finds** into `legacy/`, keeping the old file
+- [x] **Step 2: Fetch what the sweep finds** into `legacy/`, keeping the old file
   names, and commit them. The snapshot is the source of truth after the old site
   is gone.
 
-- [ ] **Step 3: Migrate the prose.** These pages hold the same events the Chinese
+- [x] **Step 3: Migrate the prose.** These pages hold the same events the Chinese
   archives hold, written in English and Japanese. Each becomes `en.md` or `ja.md`
   in the matching event's directory. `scripts/migrate-legacy.mjs` already does
   this for `DomesticEN.html`; extend its `SOURCES` table.
 
-- [ ] **Step 4: Report what does not match.** A translated write-up whose event
+- [x] **Step 4: Report what does not match.** A translated write-up whose event
   has no Chinese page is a real possibility and must not be dropped silently.
   List them by date and title in your report and in `docs/migration-report.md`.
   Do not invent a Chinese event for one.
 
-- [ ] **Step 5: Count them in the coverage test.** `build-coverage-inventory.mjs`
+- [x] **Step 5: Count them in the coverage test.** `build-coverage-inventory.mjs`
   skips `DomesticEN.html` and its siblings on purpose, to avoid double counting,
   and the same rule hides these. Add a kind that counts translations: for each
   event, which locales the old site had, and which the redesign has. Then a
   missing translation fails the test instead of hiding.
 
-- [ ] **Step 6: Correct the audit.** `docs/legacy-site-audit.md` says the year
+- [x] **Step 6: Correct the audit.** `docs/legacy-site-audit.md` says the year
   archives are Chinese only. Fix that line, say how many files the old site
   really has, and record how the gap was found.
 
 **Verification:** `npm test`; `npm run coverage` shows the new translation counts;
 the report lists every event whose English or Japanese page exists on the old site
 and in the redesign.
+
+**Done 2026-09-21.** The sweep found **23** pages, not 21: the 21 translated
+archives, plus `International2025.html` (a Chinese year archive) and
+`DailyNews2025.html` (a second index of the 365 days of 2025). Neither of the two
+extra pages lost any content — every event and every date on them is also on a
+page the snapshot already had.
+
+Fixing the parser to read the 2018–2021 markup, which wraps nothing around an
+event, recovered 24 translated write-ups **and 8 Chinese events**. Events went
+from 54 to 56; English prose from 6 events to 32; Japanese from 6 to 31. The
+coverage report gained a `translation` kind, 119 items, 0 missing. See
+decision 27.
 
 ---
 

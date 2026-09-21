@@ -1,8 +1,15 @@
 # Legacy site audit — www.fratwn.org
 
-Snapshot taken 2026-08-10 from the live site. Source HTML/CSS is archived in
-[`legacy/`](../legacy/) (40 HTML files + `fra.css`, 1.4 MB). Images and PDFs were
-**not** downloaded — see [Assets](#assets).
+Snapshot taken 2026-08-10, **corrected 2026-09-21**. Source HTML/CSS is archived
+in [`legacy/`](../legacy/): 60 pages in the web root plus `fra.css` (2.1 MB), the
+8 statement pages in `legacy/2020news/`, and 2,087 day pages in `legacy/daily/`.
+Images and PDFs were **not** downloaded — see [Assets](#assets).
+
+> **The first snapshot was short by 23 pages.** It held 37 root pages; the old
+> site serves 60. The missing ones were 21 translated year archives, one Chinese
+> year archive and one day index. See
+> [What the first crawl missed](#what-the-first-crawl-missed) at the end of this
+> document.
 
 This document records what the existing site is, so the rewrite can preserve
 content and behaviour deliberately rather than by accident.
@@ -21,7 +28,7 @@ uploaded. `last-modified` on the homepage was 2026-08-04.
 
 ## Page inventory
 
-40 HTML files, flat in the web root except `2020news/`.
+60 HTML files, flat in the web root, plus `2020news/` and the dated day pages.
 
 ### Sections (× 3 languages)
 
@@ -33,36 +40,70 @@ uploaded. `last-modified` on the homepage was 2026-08-04.
 | 國際交流 International exchange | `International.html` | `InternationalJP.html` | `InternationalEN.html` |
 | 關於本會 About | `About.html` | `AboutJP.html` | `AboutEN.html` |
 
-### Year archives (繁中 only, except one)
+### Year archives — 繁中, English and 日本語
 
-`Domestic2018` … `Domestic2025` (8 files), `International2019` … `International2024`
-(6 files), plus `International2020JP.html` — the sole translated archive.
+This is the line the first crawl got wrong. It read "繁中 only, except one".
+**22 of the 30 year archives are translated.** The file names hide it, because
+the two sections order the parts differently: Domestic puts the locale BEFORE
+the year, International puts it AFTER.
+
+| Section | 繁中 | English | 日本語 |
+|---|---|---|---|
+| 國內活動 | `Domestic2018` … `Domestic2025` (8) | `DomesticEN2018` … `DomesticEN2021` (4) | `DomesticJP2018` … `DomesticJP2021` (4) |
+| 國際交流 | `International2019` … `International2025` (7) | `International2019EN` … `International2025EN` (7) | `International2019JP`, `International2021JP` … `International2025JP` (6), and `International2020JP` (1) |
+
+The gaps in those runs are real, not missing files. Every combination of section,
+locale and year from 2018 to 2026 was requested on 2026-09-21. Domestic has no
+translated archive after 2021. The 7 English and 7 Japanese International
+archives run 2019–2025 with no gap.
 
 ### Standalone pages
 
-`DailyNews.html` (十分鐘知天下 international news digest), `LeftorRight.html`
-(左右大論壇 forum series), and `2020news/Z2020*.html` … `Z2021*.html` — 8 legacy
-news pages from 2020–2021, orphaned from the main navigation structure.
+`DailyNews.html` (十分鐘知天下 international news digest) and its six yearly
+indexes `DailyNews2020` … `DailyNews2025`, `LeftorRight.html` (左右大論壇 forum
+series), and `2020news/Z2020*.html` … `Z2021*.html` — 8 legacy news pages from
+2020–2021, orphaned from the main navigation structure.
+
+`DailyNews2025.html` adds no days of its own: it lists the same 365 dates of 2025
+that `DailyNews.html` lists.
 
 ### Content volume
 
-Event blocks per page (`<p class="title">` count):
+Event blocks per page (`<p class="title">` count, desktop and mobile copies
+together, recounted 2026-09-21 over all 60 root pages):
 
-| Page | Events | Page | Events |
-|---|---|---|---|
-| About / EN / JP | 27 / 23 / 21 | Domestic2018 | 2 |
-| Domestic (current) | 12 | Domestic2019 | 8 |
-| DomesticEN / JP | 4 / 3 | Domestic2020 | 12 |
-| International (current) | 7 | Domestic2021 | 6 |
-| InternationalEN / JP | 5 / 4 | Domestic2022 | 10 |
-| International2019 | 6 | Domestic2023 | 12 |
-| International2020 / JP | 2 / 2 | Domestic2024 | 11 |
-| International2021 | 8 | Domestic2025 | 14 |
-| International2022 | 2 | | |
-| International2023 | 2 | | |
-| International2024 | 3 | | |
+| Page | 繁中 | English | 日本語 |
+|---|---:|---:|---:|
+| 關於本會 About | 27 | 23 | 21 |
+| 國內活動, current | 12 | 4 | 3 |
+| 國內活動 2018 | 2 | 1 | 1 |
+| 國內活動 2019 | 8 | 5 | 5 |
+| 國內活動 2020 | 12 | 6 | 6 |
+| 國內活動 2021 | 6 | 3 | 3 |
+| 國內活動 2022 | 10 | — | — |
+| 國內活動 2023 | 12 | — | — |
+| 國內活動 2024 | 11 | — | — |
+| 國內活動 2025 | 14 | — | — |
+| 國際交流, current | 7 | 5 | 4 |
+| 國際交流 2019 | 6 | 6 | 6 |
+| 國際交流 2020 | 2 | 2 | 2 |
+| 國際交流 2021 | 8 | 8 | 8 |
+| 國際交流 2022 | 2 | 2 | 2 |
+| 國際交流 2023 | 2 | 2 | 2 |
+| 國際交流 2024 | 3 | 4 | 4 |
+| 國際交流 2025 | 4 | 4 | 3 |
 
-Roughly **210 event entries** in total across all languages, ~150 of them 繁中.
+A dash means the old site has no such page. Every count is about twice the number
+of real events on the page, because each event is written once for desktop and
+once for mobile.
+
+Roughly **340 title blocks** in total across all languages.
+
+After deduplication (desktop/mobile copies, and events cross-posted to two
+category pages) the old site holds **56 distinct events**: 56 written in 繁中,
+**32 in English and 31 in 日本語**. The first crawl found 6 and 6, because the
+pages holding the rest were not in the snapshot. `docs/migration-report.md` lists
+which event has which locale.
 
 ## Content model (implicit)
 
@@ -128,7 +169,9 @@ Consequences worth naming, since they are the reason for the rewrite:
 ## Assets
 
 1,129 unique asset references, all under a single flat `images/` directory.
-Every one was measured by `HEAD` request on 2026-08-10; the full per-file
+Every one was measured by `HEAD` request on 2026-08-10. The 23 pages added on
+2026-09-21 reference only **2** files the count did not already include, so the
+totals below still stand; the full per-file
 inventory is saved at [`legacy-asset-inventory.tsv`](legacy-asset-inventory.tsv)
 (`filename → bytes → status`).
 
@@ -186,8 +229,9 @@ document.
   language variants — a real SEO gap for a trilingual site.
 - Language switching is a plain link to a differently-named file; there is no
   path-based locale structure.
-- Translation coverage is uneven: EN and JP carry the current-year sections and
-  About, but almost none of the year archives.
+- Translation coverage is uneven, but far better than the first crawl reported:
+  32 of 56 events have English prose and 31 have Japanese. 國際交流 is translated
+  every year from 2019 to 2025; 國內活動 stops after 2021.
 - `<body style='font-family: "Microsoft JhengHei"'>` — the quoting inside a
   double-quoted attribute is malformed, and the font is Windows-only, so
   typography is unmanaged in practice.
@@ -205,3 +249,47 @@ document.
    *Decided:* web-sized derivatives in the repo, full-resolution originals stay
    on S3 as the archive.
 5. Preserve existing URLs and anchors, or provide redirects.
+
+## What the first crawl missed
+
+**Found 2026-09-21.** The owner linked `DomesticEN2020.html`. It was live, it
+held real content, and it had never been in `legacy/`.
+
+`scripts/sweep-legacy.mjs` was written to find out how much else was missing. It
+looks two ways at once, and the second way is the one that mattered:
+
+1. **Crawl.** Start at the three home pages and follow every internal `.html`
+   link. Day pages are not followed; `legacy/daily/` already holds them.
+2. **Guess names.** Try every combination of section, locale and year the site's
+   naming habits could produce, in BOTH orders: `{Section}{LOCALE}{YEAR}` and
+   `{Section}{YEAR}{LOCALE}`, for 2018–2026, for `Domestic`, `International`,
+   `Conserve`, `About`, `DailyNews` and `LeftorRight`.
+
+299 paths were requested. 68 returned 200. **23 of those 68 were not in the
+snapshot:**
+
+| Pages | Count | What they are |
+|---|---:|---|
+| `DomesticEN2018` … `DomesticEN2021` | 4 | event archives in English |
+| `DomesticJP2018` … `DomesticJP2021` | 4 | event archives in 日本語 |
+| `International2019EN` … `International2025EN` | 7 | event archives in English |
+| `International2019JP`, `International2021JP` … `International2025JP` | 6 | event archives in 日本語 |
+| `International2025.html` | 1 | a 繁中 year archive |
+| `DailyNews2025.html` | 1 | a second index of the 365 days of 2025 |
+
+**Why the crawl alone was not enough.** Nothing on the old site links to most of
+these. The language switcher on a year archive points at the current-year page,
+not at that year in the other language. A crawler sees the pages it is told
+about, and it was not told about these.
+
+**What it cost.** The 21 translated archives hold 26 English and 25 Japanese
+write-ups the redesign did not have. Fixing the parser to read them also found
+**8 Chinese events** that the redesign never had, because the old parser read
+only events wrapped in a `<div>` and the 2018–2021 pages do not wrap them.
+
+**Why nothing caught it.** `scripts/build-coverage-inventory.mjs` counted the old
+site with the same parser that wrote the new one. Both sides of the diff were
+short by the same 8 events, so the report said "nothing missing". The report now
+counts translations as their own kind, and the events are counted through the
+migration's own `buildCorpus()`, so the two sides can no longer be wrong
+together in the same way.

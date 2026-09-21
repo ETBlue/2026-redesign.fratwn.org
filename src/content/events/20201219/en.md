@@ -1,0 +1,12 @@
+---
+title: FRA 2020 Celebration Party
+summary: "On December 19, 2020, FRA held the 2020 annual celebration party in the Osmanthu"
+translation: human
+---
+On December 19, 2020, FRA held the 2020 annual celebration party in the Osmanthus Hall of Brother Hotel. This is the second annual meeting of FRA. The guests include Former Secretary-General of the National Security Council, Chairman of Taiwan Asia-Pacific Development Foundation Kang Ningxiang, former Ambassador to the EU Ambassador Gao Yingmao, Mayor of Tainan, Dr. Zhang Canda, former Chairman of the Overseas Chinese Committee Zhang Fu, American Policy Advisor, Vice President Lai Qingde Office Director Chen Wenbin, former Sendai Mayor Professor Katsuhiko Umehara, well-known political commentator Fan Chou, Taipei City Councilor Wang Shijian, former legislator Chen Manli, Taiwan Union Party chairman Liu Yide, former legislator Zhou Ni'an and  legislator, Dr. Qiu Taiyuan, who led all members of the National Federation of Medical Associations.
+
+After a brief speech by the chairman of the board, Dr. Tommy Y. Lin, the son of Ambassador Yang, Welly Yang, with his wife Dina Morishita, both Broadway stars, sang for Taiwan. Welly Yang first brought a song "Anthem" to Taiwan, the majestic singing voice fully expressed the Taiwanese's ardent desire for the country, followed by Dina with Eboning's famous song "On My Own" from "Les Miserables" moved the audience with her poignant and moving voice. In the end, the couple sang the Taiwanese song "Mother's Name is Taiwan", which made the audience's atmosphere rise to the highest point.
+Afterwards, the keynote speaker of the annual meeting, former Secretary-General of the National Security Council, Secretary-General of the Presidential Office, Minister of Foreign Affairs, and Chairman of the Vision Foundation Chen Tangshan gave his speech. Minister Chen said modestly at first, jokingly saying that he should not speak in front of all the experts among  guests of FRA. Minister Chen's introduction also testified that the annual meeting of the FRA were full of elites.
+Just as Dr. Tommy Y. Lin, the chairman of the board, said in his speech, FRA is a small group of people who do a lot of things. It is precisely because of this that in the second year of hard work, so many guests from all walks of life showed up to support and praise, and its influence increased day by day.
+
+FTV

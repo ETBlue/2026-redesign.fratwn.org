@@ -384,3 +384,78 @@ describe('parseEvents (legitimate distinct events sharing a date are not merged)
     expect(events).toHaveLength(2);
   });
 });
+
+// ---------------------------------------------------------------------------
+// The flat shape.
+//
+// Real markup from legacy/International2019EN.html and legacy/Domestic2019.html:
+// no wrapper around an event at all. The title, the article and the photos are
+// siblings, and a div styled lightseagreen is the only thing between one event
+// and the next. The second event's lead photo sits BEFORE its title.
+//
+// Everything sits inside one container div, and that container has a p.title as
+// a direct child, so it looks exactly like a wrapper. Reading it as one told us
+// the page held a single event with every photo on it.
+const flatHtml = `
+<div id="Dtitle"><div id="PCT">
+<img src="images/FRAlogo.png"/>
+<p class="title" id="F1214">「強化日本與台灣策略夥伴關係」國際論壇</p>
+<article><b>2019.12.14<br></b><p>正文一。</p></article>
+<img src="images/20191214_SB.jpg"/>
+<a href="images/20191214_2.jpg"><img class="thumbnail" src="images/20191214_2.jpg"/></a>
+<div style="clear:both; background-color: lightseagreen; width: 100%;height: 5px;"></div>
+<img src="images/JCAPC2019_01.jpg"/>
+<p class="title" id="J2019">J-CPAC 2019</p>
+<article><b>2019.8.31 ~ 2019.9.1<br></b><p>正文二。</p></article>
+<a href="images/JCPAC2019_04.jpg"><img class="thumbnail" src="images/JCPAC2019_04.jpg"/></a>
+</div></div>
+`;
+
+describe('parseEvents (the flat shape, with no wrapper per event)', () => {
+  const events = parseEvents(flatHtml, 'international');
+
+  it('splits the run into one event per lightseagreen rule', () => {
+    expect(events.map((e) => e.date)).toEqual(['2019-12-14', '2019-08-31']);
+  });
+
+  it('does not read the container as one event holding every photo', () => {
+    // The container div has a p.title as a direct child. Before the fix it
+    // parsed as a single event whose gallery was the whole page.
+    expect(events).toHaveLength(2);
+    expect(events[0].gallery).toEqual(['20191214_SB.jpg', '20191214_2.jpg']);
+  });
+
+  it('gives the second event the lead photo printed before its title', () => {
+    expect(events[1].hero).toBe('JCAPC2019_01.jpg');
+  });
+
+  it('leaves the page furniture above the first title out of every gallery', () => {
+    // FRAlogo.png is the site logo. It belongs to no event, and as gallery[0]
+    // it would be rendered as the hero photo.
+    for (const e of events) expect(e.gallery).not.toContain('FRAlogo.png');
+  });
+
+  it('takes the anchor from the title, since there is no wrapper to carry it', () => {
+    expect(events.map((e) => e.anchor)).toEqual(['F1214', 'J2019']);
+  });
+
+  it('does not turn a non-numeric anchor into a legacy id', () => {
+    // A legacy id becomes a slug and a redirect target. "F1214" is neither.
+    for (const e of events) expect(e.legacyId).toBeNull();
+  });
+});
+
+// The old pages put the anchor on the p.title even when a wrapper exists.
+const wrapperWithTitleAnchorHtml = `
+<div><p class="title" id="FRA1027d">福和會10月憲政研討會</p>
+<article><b>2019年10月27日<br></b><p>正文。</p></article>
+<img src="images/d01.jpg"/>
+</div>
+`;
+
+describe('parseEvents (a wrapper with no id of its own)', () => {
+  it('falls back to the title’s id, so the event is not left anchorless', () => {
+    const [event] = parseEvents(wrapperWithTitleAnchorHtml, 'domestic');
+    expect(event.anchor).toBe('FRA1027d');
+  });
+});

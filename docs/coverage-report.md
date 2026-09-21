@@ -12,17 +12,19 @@ link that dies on launch day.
 
 | Kind | On the old site | In the redesign | Missing |
 |---|---:|---:|---:|
-| `event` | 54 | 54 | 0 |
+| `event` | 56 | 56 | 0 |
+| `translation` | 119 | 119 | 0 |
 | `opinion` | 425 | 425 | 0 |
 | `publication` | 16 | 16 | 0 |
 | `article` | 8 | 8 | 0 |
 | `page-prose` | 8 | 8 | 0 |
 | `day-index` | 2088 | 2087 | 1 |
-| **Total** | **2599** | **2598** | **1** |
+| **Total** | **2720** | **2719** | **1** |
 
 ## What "covered" means, per kind
 
 - `event` — a directory `src/content/events/<slug>/` holding an `event.yaml`
+- `translation` — a file `src/content/events/<slug>/<locale>.md`. One item per event per locale the OLD site wrote that event in — `zh-tw` for every event, plus `en` and `ja` where a translated archive page carries it. Counting these is what stops a lost translation reading as full coverage.
 - `opinion` — an entry with the same title in `src/content/opinions/<locale>.yaml`
 - `publication` — the PDF itself, in `src/assets/publications/`
 - `article` — a directory `src/content/articles/<YYYYMMDD>/` holding an `article.yaml`
@@ -62,8 +64,4 @@ _None._
 - `legacy/indexJP.html` — home page — same, in Japanese
 - `legacy/indexEN.html` — home page — same, in English
 - `legacy/fra.css` — the old stylesheet, replaced wholesale
-- `legacy/DomesticEN.html` — the same events in English; migrated as `en.md` beside the Chinese event
-- `legacy/DomesticJP.html` — the same events in Japanese; migrated as `ja.md`
-- `legacy/InternationalEN.html` — the same events in English; migrated as `en.md`
-- `legacy/InternationalJP.html` — the same events in Japanese; migrated as `ja.md`
-- `legacy/International2020JP.html` — the same events in Japanese; migrated as `ja.md`
+- `legacy/DailyNews2025.html` — a second index of the 365 days of 2025; `legacy/DailyNews.html` lists every one of those dates, and each is already a `day-index` item

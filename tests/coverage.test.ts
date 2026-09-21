@@ -48,7 +48,7 @@ beforeAll(async () => {
 const ofKind = (items: Item[], kind: string) => items.filter((i) => i.kind === kind);
 
 describe('the legacy inventory', () => {
-  it('uses only the six known kinds', () => {
+  it('uses only the seven known kinds', () => {
     expect([...new Set(legacy.map((i) => i.kind))].sort()).toEqual([...KINDS].sort());
   });
 
@@ -70,8 +70,27 @@ describe('the legacy inventory', () => {
   // The counts below are the shape of the old site, taken from the audit and
   // from the extractors that already parse these files. They are here so a
   // selector that stops matching fails loudly instead of shrinking the site.
-  it('finds the 54 events scripts/migrate-legacy.mjs writes', () => {
-    expect(ofKind(legacy, 'event')).toHaveLength(54);
+  it('finds the 56 events scripts/migrate-legacy.mjs writes', () => {
+    expect(ofKind(legacy, 'event')).toHaveLength(56);
+  });
+
+  // 56 Chinese write-ups, 32 English, 31 Japanese. The English and Japanese
+  // ones come from 22 translated year-archive pages. 21 of those 22 were not in
+  // the snapshot until 2026-09-21, and nothing counted them, so a lost
+  // translation could not show up as a gap. It can now.
+  it('finds 119 translations: 56 zh-tw, 32 en, 31 ja', () => {
+    const by = (locale: string) =>
+      ofKind(legacy, 'translation').filter((i) => i.id.endsWith(`/${locale}`));
+    expect(by('zh-tw')).toHaveLength(56);
+    expect(by('en')).toHaveLength(32);
+    expect(by('ja')).toHaveLength(31);
+    expect(ofKind(legacy, 'translation')).toHaveLength(119);
+  });
+
+  it('names the legacy page each translation was read from', () => {
+    for (const item of ofKind(legacy, 'translation')) {
+      expect(item.source, JSON.stringify(item)).toMatch(/^legacy\/\w+\.html$/);
+    }
   });
 
   it('finds 425 opinion cards: 309 zh-tw, 59 ja, 57 en', () => {
@@ -116,9 +135,13 @@ describe('the built inventory', () => {
     }
   });
 
-  it('has the 54 migrated events and the 425 opinion cards', () => {
-    expect(ofKind(built, 'event')).toHaveLength(54);
+  it('has the 56 migrated events and the 425 opinion cards', () => {
+    expect(ofKind(built, 'event')).toHaveLength(56);
     expect(ofKind(built, 'opinion')).toHaveLength(425);
+  });
+
+  it('has one prose file per translation the old site carries', () => {
+    expect(ofKind(built, 'translation')).toHaveLength(119);
   });
 });
 
@@ -126,6 +149,7 @@ describe('the diff', () => {
   it('covers every event, opinion and prose page today', () => {
     const byKind = diff(legacy, built);
     expect(byKind.event.missing).toEqual([]);
+    expect(byKind.translation.missing).toEqual([]);
     expect(byKind.opinion.missing).toEqual([]);
     expect(byKind['page-prose'].missing).toEqual([]);
   });

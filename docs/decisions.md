@@ -763,9 +763,81 @@ Healthcare National **Confluence**". The word is how 福和會 translates 國是
 across years. Their own English is used:
 `2022-01-15-youth-national-security-confluence`.
 
-**A gap this uncovered, which is not closed.** `DomesticEN2020.html` is not in
-`legacy/`. **There are 21 pages of the old site that the snapshot never
-captured**, and this is one of them. They carry 福和會's own English for content
-that the redesign currently shows only in Chinese. A separate task fetches and
-migrates them. Until then, the coverage report cannot claim to have counted
-everything.
+**A gap this uncovered.** `DomesticEN2020.html` is not in `legacy/`. **There are
+21 pages of the old site that the snapshot never captured**, and this is one of
+them. They carry 福和會's own English for content that the redesign currently
+shows only in Chinese.
+
+*Closed by decision 27, later the same day.* The sweep found 23, not 21, and the
+work uncovered a parser fault that had lost 8 Chinese events as well.
+
+## 27. The snapshot was short by 23 pages, and the coverage test could not see it
+
+**2026-09-21. This closes the gap decision 26 opened.**
+
+Decision 26 recorded that `DomesticEN2020.html` is live and was never in
+`legacy/`, and that 21 such pages exist. A sweep of the live site found **23**.
+
+### What the sweep found
+
+`scripts/sweep-legacy.mjs` requested 299 paths. 68 returned 200. 23 of those 68
+were not in `legacy/`.
+
+| Pages | Count |
+|---|---:|
+| `DomesticEN2018` … `DomesticEN2021` | 4 |
+| `DomesticJP2018` … `DomesticJP2021` | 4 |
+| `International2019EN` … `International2025EN` | 7 |
+| `International2019JP`, `International2021JP` … `International2025JP` | 6 |
+| `International2025.html` — a **Chinese** year archive | 1 |
+| `DailyNews2025.html` — a second index of the 365 days of 2025 | 1 |
+
+The last two were not in the list of 21. `International2025.html` holds 2 events,
+both of which `International.html` also holds, so no event was lost there.
+`DailyNews2025.html` lists the same 365 dates `DailyNews.html` lists, so no day
+page was lost either. Both are saved anyway, because decision 18 says the
+redesign must own every file.
+
+### Why a crawl alone did not find them
+
+Nothing on the old site links to most of these pages. The language switcher on a
+year archive points at the current-year page in the other language, not at that
+year. So the sweep also guesses names: every combination of section, locale and
+year, in **both** orders, because the two sections disagree. Domestic writes
+`DomesticEN2020.html`; International writes `International2020EN.html`.
+
+### Two more things the fetch uncovered
+
+**The parser read only half the site's markup.** The old site writes an event two
+ways. The newer pages wrap it in a `<div>`. The 2018–2021 pages do not wrap it at
+all: the title, the article and the photos are siblings, and a `lightseagreen`
+rule is the only boundary. `parseEvents()` read wrappers only, so it lost 24
+translated write-ups **and 8 Chinese events**. Reading both shapes recovered all
+of them, and the event count went from 54 to 56 (6 of the 8 were duplicate copies
+that merge into an event already present).
+
+**The coverage test could not have caught this.**
+`scripts/build-coverage-inventory.mjs` counted the old site with the same
+`parseEvents()` that wrote the new one. Both sides of the diff were short by the
+same 8 events, so the report said "nothing missing" and kept saying it. Two
+changes fix that:
+
+1. The inventory now calls the migration's own `buildCorpus()` instead of
+   repeating a copy of its rules.
+2. A new coverage kind, `translation`, counts one item per event per locale the
+   old site wrote it in — 56 `zh-tw`, 32 `en`, 31 `ja`, 119 in total. A lost
+   translation is now a missing item. Before, the translated pages were listed
+   as "not content" and nothing counted them at all.
+
+### Result
+
+| | Before | After |
+|---|---:|---:|
+| HTML pages in the web root of the snapshot | 37 | 60 |
+| Events | 54 | 56 |
+| Events with English prose | 6 | 32 |
+| Events with Japanese prose | 6 | 31 |
+
+The two new events, 2019-02-27 CPAC 2019 and 2019-08-31 J-CPAC 2019, take their
+slugs from 福和會's own English on `International2019EN.html`, `cpac` and
+`j-cpac`, following decision 26.
