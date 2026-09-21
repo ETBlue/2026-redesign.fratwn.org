@@ -10,6 +10,7 @@ import {
   personProseSchema,
   opinionListSchema,
   dailyNewsArchiveSchema,
+  dailyNewsDaySchema,
 } from './content/schema';
 
 const events = defineCollection({
@@ -107,6 +108,25 @@ const dailyNews = defineCollection({
   schema: dailyNewsArchiveSchema,
 });
 
+// The 2,087 day pages themselves, one entry per day. The id is the ISO date, so
+// a route can build `/{locale}/daily-news/{YYYY-MM-DD}/` from it with nothing
+// in between, and the entries sort by id.
+//
+// 2,087, not 2,088: the index lists 2025-10-29 but the old site never served a
+// page for it. See docs/daily-news-fetch-report.md.
+const dailyNewsDays = defineCollection({
+  loader: glob({
+    pattern: '*/*.yaml',
+    base: './src/content/daily-news/days',
+    generateId: ({ entry }) => {
+      const stamp = entry.match(/(\d{4})(\d{2})(\d{2})\.yaml$/);
+      if (!stamp) throw new Error(`${entry}: a day file must be named YYYYMMDD.yaml`);
+      return `${stamp[1]}-${stamp[2]}-${stamp[3]}`;
+    },
+  }),
+  schema: dailyNewsDaySchema,
+});
+
 export const collections = {
   events,
   eventProse,
@@ -117,4 +137,5 @@ export const collections = {
   pages,
   opinions,
   dailyNews,
+  dailyNewsDays,
 };

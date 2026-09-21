@@ -91,3 +91,91 @@ the PDFs the About page linked there are now files in this repository.
 | `.git` | 164 MB | 164 MB before the commit |
 
 Still inside the 400 MB criterion, with about 160 MB of room left.
+
+## 十分鐘知天下 — the 2,087 day pages (Task 6)
+
+Written by `scripts/extract-daily-news-days.mjs` (`npm run daily-news:days`) from
+the snapshot in `legacy/daily/`. One file per day:
+`src/content/daily-news/days/{YYYY}/{YYYYMMDD}.yaml`.
+
+### What was written
+
+| | Count |
+|---|---|
+| Days written | 2,087 |
+| News items | 65,563 |
+| Items with a source link | 60,641 (92.5%) |
+| Items flagged `focus: true` | 8,777 |
+| Pages that parsed to nothing | 0 |
+| Size on disk | 14.9 MiB of YAML |
+
+The index lists 2,088 dates. 2025-10-29 is the one with no file: the old site
+answers 200 for it with a 140-byte stub, so there was never a page to extract.
+It is the single allowed exception in `docs/coverage-report.md`, where the
+`day-index` row reads 2,088 on the old site, 2,087 in the redesign, 1 missing.
+
+Largest day: **2021-02-13**, 68 items — a page covering 12–14 February at once.
+Smallest day: **2021-06-27** and **2021-07-27**, 4 items each.
+
+### Per year
+
+| Year | Days | Items | With a source link | Unmatched 焦點 |
+|---|---|---|---|---|
+| 2020 | 49 | 1,026 | 0 (0%) | 50 |
+| 2021 | 356 | 12,468 | 9,431 (75.6%) | 143 |
+| 2022 | 365 | 12,769 | 12,550 (98.3%) | 146 |
+| 2023 | 365 | 11,747 | 11,608 (98.8%) | 105 |
+| 2024 | 366 | 10,810 | 10,478 (96.9%) | 110 |
+| 2025 | 364 | 11,694 | 11,574 (99.0%) | 101 |
+| 2026 | 222 | 5,049 | 5,000 (99.0%) | 49 |
+
+Source links start in 2021, not in 2023 as the spec's §3 estimated and not in
+2024. No 2020 page has one. 2021 gains them part-way through the year: 239 of
+its 356 pages carry at least one.
+
+### 焦點 folded into the list (decision 20)
+
+The old page prints about four highlights under 焦點, then prints the same
+sentences again under 分區. Here each item is stored once and a highlight is a
+flag on that one record.
+
+| | Count |
+|---|---|
+| 焦點 entries in total | 8,350 |
+| Folded onto an item that already existed | 7,646 (91.6%) |
+| Kept as an item of their own | **704** (8.4%) |
+
+The 704 are entries whose wording appears nowhere under 分區. Most are 2020–2022
+editorial summaries — the editors wrote a comment on the day rather than quoting
+an item. They are **not dropped**. Each becomes an item with no `region` and
+`focus: true`, so it still renders, and the count is printed here so the loss
+stays visible.
+
+Matching is equality on the text after whitespace and the trailing full stop are
+removed. Four rules, in order:
+
+1. the item's own text — the modern shape, a verbatim copy;
+2. a whole country block, joined — a 2020 highlight often quotes one;
+3. the item's text after the country name is deleted from the entry — 分區 says
+   葉門 · 阿聯撤出所有殘餘部隊, 焦點 says 阿聯撤出所有葉門殘餘部隊;
+4. an entry that joins several items with `；`, where **every** part matches one
+   of the rules above.
+
+Nothing partial is accepted. A prefix or similarity match would flag the wrong
+record, which is worse than not matching at all.
+
+47 items across the whole archive had a text that already appeared earlier that
+day — the old page repeated one story under two world regions. The first record
+wins and keeps whichever source link and focus flag the pair had between them.
+
+### What the old HTML does that the plan did not predict
+
+| Finding | Effect |
+|---|---|
+| No 2020 page prints the word 分區, and nor do 37 pages of January–February 2021 — but all 86 still have the four region banners and the bold country labels. | The parser keys on the banner images and the `<b>` country labels, never on the 分區 heading. |
+| Source links start in 2021, not 2023 or 2024. | `href` is optional and is read from the `<abbr title="原始新聞連結">` inside the anchor, never from the href itself. In 2020–2021 the only other outbound link is the association's own Facebook page. |
+| One `<div>` holds several stories, separated by `<br><br>`. | Each becomes its own record, so 印度's three stories on 2020-12-31 are three items, not one paragraph. |
+| A country label applies to the items that follow it until the next label. | 2026-08-10 prints `<b>美國</b>` once and two stories under it; both get `region: 美國`. |
+| Some pages cover more than one calendar day. 2021-02-13 is headed `2月12-14日`. | The date comes from the filename, as the index does. The page text is stored as it is. |
+| The 焦點 region marker changes form: `&#127757` inside a `<b>`, or an `<img alt="印太">`. 2021 is split — 193 files use the entity, 162 use the image, **none use both**, and `20211217.html` has no marker at all. | Neither form is stored. The world region is not part of the content model; `region` is the country. A parser that needed the marker would have failed on 2021-12-17. |
+| The entities are written `&#127757` with **no closing semicolon**. | Both spellings are stripped, so the result does not depend on how the HTML parser reads them. |

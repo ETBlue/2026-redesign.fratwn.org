@@ -19,6 +19,7 @@
     "slugs": "node scripts/generate-slugs.mjs",
     "daily-news": "node scripts/extract-daily-news.mjs",
     "daily-news:fetch": "node scripts/fetch-daily-news.mjs",
+    "daily-news:days": "node scripts/extract-daily-news-days.mjs",
     "publications": "node scripts/fetch-publications.mjs",
     "coverage": "node scripts/build-coverage-inventory.mjs"
   },

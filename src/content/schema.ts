@@ -219,6 +219,44 @@ export const dailyNewsArchiveSchema = z.object({
   items: z.array(dailyNewsSchema).min(1),
 });
 
+/**
+ * One news item on one day of 十分鐘知天下.
+ *
+ * `region` is the country label the old page printed in bold — 美國, 葉門. It
+ * is optional because two things arrive without one: the first items under a
+ * world-region banner, before any country is named, and a 焦點 highlight that
+ * matched no regional item.
+ *
+ * `href` is the source article, from the 🌐 link after the item. Optional: no
+ * 2020 page has one, and 2021 only gains them part-way through the year.
+ *
+ * `focus` marks what the old page also printed in its 焦點 block. A flag, not a
+ * second copy — that is the whole of decision 20. Absent means false.
+ */
+export const dailyNewsItemSchema = z.object({
+  region: z.string().min(1).optional(),
+  text: z.string().min(1),
+  href: z
+    .string()
+    .regex(/^https?:\/\/\S+$/, 'href must be an absolute URL with no whitespace')
+    .optional(),
+  focus: z.boolean().optional(),
+});
+
+/**
+ * One day page: `src/content/daily-news/days/{YYYY}/{YYYYMMDD}.yaml`.
+ *
+ * `items` may not be empty. A day that parsed to nothing is a broken extraction,
+ * and an empty file would hide it behind a page that renders but says nothing —
+ * so the extractor reports that date instead of writing the file, and this
+ * rejects one that arrives by any other route.
+ */
+export const dailyNewsDaySchema = z.object({
+  // A string, never a Date. See eventSchema.date.
+  date: z.string().regex(ISO_DATE, 'date must be YYYY-MM-DD'),
+  items: z.array(dailyNewsItemSchema).min(1, 'a day needs at least one item'),
+});
+
 export const personProseSchema = z.object({
   name: z.string().min(1),
   role: z.string().min(1),
@@ -236,3 +274,5 @@ export type PersonData = z.infer<typeof personSchema>;
 export type PersonProseData = z.infer<typeof personProseSchema>;
 export type OpinionData = z.infer<typeof opinionSchema>;
 export type DailyNewsData = z.infer<typeof dailyNewsSchema>;
+export type DailyNewsItemData = z.infer<typeof dailyNewsItemSchema>;
+export type DailyNewsDayData = z.infer<typeof dailyNewsDaySchema>;
