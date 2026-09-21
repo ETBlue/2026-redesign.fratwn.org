@@ -321,8 +321,34 @@ item text appears twice on one page; check the index links are internal.
   visitor is on `forum/`, `daily-news/`, or a day page. This needs a rule, since
   those paths do not start with `conservative-values/` — add the tab paths to the
   section's match list and test each case, including `left-or-right/`.
-- [ ] **Step 5: The X link** in 關於本會, all three locales, as a plain external
-  link with the ↗. No third-party script.
+- [ ] **Step 5: The footer carries the contact block.** Owner decision,
+  2026-09-21, and a gap the coverage test does not catch, because it counts
+  content, not the furniture around it.
+
+  37 of the 39 legacy pages end with this block. **None of it is in the redesign
+  today** — the footer has only the organisation's name. For a charity the
+  donation account is not a detail.
+
+  ```
+  聯絡電話：(02) 2716-6180
+  服務信箱：fratwn2018@gmail.com
+  聯絡地址：105403 台北市南京東路三段346號3樓
+  捐款帳號：台灣企銀南京東路分行 金融機構代碼 050-0902　帳號 090-12-095195
+  社團法人福和會
+  ```
+
+  It goes in the footer of **every** page, in all three locales. Take the ja and
+  en wording from `legacy/*JP.html` and `legacy/*EN.html` where they translate
+  it; where they do not, keep the Chinese under `lang="zh-Hant"`. The address and
+  the account number are never translated. Make the phone a `tel:` link and the
+  e-mail a `mailto:` link.
+
+- [ ] **Step 6: The social links go in the footer, both of them.** Owner
+  decision: **not** in 關於本會. This narrows decision 23, which said the X link
+  would sit in 關於本會 beside the publications.
+  - Facebook `https://www.facebook.com/FansOfFormosaRepublicanAssociation`
+  - X `https://x.com/FRA_Taiwan`
+  Plain links, no third-party script, no feed widget.
 
 **Verification:** `npm test`; build; on a day page, the header shows 保守價值 as
 current and the tab strip shows 十分鐘知天下 as current.
