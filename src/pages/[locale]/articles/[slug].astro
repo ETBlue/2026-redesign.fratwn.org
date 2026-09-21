@@ -15,6 +15,8 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../../components/TranslationNotice.astro';
 import CallToAction from '../../../components/CallToAction.astro';
+import TabStrip from '../../../components/TabStrip.astro';
+import { VALUES_TAB_TABLE } from '../../../lib/values-tabs';
 import ExternalIcon from '../../../components/ExternalIcon.astro';
 import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
 import { resolveProse } from '../../../lib/translation';
@@ -73,6 +75,16 @@ const ogImage = firstOwn ? new URL(firstOwn.src, Astro.site).href : undefined;
   path={path}
   image={ogImage}
 >
+  {/* The 保守價值 strip, with 保守價值 as the current tab. An article is a leaf
+      of that tab: the 保守觀點 list that links here lives on the
+      conservative-values page, and SECTION_PATHS already gives 保守價值 the
+      `articles/` path so the header marks the section. The day pages do the
+      same thing one tab along — a day of 十分鐘知天下 is not the archive index
+      either, and it still shows the strip with 十分鐘知天下 current. Without
+      this the article pages were the one page type in the section with no way
+      back into it. */}
+  <TabStrip locale={locale} table={VALUES_TAB_TABLE} current="values" />
+
   <article class="event">
     <p class="event-date">
       <time datetime={article.data.date}>{formatEventDate(article.data.date, locale)}</time>
