@@ -14,6 +14,10 @@ site is not yet deployed.
 
 ---
 
+**Open questions for the owner:** [`docs/open-questions.md`](docs/open-questions.md).
+One of them, the backup of the original photos, must be settled **before** the
+domain is moved.
+
 ## Quick start
 
 Requires **Node 22** (see `.nvmrc`). Odd-numbered Node releases are not supported
