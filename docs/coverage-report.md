@@ -29,7 +29,7 @@ link that dies on launch day.
 - `publication` — the PDF itself, in `src/assets/publications/`
 - `article` — a directory `src/content/articles/<YYYYMMDD>/` holding an `article.yaml`
 - `page-prose` — a Markdown file `src/content/pages/<page>/<locale>.md`
-- `day-index` — the day's own content, in `src/content/daily-news/days/<YYYY>/<YYYYMMDD>.yaml`. The index in `src/content/daily-news/archive.yaml` has all 2,088 dates, but every href in it points at the old origin, so the index alone covers nothing.
+- `day-index` — the day's own content, in `src/content/daily-news/days/<YYYY>/<YYYYMMDD>.yaml`. The index in `src/content/daily-news/archive.yaml` lists all 2,088 dates and nothing else, so a date there is not coverage on its own — the day file is.
 
 ## Missing items
 
@@ -46,13 +46,13 @@ rule changed rather than that content appeared.
 
 ## Links that still point at www.fratwn.org
 
-Counted in `src/content/` and `src/lib/`.
+_None. Nothing in `src/content/` or `src/lib/` links the old origin._
 
-| File | Links |
-|---|---:|
-| `src/content/daily-news/archive.yaml` | 2088 |
-| `src/lib/site-config.mjs` | 2 |
-| **Total** | **2090** |
+The old origin is also written in these files, but not as a link. They are
+read by the one-shot scripts, never by the build, so no page can break when
+the old site goes away.
+
+- `src/lib/site-config.mjs` — ARCHIVE_BASE — where `scripts/prepare-images.mjs` fetches the full-size originals from. No page imports it, so it renders no link. It goes when the bucket does.
 
 ## Legacy files no inventory item claims
 

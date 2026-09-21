@@ -79,7 +79,7 @@ export const PUBLICATIONS: Publication[] = [
 /**
  * Where a publication actually lives: in this repository, served by this site.
  *
- * It used to be `${LEGACY_ORIGIN}/images/${file}` (decision 17). Decision 18
+ * It used to be `<old origin>/images/${file}` (decision 17). Decision 18
  * reverses that — the old origin is shut down at launch, so every one of those
  * links would die. The files are copied in and this returns the built URL,
  * base prefix included.

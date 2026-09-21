@@ -194,18 +194,16 @@ export const opinionListSchema = z.object({
 /**
  * One day of 十分鐘知天下.
  *
- * `href` is absolute and points at the legacy origin: the index is migrated but
- * the 2,088 day pages are not. The no-whitespace check is not decoration — the
- * legacy hrefs are authored as `"\n20260810\n.html"`, and a URL that kept those
- * newlines would still look plausible in the YAML.
+ * The date is the whole record. There used to be an `href` pointing at the day
+ * page on the old origin; decision 19 migrated the day pages into this site, so
+ * the index builds its link from the date and no URL is stored. The old URL is
+ * still needed for the redirect stubs, and lives in
+ * `src/lib/daily-news-index.json` as a path with no origin.
  */
 export const dailyNewsSchema = z.object({
   // A string, never a Date — see eventSchema.date. Present on every entry: the
   // date is the filename, so coverage here is 100%.
   date: z.string().regex(ISO_DATE, 'date must be YYYY-MM-DD'),
-  href: z
-    .string()
-    .regex(/^https:\/\/\S+$/, 'href must be an absolute https URL with no whitespace'),
 });
 
 /**

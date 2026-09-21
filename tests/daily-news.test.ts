@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
+import dayIndex from '../src/lib/daily-news-index.json';
 import {
   dayLink,
   parseDailyNews,
@@ -9,14 +10,12 @@ import {
   SOURCES,
   EXPECTED_TOTAL,
   EXPECTED_BY_YEAR,
-  LEGACY_ORIGIN,
 } from '../scripts/extract-daily-news.mjs';
 import { dailyNewsSchema, dailyNewsArchiveSchema } from '../src/content/schema';
 import { buildYearNav } from '../src/lib/year-nav';
 
 interface Day {
   date: string;
-  href: string;
 }
 
 const ARCHIVE = 'src/content/daily-news/archive.yaml';
@@ -48,7 +47,7 @@ describe('parseDailyNews — the day-link selector', () => {
     // digits too — so the day tile's own class is what selects a day.
     for (const { file } of SOURCES) {
       for (const d of parseDailyNews(legacy(file)).days) {
-        expect(d.href).not.toContain('DailyNews');
+        expect(d.legacy).not.toContain('DailyNews');
       }
     }
   });
@@ -66,33 +65,46 @@ describe('parseDailyNews — the day-link selector', () => {
   it('emits no Z*.html opinion page, which shares the 2020news/ directory', () => {
     for (const { file } of SOURCES) {
       for (const d of parseDailyNews(legacy(file)).days) {
-        expect(d.href).not.toMatch(/\/Z[^/]*\.html$/i);
-        expect(d.href).toMatch(/\/(?:\d{4}news\/)?\d{8}\.html$/);
+        expect(d.legacy).not.toMatch(/(?:^|\/)Z[^/]*\.html$/i);
+        expect(d.legacy).toMatch(/^(?:\d{4}news\/)?\d{8}\.html$/);
       }
     }
   });
 });
 
 describe('dayLink — the two legacy URL patterns', () => {
+  // dayLink returns the old path with no origin on it. The origin is gone:
+  // decision 18 shuts www.fratwn.org down at launch, so a URL on it would be a
+  // dead link. The path is still needed, as the key a redirect stub is written
+  // at — see toDayIndex() and src/lib/daily-news-index.json.
   it('resolves a root-level day page from DailyNews.html', () => {
     expect(dayLink('20260810.html')).toEqual({
       date: '2026-08-10',
-      href: `${LEGACY_ORIGIN}/20260810.html`,
+      legacy: '20260810.html',
     });
   });
 
   it('resolves a <year>news/ day page from a yearly index', () => {
     expect(dayLink('2024news/20241231.html')).toEqual({
       date: '2024-12-31',
-      href: `${LEGACY_ORIGIN}/2024news/20241231.html`,
+      legacy: '2024news/20241231.html',
     });
+  });
+
+  it('writes no old-origin URL for any day page', () => {
+    for (const { file } of SOURCES) {
+      for (const d of parseDailyNews(legacy(file)).days) {
+        expect(d.legacy).not.toContain('fratwn.org');
+        expect(d.legacy).not.toContain('http');
+      }
+    }
   });
 
   it('strips the literal newlines the legacy href is authored with', () => {
     // The real markup is href="\t20260810\n.html".
     expect(dayLink('\t20260810\n.html')).toEqual({
       date: '2026-08-10',
-      href: `${LEGACY_ORIGIN}/20260810.html`,
+      legacy: '20260810.html',
     });
     expect(tighten('\t2020news/20201105\n.html')).toBe('2020news/20201105.html');
   });
@@ -149,35 +161,25 @@ describe('the written archive', () => {
   });
 
   it('rejects a Date object at the schema, which is what keeps unquoted YAML out', () => {
-    expect(() =>
-      dailyNewsSchema.parse({ date: new Date(), href: `${LEGACY_ORIGIN}/20260810.html` }),
-    ).toThrow();
+    expect(() => dailyNewsSchema.parse({ date: new Date() })).toThrow();
   });
 
-  it('gives every entry an absolute URL on the legacy origin', () => {
-    for (const d of written().items) {
-      expect(d.href.startsWith(`${LEGACY_ORIGIN}/`), d.href).toBe(true);
-      expect(() => new URL(d.href)).not.toThrow();
-      expect(new URL(d.href).pathname).toMatch(/^\/(?:\d{4}news\/)?\d{8}\.html$/);
-    }
+  it('holds no URL at all, so nothing here dies with the old origin', () => {
+    expect(raw()).not.toContain('fratwn.org');
+    expect(raw()).not.toContain('href');
+    for (const d of written().items) expect(Object.keys(d)).toEqual(['date']);
   });
 
-  it('keeps both URL patterns, one per index shape', () => {
-    const paths = written().items.map((d) => new URL(d.href).pathname);
-    expect(paths.filter((p) => /^\/\d{8}\.html$/.test(p))).toHaveLength(587);
-    expect(paths.filter((p) => /^\/\d{4}news\/\d{8}\.html$/.test(p))).toHaveLength(1501);
-  });
-
-  it('leaves no whitespace anywhere in an emitted href', () => {
-    for (const d of written().items) expect(d.href).not.toMatch(/\s/);
-    // Also in the file itself, where a newline inside the quotes would parse
-    // back out as a space rather than failing.
-    expect(raw()).not.toMatch(/href: "[^"]*\s[^"]*"/);
-  });
-
-  it("has each href's filename agree with its date", () => {
-    for (const d of written().items) {
-      expect(d.href).toContain(`${d.date.replaceAll('-', '')}.html`);
+  it('still records both old URL patterns, in the redirect index', () => {
+    // The paths left the YAML but not the repository: the stubs for the old day
+    // URLs are built from src/lib/daily-news-index.json.
+    const { days } = dayIndex as { days: Array<{ date: string; legacy: string }> };
+    expect(days).toHaveLength(EXPECTED_TOTAL);
+    expect(days.filter((d) => /^\d{8}\.html$/.test(d.legacy))).toHaveLength(587);
+    expect(days.filter((d) => /^\d{4}news\/\d{8}\.html$/.test(d.legacy))).toHaveLength(1501);
+    for (const d of days) {
+      expect(d.legacy).toContain(`${d.date.replaceAll('-', '')}.html`);
+      expect(d.legacy).not.toMatch(/\s|fratwn\.org/);
     }
   });
 
@@ -201,14 +203,15 @@ describe('the written archive', () => {
 });
 
 describe('toYaml', () => {
-  it('quotes the date and the href', () => {
-    const out = toYaml([{ date: '2026-08-10', href: `${LEGACY_ORIGIN}/20260810.html` }]);
+  it('quotes the date, and writes nothing else', () => {
+    const out = toYaml([{ date: '2026-08-10', legacy: '20260810.html' }]);
     expect(out).toContain('  - date: "2026-08-10"');
-    expect(out).toContain('    href: "https://www.fratwn.org/20260810.html"');
+    expect(out).not.toContain('href');
+    expect(out).not.toContain('20260810.html');
   });
 
   it('round-trips through YAML as strings, not Dates', () => {
-    const out = toYaml([{ date: '2020-11-05', href: `${LEGACY_ORIGIN}/2020news/20201105.html` }]);
+    const out = toYaml([{ date: '2020-11-05', legacy: '2020news/20201105.html' }]);
     const [item] = (yaml.load(out) as { items: Day[] }).items;
     expect(typeof item.date).toBe('string');
     expect(dailyNewsSchema.parse(item)).toEqual(item);

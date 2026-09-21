@@ -62,8 +62,8 @@ export const COVERAGE_RULES = {
   'page-prose': 'a Markdown file `src/content/pages/<page>/<locale>.md`',
   'day-index':
     "the day's own content, in `src/content/daily-news/days/<YYYY>/<YYYYMMDD>.yaml`. " +
-    'The index in `src/content/daily-news/archive.yaml` has all 2,088 dates, but every ' +
-    'href in it points at the old origin, so the index alone covers nothing.',
+    'The index in `src/content/daily-news/archive.yaml` lists all 2,088 dates and nothing ' +
+    'else, so a date there is not coverage on its own — the day file is.',
 };
 
 /**
@@ -415,12 +415,30 @@ export function diff(legacy, built) {
 }
 
 /**
+ * An old-origin URL that no page reads, with the reason it may stay.
+ *
+ * Only one is allowed, and it is not a link: ARCHIVE_BASE tells
+ * scripts/prepare-images.mjs where to fetch a full-size original from. Nothing
+ * in the build imports it any more (decision 23), so no page can break when the
+ * bucket goes away. Everything else found in src/content/ or src/lib/ is
+ * counted, and the count has to stay at zero.
+ */
+export const NOT_A_LINK = {
+  'src/lib/site-config.mjs':
+    'ARCHIVE_BASE — where `scripts/prepare-images.mjs` fetches the full-size originals from. ' +
+    'No page imports it, so it renders no link. It goes when the bucket does.',
+};
+
+/**
  * Every link to the old origin still written into the content collections or
  * the library code.
  *
  * These are what decides launch readiness: the old site is replaced on the same
  * domain, so each one becomes a dead link the day the DNS changes. The count
- * has to reach zero.
+ * has to be zero.
+ *
+ * Each result carries `counted: false` when NOT_A_LINK exempts the file. The
+ * URL is still found and still printed — it is just not a link.
  */
 export async function oldOriginLinks(roots = ['src/content', 'src/lib']) {
   const pattern = /https?:\/\/www\.fratwn\.org/g;
@@ -432,7 +450,7 @@ export async function oldOriginLinks(roots = ['src/content', 'src/lib']) {
       if (e.isDirectory()) await walk(path);
       else if (/\.(yaml|yml|md|ts|mjs|json)$/.test(e.name)) {
         const count = (await readFile(path, 'utf8')).match(pattern)?.length ?? 0;
-        if (count) found.push({ path, count });
+        if (count) found.push({ path, count, counted: !(path in NOT_A_LINK) });
       }
     }
   }
@@ -440,6 +458,9 @@ export async function oldOriginLinks(roots = ['src/content', 'src/lib']) {
   for (const root of roots) await walk(root);
   return found.sort((a, b) => a.path.localeCompare(b.path));
 }
+
+/** The links that would die on launch day — the ones NOT_A_LINK does not exempt. */
+export const countedLinks = (links) => links.filter((l) => l.counted);
 
 /** Legacy HTML files that no inventory item names as its source. */
 export function unclaimedLegacyFiles(legacy, files, alsoRead = new Set()) {
@@ -535,12 +556,25 @@ export function renderReport({ byKind, links, unclaimed }) {
   }
 
   lines.push('## Links that still point at www.fratwn.org', '');
-  if (links.length === 0) {
+  const counted = countedLinks(links);
+  if (counted.length === 0) {
     lines.push('_None. Nothing in `src/content/` or `src/lib/` links the old origin._', '');
   } else {
     lines.push('Counted in `src/content/` and `src/lib/`.', '', '| File | Links |', '|---|---:|');
-    for (const l of links) lines.push(`| \`${l.path}\` | ${l.count} |`);
-    lines.push(`| **Total** | **${links.reduce((n, l) => n + l.count, 0)}** |`, '');
+    for (const l of counted) lines.push(`| \`${l.path}\` | ${l.count} |`);
+    lines.push(`| **Total** | **${counted.reduce((n, l) => n + l.count, 0)}** |`, '');
+  }
+
+  const exempt = links.filter((l) => !l.counted);
+  if (exempt.length) {
+    lines.push(
+      'The old origin is also written in these files, but not as a link. They are',
+      'read by the one-shot scripts, never by the build, so no page can break when',
+      'the old site goes away.',
+      '',
+    );
+    for (const l of exempt) lines.push(`- \`${l.path}\` — ${NOT_A_LINK[l.path]}`);
+    lines.push('');
   }
 
   lines.push('## Legacy files no inventory item claims', '');
@@ -580,7 +614,8 @@ export async function main() {
     const k = byKind[kind];
     console.log(`${kind}: ${k.covered}/${k.legacy} covered, ${k.missing.length} missing`);
   }
-  console.log(`old-origin links: ${links.reduce((n, l) => n + l.count, 0)} in ${links.length} files`);
+  const counted = countedLinks(links);
+  console.log(`old-origin links: ${counted.reduce((n, l) => n + l.count, 0)} in ${counted.length} files`);
   console.log(`wrote ${REPORT_PATH}`);
 }
 

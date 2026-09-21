@@ -841,3 +841,58 @@ changes fix that:
 The two new events, 2019-02-27 CPAC 2019 and 2019-08-31 J-CPAC 2019, take their
 slugs from 福和會's own English on `International2019EN.html`, `cpac` and
 `j-cpac`, following decision 26.
+
+## 28. The last links to the old site are gone
+
+**2026-09-21. This finishes what decision 18 started.**
+
+Decision 18 said every link to `www.fratwn.org` has to go, because the old site
+is replaced on the same domain and those links die on launch day. They are gone
+now. `docs/coverage-report.md` counts **0**, and the built site in `dist/`
+contains the string `www.fratwn.org` in **0 files**.
+
+### What was removed, and what replaced it
+
+| What linked the old site | How many | What it is now |
+|---|---:|---|
+| `data-archive` on every gallery photo | 2,499 attributes, on 168 pages — 56 events in 3 locales | Removed. The gallery shows the 1600 px copies in `src/images/`. |
+| `href` in `src/content/daily-news/archive.yaml` | 2,088 | Removed. The archive holds dates only. Each date links to a day page in this site. |
+| `LEGACY_ORIGIN` in `src/lib/site-config.mjs` | 1 constant | Deleted. Nothing imported it any more. |
+
+Each removal follows a decision already written down: the day pages are here
+because of decision 19, the 8 statements because of decision 21, and the gallery
+originals are dropped because of decision 23.
+
+**The 16 publication PDFs are here too.** Decision 17 deep-linked them; decision
+18 reversed the basis for that. `scripts/fetch-publications.mjs` copied the files
+into `src/assets/publications/`, and `src/lib/publications.ts` returns the URL
+this site serves. No decision had recorded that result until now.
+
+### One URL stays, and it is not a link
+
+`ARCHIVE_BASE` in `src/lib/site-config.mjs` still holds
+`https://www.fratwn.org/images`. Its only reader is
+`scripts/prepare-images.mjs`, which fetches an original and writes the 1600 px
+copy. **No page imports it**, so no page can break when the bucket is shut down.
+It stays while the bucket is alive, so a derivative can be rebuilt. It goes with
+the bucket.
+
+`scripts/build-coverage-inventory.mjs` still finds that URL and still prints it,
+under a short list named `NOT_A_LINK` with the reason. It is left out of the
+count but never hidden, so an old-origin link added to `src/` later is still
+counted.
+
+### The gallery tile keeps its link
+
+Only the link to the camera original was removed. Each tile still links to its
+own 1600 px copy inside this repository. That link exists because a tile is
+cropped to 640×427, so without it a panoramic photo has no uncropped view
+anywhere on the site.
+
+### The warning for 福和會
+
+The 3.39 GB of camera originals exist only on that bucket. **福和會 must take
+their own backup before the DNS change.** The website does not need them, so
+nothing here will break, but their photo archive would be gone for good. The
+full note is [`open-questions.md` Q4](open-questions.md), which is the item with
+a deadline.

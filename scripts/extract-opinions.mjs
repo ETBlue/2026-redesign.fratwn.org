@@ -10,24 +10,12 @@
 import { parseHTML } from 'linkedom';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { yamlEscape } from './migrate-legacy.mjs';
-import { LEGACY_ORIGIN } from '../src/lib/site-config.mjs';
 
 export const SOURCES = [
   { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 309 },
   { locale: 'ja', file: 'legacy/ConserveJP.html', expected: 59 },
   { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57 },
 ];
-
-/**
- * Re-exported only for scripts/extract-daily-news.mjs and the two tests that
- * import it through this module.
- *
- * classify() no longer uses it. The PDFs and the 2020news/ statement pages are
- * both served by this repository now (decisions 18 and 21), so nothing in the
- * opinions list points at the old origin. The daily-news extractor is the last
- * caller; Task 7 replaces its use, and Task 9 deletes the constant.
- */
-export { LEGACY_ORIGIN };
 
 /** The daily-news page, as a path to hand to getRelativeLocaleUrl(). */
 export const DAILY_NEWS_PATH = 'daily-news/';

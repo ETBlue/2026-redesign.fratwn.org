@@ -177,13 +177,15 @@ describe('the redirect stubs for the old day URLs', () => {
     expect(root.length + yearly.length).toBe(DAY_PAGES.length);
   });
 
-  it('matches the old index file for file', () => {
+  it('lists the same dates, in the same order, as the archive index', () => {
+    // The archive holds dates only now (Task 9). The old paths live here, in
+    // src/lib/daily-news-index.json, because a redirect stub is written at one.
     const archive = yaml.load(
       readFileSync('src/content/daily-news/archive.yaml', 'utf8'),
-    ) as { items: Array<{ date: string; href: string }> };
+    ) as { items: Array<{ date: string }> };
     expect(DAY_PAGES.map((d) => d.date)).toEqual(archive.items.map((i) => i.date));
-    for (const [i, day] of DAY_PAGES.entries()) {
-      expect(`/${day.legacy}`).toBe(new URL(archive.items[i].href).pathname);
+    for (const day of DAY_PAGES) {
+      expect(day.legacy).toContain(`${day.date.replaceAll('-', '')}.html`);
     }
   });
 

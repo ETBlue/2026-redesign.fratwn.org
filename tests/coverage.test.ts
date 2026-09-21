@@ -9,6 +9,8 @@ import {
   legacyArticle,
   legacyPublications,
   oldOriginLinks,
+  countedLinks,
+  NOT_A_LINK,
   KINDS,
   PAGE_SOURCES,
   REPORT_PATH,
@@ -215,13 +217,26 @@ describe('legacyPublications', () => {
 });
 
 describe('oldOriginLinks', () => {
-  it('counts the links that die on launch day, file by file', async () => {
-    const links = await oldOriginLinks();
-    // Not zero yet — Task 11 is where this must reach zero. What is pinned here
-    // is that the count is real: archive.yaml alone holds one absolute legacy
-    // URL per day page.
-    const archive = links.find((l: { path: string }) => l.path.endsWith('daily-news/archive.yaml'));
-    expect(archive?.count).toBe(DAY_PAGES);
+  it('finds no link left that dies on launch day', async () => {
+    // Task 9 removed the last ones: the gallery's data-archive attribute and
+    // the 2,088 hrefs in daily-news/archive.yaml.
+    expect(countedLinks(await oldOriginLinks())).toEqual([]);
+  });
+
+  it('still finds ARCHIVE_BASE, and reports it as not a link', async () => {
+    // It is where scripts/prepare-images.mjs fetches the originals from. The
+    // build does not import it, so it renders nothing. The scan must keep
+    // seeing it, or the exemption would hide a real link added later.
+    const found = await oldOriginLinks();
+    expect(found.map((l: { path: string }) => l.path)).toEqual(Object.keys(NOT_A_LINK));
+    expect(found.every((l: { counted: boolean }) => !l.counted)).toBe(true);
+  });
+
+  it('counts a file that is not exempt', async () => {
+    // The instrument itself. scripts/ is full of the old URL, in the fetchers
+    // and in comments, and none of those paths is in NOT_A_LINK — so they are
+    // all counted. A new old-origin link in src/ would be counted the same way.
+    expect(countedLinks(await oldOriginLinks(['scripts'])).length).toBeGreaterThan(0);
   });
 
   // A directory that is not there yet is normal, not an error: src/content/

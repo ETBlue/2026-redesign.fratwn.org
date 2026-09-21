@@ -9,7 +9,6 @@ import {
   tighten,
   toYaml,
   SOURCES,
-  LEGACY_ORIGIN,
 } from '../scripts/extract-opinions.mjs';
 import { opinionSchema, opinionListSchema } from '../src/content/schema';
 
@@ -88,7 +87,7 @@ describe('classify', () => {
   });
 
   it('reduces a legacy PDF to the filename this repository serves it under', () => {
-    // It used to be rewritten to `${LEGACY_ORIGIN}/images/OpenLetterCH.pdf`.
+    // It used to be rewritten to `https://www.fratwn.org/images/OpenLetterCH.pdf`.
     // Decision 18 shuts that origin down at launch, so the file is copied into
     // src/assets/publications/ and the card holds the key, not a URL.
     expect(classify('images/OpenLetterCH.pdf')).toEqual({
@@ -111,7 +110,7 @@ describe('classify', () => {
       'DailyNews.html',
       'https://talk.ltn.com.tw/article/paper/1629916',
     ].map((h) => classify(h).href ?? '');
-    for (const href of hrefs) expect(href).not.toContain(LEGACY_ORIGIN);
+    for (const href of hrefs) expect(href).not.toContain('fratwn.org');
   });
 
   it('maps the DailyNews promo card to the site-relative daily-news path', () => {

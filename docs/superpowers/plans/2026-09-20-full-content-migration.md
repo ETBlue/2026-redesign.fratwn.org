@@ -438,12 +438,12 @@ current and the tab strip shows 十分鐘知天下 as current.
 **Files:**
 - Modify: `src/components/Gallery.astro`, `src/lib/site-config.mjs`, `src/lib/publications.ts`, `scripts/prepare-images.mjs`, `docs/decisions.md`
 
-- [ ] **Step 1: Remove** the `data-archive` attribute and the full-resolution
+- [x] **Step 1: Remove** the `data-archive` attribute and the full-resolution
   link from the gallery. Galleries keep the 1600 px derivatives in `src/images/`.
-- [ ] **Step 2:** `ARCHIVE_BASE` stays, used only by `scripts/prepare-images.mjs`
+- [x] **Step 2:** `ARCHIVE_BASE` stays, used only by `scripts/prepare-images.mjs`
   while the bucket is alive, with a comment saying the build no longer reads it.
   Delete `LEGACY_ORIGIN` once nothing imports it.
-- [ ] **Step 3: Write the decisions entry** recording what changed today:
+- [x] **Step 3: Write the decisions entry** recording what changed today:
   decision 16 reversed on measured grounds, the statements copied in, the
   publications copied in, the gallery originals dropped, and **the warning the
   NPO must act on: the 3.39 GB of original photos exist only on their bucket, so

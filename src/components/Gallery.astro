@@ -1,11 +1,18 @@
 ---
 // src/components/Gallery.astro
+//
+// The gallery shows the 1600 px derivatives committed in src/images/, and links
+// each tile to its own derivative so a cropped tile is not the only view.
+//
+// It no longer carries a data-archive attribute pointing at the camera original
+// on the old S3 bucket. Decision 23 removed it: the bucket is shut down with the
+// old site, so that URL would be dead on launch day. The originals are the NPO's
+// to back up — see docs/open-questions.md Q4.
 import { Image } from 'astro:assets';
 import type { Locale } from '../lib/locale';
-import { ARCHIVE_BASE } from '../lib/site-config.mjs';
 
-interface Props { locale: Locale; files: string[]; images: ImageMetadata[] }
-const { locale, files, images } = Astro.props;
+interface Props { locale: Locale; images: ImageMetadata[] }
+const { locale, images } = Astro.props;
 
 const LABEL: Record<Locale, (n: number) => string> = {
   'zh-tw': (n) => `活動照片,共 ${n} 張`,
@@ -19,17 +26,10 @@ const ITEM_LABEL: Record<Locale, (i: number, n: number) => string> = {
   en: (i, n) => `Photo ${i} of ${n}, view full size`,
 };
 ---
-<section class="gallery" aria-label={LABEL[locale](files.length)}>
+<section class="gallery" aria-label={LABEL[locale](images.length)}>
   {images.map((img, i) => (
     <a href={img.src} class="gallery-item" aria-label={ITEM_LABEL[locale](i + 1, images.length)}>
-      <Image
-        src={img}
-        alt=""
-        loading="lazy"
-        width={640}
-        height={427}
-        data-archive={`${ARCHIVE_BASE}/${files[i]}`}
-      />
+      <Image src={img} alt="" loading="lazy" width={640} height={427} />
     </a>
   ))}
 </section>
