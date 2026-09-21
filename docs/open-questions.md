@@ -9,10 +9,14 @@ what is still open.
 | # | Question | Ask | Decide before |
 |---|---|---|---|
 | Q1 | The FAO photo | 福和會 | Not blocking. Revisit any time. |
-| Q2 | "Confluence" or "conference" in one URL | 福和會 | The site goes public |
-| Q3 | English spellings of three people's names | 福和會 / the people | The site goes public |
 | Q4 | The 3.39 GB of original photos | 福和會 | **The DNS change** |
 | Q5 | The day the old site lost | nobody — for information | — |
+
+**Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
+[`decisions.md`](decisions.md): the three people's English names, and the fact
+that "Confluence" is 福和會's own translation of 國是論壇 rather than a typo. The
+numbers Q1, Q4 and Q5 are left as they are, so an older note that mentions one
+still points at the right thing.
 
 ---
 
@@ -33,54 +37,6 @@ all three statements is complete without it.
 
 **Risk while it waits.** If FAO moves the file, three pages show a broken image.
 The text is unaffected.
-
----
-
-## Q2. "Confluence" or "conference"
-
-**What.** The 2022-01-15 event is 福和會2022青年國安論壇. 福和會's own English
-title calls it a "Youth National Security **Confluence**". That reads like a typo
-for "conference", but it is their own word, so we did not change it.
-
-**The URL waiting on this:** `/{locale}/events/2022-01-15-…/`.
-
-**Decided so far.** The owner will ask 福和會 first. Until then the slug for this
-one event is left empty, so the URL is the date alone:
-`/zh-tw/events/2022-01-15/`.
-
-**What to do with the answer.** Put the word in `slug:` in
-`src/content/events/20220115/event.yaml`, run `node scripts/generate-slugs.mjs
---write`, then `npm run coverage`, and commit. Nothing else changes: no other
-page links to this by slug.
-
----
-
-## Q3. Three people's names in English
-
-**What.** Three URLs contain a person's name. The English spellings were
-translated for this migration and are **guesses**. A person's name should be
-spelled the way they spell it.
-
-The three URLs stay at their date alone until an answer arrives, for example
-`/zh-tw/events/2023-08-01/`.
-
-| Date | Person | Guess, waiting and NOT in the URL |
-|---|---|---|
-| 2020-10-29 | 李席舟長老 | `lee-hsi-chou` |
-| 2023-08-01 | 林逸民理事長 | `lin-yi-min` |
-| 2022-12-25 | 曾聖光 | `tseng-sheng-kuang` |
-
-李席舟 lived in the US and 林逸民 publishes in English, so both very likely have
-a spelling they used themselves. 曾聖光 is Sakizaya and was reported worldwide
-after he died in Ukraine, so a published spelling exists.
-
-These names are safe and need no check: Charlie Kirk, Mike Pompeo, Robert Tsao
-(曹興誠), Lee Teng-hui (李登輝).
-
-**What to do with the answer.** Put the spelling in `slug:` in that event's
-`event.yaml`, run `node scripts/generate-slugs.mjs --write`, then
-`npm run coverage`, and commit. Do it before launch: once a URL is public,
-changing it needs a redirect.
 
 ---
 

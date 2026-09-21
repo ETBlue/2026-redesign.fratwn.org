@@ -730,3 +730,42 @@ instead of on one.
 They are plain text links, labelled `Facebook` and `X`. No logo image, no icon
 font, no feed widget and no third-party script — the same reasoning as decision
 24's size rule.
+
+## 26. The last four URLs are settled, and 福和會's own English wins
+
+**2026-09-21, owner decisions. This closes questions Q2 and Q3.**
+
+Decision 22 froze an English slug into every dated page's URL. Four of the 62
+were left empty on purpose, because their English was a guess. All four are now
+answered, so every page has a slug and none is served at its date alone.
+
+**The three people's names.** A person's name belongs to that person, so none of
+these was guessed. 福和會 supplied all three.
+
+| Chinese | English | In the URL |
+|---|---|---|
+| 李席舟 | Robert Hsi-Chou Lee | `2020-10-29-memorial-for-elder-robert-lee` |
+| 林逸民 | Yi-Min Lin | `2023-08-01-yi-min-lin-book-launch` |
+| 曾聖光 | Jonathan Tseng | `2022-12-25-memorial-concert-for-jonathan-tseng` |
+
+李席舟's is the short form 福和會's own English pages use, "Elder Robert Lee".
+
+**曾聖光 has two names, and only one fits a URL.** He is **Sincyang Diway** in
+Amis and Jonathan Tseng in English. The owner chose the English name for the
+address. The Amis name is written down here and in
+[`slug-review.md`](slug-review.md) so it is not lost.
+
+**"Confluence" is not a typo.** 福和會's 2022 青年國安論壇 is titled "FRA 2022
+Youth National Security **Confluence**" in its own `en.md`. That looked like a
+mistake for "Conference", so the URL was held. It is not a mistake:
+`DomesticEN2020.html` on the old site calls the 2020 健保國是論壇 "FRA 2020
+Healthcare National **Confluence**". The word is how 福和會 translates 國是論壇,
+across years. Their own English is used:
+`2022-01-15-youth-national-security-confluence`.
+
+**A gap this uncovered, which is not closed.** `DomesticEN2020.html` is not in
+`legacy/`. **There are 21 pages of the old site that the snapshot never
+captured**, and this is one of them. They carry 福和會's own English for content
+that the redesign currently shows only in Chinese. A separate task fetches and
+migrates them. Until then, the coverage report cannot claim to have counted
+everything.

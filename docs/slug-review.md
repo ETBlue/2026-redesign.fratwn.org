@@ -1,7 +1,7 @@
 # URL slugs
 
 **Status:** approved by the owner on 2026-09-21 and written into the content
-files. 4 of the 62 are held empty; see below.
+files. All 62 have one.
 
 Decision 22 gives every dated page a URL made of its date and an English slug,
 the same slug in all three languages:
@@ -15,23 +15,25 @@ the same slug in all three languages:
 These slugs are now **frozen**. They are the public URLs. Changing one after
 launch needs a redirect, so changes should happen now, not later.
 
-## The 4 pages still waiting on an answer
+## Pages waiting on an answer
 
-These keep a date-only URL, for example `/zh-tw/events/2022-01-15/`. A guess
-about a person's name, or about a word 福和會 chose, must not be frozen into a
-public address. Both questions are in
-[`open-questions.md`](open-questions.md).
+_None. Every one of the 62 dated pages has a slug._
 
-| Date | Chinese title | English that is waiting | Why it is held |
+A page can be held again later: see HELD in `scripts/generate-slugs.mjs`. A
+held page is served at its date alone, so a guess never reaches a public URL.
+
+## The three people's names, answered
+
+福和會 gave these on 2026-09-21. Recorded as decision 26 in
+[`decisions.md`](decisions.md).
+
+| Chinese | English used in the URL | Slug | Note |
 |---|---|---|---|
-| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | `memorial-for-elder-lee-hsi-chou` | Q3 — how does 李席舟 spell his name in English? |
-| 2022-01-15 | 福和會2022青年國安論壇 | `youth-national-security-confluence` | Q2 — is "Confluence" 福和會’s own word or a typo for "Conference"? |
-| 2022-12-25 | 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會 | `memorial-concert-for-tseng-sheng-kuang` | Q3 — how does 曾聖光 spell his name in English? |
-| 2023-08-01 | 林逸民理事長新書發表會 | `lin-yi-min-book-launch` | Q3 — how does 林逸民 spell his name in English? |
+| 李席舟 | Robert Hsi-Chou Lee | `memorial-for-elder-robert-lee` | 福和會’s own English pages call him "Elder Robert Lee", which is the form in the URL. |
+| 林逸民 | Yi-Min Lin | `yi-min-lin-book-launch` | The chairman of 福和會. |
+| 曾聖光 | Jonathan Tseng | `memorial-concert-for-jonathan-tseng` | **Sincyang Diway** in Amis. Both names are his. The owner chose the English one for the URL. |
 
-**What to do with an answer.** Put the word in `slug:` in that page's
-`event.yaml`, run `node scripts/generate-slugs.mjs --write`, then
-`npm run coverage`, and commit.
+A URL can hold only one form of a name, so the table is the record of the rest.
 
 ## How to read the tables
 
@@ -40,7 +42,7 @@ public address. Both questions are in
 | Date | The page's date. It is the first half of the URL. |
 | Chinese title | The title as it is on the page. Unchanged. |
 | English source | The English the slug was built from. |
-| From | `en.md` - the page's own English title. `translated` - English written for this migration, because the page has no English title. `en.md (shortened)` / `en.md (reworded)` - the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
+| From | `en.md` - the page's own English title. `owner` - 福和會 gave us the English. `translated` - English written for this migration, because the page has no English title. `en.md (shortened)` / `en.md (reworded)` - the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
 | Slug | What is in the URL now. |
 
 ## The rules the slugs follow
@@ -61,9 +63,10 @@ public address. Both questions are in
 | | Events | Articles |
 |---|---|---|
 | From `en.md` | 6 | 0 |
-| Translated here | 48 | 8 |
+| Given by 福和會 | 3 | 0 |
+| Translated here | 45 | 8 |
 | **Total** | **54** | **8** |
-| of which held empty | 4 | 0 |
+| of which held empty | 0 | 0 |
 
 ## Events (54)
 
@@ -94,15 +97,15 @@ public address. Both questions are in
 | 2023-10-28 | 福和會2023全民國防論壇 | All-out defense forum | translated | `all-out-defense-forum` |
 | 2023-08-24 | 福和會2023訪日 | Visit to Japan | translated | `visit-to-japan` |
 | 2023-08-10 | 福和會生醫無人機參訪 | Biomedical and drone industry visit | translated | `biomedical-and-drone-industry-visit` |
-| 2023-08-01 | 林逸民理事長新書發表會 | Lin Yi-min book launch | translated | **held** — date only |
+| 2023-08-01 | 林逸民理事長新書發表會 | Yi-Min Lin book launch | owner | `yi-min-lin-book-launch` |
 | 2023-07-01 | 福和會2023國安論壇 | National security forum | translated | `national-security-forum` |
 | 2023-04-08 | 福和會2023勞動力國是論壇 | Labor force forum | translated | `labor-force-forum` |
-| 2022-12-25 | 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會 | Memorial concert for Tseng Sheng-kuang | translated | **held** — date only |
+| 2022-12-25 | 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會 | Memorial concert for Jonathan Tseng | owner | `memorial-concert-for-jonathan-tseng` |
 | 2022-10-22 | 福和會2022勞動力國是論壇 | Labor force forum | translated | `labor-force-forum` |
 | 2022-08-20 | 福和會參與共同主辦「台灣摯友日本前首相安倍晉三慈善追思音樂會」 | Memorial concert for Shinzo Abe | translated | `memorial-concert-for-shinzo-abe` |
 | 2022-03-02 | 福和會歡迎美國前國務卿龐培歐訪台 | FRA Welcomed Former US Secretary of State Pompeo Visiting Taiwan | en.md (shortened) | `pompeo-visits-taiwan` |
 | 2022-01-27 | 日本疫情復燃，福和會承辦捐贈日本100台血氧計 | Oximeters donated to Japan | translated | `oximeters-donated-to-japan` |
-| 2022-01-15 | 福和會2022青年國安論壇 | FRA 2022 Youth National Security Confluence | en.md | **held** — date only |
+| 2022-01-15 | 福和會2022青年國安論壇 | FRA 2022 Youth National Security Confluence | en.md | `youth-national-security-confluence` |
 | 2021-06-25 | 福和會投桃報李，捐贈日本40萬片口罩回報日本贈台灣疫苗 | Masks donated to Japan | translated | `masks-donated-to-japan` |
 | 2021-06-13 | 福和會參與在產經新聞登報感謝日本贈台灣疫苗 | Sankei Shimbun vaccine thank you advert | translated | `sankei-shimbun-vaccine-thank-you-advert` |
 | 2021-04-25 | 福和會2021健保國是論壇 | National health insurance forum | translated | `national-health-insurance-forum` |
@@ -112,7 +115,7 @@ public address. Both questions are in
 | 2021-01-05 | 「潔車自愛．擦亮台灣」彰化起跑 | Clean cars polish Taiwan, Changhua launch | translated | `clean-cars-polish-taiwan-changhua-launch` |
 | 2020-12-19 | 福和會2020年度慶祝晚會 | Annual celebration dinner | translated | `annual-celebration-dinner` |
 | 2020-11-21 | 福和會參訪台灣晉陞太空科技公司 | TiSPACE visit | translated | `tispace-visit` |
-| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | Memorial for Elder Lee Hsi-chou | translated | **held** — date only |
+| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | Memorial for Elder Robert Lee | owner | `memorial-for-elder-robert-lee` |
 | 2020-10-03 | 福和會2020健保國是論壇 | National health insurance forum | translated | `national-health-insurance-forum` |
 | 2020-08-13 | 福和會追悼李前總統登輝先生 | Memorial for President Lee Teng-hui | translated | `memorial-for-president-lee-teng-hui` |
 | 2020-07-11 | 福和會中彰產業參訪一日遊 | Taichung and Changhua industry visit | translated | `taichung-and-changhua-industry-visit` |

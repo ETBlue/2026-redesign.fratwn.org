@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { LEGACY_PATHS, anchorTarget } from '../src/lib/legacy-map';
+import { EVENT_ANCHORS, LEGACY_PATHS, anchorTarget } from '../src/lib/legacy-map';
 import { LOCALES } from '../src/lib/locale';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -81,11 +81,14 @@ describe('anchorTarget', () => {
       locale: 'zh-tw', path: 'events/2026-04-11-shield-of-democracy-forum/',
     });
   });
-  it('sends an anchor whose event has no slug yet to its date-only URL', () => {
-    // 2022-01-15 is held pending question Q2 in docs/open-questions.md.
+  it('resolves every anchor to a slugged URL, since no event is date-only now', () => {
+    // 2022-01-15 was the last one held. Decision 26 settled it.
     expect(anchorTarget('Domestic.html', '#20220115')).toEqual({
-      locale: 'zh-tw', path: 'events/2022-01-15/',
+      locale: 'zh-tw', path: 'events/2022-01-15-youth-national-security-confluence/',
     });
+    for (const segment of Object.values(EVENT_ANCHORS)) {
+      expect(segment, segment).toMatch(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/);
+    }
   });
   it('falls back to the page for an 8-digit id no event has', () => {
     expect(anchorTarget('Domestic.html', '#19990101')).toEqual({

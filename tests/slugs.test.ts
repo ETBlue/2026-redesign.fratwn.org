@@ -234,13 +234,6 @@ describe('the slugs in the content files', () => {
   const dataOf = (kind: string, file: string, id: string) =>
     yaml.load(readFileSync(`src/content/${kind}/${id}/${file}`, 'utf8')) as Record<string, unknown>;
 
-  /**
-   * The four pages whose slug is held empty on purpose, pending questions Q2
-   * and Q3 in docs/open-questions.md. A guess about a person's name, or about a
-   * word 福和會 chose, must not be frozen into a public URL.
-   */
-  const HELD = ['20201029', '20220115', '20221225', '20230801'];
-
   it('gives all 54 events an event.yaml that parses under the schema', () => {
     const ids = dirs('events');
     expect(ids).toHaveLength(54);
@@ -249,15 +242,32 @@ describe('the slugs in the content files', () => {
     }
   });
 
-  it('gives every event a slug except the four that are held', () => {
-    const empty = dirs('events').filter((id) => !dataOf('events', 'event.yaml', id).slug);
-    expect(empty.sort()).toEqual(HELD);
+  it('gives every dated page a slug — none is held any more', () => {
+    // Four were held empty while the owner checked three people's names and
+    // one word with 福和會. All four were answered on 2026-09-21 (decision 26),
+    // so nothing is served at its date alone now.
+    const empty = [
+      ...dirs('events').filter((id) => !dataOf('events', 'event.yaml', id).slug),
+      ...dirs('articles').filter((id) => !dataOf('articles', 'article.yaml', id).slug),
+    ];
+    expect(empty).toEqual([]);
   });
 
-  it('gives every article a slug — none of the eight is held', () => {
-    for (const id of dirs('articles')) {
-      expect(dataOf('articles', 'article.yaml', id).slug, id).not.toBe('');
-    }
+  it('spells the three people\u2019s names the way 福和會 gave them', () => {
+    // A person's name belongs to that person. These three came from 福和會, not
+    // from a translation here, so they are pinned.
+    const slugOf = (id: string) => dataOf('events', 'event.yaml', id).slug;
+    expect(slugOf('20201029')).toBe('memorial-for-elder-robert-lee');
+    expect(slugOf('20230801')).toBe('yi-min-lin-book-launch');
+    expect(slugOf('20221225')).toBe('memorial-concert-for-jonathan-tseng');
+  });
+
+  it('keeps 福和會\u2019s own word "Confluence", which is not a typo', () => {
+    // DomesticEN2020.html calls the 2020 健保國是論壇 a "Healthcare National
+    // Confluence" too, so the word is their standard English for 國是論壇.
+    expect(dataOf('events', 'event.yaml', '20220115').slug).toBe(
+      'youth-national-security-confluence',
+    );
   });
 
   it('quotes every slug, so an empty one cannot parse as null', () => {

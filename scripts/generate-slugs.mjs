@@ -52,11 +52,45 @@ const ARTICLE_INDEX = 'src/lib/article-index.json';
  * run this script, then `npm run coverage`.
  */
 const HELD = {
-  20220115: 'Q2 — is "Confluence" 福和會’s own word or a typo for "Conference"?',
-  20201029: 'Q3 — how does 李席舟 spell his name in English?',
-  20230801: 'Q3 — how does 林逸民 spell his name in English?',
-  20221225: 'Q3 — how does 曾聖光 spell his name in English?',
+  // Empty since 2026-09-21: every dated page now has a slug. The table stays
+  // because the situation recurs. When a new page arrives and its English is a
+  // guess — a person's name, a word only 福和會 can confirm — put its id here
+  // with the question. The page is then served at its date alone until the
+  // answer comes, and no guess is frozen into a public URL.
+  //
+  // The two entries this held, Q2 and Q3, were answered on 2026-09-21 and are
+  // recorded in docs/decisions.md as decision 26.
 };
+
+/**
+ * The three people whose names are in a URL, answered by 福和會 on 2026-09-21
+ * (question Q3, now closed).
+ *
+ * The table is here, and printed into docs/slug-review.md, because a URL can
+ * only hold one form of a name. 曾聖光 has two: Sincyang Diway is his Amis
+ * name and Jonathan Tseng is his English one. The owner chose the English one
+ * for the URL, so the Amis name would otherwise be nowhere in this repository.
+ */
+const NAMES = [
+  {
+    id: '20201029',
+    chinese: '李席舟',
+    english: 'Robert Hsi-Chou Lee',
+    note: '福和會’s own English pages call him "Elder Robert Lee", which is the form in the URL.',
+  },
+  {
+    id: '20230801',
+    chinese: '林逸民',
+    english: 'Yi-Min Lin',
+    note: 'The chairman of 福和會.',
+  },
+  {
+    id: '20221225',
+    chinese: '曾聖光',
+    english: 'Jonathan Tseng',
+    note: '**Sincyang Diway** in Amis. Both names are his. The owner chose the English one for the URL.',
+  },
+];
 
 /**
  * Hand translations, keyed by directory id.
@@ -65,6 +99,8 @@ const HELD = {
  * from, and goes straight into the review table:
  *   - "translated"          — no en.md; the meaning of the Chinese title,
  *                             written out in English.
+ *   - "owner"               — 福和會 supplied the English themselves. The three
+ *                             people's names, answered on 2026-09-21. See NAMES.
  *   - "en.md (shortened)"   — an en.md title too long or too wordy for a URL.
  *   - "en.md (reworded)"    — an en.md title reworded to match its siblings.
  *
@@ -84,7 +120,7 @@ const ENGLISH_OVERRIDES = {
   20200711: { text: 'Taichung and Changhua industry visit', from: 'translated' },
   20200813: { text: 'Memorial for President Lee Teng-hui', from: 'translated' },
   20201003: { text: 'National health insurance forum', from: 'translated' },
-  20201029: { text: 'Memorial for Elder Lee Hsi-chou', from: 'translated' },
+  20201029: { text: 'Memorial for Elder Robert Lee', from: 'owner' },
   20201121: { text: 'TiSPACE visit', from: 'translated' },
   20201219: { text: 'Annual celebration dinner', from: 'translated' },
   20210105: { text: 'Clean cars polish Taiwan, Changhua launch', from: 'translated' },
@@ -97,10 +133,10 @@ const ENGLISH_OVERRIDES = {
   20220127: { text: 'Oximeters donated to Japan', from: 'translated' },
   20220820: { text: 'Memorial concert for Shinzo Abe', from: 'translated' },
   20221022: { text: 'Labor force forum', from: 'translated' },
-  20221225: { text: 'Memorial concert for Tseng Sheng-kuang', from: 'translated' },
+  20221225: { text: 'Memorial concert for Jonathan Tseng', from: 'owner' },
   20230408: { text: 'Labor force forum', from: 'translated' },
   20230701: { text: 'National security forum', from: 'translated' },
-  20230801: { text: 'Lin Yi-min book launch', from: 'translated' },
+  20230801: { text: 'Yi-Min Lin book launch', from: 'owner' },
   20230810: { text: 'Biomedical and drone industry visit', from: 'translated' },
   20230824: { text: 'Visit to Japan', from: 'translated' },
   20231028: { text: 'All-out defense forum', from: 'translated' },
@@ -324,6 +360,7 @@ async function main() {
   const counts = (rows) => ({
     total: rows.length,
     fromEn: rows.filter((r) => r.from.startsWith('en.md')).length,
+    fromOwner: rows.filter((r) => r.from === 'owner').length,
     translated: rows.filter((r) => r.from === 'translated').length,
     held: rows.filter((r) => r.held).length,
   });
@@ -334,7 +371,11 @@ async function main() {
   const doc = `# URL slugs
 
 **Status:** approved by the owner on 2026-09-21 and written into the content
-files. ${held.length} of the ${e.total + a.total} are held empty; see below.
+files. ${
+  held.length === 0
+    ? `All ${e.total + a.total} have one.`
+    : `${held.length === 1 ? 'One' : held.length} of the ${e.total + a.total} ${held.length === 1 ? 'is' : 'are'} held empty; see below.`
+  }
 
 Decision 22 gives every dated page a URL made of its date and an English slug,
 the same slug in all three languages:
@@ -348,11 +389,18 @@ the same slug in all three languages:
 These slugs are now **frozen**. They are the public URLs. Changing one after
 launch needs a redirect, so changes should happen now, not later.
 
-## The ${held.length} pages still waiting on an answer
+## Pages waiting on an answer
 
-These keep a date-only URL, for example \`/zh-tw/events/2022-01-15/\`. A guess
-about a person's name, or about a word 福和會 chose, must not be frozen into a
-public address. Both questions are in
+${
+  held.length === 0
+    ? `_None. Every one of the ${e.total + a.total} dated pages has a slug._
+
+A page can be held again later: see HELD in \`scripts/generate-slugs.mjs\`. A
+held page is served at its date alone, so a guess never reaches a public URL.`
+    : `${held.length === 1 ? 'It keeps' : 'They keep'} a date-only URL, for example
+\`/zh-tw/events/${held[0]?.date ?? ''}/\`. A guess about a person's name, or about
+a word 福和會 chose, must not be frozen into a public address. The
+${held.length === 1 ? 'question is' : 'questions are'} in
 [\`open-questions.md\`](open-questions.md).
 
 | Date | Chinese title | English that is waiting | Why it is held |
@@ -366,7 +414,22 @@ ${held
 
 **What to do with an answer.** Put the word in \`slug:\` in that page's
 \`event.yaml\`, run \`node scripts/generate-slugs.mjs --write\`, then
-\`npm run coverage\`, and commit.
+\`npm run coverage\`, and commit.`
+}
+
+## The three people's names, answered
+
+福和會 gave these on 2026-09-21. Recorded as decision 26 in
+[\`decisions.md\`](decisions.md).
+
+| Chinese | English used in the URL | Slug | Note |
+|---|---|---|---|
+${NAMES.map((n) => {
+  const row = all.find((r) => r.id === n.id);
+  return `| ${n.chinese} | ${n.english} | \`${row.slug}\` | ${n.note} |`;
+}).join('\n')}
+
+A URL can hold only one form of a name, so the table is the record of the rest.
 
 ## How to read the tables
 
@@ -375,7 +438,7 @@ ${held
 | Date | The page's date. It is the first half of the URL. |
 | Chinese title | The title as it is on the page. Unchanged. |
 | English source | The English the slug was built from. |
-| From | \`en.md\` - the page's own English title. \`translated\` - English written for this migration, because the page has no English title. \`en.md (shortened)\` / \`en.md (reworded)\` - the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
+| From | \`en.md\` - the page's own English title. \`owner\` - 福和會 gave us the English. \`translated\` - English written for this migration, because the page has no English title. \`en.md (shortened)\` / \`en.md (reworded)\` - the page has an English title, but it is a full headline, so a shorter form was used for the URL. |
 | Slug | What is in the URL now. |
 
 ## The rules the slugs follow
@@ -396,6 +459,7 @@ ${held
 | | Events | Articles |
 |---|---|---|
 | From \`en.md\` | ${e.fromEn} | ${a.fromEn} |
+| Given by 福和會 | ${e.fromOwner} | ${a.fromOwner} |
 | Translated here | ${e.translated} | ${a.translated} |
 | **Total** | **${e.total}** | **${a.total}** |
 | of which held empty | ${e.held} | ${a.held} |
@@ -446,7 +510,11 @@ slugs back into the content files; run it without to rebuild this file alone._
     `${REVIEW}: ${e.total} events (${e.fromEn} from en.md, ${e.translated} translated), ` +
       `${a.total} articles (${a.fromEn} from en.md, ${a.translated} translated)`,
   );
-  console.log(`held empty: ${held.length} (${held.map((r) => r.id).join(', ')})`);
+  console.log(
+    held.length
+      ? `held empty: ${held.length} (${held.map((r) => r.id).join(', ')})`
+      : 'held empty: none',
+  );
   console.log('same-day clashes: none');
   for (const [slug, dates] of repeatedSlugs(all.filter((r) => r.slug))) {
     console.log(`repeated on another date: ${slug} - ${dates.sort().join(', ')}`);
