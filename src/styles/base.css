@@ -248,8 +248,24 @@ img { max-width: 100%; height: auto; }
 .section-label { font-size: 11px; letter-spacing: .22em; color: var(--accent);
   font-weight: 400; margin: 20px var(--gutter) 12px; }
 
-.year-nav { display: flex; gap: 20px; align-items: baseline; font-size: 13px;
+/* The wide year row. YearNav.astro always ships it as `.year-nav.wide-only`,
+   next to the narrow `.year-select` dropdown, and .wide-only above is what hides
+   one of the two.
+
+   The `display` is declared in the 720px query, not here, and that is the whole
+   point of this shape. `.wide-only` and `.year-nav` are both a single class, so
+   the later one in this file wins — and that used to be this rule. The row was
+   drawn at every width: at 360px a section listing measured 405px of content in
+   a 360px viewport, the page scrolled sideways, and the year dropdown sat right
+   under the overflowing row. The daily-news archive was worse at 437px.
+
+   Stated with both classes inside the query, the rule outranks .wide-only in
+   both directions: below 720px nothing overrides `display: none`, and above it
+   `.year-nav.wide-only` (two classes) beats the `display: revert` that would
+   otherwise make this <nav> a block and undo the flex row. */
+.year-nav { gap: 20px; align-items: baseline; font-size: 13px;
   border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
+@media (min-width: 720px) { .year-nav.wide-only { display: flex; } }
 .year-nav a { text-decoration: none; color: inherit; opacity: .75; white-space: nowrap; }
 .year-nav a[aria-current="page"] { opacity: 1; font-weight: 600;
   border-bottom: 2px solid var(--accent); padding-bottom: 9px; margin-bottom: -11px; }
