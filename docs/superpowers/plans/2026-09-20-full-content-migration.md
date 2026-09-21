@@ -127,6 +127,77 @@ no hit from the publications list. Record the new repository size in
 
 ---
 
+## Task 3b: pictures in the articles, and the call-to-action banner
+
+Owner decisions of 2026-09-21, after reviewing Task 3.
+
+**Files:**
+- Create: `src/components/CallToAction.astro`, `tests/call-to-action.test.ts`
+- Modify: `src/content/schema.ts`, `src/content/articles/*/`, `scripts/migrate-articles.mjs`, `src/components/` article page, `src/styles/base.css`, `docs/decisions.md`
+
+- [ ] **Step 1: The two Wikimedia pictures are copied in, with a credit line.**
+  Both are public domain, checked through the Commons API:
+  - `Deng_Xiaoping_and_Jimmy_Carter…183300.tif` — US National Archives. The URL
+    the old page uses is a thumbnail Wikimedia no longer serves, which is why the
+    old page shows a broken image. Fetch the original file and convert it to JPEG.
+  - `Christ_and_the_Pharisees,_from_Das_Plenarium_MET_DP849957.jpg` —
+    Metropolitan Museum.
+  Each gets a visible credit under the picture: the title, the source, and
+  "public domain". Store the credit in the content file, not in the component.
+
+- [ ] **Step 2: The FAO photo stays an external link, for now.** Owner decision:
+  keep loading `https://www.fao.org/typo3temp/pics/6b3db05a23.jpg` from FAO, as
+  the old site does, and decide later with the site owner. Note the `http://` in
+  the old markup redirects to `https://`; use the `https://` URL.
+  **Write the open question into `docs/decisions.md` under Open**, in these
+  terms: the photo is FAO's own material with no licence statement on the file;
+  it illustrates the word CODEX in three 萊豬 statements; it is the only picture
+  on this site loaded from another organisation; the owner will discuss it with
+  福和會 and then either copy it in with credit or drop it.
+
+- [ ] **Step 3: The banner moves out of the article and becomes a call to
+  action.** `20190317_0.jpg` at the foot of `Z20201110.html` is not about that
+  statement. It advertises 福和會's own publication 迷失的台灣財經政策·福和會座談文集
+  and links to `20190317.pdf`.
+
+  Owner decision: banners like this go in their own section above the footer, and
+  **the text inside the picture is shown as text as well as the picture**, so it
+  can be read, searched and translated.
+
+  Content model, an optional `cta` block in `article.yaml` — and the same shape
+  works later for events, so put the schema where both can use it:
+
+  ```yaml
+  cta:
+    image: 20190317_0.jpg
+    href: 20190317.pdf          # a file in src/assets/publications/, or a URL
+    headline: 迷失的台灣財經政策
+    subhead: 福和會座談文集
+    items:                       # optional; the rows printed on the banner
+      - title: 蹉跎財稅體制，減損經濟活力
+        people: "主談人：顏慶章博士　與談人：吳德豐副所長　與談人：林桓博士"
+  ```
+
+  **Transcribe the text from the picture, then check every name against
+  `src/assets/publications/20190317.pdf`, which is in this repository.** Do not
+  guess a name. A name you cannot confirm goes in your report, not in the file.
+
+- [ ] **Step 4: The component.** `CallToAction.astro` renders the picture and the
+  text side by side on a wide screen, stacked on a narrow one. The picture is
+  decorative once the text is there, so give it an empty `alt` and let the text
+  carry the meaning. The whole block links to the target. It sits above the
+  footer, after the article prose.
+
+- [ ] **Step 5: Test** that the article no longer shows the banner inside its
+  prose, that the call-to-action section exists once, that its text matches the
+  content file, and that the link resolves to the local PDF with the base path.
+
+**Verification:** `npm test`; build; show the rendered text of the call-to-action
+block from `dist/`, and show that the three FAO articles load the picture from
+`https://www.fao.org/`.
+
+---
+
 ## Task 4: English slugs and the new URL shape
 
 **Files:**
