@@ -245,8 +245,33 @@ img { max-width: 100%; height: auto; }
 .hero-title a { color: inherit; text-decoration: none;
   border-bottom: 1px solid rgba(247,245,240,.45); }
 
-.section-label { font-size: 11px; letter-spacing: .22em; color: var(--accent);
-  font-weight: 400; margin: 20px var(--gutter) 12px; }
+/* The small tracked accent heading, in one place.
+
+   This is `.section-label`, the pattern the redesign was approved with. Six
+   more headings had grown their own copy of the same four declarations —
+   11px, .22em of tracking, the accent, weight 400 — one per section that
+   needed one. They all looked the same, which was the intent, but nothing made
+   them stay that way: a change to one was a change to one.
+
+   The four declarations are stated once here for all of them. What genuinely
+   differs stays with each class below: the margins, which depend on whether
+   the heading sits in a container that already supplies the gutter, and the
+   hairline under a day page's region heading. Nothing about how any of them
+   renders changes. */
+.section-label,
+.roster-heading,
+.opinions-heading,
+.publications-heading,
+.daily-heading,
+.day-area-heading,
+.event-links-label,
+.cta-kicker {
+  font-size: 11px; letter-spacing: .22em; color: var(--accent); font-weight: 400;
+}
+
+/* A section listing's or a tabbed section's own name, above the strip or the
+   year row. It carries the gutter itself, so it sits outside any container. */
+.section-label { margin: 20px var(--gutter) 12px; }
 
 /* The wide year row. YearNav.astro always ships it as `.year-nav.wide-only`,
    next to the narrow `.year-select` dropdown, and .wide-only above is what hides
@@ -328,8 +353,7 @@ img { max-width: 100%; height: auto; }
    One link per row here rather than the card's flowing row, because an event
    can carry 32 of them and the card at most a handful. */
 .event-links { margin-top: 24px; font-size: 13px; }
-.event-links-label { font-size: 11px; letter-spacing: .22em; color: var(--accent);
-  font-weight: 400; margin: 0 0 6px; }
+.event-links-label { margin: 0 0 6px; }
 .event-links ul { list-style: none; margin: 0; padding: 0; }
 .event-links li { line-height: 2.1; }
 .event-links a { text-decoration: none;
@@ -366,7 +390,7 @@ img { max-width: 100%; height: auto; }
 .cta-image { width: 100%; max-width: 220px; height: auto; display: block; flex: none;
   margin: 0 auto; }
 .cta-text { flex: 1 1 15em; min-width: 0; }
-.cta-kicker { margin: 0; font-size: 11px; letter-spacing: .22em; color: var(--accent); }
+.cta-kicker { margin: 0; }
 .cta-headline { margin: 4px 0 0; font-size: 19px; line-height: 1.4; font-weight: 600; }
 .cta-subhead { margin: 2px 0 0; font-size: 14px; opacity: .8; }
 .cta-items { margin: 12px 0 0; padding-left: 1.4em; font-size: 13px; line-height: 1.6; }
@@ -443,8 +467,7 @@ img { max-width: 100%; height: auto; }
   display: flex; flex-direction: column; gap: 22px; }
 /* No bottom margin, unlike its siblings: .roster is a flex column, so the 22px
    gap already separates this from the first person. */
-.roster-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
-  font-weight: 400; margin: 24px 0 0; }
+.roster-heading { margin: 24px 0 0; }
 .person { padding-top: 18px; border-top: 1px solid var(--rule-hair); }
 .person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
   float: left; margin: 0 12px 6px 0; }
@@ -456,8 +479,7 @@ img { max-width: 100%; height: auto; }
 .person-deceased .person-role { opacity: .5; }
 
 .opinions { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
-.opinions-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
-  font-weight: 400; margin: 24px 0 4px; }
+.opinions-heading { margin: 24px 0 4px; }
 .opinion-list { list-style: none; margin: 0; padding: 0; }
 .opinion { display: flex; gap: 14px; align-items: flex-start;
   padding: 12px 0; border-bottom: 1px solid var(--rule-hair); }
@@ -476,8 +498,7 @@ img { max-width: 100%; height: auto; }
 /* The About page's 出版品. Sixteen short labels, so they wrap into columns the
    way the legacy page's row of buttons did, rather than making sixteen lines. */
 .publications { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
-.publications-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
-  font-weight: 400; margin: 24px 0 4px; }
+.publications-heading { margin: 24px 0 4px; }
 .publications-note { margin: 0 0 12px; font-size: 13px; opacity: .7; max-width: var(--measure); }
 .publication-list { list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 2px 14px; }
@@ -489,8 +510,7 @@ img { max-width: 100%; height: auto; }
    The list is a grid rather than the 42em prose column the opinions list uses —
    at one date per line this page would be roughly forty screens long. */
 .daily-archive { padding: 8px var(--gutter) var(--gutter); }
-.daily-heading { font-size: 11px; letter-spacing: .22em; color: var(--accent);
-  font-weight: 400; margin: 24px 0 4px; }
+.daily-heading { margin: 24px 0 4px; }
 .daily-note { margin: 0 0 14px; font-size: 13px; opacity: .7; max-width: var(--measure); }
 /* The year nav supplies its own gutter, this section already has one. */
 .daily-archive .year-nav, .daily-archive .year-select { margin-left: 0; margin-right: 0;
@@ -521,8 +541,7 @@ img { max-width: 100%; height: auto; }
 .day-date { margin: 18px 0 4px; font-size: 26px; line-height: 1.4;
   font-weight: 600; letter-spacing: .01em; }
 .day-area { padding-top: 16px; }
-.day-area-heading { margin: 0 0 6px; font-size: 11px; letter-spacing: .22em;
-  color: var(--accent); font-weight: 400;
+.day-area-heading { margin: 0 0 6px;
   border-bottom: 1px solid var(--rule-hair); padding-bottom: 5px; }
 .day-items { list-style: none; margin: 0; padding: 0; }
 /* The country sits in its own column on a wide screen, so the sentences line up
