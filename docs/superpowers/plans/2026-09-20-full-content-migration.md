@@ -250,6 +250,72 @@ number of entries in `archive.yaml`. Record the repository size again.
 
 ---
 
+## Task 5b: the 21 translated year archives nobody knew about
+
+**Found on 2026-09-21**, when the owner linked `DomesticEN2020.html` — a page
+that is live, holds real content, and **was never in the `legacy/` snapshot**.
+Probing every name pattern found 21 such pages.
+
+This is the largest content gap in the project. The audit of 2026-08-10 recorded
+"year archives are 繁中 only, except `International2020JP.html`". That is wrong.
+
+**Why they were missed:** the file names are inconsistent. Domestic writes the
+locale before the year, International writes it after.
+
+| Live, missing from the snapshot | Pages |
+|---|---|
+| `DomesticEN2018` … `DomesticEN2021` | 4 |
+| `DomesticJP2018` … `DomesticJP2021` | 4 |
+| `International2019EN` … `International2025EN` | 7 |
+| `International2019JP`, `International2021JP` … `International2025JP` | 6 |
+
+Today the redesign has 54 events, **6 with English prose and 6 with Japanese**.
+These pages hold roughly 20 more of each.
+
+**Files:**
+- Create: `legacy/DomesticEN2018.html` and the other 20; `scripts/sweep-legacy.mjs`
+- Modify: `scripts/migrate-legacy.mjs`, `src/content/events/*/`{`en.md`,`ja.md`},
+  `docs/legacy-site-audit.md`, `docs/migration-report.md`, `docs/coverage-report.md`,
+  `scripts/build-coverage-inventory.mjs`, `src/lib/legacy-map.ts`
+
+- [ ] **Step 1: Sweep the live site first, before fetching anything.** Write
+  `scripts/sweep-legacy.mjs`. Start from the three home pages, follow every
+  internal link, and also try the name patterns the site uses
+  (`{Section}{LOCALE}{YEAR}`, `{Section}{YEAR}{LOCALE}`, for 2018–2026, both
+  sections, both locales, plus `Conserve`, `About`, `DailyNews`, `LeftorRight`).
+  Report every URL that returns 200 and is not in `legacy/`. **Do not assume the
+  21 are all of them** — that assumption is what caused this gap.
+
+- [ ] **Step 2: Fetch what the sweep finds** into `legacy/`, keeping the old file
+  names, and commit them. The snapshot is the source of truth after the old site
+  is gone.
+
+- [ ] **Step 3: Migrate the prose.** These pages hold the same events the Chinese
+  archives hold, written in English and Japanese. Each becomes `en.md` or `ja.md`
+  in the matching event's directory. `scripts/migrate-legacy.mjs` already does
+  this for `DomesticEN.html`; extend its `SOURCES` table.
+
+- [ ] **Step 4: Report what does not match.** A translated write-up whose event
+  has no Chinese page is a real possibility and must not be dropped silently.
+  List them by date and title in your report and in `docs/migration-report.md`.
+  Do not invent a Chinese event for one.
+
+- [ ] **Step 5: Count them in the coverage test.** `build-coverage-inventory.mjs`
+  skips `DomesticEN.html` and its siblings on purpose, to avoid double counting,
+  and the same rule hides these. Add a kind that counts translations: for each
+  event, which locales the old site had, and which the redesign has. Then a
+  missing translation fails the test instead of hiding.
+
+- [ ] **Step 6: Correct the audit.** `docs/legacy-site-audit.md` says the year
+  archives are Chinese only. Fix that line, say how many files the old site
+  really has, and record how the gap was found.
+
+**Verification:** `npm test`; `npm run coverage` shows the new translation counts;
+the report lists every event whose English or Japanese page exists on the old site
+and in the redesign.
+
+---
+
 ## Task 6: Extract the day pages into content
 
 **Files:**
