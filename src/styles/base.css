@@ -289,6 +289,36 @@ img { max-width: 100%; height: auto; }
 .event h1 { font-size: 26px; line-height: 1.4; margin: 0; font-weight: 600; }
 .event-subtitle { font-size: 15px; opacity: .8; margin: 8px 0 0; }
 .event-body { margin-top: 18px; }
+
+/* Headings inside the prose. Every one of them comes from Markdown, so until
+   now they were browser defaults: 24px, 18.7px and 16px at weight 700, in a
+   scale nothing else on this page uses.
+
+   Two things were wrong with that. The weight: the whole site sets 600 —
+   `.event h1`, `.card-title`, `.person-name`, `.cta-headline`, the current tab
+   in `.tab-strip` — and 700 is a different, heavier face. And the size: a
+   default h2 is 24px against `.event h1`'s 26px, so the page title and the
+   first heading under it were two pixels apart and read as two titles. On
+   左右大測驗 and 保守價值 that is exactly what they looked like.
+
+   The scale steps down from the 26px h1 with a clear gap each time, and stops
+   at 15px for h4 — below the 16px body text, which is what keeps an h4 (a
+   sub-question on 左右大測驗, under an h3 question) from reading as a third
+   heading of the same rank.
+
+   Margins are asymmetric on purpose: more air above a heading than below it,
+   so a heading sits with the text it introduces. Paragraph spacing in this
+   prose is the browser's 1em, so `margin-top` values are set against that. */
+.event-body h2, .event-body h3, .event-body h4 {
+  font-weight: 600; line-height: 1.45;
+}
+.event-body h2 { font-size: 20px; margin: 28px 0 8px; }
+.event-body h3 { font-size: 17px; margin: 22px 0 6px; }
+.event-body h4 { font-size: 15px; margin: 18px 0 4px; opacity: .85; }
+/* A heading first in the prose has the 18px of `.event-body` above it already,
+   or `.event h1`'s own gap; its own top margin would double that. */
+.event-body > :is(h2, h3, h4):first-child { margin-top: 0; }
+
 .event-links { margin-top: 20px; padding-left: 1.2em; font-size: 13px; }
 /* An article's signature line — "福和會，2021年1月21日", or an author's name on
    the one signed piece. Right-aligned and quiet, the way the legacy page set
