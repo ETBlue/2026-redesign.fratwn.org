@@ -25,9 +25,12 @@ const CHINESE_PAGE: Record<Locale, string> = {
   en: 'View the Chinese page',
 };
 ---
+{/* The `{' '}` below is doing work. Astro drops the whitespace between two
+    expressions, so without it the line read
+    "…shown in Traditional Chinese.View the Chinese page". */}
 {state === 'fallback' && (
   <p class="notice">
-    {FALLBACK[locale]}
+    {FALLBACK[locale]}{' '}
     <a href={chineseHref}>{CHINESE_PAGE[locale]}</a>
   </p>
 )}
