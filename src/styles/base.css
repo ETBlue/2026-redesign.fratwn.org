@@ -88,7 +88,7 @@ img { max-width: 100%; height: auto; }
    different ways, because the two copies of the nav sit in two different places.
 
    The wide row's is drawn *at* the bar's own hairline — the tab reads as
-   attached to the rule the way .year-nav's and .about-tabs' do, instead of
+   attached to the rule the way .year-nav's and .tab-strip's do, instead of
    floating under the label. See the wide-only block in the 720px query below
    for the mechanism and the arithmetic.
 
@@ -162,7 +162,7 @@ img { max-width: 100%; height: auto; }
      wider viewport has more. The 720px query is itself the floor; no extra one
      is needed.
 
-     font-weight: 600 is still not borrowed from .about-tabs and .year-nav.
+     font-weight: 600 is still not borrowed from .tab-strip and .year-nav.
      These four labels sit left to right at 12px with .14em of tracking, so
      bolding one widens it and shifts every label after it — the bar would
      visibly jump between sections. Nothing above changes that; the marker is
@@ -319,22 +319,27 @@ img { max-width: 100%; height: auto; }
 .gallery img { width: 100%; height: 120px; object-fit: cover; display: block; }
 .gallery-item { display: block; line-height: 0; }
 
-/* The 關於本會 tab strip: three route links, the current one flagged with
-   aria-current. Above 360px this is .year-nav's exact treatment, and it can be,
-   because the container is already the same shape — same 10px bottom padding,
-   same 1px rule — so the same three numbers land the accent on the hairline.
-   See the floor query under the base rules for the arithmetic and for why the
-   floor exists at all.
+/* A section's tab strip — 關於本會 and 保守價值 both use it: route links, the
+   current one flagged with aria-current. Above 360px this is .year-nav's exact
+   treatment, and it can be, because the container is already the same shape —
+   same 10px bottom padding, same 1px rule — so the same three numbers land the
+   accent on the hairline. See the floor query under the base rules for the
+   arithmetic and for why the floor exists at all.
 
-   No margin-top: the strip is always preceded by the section's own
+   Two positions, one rule each. On 關於本會 the strip follows the section's own
    h1.section-label, whose 12px bottom margin sets the gap — the same spacing
-   .year-nav gets under the same heading on the event listings. */
-.about-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
-  font-size: 13px;
+   .year-nav gets under the same heading on the event listings; the adjacent
+   selector zeroes the margin-top there. On 保守價值 and on a day page there is
+   no eyebrow above it (those pages have their own h1 already), so the strip
+   sits directly under the site header and needs the 20px itself — the same
+   20px .section-label would have carried. */
+.tab-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
+  font-size: 13px; margin-top: 20px;
   border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
-.about-tabs a { text-decoration: none; color: inherit; opacity: .75;
+.section-label + .tab-strip { margin-top: 0; }
+.tab-strip a { text-decoration: none; color: inherit; opacity: .75;
   white-space: nowrap; border-bottom: 2px solid transparent; padding-bottom: 2px; }
-.about-tabs a[aria-current="page"] { opacity: 1; font-weight: 600;
+.tab-strip a[aria-current="page"] { opacity: 1; font-weight: 600;
   border-bottom-color: var(--accent); }
 
 /* The descend, and the floor it sits behind.
@@ -367,9 +372,9 @@ img { max-width: 100%; height: auto; }
    gap instead of through a label. It costs nothing when the strip is one row,
    which is the only case it ever is. */
 @media (min-width: 360px) {
-  .about-tabs { row-gap: 12px; }
-  .about-tabs a { padding-bottom: 0; border-bottom-width: 0; }
-  .about-tabs a[aria-current="page"] { border-bottom: 2px solid var(--accent);
+  .tab-strip { row-gap: 12px; }
+  .tab-strip a { padding-bottom: 0; border-bottom-width: 0; }
+  .tab-strip a[aria-current="page"] { border-bottom: 2px solid var(--accent);
     padding-bottom: 9px; margin-bottom: -11px; }
 }
 
@@ -488,4 +493,37 @@ img { max-width: 100%; height: auto; }
   .day-item { grid-template-columns: 1fr; }
   .day-region { padding-top: 0; }
   .day-item > .day-text { grid-column: 1; }
+}
+
+/* The site footer: the organisation's name, the contact block with the donation
+   account, and the two social links. On every page, so nothing here loads a
+   font, an icon set or a script — the social links are text.
+
+   A <dl>, because every row is a label and its value. The grid puts the label
+   in a first column that is only as wide as the widest label, with the values
+   lined up after it; below 480px the columns stack, because "Account" plus a
+   bank name, a branch, a code and an account number will not share a line with
+   a label on a phone. */
+.site-footer { margin-top: 48px; padding: 22px var(--gutter) 40px;
+  border-top: 1px solid var(--rule-strong); font-size: 12px; line-height: 1.9; }
+.footer-name { margin: 0 0 10px; font-size: 13px; }
+.footer-contact { display: grid; grid-template-columns: max-content 1fr;
+  gap: 2px 14px; margin: 0; max-width: 46em; }
+.footer-contact dt { opacity: .6; white-space: nowrap; }
+.footer-contact dd { margin: 0; }
+.footer-contact a { color: inherit; text-decoration: none;
+  border-bottom: 1px solid rgba(140, 47, 36, .35); }
+.footer-contact a:hover { border-bottom-color: var(--accent); }
+/* The account holder: its own line under the bank and the number, which is how
+   a transfer form asks for the two. */
+.footer-holder { display: block; }
+.footer-social { display: flex; gap: 18px; margin: 16px 0 0; }
+.footer-social a { color: inherit; text-decoration: none; opacity: .75;
+  border-bottom: 1px solid rgba(140, 47, 36, .35); }
+.footer-social a:hover { opacity: 1; border-bottom-color: var(--accent); }
+
+@media (max-width: 479px) {
+  .footer-contact { grid-template-columns: 1fr; gap: 0; }
+  .footer-contact dt { margin-top: 8px; font-size: 11px; letter-spacing: .08em; }
+  .footer-contact dt:first-of-type { margin-top: 0; }
 }

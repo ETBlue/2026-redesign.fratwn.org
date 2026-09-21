@@ -12,8 +12,10 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import DailyNewsDay from '../../../components/DailyNewsDay.astro';
+import TabStrip from '../../../components/TabStrip.astro';
 import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
 import { dayPath, withNeighbours } from '../../../lib/daily-news';
+import { VALUES_TAB_TABLE } from '../../../lib/values-tabs';
 import type { DailyNewsItemData } from '../../../content/schema';
 
 export async function getStaticPaths() {
@@ -51,5 +53,9 @@ const SECTION: Record<Locale, string> = {
 const title = `${formatEventDate(date, locale)} — ${SECTION[locale]} — 福和會`;
 ---
 <BaseLayout locale={locale} title={title} path={dayPath(date)}>
+  {/* A day page is inside 保守價值, so it carries the section's strip with
+      十分鐘知天下 marked — the same way a year archive carries the year
+      selector. The strip is the way back out of 2,087 day pages. */}
+  <TabStrip locale={locale} table={VALUES_TAB_TABLE} current="dailyNews" />
   <DailyNewsDay locale={locale} date={date} items={items} prev={prev} next={next} />
 </BaseLayout>

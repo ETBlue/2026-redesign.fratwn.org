@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   it.each(cases)('shows all three tabs on $locale $tab', ({ locale, tab }) => {
     const html = readFileSync(pageFor(locale, tab), 'utf8');
-    const strip = html.match(/<nav class="about-tabs"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const strip = html.match(/<nav class="tab-strip"[\s\S]*?<\/nav>/)?.[0] ?? '';
     expect(strip, `${locale}/${TAB_PATH[tab]} has no tab strip`).not.toBe('');
 
     for (const other of ABOUT_TABS) {
@@ -99,7 +99,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   it.each(cases)('puts the $locale $tab h1 above the tab strip', ({ locale, tab }) => {
     const html = readFileSync(pageFor(locale, tab), 'utf8');
     const h1 = html.search(/<h1[ >]/);
-    const strip = html.search(/<nav class="about-tabs"/);
+    const strip = html.search(/<nav class="tab-strip"/);
     const h2 = html.search(/<h2[ >]/);
     expect(h1, 'no h1').toBeGreaterThan(-1);
     expect(strip, 'the tab strip is not below the h1').toBeGreaterThan(h1);

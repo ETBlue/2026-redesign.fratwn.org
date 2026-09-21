@@ -39,6 +39,32 @@ export const SITE_NAV: Record<Locale, readonly NavItem[]> = {
 };
 
 /**
+ * Extra paths a section owns, keyed by the nav item's own href.
+ *
+ * 保守價值 is the only section whose pages do not all live under its own path.
+ * Three of its four kinds of page sit at the top level instead:
+ *
+ *   left-or-right/   the quiz 你是左派還是右派？大測驗 (decision 23)
+ *   daily-news/      the 十分鐘知天下 archive and its 2,087 day pages
+ *   articles/        the 保守觀點 statements (decision 21)
+ *
+ * They were left there on purpose (spec §10.2): moving them under
+ * `conservative-values/` would buy nothing a reader notices and would cost a
+ * second round of redirects. The price is this table — without it the header
+ * goes blank on 6,000-odd pages that are plainly inside 保守價值.
+ *
+ * One table for all three locales, because the paths are locale-relative and
+ * the three navs already share every href. A per-locale copy could drift.
+ *
+ * Every entry must keep the invariant the tests pin: no path may match two nav
+ * items. `articles/` here and `about/` in the nav cannot collide, because both
+ * sides are matched at a segment boundary.
+ */
+export const SECTION_PATHS: Record<string, readonly string[]> = {
+  'conservative-values/': ['left-or-right/', 'daily-news/', 'articles/'],
+};
+
+/**
  * Is `path` — the current page's path under the locale root, as every route
  * passes it to BaseLayout — inside the section that `href` opens?
  *
@@ -55,13 +81,22 @@ export const SITE_NAV: Record<Locale, readonly NavItem[]> = {
  *   - The prefix is compared with its trailing slash, so it can only match at a
  *     whole path segment. `domestic/` does not match a future `domestic-news/`.
  *
+ * A section may also own paths that do not start with its own href — see
+ * SECTION_PATHS above. Those are matched by the same segment-boundary prefix
+ * rule, so nothing about the risk above changes.
+ *
  * Pages that belong to no nav item match nothing at all, and that is correct:
- * `forum/` and `daily-news/` have no entry in the nav, and `events/20260502/`
- * cannot know from its path whether it is a 國內活動 or a 國際交流 event.
+ * `events/2026-05-02-.../` cannot know from its path whether it is a 國內活動 or
+ * a 國際交流 event — the section is in its event.yaml, which the header never
+ * sees.
  */
 export function isCurrentSection(path: string, href: string): boolean {
   if (href === '') return false;
-  if (path === href) return true;
-  const root = href.endsWith('/') ? href : `${href}/`;
-  return path.startsWith(root);
+  return [href, ...(SECTION_PATHS[href] ?? [])].some((root) => isUnder(path, root));
+}
+
+/** The prefix rule itself: equal, or under `root` at a whole segment boundary. */
+function isUnder(path: string, root: string): boolean {
+  if (path === root) return true;
+  return path.startsWith(root.endsWith('/') ? root : `${root}/`);
 }

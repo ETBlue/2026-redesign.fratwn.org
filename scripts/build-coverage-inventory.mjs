@@ -65,10 +65,10 @@ export const COVERAGE_RULES = {
  * block like `p.title` or `div.daily`, and the mapping from an old filename to
  * a new directory name is a decision, not a derivation.
  *
- * When a page is renamed, this table moves with it. `forum` becomes
- * `left-or-right` in Task 8 of the migration plan; change the `page` field on
- * that row then, or the coverage test reports a page that is merely renamed as
- * a page that is missing.
+ * When a page is renamed, this table moves with it — otherwise the coverage
+ * test reports a page that is merely renamed as a page that is missing. That
+ * has happened once: Task 8 renamed `forum` to `left-or-right`, and the
+ * LeftorRight.html row below moved with it.
  */
 export const PAGE_SOURCES = [
   { source: 'legacy/About.html', locale: 'zh-tw', page: 'about', title: '關於本會' },
@@ -78,7 +78,7 @@ export const PAGE_SOURCES = [
   { source: 'legacy/ConserveJP.html', locale: 'ja', page: 'conservative-values', title: '保守主義' },
   { source: 'legacy/ConserveEN.html', locale: 'en', page: 'conservative-values', title: 'Conservatism' },
   { source: 'legacy/DailyNews.html', locale: 'zh-tw', page: 'daily-news', title: '十分鐘知天下' },
-  { source: 'legacy/LeftorRight.html', locale: 'zh-tw', page: 'forum', title: '你是左派還是右派？大測驗' },
+  { source: 'legacy/LeftorRight.html', locale: 'zh-tw', page: 'left-or-right', title: '你是左派還是右派？大測驗' },
 ];
 
 /**

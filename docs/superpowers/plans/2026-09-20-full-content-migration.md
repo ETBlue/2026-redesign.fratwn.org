@@ -305,23 +305,23 @@ item text appears twice on one page; check the index links are internal.
 - Create: `src/lib/values-tabs.ts`, `tests/values-tabs.test.ts`
 - Modify: `src/components/AboutTabs.astro` (or a shared `TabStrip`), `src/pages/[locale]/[page].astro`, `src/components/Publications.astro`, `src/styles/base.css`
 
-- [ ] **Step 1: Rename the quiz page** (spec §10.1). Move
+- [x] **Step 1: Rename the quiz page** (spec §10.1). Move
   `src/content/pages/forum/` to `src/content/pages/left-or-right/`, correct its
   frontmatter title from 左右大論壇 — the name of a different thing, an event
   series — to 你是左派還是右派？大測驗, update the `SLUGS` list in
   `src/pages/[locale]/[page].astro`, and point `LeftorRight.html` in
   `legacy-map.ts` at `left-or-right/`.
-- [ ] **Step 2: The tab table**, mirroring `src/lib/about-tabs.ts`: 保守價值,
+- [x] **Step 2: The tab table**, mirroring `src/lib/about-tabs.ts`: 保守價值,
   左右大測驗 (ja 左右診断テスト, en Left or Right?), 十分鐘知天下, in all three
   locales. `daily-news/` keeps its path; neither page moves under
   `conservative-values/`.
-- [ ] **Step 3: Share the tab strip** between 關於本會 and 保守價值 rather than
+- [x] **Step 3: Share the tab strip** between 關於本會 and 保守價值 rather than
   copying the component. The two must not drift.
-- [ ] **Step 4: Header marker.** `isCurrentSection()` must light 保守價值 while a
+- [x] **Step 4: Header marker.** `isCurrentSection()` must light 保守價值 while a
   visitor is on `forum/`, `daily-news/`, or a day page. This needs a rule, since
   those paths do not start with `conservative-values/` — add the tab paths to the
   section's match list and test each case, including `left-or-right/`.
-- [ ] **Step 5: The footer carries the contact block.** Owner decision,
+- [x] **Step 5: The footer carries the contact block.** Owner decision,
   2026-09-21, and a gap the coverage test does not catch, because it counts
   content, not the furniture around it.
 
@@ -343,7 +343,7 @@ item text appears twice on one page; check the index links are internal.
   the account number are never translated. Make the phone a `tel:` link and the
   e-mail a `mailto:` link.
 
-- [ ] **Step 6: The social links go in the footer, both of them.** Owner
+- [x] **Step 6: The social links go in the footer, both of them.** Owner
   decision: **not** in 關於本會. This narrows decision 23, which said the X link
   would sit in 關於本會 beside the publications.
   - Facebook `https://www.facebook.com/FansOfFormosaRepublicanAssociation`

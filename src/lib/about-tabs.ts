@@ -28,6 +28,7 @@
 //                section at all, so these are Publications.astro's own words,
 //                which predate this split.
 import type { Locale } from './locale';
+import type { TabTable } from './tab-strip';
 
 export const ABOUT_TABS = ['milestones', 'roster', 'publications'] as const;
 export type AboutTab = (typeof ABOUT_TABS)[number];
@@ -54,4 +55,17 @@ export const ABOUT_SECTION_LABEL: Record<Locale, string> = {
   'zh-tw': '關於本會',
   ja: '本会について',
   en: 'About',
+};
+
+/**
+ * The same three facts in the shape src/components/TabStrip.astro consumes, so
+ * that 關於本會 and 保守價值 share one component. The named exports above stay:
+ * Roster.astro and Publications.astro read a single label from TAB_LABEL, and
+ * the two About routes read a single path from TAB_PATH.
+ */
+export const ABOUT_TAB_TABLE: TabTable<AboutTab> = {
+  tabs: ABOUT_TABS,
+  path: TAB_PATH,
+  label: TAB_LABEL,
+  sectionLabel: ABOUT_SECTION_LABEL,
 };

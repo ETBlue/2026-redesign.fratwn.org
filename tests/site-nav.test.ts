@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { SITE_NAV, isCurrentSection } from '../src/lib/site-nav';
+import { SITE_NAV, SECTION_PATHS, isCurrentSection } from '../src/lib/site-nav';
 import { LOCALES, type Locale } from '../src/lib/locale';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -30,6 +30,15 @@ describe('the section the header marks', () => {
     // …and a year archive of an event section.
     ['domestic/2023/', 'domestic/'],
     ['international/2019/', 'international/'],
+    // 保守價值 owns three paths that do not start with its own href, so they
+    // come from SECTION_PATHS rather than from the plain prefix rule: the two
+    // other tabs of its strip, the 2,087 day pages under one of them, and the
+    // 保守觀點 statements.
+    ['left-or-right/', 'conservative-values/'],
+    ['daily-news/', 'conservative-values/'],
+    ['daily-news/2026-08-10/', 'conservative-values/'],
+    ['articles/', 'conservative-values/'],
+    ['articles/2021-01-21-us-policy-unchanged/', 'conservative-values/'],
   ];
 
   it.each(inside)('marks %s as being in %s', (path, href) => {
@@ -39,12 +48,14 @@ describe('the section the header marks', () => {
   });
 
   /**
-   * Nothing in the nav points at these, so nothing may be marked. 左右大論壇 and
-   * 十分鐘知天下 are reachable from the body of other pages only, and an event
-   * page cannot tell from its own path whether it is 國內活動 or 國際交流 — the
+   * Nothing in the nav points at these, so nothing may be marked. An event page
+   * cannot tell from its own path whether it is 國內活動 or 國際交流 — the
    * section is in its event.yaml, which the header never sees.
+   *
+   * `forum/` is here because it is gone: the quiz moved to `left-or-right/` in
+   * Task 8, and the old path must not light anything.
    */
-  const outside = ['', 'forum/', 'daily-news/', 'events/2026-05-02-digital-platform-anti-fraud-forum/', 'events/2018-12-10-founding-press-conference/'];
+  const outside = ['', 'forum/', 'events/2026-05-02-digital-platform-anti-fraud-forum/', 'events/2018-12-10-founding-press-conference/'];
 
   it.each(outside)('marks nothing on %s', (path) => {
     for (const locale of LOCALES) {
@@ -68,6 +79,35 @@ describe('the section the header marks', () => {
     }
   });
 
+  /**
+   * The extra paths go through the same segment-boundary rule as an item's own
+   * href. A section that claimed `articles` without the slash would claim a
+   * future `articles-archive/` as well.
+   */
+  it('matches the extra section paths at segment boundaries too', () => {
+    for (const extra of Object.values(SECTION_PATHS).flat()) {
+      expect(extra.endsWith('/'), `${extra} needs a trailing slash`).toBe(true);
+    }
+    expect(isCurrentSection('daily-news-archive/', 'conservative-values/')).toBe(false);
+    expect(isCurrentSection('articles-archive/', 'conservative-values/')).toBe(false);
+    expect(isCurrentSection('left-or-right-2/', 'conservative-values/')).toBe(false);
+  });
+
+  /**
+   * No path may belong to two sections. Every extra path is checked against
+   * every *other* nav item, which is the failure this table could introduce.
+   */
+  it('gives every extra path to exactly one section', () => {
+    const hrefs = SITE_NAV['zh-tw'].map((i) => i.href);
+    for (const [owner, extras] of Object.entries(SECTION_PATHS)) {
+      expect(hrefs, `${owner} is not a nav item`).toContain(owner);
+      for (const extra of extras) {
+        const owners = hrefs.filter((href) => isCurrentSection(extra, href));
+        expect(owners, `${extra} is claimed by ${owners.join(', ')}`).toEqual([owner]);
+      }
+    }
+  });
+
   it('matches whole path segments, not bare string prefixes', () => {
     expect(isCurrentSection('domestic-news/', 'domestic/')).toBe(false);
     expect(isCurrentSection('aboutus/', 'about/')).toBe(false);
@@ -85,6 +125,9 @@ describe('the section the header marks', () => {
       ...outside,
       'about/roster/deep/',
       'domestic/2023/something/',
+      'daily-news/2026-08-10/',
+      'articles/2021-01-21-us-policy-unchanged/',
+      'left-or-right/',
     ];
     for (const locale of LOCALES) {
       for (const path of paths) {
@@ -148,8 +191,12 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     ['zh-tw/domestic/index.html', ['國內活動', '國內活動']],
     ['zh-tw/domestic/2023/index.html', ['國內活動', '國內活動']],
     ['zh-tw/international/index.html', ['國際交流', '國際交流']],
-    ['zh-tw/forum/index.html', []],
-    ['zh-tw/daily-news/index.html', []],
+    ['zh-tw/left-or-right/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/daily-news/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/daily-news/2026-08-10/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/articles/2021-01-21-us-policy-unchanged/index.html', ['保守價值', '保守價值']],
+    ['ja/daily-news/2026-08-10/index.html', ['保守的価値', '保守的価値']],
+    ['en/left-or-right/index.html', ['Values', 'Values']],
     ['zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html', []],
     ['ja/about/roster/index.html', ['当会について', '当会について']],
     ['en/domestic/2023/index.html', ['Domestic', 'Domestic']],

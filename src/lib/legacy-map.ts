@@ -77,7 +77,7 @@ function build(): Record<string, LegacyTarget> {
     'indexJP.html': { locale: 'ja', path: '' },
     'indexEN.html': { locale: 'en', path: '' },
     'DailyNews.html': { locale: 'zh-tw', path: 'daily-news/' },
-    'LeftorRight.html': { locale: 'zh-tw', path: 'forum/' },
+    'LeftorRight.html': { locale: 'zh-tw', path: 'left-or-right/' },
     // The only translated year archive the legacy site ever published.
     'International2020JP.html': { locale: 'ja', path: 'international/2020/' },
   };

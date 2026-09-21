@@ -660,3 +660,73 @@ plain link to the X account, moved to 關於本會 in all three languages, so th
 three home pages stay identical. The account's last post is 8 months old, so a
 live feed box would only make the site look abandoned. This closes the last Open
 item from 2026-08-11. No third-party script ships.
+
+> **Narrowed by decision 25, same day.** The link does not go in 關於本會. Both
+> social links go in the footer instead. Everything else above still holds: a
+> plain link, no embed, no third-party script.
+
+## 24. The footer carries the contact block and the donation account
+
+**2026-09-21, owner decision.**
+
+37 of the 39 legacy pages end with the same five lines. The redesign had none of
+them — its footer held only the organisation's name. For a charity the donation
+account is not a detail: it is how a reader gives money.
+
+The block goes in the footer of **every** page, in all three locales:
+
+```
+聯絡電話：(02) 2716-6180
+服務信箱：fratwn2018@gmail.com
+聯絡地址：105403 台北市南京東路三段346號3樓
+捐款帳號：台灣企銀南京東路分行 金融機構代碼 050-0902　帳號 090-12-095195
+社團法人福和會
+```
+
+The phone is a `tel:` link and the e-mail a `mailto:` link. The `tel:` href is
+always the international form `+886227166180`, because a number with a leading 0
+does not dial from abroad; the printed form stays each locale's own.
+
+**Each locale keeps its own wording**, taken from its own legacy footer —
+`legacy/index.html`, `legacy/indexJP.html`, `legacy/indexEN.html`. Nothing here
+is newly translated.
+
+| | zh-tw | ja | en |
+|---|---|---|---|
+| Labels | 聯絡電話 服務信箱 聯絡地址 捐款帳號 | 電話番号 メール アドレス 寄付口座 | Tel e-mail Address Account |
+| Phone | (02) 2716-6180 | +886-2-2716-6180 | +886-2-2716-6180 |
+| Address | Chinese | Chinese, `lang="zh-Hant"` | the postal English form |
+| Bank | 台灣企銀南京東路分行 | 台湾企業銀行南京東路支店 | Taiwan Business Bank Nan King East Road Branch |
+
+**The numbers are never translated:** the postcode, the street number, the bank
+code `050-0902` and the account `090-12-095195` are the same characters
+everywhere, and so is the account holder 社團法人福和會.
+
+**The Japanese address is not taken from the old site.** `legacy/indexJP.html`
+writes 台北市南京東路セクション4 346号3階 — "section 4", where the address is
+南京東路三段, section 3. It is wrong. Inventing a replacement is not this
+repository's job, so the ja footer shows the Chinese address under
+`lang="zh-Hant"`, the way an untranslated event is shown. **Ask the contact for
+a correct Japanese address**, or leave it Chinese.
+
+**Size.** The footer ships on 8,647 built pages, so it loads no web font, no
+icon set and no script. It is about 1.1 KB of markup.
+
+## 25. Both social links go in the footer, not in 關於本會
+
+**2026-09-21, owner decision. This narrows decision 23.**
+
+Decision 23 said the X link would sit in 關於本會 beside the publications. It
+does not. Both accounts go in the footer, in all three locales:
+
+- Facebook — `https://www.facebook.com/FansOfFormosaRepublicanAssociation`
+- X — `https://x.com/FRA_Taiwan`
+
+The old site already linked both from its footer: Facebook from
+`legacy/index.html` and `legacy/indexJP.html`, X from `legacy/indexEN.html`. The
+footer is where a reader looks for them, and it puts both accounts on every page
+instead of on one.
+
+They are plain text links, labelled `Facebook` and `X`. No logo image, no icon
+font, no feed widget and no third-party script — the same reasoning as decision
+24's size rule.

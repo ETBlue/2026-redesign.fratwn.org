@@ -51,7 +51,7 @@ describe('LEGACY_PATHS', () => {
   });
   it('maps the standalone pages', () => {
     expect(LEGACY_PATHS['DailyNews.html']).toEqual({ locale: 'zh-tw', path: 'daily-news/' });
-    expect(LEGACY_PATHS['LeftorRight.html']).toEqual({ locale: 'zh-tw', path: 'forum/' });
+    expect(LEGACY_PATHS['LeftorRight.html']).toEqual({ locale: 'zh-tw', path: 'left-or-right/' });
   });
   it('maps every home and about variant', () => {
     expect(LEGACY_PATHS['index.html']).toEqual({ locale: 'zh-tw', path: '' });

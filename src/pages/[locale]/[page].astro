@@ -4,16 +4,17 @@ import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
-import AboutTabs from '../../components/AboutTabs.astro';
+import TabStrip from '../../components/TabStrip.astro';
 import Slogan from '../../components/Slogan.astro';
 import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
-import { ABOUT_SECTION_LABEL } from '../../lib/about-tabs';
+import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE } from '../../lib/about-tabs';
+import { VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab } from '../../lib/values-tabs';
 
 export async function getStaticPaths() {
-  const SLUGS = ['about', 'conservative-values', 'daily-news', 'forum'] as const;
+  const SLUGS = ['about', 'conservative-values', 'daily-news', 'left-or-right'] as const;
   return LOCALES.flatMap((locale) => SLUGS.map((page) => ({ params: { locale, page } })));
 }
 
@@ -50,14 +51,29 @@ const heading = isAbout ? ABOUT_SECTION_LABEL[locale] : entry.data.title;
 // page. It is not the page's heading, though: the front-matter title still is,
 // and the slogan headline is a <p> (see Slogan.astro).
 const isValues = page === 'conservative-values';
+
+// 保守價值 is a section of three routes too, so it carries the same strip
+// (src/lib/values-tabs.ts). Which of the three this page is, or undefined when
+// the page belongs to no section — only `about` is left in that case.
+//
+// No eyebrow heading above the strip, unlike 關於本會. All three 關於本會 routes
+// take the section's name as their h1 because the tabs' own names are h2s
+// there; these three pages each have their own h1 already, and a second h1
+// would break the one-h1-per-page rule tests/slogan.test.ts enforces. The
+// section's name is still announced: it is the strip's aria-label, and it is
+// the first tab's own text.
+const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
+  (tab) => VALUES_TAB_PATH[tab] === `${page}/`,
+);
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${page}/`}>
   {isAbout && (
     <Fragment>
       <h1 class="section-label">{heading}</h1>
-      <AboutTabs locale={locale} current="milestones" />
+      <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
     </Fragment>
   )}
+  {valuesTab && <TabStrip locale={locale} table={VALUES_TAB_TABLE} current={valuesTab} />}
   <article class="event">
     {!isAbout && <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>}
     <TranslationNotice

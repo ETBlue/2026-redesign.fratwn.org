@@ -3,10 +3,10 @@
 // The 關於本會 publications tab. See src/lib/about-tabs.ts for why the three
 // tabs are three routes rather than one page.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import AboutTabs from '../../../components/AboutTabs.astro';
+import TabStrip from '../../../components/TabStrip.astro';
 import Publications from '../../../components/Publications.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
-import { ABOUT_SECTION_LABEL, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
+import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -19,6 +19,6 @@ const heading = TAB_LABEL.publications[locale];
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.publications}>
   <h1 class="section-label">{ABOUT_SECTION_LABEL[locale]}</h1>
-  <AboutTabs locale={locale} current="publications" />
+  <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="publications" />
   <Publications locale={locale} />
 </BaseLayout>

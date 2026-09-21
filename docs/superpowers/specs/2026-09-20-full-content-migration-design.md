@@ -294,9 +294,14 @@ and `legacy-map.ts` points `LeftorRight.html` at the new path.
 
 **Subnav under 保守價值.** 保守價值 gains the same three-tab strip 關於本會 has:
 保守價值 (the page itself), 左右大測驗, 十分鐘知天下. The table lives in
-`src/lib/values-tabs.ts`, mirroring `src/lib/about-tabs.ts`, and
-`isCurrentSection()` in `src/lib/site-nav.ts` already lights the header for
-`forum/` and `daily-news/` once they sit under `conservative-values/`.
+`src/lib/values-tabs.ts`, mirroring `src/lib/about-tabs.ts`.
+
+> **Corrected while building Task 8.** The sentence that used to end this
+> paragraph said `isCurrentSection()` "already lights the header for `forum/`
+> and `daily-news/` once they sit under `conservative-values/`". They never sit
+> under it — the paragraph below says so itself. So the rule needed a table of
+> the extra paths a section owns: `SECTION_PATHS` in `src/lib/site-nav.ts`,
+> which gives 保守價值 `left-or-right/`, `daily-news/` and `articles/`.
 
 **Which URLs.** `daily-news/` keeps its path and the quiz moves to
 `left-or-right/` (§10.1). Neither becomes a child of `conservative-values/`:
@@ -309,8 +314,12 @@ current-section marker, the tab strip for sub-pages, the section label style
 保守價值, 左右大測驗, 十分鐘知天下, section listings, year archives, event pages,
 the new article pages.
 
-**The X link** goes in 關於本會 next to the publications, in all three locales, as
-a plain external link with the ↗ the rest of the site uses.
+**The X link** goes in the **footer**, together with the Facebook link, in all
+three locales — decision 25, which narrows decision 23. Both are plain text
+links. They are not in 關於本會.
+
+The footer also carries the contact block and the donation account on every
+page; see decision 24 for the wording per locale.
 
 ## 11. Galleries
 
