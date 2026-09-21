@@ -220,12 +220,24 @@ export const dailyNewsArchiveSchema = z.object({
 });
 
 /**
+ * The four world regions a day page divides the news into, in the order the old
+ * page prints them. This is `area` below, and it is what the day page groups on.
+ */
+export const DAILY_NEWS_AREAS = ['印太', '歐俄', '美洲', '亞非'] as const;
+
+/**
  * One news item on one day of 十分鐘知天下.
  *
- * `region` is the country label the old page printed in bold — 美國, 葉門. It
- * is optional because two things arrive without one: the first items under a
- * world-region banner, before any country is named, and a 焦點 highlight that
- * matched no regional item.
+ * `area` is the world region — 印太, 歐俄, 美洲, 亞非 — taken from the banner
+ * image that opens each block. The day page groups on it. Optional: a 焦點
+ * highlight that matched no regional item has one only when its own marker gave
+ * it one, and the 2020 marker cannot be read (see markerArea in
+ * scripts/extract-daily-news-days.mjs).
+ *
+ * `region` is the country label the old page printed in bold — 美國, 葉門. The
+ * day page prints it on each row, inside its area group. It is optional because
+ * two things arrive without one: the first items under a banner, before any
+ * country is named, and a 焦點 highlight that matched no regional item.
  *
  * `href` is the source article, from the 🌐 link after the item. Optional: no
  * 2020 page has one, and 2021 only gains them part-way through the year.
@@ -234,6 +246,9 @@ export const dailyNewsArchiveSchema = z.object({
  * second copy — that is the whole of decision 20. Absent means false.
  */
 export const dailyNewsItemSchema = z.object({
+  // An enum, not a free string: four names, and a fifth would be an extraction
+  // fault rather than new content.
+  area: z.enum(DAILY_NEWS_AREAS).optional(),
   region: z.string().min(1).optional(),
   text: z.string().min(1),
   href: z

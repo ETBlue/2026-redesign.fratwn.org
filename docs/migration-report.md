@@ -103,11 +103,11 @@ the snapshot in `legacy/daily/`. One file per day:
 | | Count |
 |---|---|
 | Days written | 2,087 |
-| News items | 65,563 |
-| Items with a source link | 60,641 (92.5%) |
-| Items flagged `focus: true` | 8,777 |
+| News items | 65,593 |
+| Items with a source link | 60,690 (92.5%) |
+| Items flagged `focus: true` | 8,772 |
 | Pages that parsed to nothing | 0 |
-| Size on disk | 14.9 MiB of YAML |
+| Size on disk | 16.3 MiB of YAML |
 
 The index lists 2,088 dates. 2025-10-29 is the one with no file: the old site
 answers 200 for it with a 140-byte stub, so there was never a page to extract.
@@ -122,12 +122,12 @@ Smallest day: **2021-06-27** and **2021-07-27**, 4 items each.
 | Year | Days | Items | With a source link | Unmatched 焦點 |
 |---|---|---|---|---|
 | 2020 | 49 | 1,026 | 0 (0%) | 50 |
-| 2021 | 356 | 12,468 | 9,431 (75.6%) | 143 |
-| 2022 | 365 | 12,769 | 12,550 (98.3%) | 146 |
-| 2023 | 365 | 11,747 | 11,608 (98.8%) | 105 |
-| 2024 | 366 | 10,810 | 10,478 (96.9%) | 110 |
-| 2025 | 364 | 11,694 | 11,574 (99.0%) | 101 |
-| 2026 | 222 | 5,049 | 5,000 (99.0%) | 49 |
+| 2021 | 356 | 12,467 | 9,431 (75.6%) | 142 |
+| 2022 | 365 | 12,765 | 12,548 (98.3%) | 146 |
+| 2023 | 365 | 11,745 | 11,607 (98.8%) | 105 |
+| 2024 | 366 | 10,805 | 10,477 (97.0%) | 110 |
+| 2025 | 364 | 11,737 | 11,628 (99.1%) | 89 |
+| 2026 | 222 | 5,048 | 4,999 (99.0%) | 49 |
 
 Source links start in 2021, not in 2023 as the spec's §3 estimated and not in
 2024. No 2020 page has one. 2021 gains them part-way through the year: 239 of
@@ -141,11 +141,11 @@ flag on that one record.
 
 | | Count |
 |---|---|
-| 焦點 entries in total | 8,350 |
-| Folded onto an item that already existed | 7,646 (91.6%) |
-| Kept as an item of their own | **704** (8.4%) |
+| 焦點 entries in total | 8,340 |
+| Folded onto an item that already existed | 7,649 (91.7%) |
+| Kept as an item of their own | **691** (8.3%) |
 
-The 704 are entries whose wording appears nowhere under 分區. Most are 2020–2022
+The 691 are entries whose wording appears nowhere under 分區. Most are 2020–2022
 editorial summaries — the editors wrote a comment on the day rather than quoting
 an item. They are **not dropped**. Each becomes an item with no `region` and
 `focus: true`, so it still renders, and the count is printed here so the loss
@@ -164,7 +164,7 @@ removed. Four rules, in order:
 Nothing partial is accepted. A prefix or similarity match would flag the wrong
 record, which is worse than not matching at all.
 
-47 items across the whole archive had a text that already appeared earlier that
+44 items across the whole archive had a text that already appeared earlier that
 day — the old page repeated one story under two world regions. The first record
 wins and keeps whichever source link and focus flag the pair had between them.
 
@@ -179,3 +179,97 @@ wins and keeps whichever source link and focus flag the pair had between them.
 | Some pages cover more than one calendar day. 2021-02-13 is headed `2月12-14日`. | The date comes from the filename, as the index does. The page text is stored as it is. |
 | The 焦點 region marker changes form: `&#127757` inside a `<b>`, or an `<img alt="印太">`. 2021 is split — 193 files use the entity, 162 use the image, **none use both**, and `20211217.html` has no marker at all. | Neither form is stored. The world region is not part of the content model; `region` is the country. A parser that needed the marker would have failed on 2021-12-17. |
 | The entities are written `&#127757` with **no closing semicolon**. | Both spellings are stripped, so the result does not depend on how the HTML parser reads them. |
+
+## 十分鐘知天下 — the world region, and two defects it uncovered (Task 6b)
+
+The owner asked for the day page to group by world region. So each item now
+carries `area` as well as `region`:
+
+| Field | What it holds | What the page does with it |
+|---|---|---|
+| `area` | the world region: 印太, 歐俄, 美洲, 亞非 | groups on it, one heading per group |
+| `region` | the country: 日本, 德國, 葉門 | prints it on each row |
+
+`area` comes from the banner image that opens each block. All 8,348 banners in
+the archive spell their `alt` the same way — `福和會十分鐘知天下每日國際新聞` plus
+one of the four names — with no variation on any of the 2,087 pages. The name is
+read from the `alt` and then checked against the image filename; a page where the
+two disagreed would stop the extraction rather than be guessed at.
+
+### Items per area
+
+| Area | Items |
+|---|---|
+| 印太 | 20,366 |
+| 歐俄 | 16,481 |
+| 亞非 | 16,352 |
+| 美洲 | 12,266 |
+| no area | 128 |
+| **Total** | **65,593** |
+
+**Every 分區 item has an area.** All 128 without one are 焦點 highlights that
+matched no regional item, on days where the highlight's own marker could not be
+read: 50 in 2020 and 78 in 2021. No page from 2022 on has one.
+
+The 2020 marker is a numeric entity, and it is deliberately not read. The old
+page's own HTML comment says why:
+
+```
+#127757 = 歐俄亞非
+#127758 = 美州
+#127759 = 印太
+```
+
+`&#127757` stands for two of the four areas at once, so there is no single `area`
+it could become. The 2021-onwards marker is an `<img alt="印太">`, which is
+exact, and 566 unmatched highlights take their area from it.
+
+### Two defects this uncovered
+
+Adding `area` meant looking at every page's markers, and that found two pages
+where the old extraction lost or invented content. Both are fixed.
+
+**1. A stray `<p>` swallowed a whole day.** `20251010.html` has an unclosed `<p>`
+at the end of its 焦點 block. Any HTML parser then nests the rest of the page —
+the 分區 heading, all four region sections and the footer — inside the 焦點
+`<div>`. The extractor skipped that whole container as "the highlights", so the
+day came out as **9 records**: three real highlights, four whole region sections
+run together as one sentence each, and the association's phone number, e-mail and
+bank account number stored as if they were news.
+
+The fix describes what a highlight looks like instead of assuming the container
+holds only highlights. A highlight has text and at most a marker — a `<b>` with
+nothing in it but a globe, or an `<img>`. Reading stops at the first child with
+words in a `<b>`, or a `<section>`, `<footer>` or banner. 2025-10-10 now has
+**56 items**, 55 of them with a source link, and no footer text.
+
+**2. Seventeen pages stored punctuation as news.** Sixteen pages leave a stray
+`。`, `｢` or `｢｢` in the markup where an item should be, and `20250403.html` has
+four 焦點 entries whose entire content is `。`. Each was stored as an item. They
+are now dropped: an entry with no letter, digit or Chinese character in it is not
+news.
+
+**A third, smaller one.** `20210331.html` writes `&#1277589` — a typo for
+`&#127758`, with a stray 9. That number is outside Unicode, so the parser returns
+U+FFFD. The broken character sat at the front of the highlight's text, so the
+highlight did not match its 分區 item and was stored a second time. U+FFFD is now
+stripped with the globes, and the highlight folds onto the real 巴基斯坦 item.
+
+### What changed in the written files
+
+18 of the 2,087 day files changed. 2,069 gained only the `area` field.
+
+| Day | Items before | Items after | Why |
+|---|---|---|---|
+| 2025-10-10 | 9 | 56 | the stray `<p>`, above |
+| 2021-03-31 | 30 | 29 | the broken marker; the highlight now folds instead of duplicating |
+| 16 other days | *n* | *n* − 1 | one punctuation-only item dropped from each |
+
+No text, country, source link, focus flag or item order changed anywhere else.
+
+### Two things a component has to handle
+
+| | |
+|---|---|
+| An item can have an `area` but no `region`. | The old page sometimes prints text straight under a banner, before any country label. 2024-01-11 and 2026-07-10 each have one. A row must render without a country. |
+| Areas are not one unbroken run per day. | The 分區 items of one area always are. But an unmatched highlight is appended at the end, keeping the 分區 order untouched, and its area can be one that already appeared. 2025-10-10 has four areas over five runs. Group on `area`; do not split on runs. |

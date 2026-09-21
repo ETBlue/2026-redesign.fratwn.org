@@ -13,6 +13,13 @@ import {
   countryName,
   sourceHref,
   isBanner,
+  bannerArea,
+  markerArea,
+  isHighlight,
+  hasContent,
+  AREAS,
+  AREA_NAMES,
+  ALT_PREFIX,
   dateOf,
   key,
   tight,
@@ -24,9 +31,10 @@ import {
   EXPECTED_BY_YEAR,
   MISSING,
 } from '../scripts/extract-daily-news-days.mjs';
-import { dailyNewsDaySchema, dailyNewsItemSchema } from '../src/content/schema';
+import { dailyNewsDaySchema, dailyNewsItemSchema, DAILY_NEWS_AREAS } from '../src/content/schema';
 
 interface Item {
+  area?: string;
   region?: string;
   text: string;
   href?: string;
@@ -43,13 +51,28 @@ interface Day {
  * happens to do, which is the one thing a test of a parser must not do.
  */
 const SAMPLES = [
-  { date: '2020-12-31', stamp: '20201231', items: 25, focus: 5, href: 0, entries: 4, unmatched: 0 },
-  { date: '2021-02-13', stamp: '20210213', items: 68, focus: 4, href: 0, entries: 4, unmatched: 2 },
-  { date: '2021-12-15', stamp: '20211215', items: 43, focus: 4, href: 43, entries: 4, unmatched: 0 },
-  { date: '2022-06-01', stamp: '20220601', items: 42, focus: 4, href: 42, entries: 4, unmatched: 0 },
-  { date: '2024-08-15', stamp: '20240815', items: 38, focus: 4, href: 38, entries: 4, unmatched: 0 },
-  { date: '2026-08-10', stamp: '20260810', items: 15, focus: 4, href: 15, entries: 4, unmatched: 0 },
+  { date: '2020-12-31', stamp: '20201231', items: 25, focus: 5, href: 0, entries: 4, unmatched: 0,
+    areas: { 印太: 8, 歐俄: 7, 美洲: 4, 亞非: 6 }, noArea: 0 },
+  { date: '2021-02-13', stamp: '20210213', items: 68, focus: 4, href: 0, entries: 4, unmatched: 2,
+    areas: { 印太: 26, 歐俄: 16, 美洲: 5, 亞非: 19 }, noArea: 2 },
+  { date: '2021-12-15', stamp: '20211215', items: 43, focus: 4, href: 43, entries: 4, unmatched: 0,
+    areas: { 印太: 14, 歐俄: 11, 美洲: 5, 亞非: 13 }, noArea: 0 },
+  { date: '2022-06-01', stamp: '20220601', items: 42, focus: 4, href: 42, entries: 4, unmatched: 0,
+    areas: { 印太: 10, 歐俄: 14, 美洲: 7, 亞非: 11 }, noArea: 0 },
+  { date: '2024-08-15', stamp: '20240815', items: 38, focus: 4, href: 38, entries: 4, unmatched: 0,
+    areas: { 印太: 11, 歐俄: 7, 美洲: 6, 亞非: 14 }, noArea: 0 },
+  // The page with the stray <p>. See isHighlight() in the extractor.
+  { date: '2025-10-10', stamp: '20251010', items: 56, focus: 5, href: 55, entries: 3, unmatched: 1,
+    areas: { 印太: 14, 歐俄: 14, 美洲: 15, 亞非: 13 }, noArea: 0 },
+  { date: '2026-08-10', stamp: '20260810', items: 15, focus: 4, href: 15, entries: 4, unmatched: 0,
+    areas: { 印太: 3, 歐俄: 3, 美洲: 2, 亞非: 7 }, noArea: 0 },
 ];
+
+const countAreas = (items: Item[]) =>
+  items.reduce<Record<string, number>>(
+    (acc, i) => (i.area ? { ...acc, [i.area]: (acc[i.area] ?? 0) + 1 } : acc),
+    {},
+  );
 
 const legacyHtml = (stamp: string) =>
   readFileSync(`${LEGACY_DIR}/${stamp.slice(0, 4)}/${stamp}.html`, 'utf8');
@@ -346,7 +369,7 @@ describe('the written day files', () => {
     for (const year of years) {
       for (const file of readdirSync(`${OUT_DIR}/${year}`)) {
         if (!file.endsWith('.yaml')) continue;
-        expect(readFileSync(`${OUT_DIR}/${year}/${file}`, 'utf8')).toMatch(/\n {2}- (region|text):/);
+        expect(readFileSync(`${OUT_DIR}/${year}/${file}`, 'utf8')).toMatch(/\n {2}- (area|region|text):/);
       }
     }
   });
@@ -383,17 +406,222 @@ describe('readFocus and readItems on their own', () => {
     const block = focusBlock(document)!;
     const entries = readFocus(block.container);
     expect(entries).toHaveLength(4);
-    for (const e of entries) expect(e).not.toMatch(/[\u{1F30D}-\u{1F310}]/u);
-    expect(entries[1]).toBe('英國下議院以521:73票通過脫歐協議。');
+    for (const e of entries) expect(e.text).not.toMatch(/[\u{1F30D}-\u{1F310}]/u);
+    expect(entries[1].text).toBe('英國下議院以521:73票通過脫歐協議。');
+    // 2020 marks the area with a numeric entity, which cannot be read.
+    for (const e of entries) expect(e.area).toBeNull();
   });
 
   it('never collects the 分區 國際新聞 heading as an item', () => {
     const { parseHTML } = require('linkedom') as typeof import('linkedom');
     const { document } = parseHTML(legacyHtml('20260810'));
     const block = focusBlock(document)!;
-    const items = readItems(document, block.container);
+    const items = readItems(document, new Set(readFocus(block.container).map((f) => f.node)));
     // That heading is loose text between the 焦點 block and the first banner.
     for (const i of items) expect(i.text).not.toContain('分區');
     expect(items.every((i) => i.text.length > 0)).toBe(true);
+  });
+});
+
+describe('area — the world region the day page groups on', () => {
+  it.each(SAMPLES)('$date splits into $areas', ({ stamp, date, areas }) => {
+    expect(countAreas(parsed(stamp, date).items)).toEqual(areas);
+  });
+
+  it.each(SAMPLES)('$date leaves $noArea items without an area', ({ stamp, date, noArea }) => {
+    expect(parsed(stamp, date).items.filter((i) => !i.area)).toHaveLength(noArea);
+  });
+
+  it('gives an area to every item that sits under a banner', () => {
+    // Across the whole archive, the only items without an area are 焦點
+    // highlights that matched nothing. Every 分區 item has one.
+    for (const year of Object.keys(EXPECTED_BY_YEAR).sort()) {
+      for (const file of readdirSync(`${OUT_DIR}/${year}`)) {
+        if (!file.endsWith('.yaml')) continue;
+        const day = yaml.load(readFileSync(`${OUT_DIR}/${year}/${file}`, 'utf8')) as Day;
+        for (const item of day.items) {
+          if (item.area) continue;
+          // No area means it must be a loose highlight: no country either.
+          expect(item.region, `${day.date}: ${item.text}`).toBeUndefined();
+          expect(item.focus, `${day.date}: ${item.text}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('uses only the four names, everywhere in the archive', () => {
+    expect(AREA_NAMES).toEqual(['印太', '歐俄', '美洲', '亞非']);
+    expect([...DAILY_NEWS_AREAS]).toEqual(AREA_NAMES);
+    const seen = new Set<string>();
+    for (const year of Object.keys(EXPECTED_BY_YEAR).sort()) {
+      for (const file of readdirSync(`${OUT_DIR}/${year}`)) {
+        if (!file.endsWith('.yaml')) continue;
+        const day = yaml.load(readFileSync(`${OUT_DIR}/${year}/${file}`, 'utf8')) as Day;
+        for (const item of day.items) if (item.area) seen.add(item.area);
+      }
+    }
+    expect([...seen].sort()).toEqual([...AREA_NAMES].sort());
+  });
+
+  it('keeps every item in the order the old page printed it', () => {
+    // Adding `area` must not reorder anything. Each sample's texts, in order,
+    // are still exactly the texts the parser produces in order.
+    for (const { stamp, date } of SAMPLES) {
+      expect(written(stamp).items.map((i) => i.text)).toEqual(
+        parsed(stamp, date).items.map((i) => i.text),
+      );
+    }
+  });
+
+  it('keeps the 分區 items of one area together, in page order', () => {
+    // True on all 2,087 days: reading the items that carry a country label,
+    // each area appears as one unbroken run, in the order the page printed it.
+    for (const year of Object.keys(EXPECTED_BY_YEAR).sort()) {
+      for (const file of readdirSync(`${OUT_DIR}/${year}`)) {
+        if (!file.endsWith('.yaml')) continue;
+        const day = yaml.load(readFileSync(`${OUT_DIR}/${year}/${file}`, 'utf8')) as Day;
+        const runs: string[] = [];
+        for (const item of day.items) {
+          if (!item.region) continue;
+          const a = item.area ?? '(none)';
+          if (runs.at(-1) !== a) runs.push(a);
+        }
+        expect(new Set(runs).size, day.date).toBe(runs.length);
+      }
+    }
+  });
+
+  it('can put an unmatched highlight after an area it already used, so a page must group', () => {
+    // A 焦點 highlight that matched nothing is appended at the end, keeping the
+    // 分區 order untouched. Its own area can be one that already appeared, so a
+    // component must group by `area` rather than split on runs. 2025-10-10 is
+    // the case: four areas, but five runs.
+    const runs: string[] = [];
+    for (const item of written('20251010').items) {
+      const a = item.area ?? '(none)';
+      if (runs.at(-1) !== a) runs.push(a);
+    }
+    expect(runs).toHaveLength(5);
+    expect(new Set(runs).size).toBe(4);
+  });
+
+  it('has items with an area but no country, which a row must still render', () => {
+    // The old page sometimes prints text straight under a banner, before any
+    // <b>. 2024-01-11 item 27 is one. A component that assumed every row has a
+    // country label would drop it or crash.
+    const loose = written('20240111').items.filter((i) => i.area && !i.region);
+    expect(loose.length).toBeGreaterThan(0);
+    expect(loose[0].area).toBe('亞非');
+  });
+
+  it('reads the area from the banner alt and checks it against the filename', () => {
+    const img = (src: string, alt: string) =>
+      ({
+        tagName: 'IMG',
+        getAttribute: (n: string) => (n === 'src' ? src : alt),
+      }) as unknown as Element;
+
+    for (const [file, area] of Object.entries(AREAS)) {
+      expect(bannerArea(img(`../images/${file}.jpg`, `\t${ALT_PREFIX}${area}`))).toBe(area);
+    }
+    expect(bannerArea(img('../images/FRAlogo.png', '福和會標誌'))).toBeNull();
+    // A wording this script does not know is reported, never guessed at.
+    expect(() => bannerArea(img('../images/America.jpg', '中南美洲'))).toThrow(/not a wording/);
+    expect(() => bannerArea(img('../images/America.jpg', `${ALT_PREFIX}印太`))).toThrow(/alt says/);
+  });
+
+  it('reads the 焦點 marker but never the 2020 numeric entity', () => {
+    const img = (src: string, alt: string) =>
+      ({
+        tagName: 'IMG',
+        getAttribute: (n: string) => (n === 'src' ? src : alt),
+      }) as unknown as Element;
+    expect(markerArea(img('images/IndoAsia.png', '印太'))).toBe('印太');
+    expect(markerArea(img('images/IndoAsia.jpg', `${ALT_PREFIX}印太`))).toBeNull();
+    // &#127757 means 歐俄 *and* 亞非 — the page's own comment says so — so there
+    // is no single area it could become.
+    expect(stripGlobes('&#127757')).toBe('');
+    expect(parsed('20201231', '2020-12-31').items.every((i) => i.area)).toBe(true);
+  });
+
+  it('accepts an area on an item, and rejects a fifth name', () => {
+    expect(dailyNewsItemSchema.parse({ area: '印太', text: '甲' })).toEqual({ area: '印太', text: '甲' });
+    expect(() => dailyNewsItemSchema.parse({ area: '中東', text: '甲' })).toThrow();
+    expect(() => dailyNewsItemSchema.parse({ area: '', text: '甲' })).toThrow();
+  });
+
+  it('writes area before region, so a file reads the way the page renders', () => {
+    const out = toYaml({ date: '2026-08-10', items: [{ area: '印太', region: '日本', text: '甲' }] });
+    expect(out).toContain('  - area: "印太"\n    region: "日本"\n    text: "甲"');
+    expect(yaml.load(out)).toEqual({
+      date: '2026-08-10',
+      items: [{ area: '印太', region: '日本', text: '甲' }],
+    });
+  });
+});
+
+describe('two defects in the old HTML that cost real content', () => {
+  it('recovers the day a stray <p> swallowed', () => {
+    // 20251010.html has an unclosed <p> at the end of its 焦點 block. The
+    // parser — any parser — then nests the 分區 heading, all four region
+    // sections and the footer inside the 焦點 <div>. Skipping that whole
+    // container as "the highlights" left the day with 9 records: three real
+    // highlights, four whole sections run together as one sentence each, and
+    // the association's phone number and bank account as if they were news.
+    const day = parsed('20251010', '2025-10-10');
+    expect(day.items).toHaveLength(56);
+    expect(day.focusEntries).toBe(3);
+    for (const item of day.items) {
+      expect(item.text).not.toContain('2716-6180');
+      expect(item.text).not.toContain('捐款帳號');
+      expect(item.text).not.toContain('分區');
+      // No record is a whole section run together.
+      expect(item.text.length).toBeLessThan(400);
+    }
+    expect(day.items.filter((i) => i.href)).toHaveLength(55);
+  });
+
+  it('tells a highlight apart from the page that spilled into its container', () => {
+    const el = (html: string) => {
+      const { parseHTML } = require('linkedom') as typeof import('linkedom');
+      return parseHTML(`<body><div id="x">${html}</div></body>`).document.querySelector('#x')!;
+    };
+    // A 2026 highlight: a marker image and text.
+    expect(isHighlight(el('<img src="images/IndoAsia.png" alt="印太"/>甲乙'))).toBe(true);
+    // A 2020 highlight: a <b> holding nothing but a globe.
+    expect(isHighlight(el('<b>\u{1F30F}</b>甲乙'))).toBe(true);
+    // The 分區 heading, which has words in its <b>.
+    expect(isHighlight(el('<b>分區</b><b>國際新聞</b>'))).toBe(false);
+    // A region section that spilled in.
+    expect(isHighlight(el('<img src="../images/IndoAsia.jpg" alt="x"/>'))).toBe(false);
+  });
+
+  it('drops an entry whose whole content is punctuation', () => {
+    // 17 pages leave a stray 。 or ｢ in the markup where an item should be.
+    // Stored, it would put a lone full stop on the page as if it were news.
+    expect(hasContent('。')).toBe(false);
+    expect(hasContent('｢｢')).toBe(false);
+    expect(hasContent(' 。 " ')).toBe(false);
+    expect(hasContent('甲')).toBe(true);
+    expect(hasContent('2026')).toBe(true);
+    // 20250403 has four 焦點 entries and all four are just 。
+    const day = parsed('20250403', '2025-04-03');
+    expect(day.focusEntries).toBe(0);
+    for (const item of day.items) expect(hasContent(item.text)).toBe(true);
+  });
+
+  it('strips the marker that failed to decode, rather than storing it as text', () => {
+    // 20210331.html writes &#1277589 — a typo for &#127758, with a stray 9.
+    // That number is outside Unicode, so the parser hands back U+FFFD. Left in,
+    // the highlight did not match its 分區 item and was stored a second time.
+    expect(readFileSync(`${LEGACY_DIR}/2021/20210331.html`, 'utf8')).toContain('&#1277589');
+    expect(stripGlobes('� 巴基斯坦總理')).toBe(' 巴基斯坦總理');
+    const day = parsed('20210331', '2021-03-31');
+    for (const item of day.items) expect(item.text).not.toContain('�');
+    // Now it folds onto the real 巴基斯坦 item instead of duplicating it.
+    const pk = day.items.filter((i) => i.text.startsWith('總理回信印度總理莫迪'));
+    expect(pk).toHaveLength(1);
+    expect(pk[0]).toMatchObject({ area: '印太', region: '巴基斯坦', focus: true });
+    expect(day.unmatched).toHaveLength(0);
   });
 });

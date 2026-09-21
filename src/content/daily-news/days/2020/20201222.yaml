@@ -5,31 +5,45 @@
 #
 # Each news item appears once. `focus: true` marks what the old page
 # repeated in its 焦點 block (decision 20).
+#
+# area   = the world region: 印太, 歐俄, 美洲, 亞非. The page groups on it.
+# region = the country. The page prints it on each row.
 date: "2020-12-22"
 items:
-  - region: "日本"
+  - area: "印太"
+    region: "日本"
     text: "通過連續9年軍事預算增加，年增1.1%，提出5.34兆日圓軍事預算，購買隱形戰機與長程飛彈等武器以對抗中國。"
     focus: true
-  - region: "印度"
+  - area: "印太"
+    region: "印度"
     text: "農民開始絕食抗議莫迪的農業改革政策。"
-  - region: "泰國"
+  - area: "印太"
+    region: "泰國"
     text: "2014年軍事政變以來首度地方選舉，抗議青年支持的反對黨進步行動在發動抗爭的42省沒有一省獲勝。"
     focus: true
-  - region: "澳洲"
+  - area: "印太"
+    region: "澳洲"
     text: "雪梨發生群聚感染，導致遭其他城市隔絕，市民到其他城市需隔離14天。"
-  - region: "英國"
+  - area: "歐俄"
+    region: "英國"
     text: "因發表新種病毒，遭全球各主要國家封鎖，澳洲、義大利發現有病人感染英國新種病毒。德國表示歐盟需合作對抗新種病毒。"
-  - region: "德國"
+  - area: "歐俄"
+    region: "德國"
     text: "警告伊朗不要浪費拜登給的機會，盡快回到伊核協議。"
-  - region: "美國"
+  - area: "美洲"
+    region: "美國"
     text: "軍武大廠洛克希德馬丁以44億美元收購火箭引擎製造商洛克達因航太。"
     focus: true
-  - region: "美國"
+  - area: "美洲"
+    region: "美國"
     text: "川普政府因支持奧蒂嘉政府制裁3名尼加拉瓜官員含副總統在內。另外制裁3家違反古巴禁運企業。"
-  - region: "中非共和國"
+  - area: "亞非"
+    region: "中非共和國"
     text: "選後發生暴力衝突，俄羅斯與盧安達派軍前往維和。"
     focus: true
-  - region: "沙烏地阿拉伯"
+  - area: "亞非"
+    region: "沙烏地阿拉伯"
     text: "阿美石油開發公司與Google合作於沙國推出雲端服務。"
-  - region: "伊拉克"
+  - area: "亞非"
+    region: "伊拉克"
     text: "民兵火箭攻擊巴格達綠區無人傷亡。"

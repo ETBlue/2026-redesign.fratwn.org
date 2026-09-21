@@ -5,32 +5,46 @@
 #
 # Each news item appears once. `focus: true` marks what the old page
 # repeated in its 焦點 block (decision 20).
+#
+# area   = the world region: 印太, 歐俄, 美洲, 亞非. The page groups on it.
+# region = the country. The page prints it on each row.
 date: "2021-02-11"
 items:
-  - region: "緬甸"
+  - area: "印太"
+    region: "緬甸"
     text: "軍政府向泰國首相暨國防部長巴育·占奧差求助。泰國軍政府於2014年軍事政變奪權，2019年繼續透過成立人民力量黨續任首相。"
-  - region: "泰國"
+  - area: "印太"
+    region: "泰國"
     text: "反對黨試圖推動修改侮辱王室法。"
-  - region: "日本"
+  - area: "印太"
+    region: "日本"
     text: "首相菅義偉稱下周中開始全面施打疫苗。"
     focus: true
-  - region: "印度"
+  - area: "印太"
+    region: "印度"
     text: "Twitter不願配合官方移除抗爭帳號，使官方與Twitter決裂，政府官員呼籲支持者轉移到印度社群平台Koo。"
-  - region: "北韓"
+  - area: "印太"
+    region: "北韓"
     text: "利用歸化澳洲超過30年的韓裔公民崔燦韓，出售北韓武器與原物料為北韓賺取外匯，2017年被澳洲警方逮捕，10日認罪。"
-  - region: "義大利"
+  - area: "歐俄"
+    region: "義大利"
     text: "五星運動為了是否加入德拉吉內閣而發生內部意見分裂。"
     focus: true
-  - region: "俄羅斯"
+  - area: "歐俄"
+    region: "俄羅斯"
     text: "於莫斯科突襲16處清剿耶和華見證人。"
-  - region: "俄羅斯"
+  - area: "歐俄"
+    region: "俄羅斯"
     text: "反對派領袖納瓦內利的妻子從俄國出走德國。"
-  - region: "美國"
+  - area: "美洲"
+    region: "美國"
     text: "Facebook表示將暫時減少數個國家的政治內容，包括加拿大、巴西、印尼、美國。"
     focus: true
-  - region: "巴勒斯坦"
+  - area: "亞非"
+    region: "巴勒斯坦"
     text: "將在約旦河西岸與加薩走廊設立選舉登記處。"
-  - region: "阿富汗"
+  - area: "亞非"
+    region: "阿富汗"
     text: "首都喀布爾又發生4起爆炸攻擊，2死，包括1警方首長。"
   - text: "Twitter不願配合印度官方移除抗爭帳號，使官方與Twitter決裂，政府官員呼籲支持者轉移到印度社群平台Koo。"
     focus: true

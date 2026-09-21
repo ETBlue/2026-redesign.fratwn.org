@@ -5,33 +5,48 @@
 #
 # Each news item appears once. `focus: true` marks what the old page
 # repeated in its 焦點 block (decision 20).
+#
+# area   = the world region: 印太, 歐俄, 美洲, 亞非. The page groups on it.
+# region = the country. The page prints it on each row.
 date: "2021-02-01"
 items:
-  - region: "緬甸"
+  - area: "印太"
+    region: "緬甸"
     text: "執政黨發言人表示軍方一早突襲，翁山蘇姬、總統溫敏等執政黨領袖遭拘留。"
     focus: true
-  - region: "越南"
+  - area: "印太"
+    region: "越南"
     text: "共產黨13屆1中全會，77歲的阮富仲三連任越共總書記。"
     focus: true
-  - region: "印度"
+  - area: "印太"
+    region: "印度"
     text: "財政部長計畫擴大內需與減稅以振興經濟。"
     focus: true
-  - region: "俄羅斯"
+  - area: "歐俄"
+    region: "俄羅斯"
     text: "逮捕超過5000人納瓦內利支持者。"
-  - region: "德國"
+  - area: "歐俄"
+    region: "德國"
     text: "軍方派遣醫療人員與裝備支援葡萄牙。"
-  - region: "美國"
+  - area: "美洲"
+    region: "美國"
     text: "Gamestop股票大戰，深陷中心的對沖基金馬文投資，損失高達53%，獲投資人再注資後總資產為80億美元，年初總資產本來為125億美元。總體來說做空Gamestop的投資機構總損失達200億美元。"
     focus: true
-  - region: "美國"
+  - area: "美洲"
+    region: "美國"
     text: "知名投資家史蒂文寇恩因Gamestop股票大戰刪除Twitter帳號。寇恩旗下基金紓困深陷泥淖的馬文投資。"
-  - region: "加拿大"
+  - area: "美洲"
+    region: "加拿大"
     text: "油菜籽出口爆增，在中國瘋狂進口下，最大生產國加拿大幾乎清倉，價格暴漲到13年新高。"
-  - region: "衣索比亞"
+  - area: "亞非"
+    region: "衣索比亞"
     text: "提格雷表示將抗戰到底。"
-  - region: "阿富汗"
+  - area: "亞非"
+    region: "阿富汗"
     text: "各國部隊將留在阿富汗到5月之後。"
-  - region: "伊朗"
+  - area: "亞非"
+    region: "伊朗"
     text: "接待阿富汗塔利班領袖。"
-  - region: "索馬利亞"
+  - area: "亞非"
+    region: "索馬利亞"
     text: "首都摩加迪休發生自殺炸彈攻擊。"

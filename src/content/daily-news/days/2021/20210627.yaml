@@ -5,6 +5,9 @@
 #
 # Each news item appears once. `focus: true` marks what the old page
 # repeated in its 焦點 block (decision 20).
+#
+# area   = the world region: 印太, 歐俄, 美洲, 亞非. The page groups on it.
+# region = the country. The page prints it on each row.
 date: "2021-06-27"
 items:
   - text: "中國海警26日再度入侵日本尖閣群島(釣魚台)海域。"

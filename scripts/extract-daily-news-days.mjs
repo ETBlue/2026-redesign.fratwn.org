@@ -72,8 +72,12 @@ export const squash = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
  *
  * 🌍/🌎/🌏 mark the world region on a 2020-shape 焦點 entry. 🌐 is the whole
  * visible text of a source link. Neither is content.
+ *
+ * U+FFFD, the replacement character, is stripped with them. 20210331.html has
+ * `&#1277589` — a typo for `&#127758`, with a stray 9. The number is outside
+ * Unicode, so the parser hands back U+FFFD. It is a broken marker, not text.
  */
-export const GLOBES = /[\u{1F30D}-\u{1F310}]|&#12775[7-9];?|&#127760;?/gu;
+export const GLOBES = /[\u{1F30D}-\u{1F310}\u{FFFD}]|&#12775[7-9]\d*;?|&#127760;?/gu;
 
 export const stripGlobes = (s) => (s ?? '').replace(GLOBES, '');
 
@@ -93,11 +97,89 @@ export function countryName(el) {
   return name || null;
 }
 
-/** The four world-region banners that open each 分區 block. */
-export const BANNER = /(?:IndoAsia|EuroRussia|America|AsiaAfrica)\.jpg/;
+/**
+ * The four world regions, image name to the Chinese name the page prints.
+ *
+ * This is the `area` field: 印太, 歐俄, 美洲, 亞非. It is not `region`, which is
+ * the country — 日本, 德國. The day page groups by `area` and labels each row
+ * with `region`.
+ */
+export const AREAS = {
+  IndoAsia: '印太',
+  EuroRussia: '歐俄',
+  America: '美洲',
+  AsiaAfrica: '亞非',
+};
+
+/** The four names, in the order the pages print them. */
+export const AREA_NAMES = ['印太', '歐俄', '美洲', '亞非'];
+
+/**
+ * What every banner's `alt` starts with, before the area name.
+ *
+ * All 8,348 banners in the archive are spelled
+ * `福和會十分鐘知天下每日國際新聞` + one of the four names, with nothing else and
+ * no other wording. Checked on all 2,087 pages.
+ */
+export const ALT_PREFIX = '福和會十分鐘知天下每日國際新聞';
+
+/** The banner that opens a 分區 block, and the small marker used inside 焦點. */
+export const BANNER = /(IndoAsia|EuroRussia|America|AsiaAfrica)\.jpg/;
+export const MARKER = /(IndoAsia|EuroRussia|America|AsiaAfrica)\.png/;
 
 export const isBanner = (el) =>
   el.tagName === 'IMG' && BANNER.test(tight(el.getAttribute('src')));
+
+/**
+ * The world region a banner announces, or null when the image is not a banner.
+ *
+ * The name is read from the `alt`, then checked against the image's own
+ * filename. The two agreeing on all 2,087 pages is what makes it safe to rely
+ * on either; a page where they disagree throws, rather than being guessed at.
+ */
+export function bannerArea(el) {
+  if (el.tagName !== 'IMG') return null;
+  const src = tight(el.getAttribute('src')).match(BANNER);
+  if (!src) return null;
+
+  const fromSrc = AREAS[src[1]];
+  const alt = tight(el.getAttribute('alt'));
+  if (!alt.startsWith(ALT_PREFIX)) {
+    throw new Error(`banner ${src[0]}: alt "${alt}" is not a wording this script knows`);
+  }
+  const fromAlt = alt.slice(ALT_PREFIX.length);
+  if (fromAlt !== fromSrc) {
+    throw new Error(`banner ${src[0]}: alt says ${fromAlt}, filename says ${fromSrc}`);
+  }
+  return fromAlt;
+}
+
+/**
+ * The world region marked on a 焦點 entry from 2021 on, where the marker is a
+ * small `<img alt="印太">`.
+ *
+ * The 2020 shape marks a 焦點 entry with a numeric entity instead, and that is
+ * **not** read here. The page's own HTML comment spells out why:
+ *
+ *     #127757 = 歐俄亞非
+ *     #127758 = 美州
+ *     #127759 = 印太
+ *
+ * `&#127757` stands for two of the four areas at once, so there is no single
+ * `area` it could become. Guessing one is worse than leaving it out.
+ */
+export function markerArea(el) {
+  if (el.tagName !== 'IMG') return null;
+  const src = tight(el.getAttribute('src')).match(MARKER);
+  if (!src) return null;
+
+  const fromSrc = AREAS[src[1]];
+  const alt = tight(el.getAttribute('alt'));
+  if (alt && alt !== fromSrc) {
+    throw new Error(`marker ${src[0]}: alt says ${alt}, filename says ${fromSrc}`);
+  }
+  return fromSrc;
+}
 
 /**
  * The source link on an item: `<a target="_blank"><abbr title="原始新聞連結">🌐
@@ -145,24 +227,79 @@ export function focusBlock(document) {
 }
 
 /**
- * The 焦點 highlights, in page order.
+ * Has at least one letter, digit or Chinese character.
+ *
+ * 20250403 has four 焦點 entries whose whole content is `。`. The editors left
+ * the block empty that day. An entry of pure punctuation is not a highlight, and
+ * storing it would put a lone full stop on the page as if it were news.
+ */
+export const hasContent = (s) => /[\p{L}\p{N}]/u.test(stripGlobes(s ?? ''));
+
+/**
+ * Is this child of the 焦點 container one of the highlights?
+ *
+ * Needed because of 20251010, where an unclosed `<p>` in the source makes the
+ * browser — and linkedom — nest **the entire rest of the page** inside the 焦點
+ * `<div>`: the 分區 heading, all four region sections and the footer. Treating
+ * the container's children as highlights wholesale turned that day into 9
+ * records, four of which were a whole region section run together, and threw
+ * away every real item on the page.
+ *
+ * So a highlight is described rather than assumed. It holds text, and at most a
+ * region marker — a `<b>` with nothing in it but a globe, or an `<img>`. Any
+ * `<b>` with words in it means the 分區 heading; a `<section>`, a `<footer>` or
+ * a banner means the page has spilled in. Reading stops at the first of those.
+ */
+export function isHighlight(el) {
+  if (el.tagName === 'SECTION' || el.tagName === 'FOOTER') return false;
+  // Judged by hasContent, not by "is it empty": a marker that failed to decode
+  // leaves punctuation or a replacement character behind, and that is still a
+  // marker. Only words mean this is the 分區 heading.
+  for (const b of el.querySelectorAll('b')) {
+    if (hasContent(b.textContent)) return false;
+  }
+  for (const img of el.querySelectorAll('img')) {
+    if (isBanner(img)) return false;
+  }
+  return true;
+}
+
+/**
+ * The 焦點 highlights, in page order, as `{text, area, node}`.
  *
  * One entry per child element: a `<div>` per highlight in the 2020 shape, a
- * `<p>` per highlight from 2021 on. The world-region marker — a `<b>🌏</b>` in
- * 2020, an `<img alt="印太">` from 2021 — carries no text worth keeping, so the
- * entry is just its text with the globes taken out.
+ * `<p>` per highlight from 2021 on. The world-region marker carries no text, so
+ * the entry's text is its content with the globes taken out — but the marker's
+ * *area* is kept, because a highlight that matches no 分區 item becomes an item
+ * of its own and this is the only thing that tells it where it belongs.
+ *
+ * `area` is null when the marker is a 2020-style numeric entity. See
+ * markerArea() for why that one cannot be read.
+ *
+ * `node` is the element itself. readItems() skips exactly these nodes, rather
+ * than the whole container — see isHighlight() for the page that makes the
+ * difference.
  */
 export function readFocus(container) {
   const out = [];
   for (const child of container.children) {
+    if (!isHighlight(child)) break;
+
     const text = squash(stripGlobes(child.textContent));
-    if (text) out.push(text);
+    if (!hasContent(text)) continue;
+
+    let area = null;
+    for (const img of child.querySelectorAll('img')) {
+      area = markerArea(img);
+      if (area) break;
+    }
+    out.push({ text, area, node: child });
   }
   return out;
 }
 
 /**
- * Every 分區 item on the page, in order, as `{region, text, href, block}`.
+ * Every 分區 item on the page, in order, as `{area, region, text, href, block}`.
  *
  * A single walk over the document, because the two page shapes nest differently
  * and neither can be reached with one selector. In 2020 the banner sits in its
@@ -175,6 +312,8 @@ export function readFocus(container) {
  * - **started** — nothing counts until the first banner. The `分區 國際新聞`
  *   heading is loose text between the 焦點 block and the first banner, and
  *   without this it would be collected as an item.
+ * - **area** — the world region the last banner announced: 印太, 歐俄, 美洲,
+ *   亞非. It holds until the next banner, so every item in a block gets it.
  * - **region** — the last country `<b>` seen. A banner clears it: the first
  *   items of a world region can precede any country label.
  * - **breaks** — consecutive `<br>`s. One `<br>` separates a country label from
@@ -183,9 +322,14 @@ export function readFocus(container) {
  *
  * `block` groups the items that share one country label, and exists only for
  * the 焦點 matching below — a 2020 highlight is sometimes a whole block.
+ *
+ * `skip` is the Set of 焦點 highlight nodes. A Set of nodes rather than the one
+ * container, because on 20251010 the container holds the whole rest of the page
+ * — see isHighlight().
  */
 export function readItems(document, skip) {
   const items = [];
+  let area = null;
   let region = null;
   let block = 0;
   let buffer = '';
@@ -195,7 +339,7 @@ export function readItems(document, skip) {
 
   const flush = () => {
     const text = squash(buffer);
-    if (text) items.push({ region, text, href, block });
+    if (hasContent(text)) items.push({ area, region, text, href, block });
     buffer = '';
     href = null;
     breaks = 0;
@@ -205,10 +349,12 @@ export function readItems(document, skip) {
     for (const child of node.childNodes) {
       // Element.
       if (child.nodeType === 1) {
-        if (child === skip || child.tagName === 'FOOTER') continue;
+        if (skip.has(child) || child.tagName === 'FOOTER') continue;
 
-        if (isBanner(child)) {
+        const banner = bannerArea(child);
+        if (banner) {
           flush();
+          area = banner;
           region = null;
           block += 1;
           started = true;
@@ -369,7 +515,7 @@ export function parseDay(html, date) {
   if (!block) throw new Error(`${date}: no 焦點 heading — the page shape changed`);
 
   const focus = readFocus(block.container);
-  const items = readItems(document, block.container);
+  const items = readItems(document, new Set(focus.map((f) => f.node)));
 
   const index = new Map();
   for (let i = 0; i < items.length; i += 1) {
@@ -379,12 +525,15 @@ export function parseDay(html, date) {
 
   const unmatched = [];
   for (const entry of focus) {
-    const hit = matchFocus(entry, items, index, blocks);
+    const hit = matchFocus(entry.text, items, index, blocks);
     if (hit) for (const i of hit) items[i].focus = true;
     else unmatched.push(entry);
   }
+  // Appended, not inserted, so the 分區 order is untouched. The entry keeps the
+  // area its 焦點 marker gave it, so it still lands in the right group on the
+  // page; a 2020 entry has none, and renders ungrouped.
   for (const entry of unmatched) {
-    items.push({ region: null, text: entry, href: null, focus: true, block: -1 });
+    items.push({ area: entry.area, region: null, text: entry.text, href: null, focus: true, block: -1 });
   }
 
   // Two records with the same text would put the same sentence on screen twice
@@ -399,6 +548,7 @@ export function parseDay(html, date) {
     const first = seen.get(key);
     if (first) {
       first.href ??= item.href;
+      first.area ??= item.area;
       if (item.focus) first.focus = true;
       duplicates += 1;
       continue;
@@ -411,14 +561,17 @@ export function parseDay(html, date) {
 
   return {
     date,
-    items: unique.map(({ region, text, href, focus }) => ({
+    items: unique.map(({ area, region, text, href, focus }) => ({
+      ...(area ? { area } : {}),
       ...(region ? { region } : {}),
       text,
       ...(href ? { href } : {}),
       ...(focus ? { focus: true } : {}),
     })),
     focusEntries: focus.length,
-    unmatched,
+    // The texts alone. Callers count these and print them; the area is already
+    // carried on the item that was appended for each one.
+    unmatched: unmatched.map((e) => e.text),
     duplicates,
   };
 }
@@ -439,18 +592,23 @@ export function toYaml(day) {
     '#',
     '# Each news item appears once. `focus: true` marks what the old page',
     '# repeated in its 焦點 block (decision 20).',
+    '#',
+    '# area   = the world region: 印太, 歐俄, 美洲, 亞非. The page groups on it.',
+    '# region = the country. The page prints it on each row.',
     `date: "${day.date}"`,
     'items:',
   ];
   for (const it of day.items) {
-    if (it.region) {
-      lines.push(`  - region: ${JSON.stringify(it.region)}`);
-      lines.push(`    text: ${JSON.stringify(it.text)}`);
-    } else {
-      lines.push(`  - text: ${JSON.stringify(it.text)}`);
-    }
-    if (it.href) lines.push(`    href: ${JSON.stringify(it.href)}`);
-    if (it.focus) lines.push('    focus: true');
+    // area, region, text, href, focus — widest grouping first, so a file reads
+    // the way the page renders.
+    const fields = [];
+    if (it.area) fields.push(`area: ${JSON.stringify(it.area)}`);
+    if (it.region) fields.push(`region: ${JSON.stringify(it.region)}`);
+    fields.push(`text: ${JSON.stringify(it.text)}`);
+    if (it.href) fields.push(`href: ${JSON.stringify(it.href)}`);
+    if (it.focus) fields.push('focus: true');
+    lines.push(`  - ${fields[0]}`);
+    for (const f of fields.slice(1)) lines.push(`    ${f}`);
   }
   return lines.join('\n') + '\n';
 }
@@ -517,6 +675,13 @@ export function summarise(days, failures) {
   const focusEntries = days.reduce((n, d) => n + d.focusEntries, 0);
   const duplicates = days.reduce((n, d) => n + d.duplicates, 0);
 
+  const byArea = {};
+  for (const name of AREA_NAMES) byArea[name] = 0;
+  byArea['(none)'] = 0;
+  for (const d of days) {
+    for (const i of d.items) byArea[i.area ?? '(none)'] += 1;
+  }
+
   const sorted = [...days].sort((a, b) => a.items.length - b.items.length || a.date.localeCompare(b.date));
   const byYear = {};
   for (const d of days) {
@@ -541,6 +706,7 @@ export function summarise(days, failures) {
     smallest: sorted[0],
     largest: sorted.at(-1),
     byYear,
+    byArea,
   };
 }
 
@@ -554,6 +720,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`${s.focusEntries} 焦點 entries: ${s.focusEntries - s.unmatched} folded onto an existing item, ${s.unmatched} kept as items of their own`);
   console.log(`${s.focus} items carry focus: true`);
   console.log(`${s.duplicates} repeated texts folded into the first record`);
+  console.log(
+    'by area: ' +
+      Object.entries(s.byArea)
+        .map(([a, n]) => `${a}=${n}`)
+        .join(' '),
+  );
   console.log(`largest ${s.largest.date} (${s.largest.items.length}), smallest ${s.smallest.date} (${s.smallest.items.length})`);
   for (const [y, v] of Object.entries(s.byYear).sort((a, b) => b[0].localeCompare(a[0]))) {
     console.log(`  ${y}: ${v.days} days, ${v.items} items, ${v.withHref} with a source link, ${v.unmatched} unmatched 焦點`);

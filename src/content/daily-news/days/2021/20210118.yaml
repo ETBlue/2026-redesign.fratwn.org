@@ -5,34 +5,49 @@
 #
 # Each news item appears once. `focus: true` marks what the old page
 # repeated in its 焦點 block (decision 20).
+#
+# area   = the world region: 印太, 歐俄, 美洲, 亞非. The page groups on it.
+# region = the country. The page prints it on each row.
 date: "2021-01-18"
 items:
-  - region: "印尼"
+  - area: "印太"
+    region: "印尼"
     text: "西蘇拉維西省15日發生規模6.2地震，已造成78死。"
-  - region: "德國"
+  - area: "歐俄"
+    region: "德國"
     text: "北萊茵-西發利亞州長阿敏·拉舍特接替梅克爾當選德國基督教民主聯盟領導人。"
     focus: true
-  - region: "俄羅斯"
+  - area: "歐俄"
+    region: "俄羅斯"
     text: "逮捕返國的阿列克謝·納瓦尼。立陶宛要求制裁俄國。"
-  - region: "英國"
+  - area: "歐俄"
+    region: "英國"
     text: "計畫6月舉辦實體會面的G7峰會。"
-  - region: "法國"
+  - area: "歐俄"
+    region: "法國"
     text: "外長稱伊朗正打造核子彈，要求回到2015年核協議，伊朗反駁稱無稽之談。"
     focus: true
-  - region: "荷蘭"
+  - area: "歐俄"
+    region: "荷蘭"
     text: "首都阿姆斯特丹數千人遊行抗議防疫管制。"
-  - region: "奧地利"
+  - area: "歐俄"
+    region: "奧地利"
     text: "首都維也納數千人遊行抗議防疫管制。"
-  - region: "瓜地馬拉"
+  - area: "美洲"
+    region: "瓜地馬拉"
     text: "部隊驅逐意圖前往美國的非法偷渡移民群。"
     focus: true
-  - region: "以色列"
+  - area: "亞非"
+    region: "以色列"
     text: "約旦河西岸佔領區生產的紅酒將被標示為以色列生產，銷售到阿聯。"
     focus: true
-  - region: "以色列"
+  - area: "亞非"
+    region: "以色列"
     text: "核准新一批約旦河西岸移民住宅。"
     focus: true
-  - region: "阿富汗"
+  - area: "亞非"
+    region: "阿富汗"
     text: "美國駐軍減少到2500人。"
-  - region: "烏干達"
+  - area: "亞非"
+    region: "烏干達"
     text: "總統六連任，反對黨稱選舉舞弊，選後抗爭已2死。"
