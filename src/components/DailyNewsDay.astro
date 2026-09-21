@@ -25,7 +25,15 @@ interface Props {
 }
 const { locale, date, items, prev, next } = Astro.props;
 
-const groups = groupByArea(items);
+// `plain` marks a group in which no item names a country, so the row layout can
+// drop the country column instead of indenting every sentence past an empty
+// one. Decided per group, not per row: a group that names a country on some
+// rows keeps the column and its rows stay lined up. 2021-06-27 is a whole page
+// of plain groups; 128 items across the archive have no country.
+const groups = groupByArea(items).map((group) => ({
+  ...group,
+  plain: !group.items.some((item) => item.region),
+}));
 
 // The heading is a date, not prose, so it is formatted for the reader's own
 // locale and stays outside the zh-Hant wrapper below.
@@ -60,8 +68,11 @@ const dayHref = (d: string) => getRelativeLocaleUrl(locale, dayPath(d));
             are printed, with no heading above them, rather than dropped. */}
         {group.area && <h2 class="day-area-heading">{group.area}</h2>}
         {/* role="list" is not redundant: WebKit drops list semantics from a
-            list-style:none list. */}
-        <ul class="day-items" role="list">
+            list-style:none list.
+
+            `day-items-plain` drops the country column for a group that names
+            no country at all; see `plain` above. */}
+        <ul class:list={['day-items', { 'day-items-plain': group.plain }]} role="list">
           {group.items.map((item) => (
             <li class:list={['day-item', { 'is-focus': item.focus }]}>
               {/* Absent on the first items under a banner, before the old page
@@ -100,9 +111,12 @@ const dayHref = (d: string) => getRelativeLocaleUrl(locale, dayPath(d));
       {INDEX[locale]}
     </a>
     <span class="day-nav-next">
+      {/* The arrow goes beside the label, not after the date. `.day-nav-date`
+          is display:block, so an arrow written after it landed on a third line
+          of its own under the date. */}
       {next && (
         <a href={dayHref(next)} rel="next">
-          {NEXT[locale]}<span class="day-nav-date">{formatEventDate(next, locale)}</span> →
+          {NEXT[locale]} →<span class="day-nav-date">{formatEventDate(next, locale)}</span>
         </a>
       )}
     </span>

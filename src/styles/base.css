@@ -469,7 +469,12 @@ img { max-width: 100%; height: auto; }
    highlight marked in place — never a separate 焦點 block that repeats the same
    sentences (decision 20). */
 .day { padding: 8px var(--gutter) var(--gutter); max-width: 46em; }
-.day-date { margin: 18px 0 4px; font-size: 22px; font-weight: 600; letter-spacing: .01em; }
+/* The page title, and it is set like every other page title on the site: 26px
+   at 600, the same as `.event h1`. It used to be 22px, which made the one page
+   type reached from a tab strip look a size smaller than 保守價值, 左右大測驗
+   and the 十分鐘知天下 index it sits beside. */
+.day-date { margin: 18px 0 4px; font-size: 26px; line-height: 1.4;
+  font-weight: 600; letter-spacing: .01em; }
 .day-area { padding-top: 16px; }
 .day-area-heading { margin: 0 0 6px; font-size: 11px; letter-spacing: .22em;
   color: var(--accent); font-weight: 400;
@@ -486,7 +491,22 @@ img { max-width: 100%; height: auto; }
 /* An item can have an area but no country. The row still renders, with the
    sentence starting in the text column. */
 .day-item > .day-text { grid-column: 2; }
-.day-text a { text-decoration: none; border-bottom: 1px solid rgba(140, 47, 36, .25); }
+/* A group where *no* item names a country. 2021-06-27 is the whole page, and
+   there are 128 such items across the archive. Without this the empty first
+   column pushed every sentence 100px to the right of the rules above and below
+   it, for nothing. The class is set per group, not per row, so a group that
+   names a country on some rows and not others keeps its column and stays
+   aligned — see DailyNewsDay.astro. */
+.day-items-plain .day-item { grid-template-columns: 1fr; }
+.day-items-plain .day-item > .day-text { grid-column: 1; }
+/* Ink, not accent, with the accent kept for the hairline underline — the same
+   treatment `.card-title a` gets, and for the same reason. Every sentence on a
+   day page from 2025 on carries a source link, so at `a`'s own colour the whole
+   page was red: 30 to 68 full sentences of it, with the ★ highlight mark
+   invisible inside them. The ↗ after each sentence already says it leaves the
+   site. Days before 2025 carry no links and were never affected. */
+.day-text a { color: inherit; text-decoration: none;
+  border-bottom: 1px solid rgba(140, 47, 36, .25); }
 .day-text a:hover { border-bottom-color: var(--accent); }
 /* The highlight mark. In the row, after the sentence — never a second copy of
    the sentence somewhere else on the page. */
