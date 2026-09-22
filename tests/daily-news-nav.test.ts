@@ -2,9 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import yaml from 'js-yaml';
 import {
+  archiveYears,
   dayPath,
   groupByArea,
+  readSegment,
   withNeighbours,
+  yearPath,
   DAILY_NEWS_PATH,
   type DailyNewsArea,
 } from '../src/lib/daily-news';
@@ -45,6 +48,74 @@ describe('dayPath', () => {
   it('is the date alone — a day page has no title (decision 22)', () => {
     expect(dayPath('2026-08-10')).toBe('daily-news/2026-08-10/');
     expect(DAILY_NEWS_PATH).toBe('daily-news/');
+  });
+
+  /** Task 10b split the archive into one page per year. The day URL did not move. */
+  it('did not change when the archive became one page per year', () => {
+    for (const date of ['2020-11-05', '2023-03-01', '2026-08-10']) {
+      expect(dayPath(date)).toBe(`daily-news/${date}/`);
+    }
+  });
+});
+
+describe('yearPath', () => {
+  it('is the year under the archive', () => {
+    expect(yearPath(2023)).toBe('daily-news/2023/');
+    expect(yearPath('2020')).toBe('daily-news/2020/');
+  });
+});
+
+/**
+ * A year and a day share one route file, so this is the rule that tells them
+ * apart. The failure to guard against is one reading as the other: a route that
+ * took `2026` for a date would build a day page for a year, and a route that
+ * took `2026-08-10` for a year would build a year page for a day.
+ */
+describe('readSegment', () => {
+  it('reads four digits as a year', () => {
+    expect(readSegment('2026')).toEqual({ kind: 'year', year: 2026 });
+    expect(readSegment('2020')).toEqual({ kind: 'year', year: 2020 });
+  });
+
+  it('reads a full ISO date as a day', () => {
+    expect(readSegment('2026-08-10')).toEqual({ kind: 'day', date: '2026-08-10' });
+    expect(readSegment('2020-11-05')).toEqual({ kind: 'day', date: '2020-11-05' });
+  });
+
+  it('never confuses 2026 with 2026-08-10', () => {
+    expect(readSegment('2026')!.kind).toBe('year');
+    expect(readSegment('2026-08-10')!.kind).toBe('day');
+    expect(readSegment('2026')).not.toEqual(readSegment('2026-08-10'));
+  });
+
+  it('reads every real year and every real date as itself', () => {
+    for (const date of DATES) {
+      expect(readSegment(date)!.kind, date).toBe('day');
+      expect(readSegment(date.slice(0, 4))!.kind, date).toBe('year');
+    }
+  });
+
+  it('reads nothing else at all', () => {
+    for (const bad of ['', '26', '20260', '2026-08', '2026-8-10', '2026-08-10-1', 'recent',
+                       'archive', '2026/08/10', ' 2026']) {
+      expect(readSegment(bad), bad).toBeUndefined();
+    }
+  });
+});
+
+describe('archiveYears', () => {
+  it('counts the archive newest first', () => {
+    const years = archiveYears(DAY_PAGES.map((d) => d.date));
+    expect(years.map((y) => y.year)).toEqual([2026, 2025, 2024, 2023, 2022, 2021, 2020]);
+    expect(years.reduce((n, y) => n + y.count, 0)).toBe(2088);
+    // Every date the index lists falls in exactly one year, so the busiest
+    // years are the full ones.
+    expect(years.find((y) => y.year === 2023)!.count).toBe(365);
+    expect(years.find((y) => y.year === 2024)!.count).toBe(366);
+  });
+
+  it('gives an empty archive no years', () => {
+    expect(archiveYears([])).toEqual([]);
   });
 });
 
@@ -228,6 +299,21 @@ describe('the redirect stubs for the old day URLs', () => {
     // The script inlines the whole event-anchor table. On 2,088 stubs that is
     // about 20 MB of identical JavaScript, and no day page ever had a fragment.
     for (const day of DAY_PAGES) expect(LEGACY_PATHS[day.legacy].anchors).toBe(false);
+  });
+
+  it('sends each old year index to that year inside this site', () => {
+    // DailyNews2020.html ... DailyNews2025.html. The old site published no
+    // DailyNews2026.html, and DailyNews.html keeps pointing at daily-news/,
+    // which now serves the newest year.
+    for (let y = 2020; y <= 2025; y++) {
+      expect(LEGACY_PATHS[`DailyNews${y}.html`]).toEqual({
+        locale: 'zh-tw',
+        path: `daily-news/${y}/`,
+        anchors: false,
+      });
+    }
+    expect(LEGACY_PATHS['DailyNews2026.html']).toBeUndefined();
+    expect(LEGACY_PATHS['DailyNews.html']).toEqual({ locale: 'zh-tw', path: 'daily-news/' });
   });
 
   it('leaves the 40 older stubs with their anchor script', () => {

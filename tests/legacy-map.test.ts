@@ -9,11 +9,12 @@ const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 describe('LEGACY_PATHS', () => {
   it('maps exactly the expected number of legacy paths', () => {
     // Guards against a path being added to LEGACY_PATHS without the corresponding
-    // stub being emitted, or removed without noticing. 2,128 = 3 home
+    // stub being emitted, or removed without noticing. 2,134 = 3 home
     // + 12 section (4 sections x 3 locales) + 8 Domestic years
     // + 6 International years + International2020JP + DailyNews + LeftorRight
-    // + 8 statement pages + the 2,088 十分鐘知天下 day pages.
-    expect(Object.keys(LEGACY_PATHS)).toHaveLength(2128);
+    // + 6 DailyNews year indexes + 8 statement pages
+    // + the 2,088 十分鐘知天下 day pages.
+    expect(Object.keys(LEGACY_PATHS)).toHaveLength(2134);
   });
   it('maps every legacy path to a target with a known locale', () => {
     for (const [file, target] of Object.entries(LEGACY_PATHS)) {
@@ -52,6 +53,13 @@ describe('LEGACY_PATHS', () => {
   it('maps the standalone pages', () => {
     expect(LEGACY_PATHS['DailyNews.html']).toEqual({ locale: 'zh-tw', path: 'daily-news/' });
     expect(LEGACY_PATHS['LeftorRight.html']).toEqual({ locale: 'zh-tw', path: 'left-or-right/' });
+  });
+  it('maps the 6 十分鐘知天下 year indexes to their year pages', () => {
+    expect(LEGACY_PATHS['DailyNews2023.html']).toEqual({
+      locale: 'zh-tw', path: 'daily-news/2023/', anchors: false,
+    });
+    expect(Object.keys(LEGACY_PATHS).filter((f) => /^DailyNews\d{4}\.html$/.test(f)))
+      .toHaveLength(6);
   });
   it('maps every home and about variant', () => {
     expect(LEGACY_PATHS['index.html']).toEqual({ locale: 'zh-tw', path: '' });

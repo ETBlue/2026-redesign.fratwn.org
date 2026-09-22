@@ -1,0 +1,154 @@
+---
+// src/pages/[locale]/daily-news/[entry].astro
+//
+// Everything under 十分鐘知天下 that is one segment deep. Two kinds of page
+// share this route, and the segment itself says which:
+//
+//   /{locale}/daily-news/{YYYY}/        one year of the archive
+//   /{locale}/daily-news/{YYYY-MM-DD}/  one day's edition
+//
+// The two cannot be confused. readSegment() in src/lib/daily-news.ts matches
+// four digits and nothing else for a year, and a full ISO date for a day, so
+// `2026` and `2026-08-10` can never resolve to each other; tests/daily-news-nav
+// pins that. The decision is made in getStaticPaths(), which is why the route
+// needs no runtime guard: only the params it returns are ever built.
+//
+// The newest year has no page here. /{locale}/daily-news/ is its page, the same
+// way /{locale}/domestic/ is the newest year of 國內活動 — see the groups.slice(1)
+// in src/pages/[locale]/[section]/[year].astro, which this follows.
+//
+// Day page URLs are unchanged: the date alone, because a day page has no title
+// (decision 22). 2,087 days x 3 locales.
+//
+// The content is Traditional Chinese only, like the archive index, so all three
+// locales serve the same items and DailyNewsDay.astro wraps them in
+// lang="zh-Hant" on ja and en.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DailyNewsDay from '../../../components/DailyNewsDay.astro';
+import DailyNewsArchive from '../../../components/DailyNewsArchive.astro';
+import TabStrip from '../../../components/TabStrip.astro';
+import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
+import {
+  archiveYears, dayPath, readSegment, withNeighbours, yearPath,
+} from '../../../lib/daily-news';
+import { dailyNewsBreadcrumb } from '../../../lib/breadcrumb';
+import { VALUES_TAB_LABEL, VALUES_TAB_TABLE } from '../../../lib/values-tabs';
+import type { DailyNewsItemData } from '../../../content/schema';
+
+export async function getStaticPaths() {
+  const archive = (await getCollection('dailyNews')).find((e) => e.id === 'archive');
+  if (!archive) {
+    throw new Error(
+      'No src/content/daily-news/archive.yaml. Run `node scripts/extract-daily-news.mjs`.',
+    );
+  }
+  const years = archiveYears(archive.data.items.map((i) => i.date));
+  const newestYear = years[0].year;
+
+  /**
+   * The segment, checked against the rule that tells the two page kinds apart.
+   *
+   * Nothing here can produce a malformed segment today, which is exactly why
+   * the check is worth keeping: a year written `26`, or a date written
+   * `2026-8-10`, would build a URL this route claims it can read and cannot.
+   * Failing the build is better than shipping it.
+   */
+  const segment = (value: string, kind: 'year' | 'day') => {
+    if (readSegment(value)?.kind !== kind) {
+      throw new Error(`daily-news segment "${value}" does not read as a ${kind}`);
+    }
+    return value;
+  };
+
+  const paths = [];
+
+  // Skip years[0]: the newest year is served at /daily-news/ itself.
+  for (const y of years.slice(1)) {
+    for (const locale of LOCALES) {
+      paths.push({
+        params: { locale, entry: segment(String(y.year), 'year') },
+        props: { kind: 'year' },
+      });
+    }
+  }
+
+  const days = await getCollection('dailyNewsDays');
+  const byDate = new Map(days.map((d) => [d.id, d.data.items]));
+
+  // The neighbours come from the days that exist, so the links step over the
+  // archive's gaps — see withNeighbours() in src/lib/daily-news.ts.
+  for (const day of withNeighbours([...byDate.keys()])) {
+    for (const locale of LOCALES) {
+      paths.push({
+        params: { locale, entry: segment(day.date, 'day') },
+        // The items travel as a prop so the page body does not re-read the
+        // whole 2,087-entry collection once per built page. So does
+        // `newestYear`: the day's year crumb links to /daily-news/ when the day
+        // is in the newest year, because that year has no page of its own.
+        props: {
+          kind: 'day',
+          date: day.date,
+          newestYear,
+          prev: day.prev,
+          next: day.next,
+          items: byDate.get(day.date)!,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { locale, entry } = Astro.params as { locale: Locale; entry: string };
+const props = Astro.props as
+  | { kind: 'year' }
+  | {
+      kind: 'day';
+      date: string;
+      newestYear: number;
+      prev?: string;
+      next?: string;
+      items: DailyNewsItemData[];
+    };
+
+const SECTION: Record<Locale, string> = VALUES_TAB_LABEL.dailyNews;
+
+// The date leads a day page's title: it is the only thing that tells those
+// 2,087 pages apart in a browser tab or a search result. A year page is named
+// the way an event year archive is — the section, then the year.
+const title =
+  props.kind === 'day'
+    ? `${formatEventDate(props.date, locale)} — ${SECTION[locale]} — 福和會`
+    : `${SECTION[locale]} ${entry} — 福和會`;
+
+const path = props.kind === 'day' ? dayPath(props.date) : yearPath(entry);
+
+const crumbs =
+  props.kind === 'day'
+    ? dailyNewsBreadcrumb(locale, {
+        year: props.date.slice(0, 4),
+        newest: Number(props.date.slice(0, 4)) === props.newestYear,
+        date: props.date,
+      })
+    // This route never builds the newest year, so a year page's own crumb is
+    // never the newest one.
+    : dailyNewsBreadcrumb(locale, { year: entry });
+---
+<BaseLayout locale={locale} title={title} path={path} crumbs={crumbs}>
+  {/* Both page kinds are inside 保守價值, so both carry the section's strip with
+      十分鐘知天下 marked. The strip is the way back out of 2,087 day pages. */}
+  <TabStrip locale={locale} table={VALUES_TAB_TABLE} current="dailyNews" />
+  {props.kind === 'day' ? (
+    <DailyNewsDay
+      locale={locale} date={props.date} items={props.items}
+      prev={props.prev} next={props.next}
+    />
+  ) : (
+    <Fragment>
+      <h1 class="section-label">{SECTION[locale]} {entry}</h1>
+      <DailyNewsArchive locale={locale} year={Number(entry)} heading={false} />
+    </Fragment>
+  )}
+</BaseLayout>

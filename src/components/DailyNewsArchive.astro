@@ -1,8 +1,16 @@
 ---
 // src/components/DailyNewsArchive.astro
-// The 十分鐘知天下 archive index: 2,088 daily editions, 2020–2026.
+// One year of the 十分鐘知天下 archive, plus the selector for the other years.
 //
-// Every date now links to a page in this site, /{locale}/daily-news/{date}/.
+// **One year per page since Task 10b.** All 2,088 dates used to be on this one
+// component, under seven headings, with a nav that jumped to an anchor. At
+// 360px that page was about 64,000px tall, because 2,088 dates fall into one
+// narrow column. Now it works the way an event section already does: the newest
+// year at /{locale}/daily-news/, every earlier year at
+// /{locale}/daily-news/{YYYY}/, and the year selector navigates rather than
+// jumps.
+//
+// Every date links to a page in this site, /{locale}/daily-news/{date}/.
 // Nothing here points at the old origin any more.
 //
 // One date, 2025-10-29, is listed but has no page: the old site answers it with
@@ -17,10 +25,20 @@ import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import YearNav from './YearNav.astro';
 import { formatEventDate, type Locale } from '../lib/locale';
-import { dayPath } from '../lib/daily-news';
+import { archiveYears, dayPath } from '../lib/daily-news';
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props {
+  locale: Locale;
+  /** Which year to list. Left out on /daily-news/, which shows the newest. */
+  year?: number;
+  /**
+   * Print the 歷年彙整 heading above the list. The index page does; a year page
+   * does not, because its own h1 already names the year, and a second heading
+   * saying "archive" under it would say nothing.
+   */
+  heading?: boolean;
+}
+const { locale, year, heading = true } = Astro.props;
 
 const HEADING: Record<Locale, string> = {
   'zh-tw': '歷年彙整',
@@ -40,8 +58,6 @@ const NO_PAGE: Record<Locale, string> = {
   en: 'The old site has no page for this day',
 };
 
-const yearLabel = (year: number, l: Locale) => (l === 'en' ? String(year) : `${year}年`);
-
 const entry = (await getCollection('dailyNews')).find((e) => e.id === 'archive');
 if (!entry) {
   throw new Error(
@@ -53,50 +69,45 @@ if (!entry) {
 // depend on that: ISO dates sort lexicographically, so no Date parsing.
 const items = [...entry.data.items].sort((a, b) => b.date.localeCompare(a.date));
 
+const years = archiveYears(items.map((i) => i.date));
+const shown = year ?? years[0].year;
+if (!years.some((y) => y.year === shown)) {
+  throw new Error(`The archive lists no date in ${shown}`);
+}
+
+// The newest year has no page of its own — /daily-news/ is its page — so it is
+// the selector's 最新 slot, exactly as the newest year of 國內活動 is.
+const currentKey = shown === years[0].year ? 'recent' : String(shown);
+
+const days = items.filter((i) => i.date.startsWith(`${shown}-`));
+
 // Which of the listed dates actually have a page. The id of a dailyNewsDays
 // entry is the ISO date, so this is a direct lookup.
 const built = new Set((await getCollection('dailyNewsDays')).map((d) => d.id));
-
-const groups: Array<{ year: number; days: typeof items }> = [];
-for (const it of items) {
-  const year = Number(it.date.slice(0, 4));
-  if (groups.at(-1)?.year !== year) groups.push({ year, days: [] });
-  groups.at(-1)!.days.push(it);
-}
 ---
 <section class="daily-archive">
-  <h2 class="daily-heading" id="archive">{HEADING[locale]}</h2>
+  {heading && <h2 class="daily-heading" id="archive">{HEADING[locale]}</h2>}
   <p class="daily-note">{NOTE[locale]}</p>
 
-  {/* Every year is on this one page, so the nav jumps to a heading rather than
-      navigating — see the `anchors` mode in YearNav. */}
-  <YearNav
-    locale={locale} mode="anchors"
-    years={groups.map((g) => ({ year: g.year, count: g.days.length }))}
-  />
+  {/* Each year is its own route now, so the selector navigates — the same
+      `pages` mode the event listings use. */}
+  <YearNav locale={locale} section="daily-news" currentKey={currentKey} years={years} />
 
-  {groups.map((g) => (
-    <section class="daily-year" id={String(g.year)} aria-labelledby={`y${g.year}`}>
-      <h3 class="daily-year-heading" id={`y${g.year}`}>
-        {yearLabel(g.year, locale)} <span class="count">{g.days.length}</span>
-      </h3>
-      {/* role="list" is not redundant: WebKit drops list semantics from a
-          list-style:none list, and there are 365 of them in here. */}
-      <ul class="daily-list" role="list">
-        {g.days.map((d) => (
-          <li>
-            {built.has(d.date) ? (
-              <a href={getRelativeLocaleUrl(locale, dayPath(d.date))}>
-                {formatEventDate(d.date, locale)}
-              </a>
-            ) : (
-              <span class="daily-missing" title={NO_PAGE[locale]}>
-                {formatEventDate(d.date, locale)}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+  {/* role="list" is not redundant: WebKit drops list semantics from a
+      list-style:none list, and there are 365 of them in here. */}
+  <ul class="daily-list" role="list">
+    {days.map((d) => (
+      <li>
+        {built.has(d.date) ? (
+          <a href={getRelativeLocaleUrl(locale, dayPath(d.date))}>
+            {formatEventDate(d.date, locale)}
+          </a>
+        ) : (
+          <span class="daily-missing" title={NO_PAGE[locale]}>
+            {formatEventDate(d.date, locale)}
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
 </section>

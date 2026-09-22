@@ -15,7 +15,7 @@ import eventIndex from './event-index.json';
 import dayIndex from './daily-news-index.json';
 import { ARTICLES, articlePath } from './articles';
 import { eventSegment, type DatedRef } from './slugs';
-import { DAILY_NEWS_PATH, dayPath } from './daily-news';
+import { DAILY_NEWS_PATH, dayPath, yearPath } from './daily-news';
 
 export interface LegacyTarget {
   locale: Locale;
@@ -101,6 +101,19 @@ function build(): Record<string, LegacyTarget> {
     map[`International${y}.html`] = { locale: 'zh-tw', path: `international/${y}/` };
   }
 
+  // The old 十分鐘知天下 year indexes. Since Task 10b each year is its own page
+  // here too, so each of these lands on the matching year rather than on one
+  // 64,000px-tall list of all 2,088 dates. `DailyNews.html` stays on
+  // `daily-news/` above: it was the index of every year, and that path now
+  // serves the newest year with the selector for the rest.
+  //
+  // 2026 has no entry because the old site never published a DailyNews2026.html.
+  // A day index never carried a `#YYYYMMDD` deep link to an event, so the anchor
+  // script is off, exactly as it is on the 2,088 day stubs.
+  for (let y = 2020; y <= 2025; y++) {
+    map[`DailyNews${y}.html`] = { locale: 'zh-tw', path: yearPath(y), anchors: false };
+  }
+
   // The 8 statement pages (decision 21). Unlike every other key here these
   // carry a directory segment, `2020news/Z20210121.html`. The stub endpoint is
   // a rest route, so a slash in the key is a slash in the emitted path and the
@@ -138,11 +151,11 @@ export const DAY_PAGES: ReadonlyArray<{ date: string; legacy: string }> = dayInd
 /** The dates the index lists but no day page exists for. See build() below. */
 export const MISSING_DAYS: ReadonlySet<string> = new Set(dayIndex.missing);
 
-// 2,128 entries: 6 standalone + 4 sections x 3 locales (12) + 8 Domestic years
-// + 6 International years + the 8 `2020news/Z*.html` statement pages + the
-// 2,088 day pages. Every consumer that iterates this map (the legacy-stub
-// endpoint, the report's file count) should assert against this length rather
-// than hardcoding the number a second time.
+// 2,134 entries: 6 standalone + 4 sections x 3 locales (12) + 8 Domestic years
+// + 6 International years + 6 十分鐘知天下 year indexes + the 8
+// `2020news/Z*.html` statement pages + the 2,088 day pages. Every consumer that
+// iterates this map (the legacy-stub endpoint, the report's file count) should
+// assert against this length rather than hardcoding the number a second time.
 export const LEGACY_PATHS: Record<string, LegacyTarget> = build();
 
 /**
