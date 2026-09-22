@@ -7,6 +7,7 @@ import TabStrip from '../../../components/TabStrip.astro';
 import Roster from '../../../components/Roster.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
+import { aboutBreadcrumb } from '../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -20,7 +21,10 @@ const { locale } = Astro.params as { locale: Locale };
 // this tab's own name, and the roster's heading below the strip is an h2.
 const heading = TAB_LABEL.roster[locale];
 ---
-<BaseLayout locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.roster}>
+<BaseLayout
+  locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.roster}
+  crumbs={aboutBreadcrumb(locale, 'roster')}
+>
   <h1 class="section-label">{ABOUT_SECTION_LABEL[locale]}</h1>
   <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="roster" />
   <Roster locale={locale} />

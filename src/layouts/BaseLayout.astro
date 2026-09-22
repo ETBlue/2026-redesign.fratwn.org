@@ -3,11 +3,33 @@
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SeoHead from '../components/SeoHead.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { htmlLang, type Locale } from '../lib/locale';
+import type { Crumb } from '../lib/breadcrumb';
 import '../styles/base.css';
 
-interface Props { locale: Locale; title: string; description?: string; path: string; image?: string }
-const { locale, title, description, path, image } = Astro.props;
+interface Props {
+  locale: Locale;
+  title: string;
+  description?: string;
+  path: string;
+  image?: string;
+  /**
+   * The nav item this page belongs to — `domestic/`, `international/` — for the
+   * pages whose path cannot say. An event's section lives in its event.yaml, so
+   * without this the header goes blank on all 56 event pages. Every other page
+   * leaves it out and the header works the path out itself; see
+   * isCurrentSection() in src/lib/site-nav.ts.
+   */
+  section?: string;
+  /**
+   * The trail under the header, from src/lib/breadcrumb.ts. Top-level pages —
+   * the home page and the four section landing pages — pass nothing and get no
+   * trail.
+   */
+  crumbs?: readonly Crumb[];
+}
+const { locale, title, description, path, image, section, crumbs } = Astro.props;
 ---
 <!doctype html>
 <html lang={htmlLang(locale)}>
@@ -20,8 +42,11 @@ const { locale, title, description, path, image } = Astro.props;
   </head>
   <body>
     <a class="skip-link" href="#main">跳到主要內容</a>
-    <SiteHeader locale={locale} path={path} />
-    <main id="main"><slot /></main>
+    <SiteHeader locale={locale} path={path} section={section} />
+    <main id="main">
+      {crumbs && <Breadcrumb locale={locale} crumbs={crumbs} />}
+      <slot />
+    </main>
     <SiteFooter locale={locale} />
   </body>
 </html>

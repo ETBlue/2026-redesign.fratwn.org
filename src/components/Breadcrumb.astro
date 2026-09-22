@@ -1,0 +1,35 @@
+---
+// src/components/Breadcrumb.astro
+// The trail of links under the site header, on every page below the top level.
+//
+// It renders what src/lib/breadcrumb.ts returns and decides nothing itself —
+// the labels, the order and which crumb is a link are all settled there and
+// tested there, the same split TabStrip.astro and YearNav.astro use.
+//
+// This ships on more than six thousand pages, so it is kept to an <ol> of
+// links: no icon, no wrapper element per step, and the › between items is a
+// CSS ::before rather than a <span> — see .breadcrumb in src/styles/base.css.
+//
+// The current page is a plain <li> with aria-current="page", not a link to
+// itself.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../lib/locale';
+import { BREADCRUMB_LABEL, type Crumb } from '../lib/breadcrumb';
+
+interface Props { locale: Locale; crumbs: readonly Crumb[] }
+const { locale, crumbs } = Astro.props;
+---
+{/* One crumb is the home page alone, which is no trail at all. */}
+{crumbs.length > 1 && (
+  <nav class="breadcrumb" aria-label={BREADCRUMB_LABEL[locale]}>
+    <ol>
+      {crumbs.map((crumb) => (
+        crumb.path === undefined ? (
+          <li aria-current="page">{crumb.label}</li>
+        ) : (
+          <li><a href={getRelativeLocaleUrl(locale, crumb.path)}>{crumb.label}</a></li>
+        )
+      ))}
+    </ol>
+  </nav>
+)}

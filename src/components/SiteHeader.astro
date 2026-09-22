@@ -7,8 +7,8 @@ import logo from '../images/logo/FRAlogo.png';
 import type { Locale } from '../lib/locale';
 import { SITE_NAV, isCurrentSection } from '../lib/site-nav';
 
-interface Props { locale: Locale; path: string }
-const { locale, path } = Astro.props;
+interface Props { locale: Locale; path: string; section?: string }
+const { locale, path, section } = Astro.props;
 
 const items = SITE_NAV[locale];
 
@@ -16,7 +16,10 @@ const items = SITE_NAV[locale];
 // strip flag theirs — aria-current, plus a style hung off it. It is a prefix
 // match on the item's own href, not equality, so about/roster/ and
 // domestic/2023/ still mark their section; see src/lib/site-nav.ts.
-const current = (href: string) => (isCurrentSection(path, href) ? 'page' : undefined);
+//
+// `section` is the way out for a page whose path cannot say which section it is
+// in. An event page is the only one: its section is in event.yaml.
+const current = (href: string) => (isCurrentSection(path, href, section) ? 'page' : undefined);
 ---
 <header class="site-header">
   <a class="brand" href={getRelativeLocaleUrl(locale, '')}>

@@ -11,6 +11,8 @@ import { formatEventDateRange, LOCALES, type Locale } from '../../../lib/locale'
 import { resolveProse } from '../../../lib/translation';
 import { loadImage } from '../../../lib/images';
 import { eventPath, eventSegment } from '../../../lib/slugs';
+import { groupByYear } from '../../../lib/events';
+import { eventBreadcrumb, sectionPath } from '../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   const events = await getCollection('events');
@@ -45,6 +47,29 @@ const chineseHref = getRelativeLocaleUrl('zh-tw', path);
 
 // Absolute so it works as og:image regardless of where the link is shared.
 const ogImage = new URL(gallery[0].src, Astro.site).href;
+
+// An event page's path says nothing about its section — the section is in
+// event.yaml — so the header is told outright, and the breadcrumb is built from
+// the same fact. Without this the header marks nothing on all 56 event pages.
+const section = event.data.section;
+
+// Which year's listing this event belongs to, and whether that listing is the
+// section's own page. The newest year has no /<section>/<year>/ page: it is
+// served at /<section>/, so its crumb links there. Same rule as the year
+// selector's 最新 slot; see src/pages/[locale]/[section]/[year].astro.
+const year = event.data.date.slice(0, 4);
+const sectionYears = groupByYear(
+  (await getCollection('events', (e) => e.data.section === section)).map((e) => ({
+    slug: e.id,
+    data: e.data,
+  })),
+);
+const crumbs = eventBreadcrumb(locale, {
+  section,
+  year,
+  newest: String(sectionYears[0].year) === year,
+  title: entry.data.title,
+});
 ---
 <BaseLayout
   locale={locale}
@@ -52,6 +77,8 @@ const ogImage = new URL(gallery[0].src, Astro.site).href;
   description={entry.data.summary}
   path={path}
   image={ogImage}
+  section={sectionPath(section)}
+  crumbs={crumbs}
 >
   <article class="event">
     <p class="event-date">

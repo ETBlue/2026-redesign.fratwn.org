@@ -48,9 +48,50 @@ describe('the section the header marks', () => {
   });
 
   /**
+   * An event page's path says nothing, so the page says it: the route reads
+   * `section` out of event.yaml and hands it to the header. A stated section
+   * wins outright and the path is not consulted, so exactly one item is marked.
+   */
+  it('marks the section an event page states, whatever its path says', () => {
+    for (const locale of LOCALES) {
+      const event = 'events/2026-05-02-digital-platform-anti-fraud-forum/';
+      expect(SITE_NAV[locale].filter((i) => isCurrentSection(event, i.href, 'domestic/'))
+        .map((i) => i.href)).toEqual(['domestic/']);
+      expect(SITE_NAV[locale].filter((i) => isCurrentSection(event, i.href, 'international/'))
+        .map((i) => i.href)).toEqual(['international/']);
+    }
+  });
+
+  it('marks nothing when the stated section is not a nav item', () => {
+    for (const href of SITE_NAV['zh-tw'].map((i) => i.href)) {
+      expect(isCurrentSection('events/x/', href, 'nonsense/')).toBe(false);
+    }
+  });
+
+  /**
+   * An empty section is the same as none at all, so a page that passes the
+   * empty string still gets the path rule rather than a blank header.
+   */
+  it('falls back to the path when no section is stated', () => {
+    expect(isCurrentSection('about/roster/', 'about/', undefined)).toBe(true);
+    expect(isCurrentSection('about/roster/', 'about/', '')).toBe(true);
+  });
+
+  /**
+   * A stated section replaces the path rule, it does not add to it. Otherwise a
+   * day page that stated 國內活動 would mark two items.
+   */
+  it('lets a stated section override what the path would say', () => {
+    expect(isCurrentSection('daily-news/2026-08-10/', 'conservative-values/', 'domestic/'))
+      .toBe(false);
+    expect(isCurrentSection('daily-news/2026-08-10/', 'domestic/', 'domestic/')).toBe(true);
+  });
+
+  /**
    * Nothing in the nav points at these, so nothing may be marked. An event page
    * cannot tell from its own path whether it is 國內活動 or 國際交流 — the
-   * section is in its event.yaml, which the header never sees.
+   * section is in its event.yaml, which the header never sees unless the page
+   * hands it over.
    *
    * `forum/` is here because it is gone: the quiz moved to `left-or-right/` in
    * Task 8, and the old path must not light anything.
@@ -193,11 +234,21 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     ['zh-tw/international/index.html', ['國際交流', '國際交流']],
     ['zh-tw/left-or-right/index.html', ['保守價值', '保守價值']],
     ['zh-tw/daily-news/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/daily-news/2023/index.html', ['保守價值', '保守價值']],
     ['zh-tw/daily-news/2026-08-10/index.html', ['保守價值', '保守價值']],
     ['zh-tw/articles/2021-01-21-us-policy-unchanged/index.html', ['保守價值', '保守價值']],
     ['ja/daily-news/2026-08-10/index.html', ['保守的価値', '保守的価値']],
     ['en/left-or-right/index.html', ['Values', 'Values']],
-    ['zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html', []],
+    // An event page now marks its section, because the route reads it out of
+    // event.yaml and hands it to the header. These two are the same URL shape
+    // and light up different items, which is the whole reason the path cannot
+    // decide it.
+    ['zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html',
+      ['國內活動', '國內活動']],
+    ['zh-tw/events/2026-04-11-shield-of-democracy-forum/index.html',
+      ['國際交流', '國際交流']],
+    ['en/events/2018-12-10-founding-press-conference/index.html',
+      ['Domestic', 'Domestic']],
     ['ja/about/roster/index.html', ['当会について', '当会について']],
     ['en/domestic/2023/index.html', ['Domestic', 'Domestic']],
     ['en/index.html', []],

@@ -21,6 +21,58 @@ export function dayPath(date: string): string {
 /** The archive index itself, so no component spells the path out twice. */
 export const DAILY_NEWS_PATH = 'daily-news/';
 
+/**
+ * One year of the archive: `daily-news/2023/`.
+ *
+ * The newest year has no page of its own. `daily-news/` serves it, exactly the
+ * way `/domestic/` serves the newest year of 國內活動 and
+ * src/pages/[locale]/[section]/[year].astro builds only the years before it.
+ */
+export function yearPath(year: number | string): string {
+  return `${DAILY_NEWS_PATH}${year}/`;
+}
+
+/**
+ * What one segment after `daily-news/` means.
+ *
+ * Both shapes share a route file, so this is the rule that tells them apart:
+ * four digits is a year, a full ISO date is a day, anything else is neither.
+ * The two can never be confused — `2026` has no dashes and `2026-08-10` is
+ * eleven characters long, so neither pattern can match the other's string.
+ */
+export type DailyNewsSegment =
+  | { kind: 'year'; year: number }
+  | { kind: 'day'; date: string };
+
+export function readSegment(segment: string): DailyNewsSegment | undefined {
+  if (/^\d{4}$/.test(segment)) return { kind: 'year', year: Number(segment) };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(segment)) return { kind: 'day', date: segment };
+  return undefined;
+}
+
+/**
+ * The archive's years, newest first, with how many dates each one lists.
+ *
+ * The same shape src/components/YearNav.astro takes, and the same order
+ * groupByYear() gives the event sections, so the daily-news archive and an
+ * event listing drive one component with one kind of data.
+ *
+ * ISO dates sort lexicographically, so this needs no Date parsing and cannot
+ * drift with the machine's time zone.
+ */
+export function archiveYears(
+  dates: readonly string[],
+): Array<{ year: number; count: number }> {
+  const counts = new Map<number, number>();
+  for (const date of dates) {
+    const year = Number(date.slice(0, 4));
+    counts.set(year, (counts.get(year) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([year, count]) => ({ year, count }))
+    .sort((a, b) => b.year - a.year);
+}
+
 export interface AreaGroup<T> {
   /** Absent on the last group, which holds the items that carry no area. */
   area?: DailyNewsArea;

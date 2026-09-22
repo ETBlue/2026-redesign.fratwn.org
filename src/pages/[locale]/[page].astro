@@ -12,6 +12,7 @@ import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
 import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE } from '../../lib/about-tabs';
 import { VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab } from '../../lib/values-tabs';
+import { valuesBreadcrumb } from '../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   const SLUGS = ['about', 'conservative-values', 'daily-news', 'left-or-right'] as const;
@@ -65,8 +66,13 @@ const isValues = page === 'conservative-values';
 const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
   (tab) => VALUES_TAB_PATH[tab] === `${page}/`,
 );
+
+// A breadcrumb only on the pages below the top level. `about/` and
+// `conservative-values/` are section landing pages, so they get none; the two
+// other 保守價值 tabs are one level down, so they do.
+const crumbs = valuesTab && valuesTab !== 'values' ? valuesBreadcrumb(locale, valuesTab) : undefined;
 ---
-<BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${page}/`}>
+<BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${page}/`} crumbs={crumbs}>
   {isAbout && (
     <Fragment>
       <h1 class="section-label">{heading}</h1>

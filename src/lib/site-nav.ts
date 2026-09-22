@@ -85,13 +85,21 @@ export const SECTION_PATHS: Record<string, readonly string[]> = {
  * SECTION_PATHS above. Those are matched by the same segment-boundary prefix
  * rule, so nothing about the risk above changes.
  *
- * Pages that belong to no nav item match nothing at all, and that is correct:
- * `events/2026-05-02-.../` cannot know from its path whether it is a 國內活動 or
- * a 國際交流 event — the section is in its event.yaml, which the header never
- * sees.
+ * Pages that belong to no nav item match nothing at all, unless they say which
+ * section they are in. `events/2026-05-02-.../` cannot know from its path
+ * whether it is a 國內活動 or a 國際交流 event — the section is in its
+ * event.yaml. That is what `section` is for: the event route reads
+ * `event.data.section`, hands the layout `domestic/` or `international/`, and
+ * the header marks that item.
+ *
+ * A stated section wins outright; the path is not consulted at all. It is the
+ * page telling the header something the path cannot say, so letting the path
+ * add a second mark would only give the header two current items. An unknown
+ * string marks nothing, rather than marking everything.
  */
-export function isCurrentSection(path: string, href: string): boolean {
+export function isCurrentSection(path: string, href: string, section?: string): boolean {
   if (href === '') return false;
+  if (section !== undefined && section !== '') return href === section;
   return [href, ...(SECTION_PATHS[href] ?? [])].some((root) => isUnder(path, root));
 }
 

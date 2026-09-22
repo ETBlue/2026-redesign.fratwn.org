@@ -10,6 +10,7 @@ import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
 import { eventPath } from '../../../lib/slugs';
+import { eventBreadcrumb } from '../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   const sections = ['domestic', 'international'] as const;
@@ -52,8 +53,15 @@ const TITLES: Record<string, Record<Locale, string>> = {
 };
 const heading = TITLES[section][locale];
 const lead = cards[0];
+
+// 首頁 › 國內活動 › 2023. This route only ever builds a year that is not the
+// newest — the newest is served at /<section>/ — so `newest` is false here.
+const crumbs = eventBreadcrumb(locale, { section, year, newest: false });
 ---
-<BaseLayout locale={locale} title={`${heading} ${year} — 福和會`} path={`${section}/${year}/`}>
+<BaseLayout
+  locale={locale} title={`${heading} ${year} — 福和會`} path={`${section}/${year}/`}
+  crumbs={crumbs}
+>
   {lead && (
     <Hero
       locale={locale} path={eventPath({ id: lead.slug, ...lead.data })} title={lead.prose.title}

@@ -245,6 +245,27 @@ img { max-width: 100%; height: auto; }
 .hero-title a { color: inherit; text-decoration: none;
   border-bottom: 1px solid rgba(247,245,240,.45); }
 
+/* The trail under the header, on every page below the top level.
+
+   It ships on more than six thousand pages, so the markup is an <ol> of links
+   and nothing else: the › between items is this ::before, not an element per
+   step, and there is no icon anywhere in it.
+
+   Quiet on purpose. At 11px and .6 opacity it sits under the header's own
+   hairline without competing with the page's h1 or with the tab strip that
+   follows it on half of these pages.
+
+   flex-wrap is what keeps a long event title from pushing the page sideways at
+   360px; the trail simply runs onto a second line. */
+.breadcrumb { padding: 10px var(--gutter) 0; font-size: 11px; letter-spacing: .06em; }
+.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 0 7px; list-style: none; margin: 0; padding: 0; line-height: 1.7; }
+.breadcrumb li { opacity: .6; }
+.breadcrumb li[aria-current="page"] { opacity: .85; }
+.breadcrumb li + li::before { content: "\203A"; margin-right: 7px; opacity: .55; }
+.breadcrumb a { color: inherit; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+
 /* The small tracked accent heading, in one place.
 
    This is `.section-label`, the pattern the redesign was approved with. Six
