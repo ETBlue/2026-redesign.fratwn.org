@@ -278,11 +278,14 @@ img { max-width: 100%; height: auto; }
    differs stays with each class below: the margins, which depend on whether
    the heading sits in a container that already supplies the gutter, and the
    hairline under a day page's region heading. Nothing about how any of them
-   renders changes. */
+   renders changes.
+
+   Two of the six left this list on 2026-09-22: .roster-heading and
+   .publications-heading were the names of their pages, not labels over a block
+   inside one, and a page's name is now set the size of a page's name. See
+   .page-title. */
 .section-label,
-.roster-heading,
 .opinions-heading,
-.publications-heading,
 .daily-heading,
 .day-area-heading,
 .event-links-label,
@@ -290,9 +293,22 @@ img { max-width: 100%; height: auto; }
   font-size: 11px; letter-spacing: .22em; color: var(--accent); font-weight: 400;
 }
 
-/* A section listing's or a tabbed section's own name, above the strip or the
-   year row. It carries the gutter itself, so it sits outside any container. */
+/* A section listing's or a year archive's own name, above the year row. It
+   carries the gutter itself, so it sits outside any container.
+
+   Not used above a tab strip any more: 關於本會 used to print its name here and
+   保守價值 did not, so the same construct looked like two. Owner decision 29. */
 .section-label { margin: 20px var(--gutter) 12px; }
+
+/* The page's own title, where the page is not an `.event` and so has no
+   `.event h1` to take it. Same 26px at 600 as `.event h1` and `.day-date`: one
+   size for a page title, whatever kind of page it is.
+
+   It sits inside the section it names — `.roster`, `.publications` — which
+   already supplies the gutter, so only the vertical margin is set here, and it
+   matches `.day-date`'s. */
+.page-title { margin: 18px 0 4px; font-size: 26px; line-height: 1.4;
+  font-weight: 600; }
 
 /* The wide year row. YearNav.astro always ships it as `.year-nav.wide-only`,
    next to the narrow `.year-select` dropdown, and .wide-only above is what hides
@@ -432,17 +448,14 @@ img { max-width: 100%; height: auto; }
    accent on the hairline. See the floor query under the base rules for the
    arithmetic and for why the floor exists at all.
 
-   Two positions, one rule each. On 關於本會 the strip follows the section's own
-   h1.section-label, whose 12px bottom margin sets the gap — the same spacing
-   .year-nav gets under the same heading on the event listings; the adjacent
-   selector zeroes the margin-top there. On 保守價值 and on a day page there is
-   no eyebrow above it (those pages have their own h1 already), so the strip
-   sits directly under the site header and needs the 20px itself — the same
-   20px .section-label would have carried. */
+   One position, one rule. The strip sits directly under the site header (or
+   under the breadcrumb) on all six tabbed pages, and the 20px margin is its
+   own — the same 20px .section-label used to carry when 關於本會 printed its
+   name above the strip and 保守價值 did not. The page's title now comes after
+   the strip, never before it. */
 .tab-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
   font-size: 13px; margin-top: 20px;
   border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
-.section-label + .tab-strip { margin-top: 0; }
 .tab-strip a { text-decoration: none; color: inherit; opacity: .75;
   white-space: nowrap; border-bottom: 2px solid transparent; padding-bottom: 2px; }
 .tab-strip a[aria-current="page"] { opacity: 1; font-weight: 600;
@@ -488,7 +501,6 @@ img { max-width: 100%; height: auto; }
   display: flex; flex-direction: column; gap: 22px; }
 /* No bottom margin, unlike its siblings: .roster is a flex column, so the 22px
    gap already separates this from the first person. */
-.roster-heading { margin: 24px 0 0; }
 .person { padding-top: 18px; border-top: 1px solid var(--rule-hair); }
 .person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
   float: left; margin: 0 12px 6px 0; }
@@ -519,7 +531,6 @@ img { max-width: 100%; height: auto; }
 /* The About page's 出版品. Sixteen short labels, so they wrap into columns the
    way the legacy page's row of buttons did, rather than making sixteen lines. */
 .publications { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
-.publications-heading { margin: 24px 0 4px; }
 .publications-note { margin: 0 0 12px; font-size: 13px; opacity: .7; max-width: var(--measure); }
 .publication-list { list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 2px 14px; }

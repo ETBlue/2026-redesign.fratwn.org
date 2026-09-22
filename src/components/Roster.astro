@@ -4,12 +4,12 @@
 // tab, ordered by `order`, with each person's own prose independently falling
 // back to zh-tw.
 //
-// The section's heading is an h2 and each person's name an h3, both fixed: the
-// page's h1 is 關於本會, the section name, which every About route carries above
-// the tab strip (src/pages/[locale]/about/roster.astro). This used to take a
-// headingLevel prop so the roster could be its own page's h1; there is no
-// longer a level for it to be, and offering one would only be a way to put a
-// second h1 on the page.
+// The section's heading IS the page's h1 — 福和會成員, the tab's own label — and
+// each person's name is an h3. Both levels are fixed here rather than passed
+// in: this component has one call site, src/pages/[locale]/about/roster.astro,
+// and a headingLevel prop would only be a way to end up with two h1s or none.
+// The h3 skips h2 on purpose; the people are a flat list under the one title,
+// not sections of it.
 import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
@@ -49,7 +49,7 @@ const DIED_LABEL: Record<Locale, string> = {
 <section class="roster">
   {/* The heading doubles as the tab's label, so both read the one record. The
       words are the legacy page's — 福和會成員 / 会員 / Board Members. */}
-  <h2 class="roster-heading">{TAB_LABEL.roster[locale]}</h2>
+  <h1 class="page-title">{TAB_LABEL.roster[locale]}</h1>
   {roster.map(({ person, entry, resolved, Content, portrait }) => {
     const isFallback = resolved.state === 'fallback';
     const lang = isFallback ? resolved.lang : undefined;

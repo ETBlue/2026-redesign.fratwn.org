@@ -896,3 +896,57 @@ their own backup before the DNS change.** The website does not need them, so
 nothing here will break, but their photo archive would be gone for good. The
 full note is [`open-questions.md` Q4](open-questions.md), which is the item with
 a deadline.
+
+## 29. One heading rule for the six tabbed pages
+
+**2026-09-22. Owner decision, after looking at the Task 10b screenshots.**
+
+Two things were wrong, and they were the same thing seen twice.
+
+**The section's name was printed three times.** 關於本會 printed it as an 11 px
+eyebrow above the tab strip. The header already marks 關於本會 as the current
+section, the breadcrumb already names it, and the strip's `aria-label` already
+carries it for a screen reader. 保守價值 never printed the eyebrow at all, so the
+same construct looked like two different ones.
+
+**The page titles came in three sizes.** The three 關於本會 tabs looked like
+three unrelated page types:
+
+| Page | Its title before | Its title now |
+|---|---|---|
+| 關於本會 (大事紀) | 大事紀, a 20 px prose `h2` from the markdown | 大事紀, 26 px `h1` |
+| 福和會成員 | 福和會成員, an 11 px `h2` (`.roster-heading`) | 福和會成員, 26 px `h1` |
+| 出版品 | 出版品, an 11 px `h2` (`.publications-heading`) | 出版品, 26 px `h1` |
+| 保守價值 | 保守價值, 26 px `h1` | unchanged |
+| 左右大測驗 | 你是左派還是右派？大測驗, 26 px `h1` | unchanged |
+| 十分鐘知天下 | 十分鐘知天下, 26 px `h1` | unchanged |
+
+### The rule
+
+1. No section name above the tab strip. The strip is the first thing under the
+   header, or under the breadcrumb where there is one.
+2. Every tabbed page names itself once, below the strip, as one `h1` at 26 px,
+   weight 600, ink colour — the size `.event h1` and `.day-date` already use.
+3. The name is read from the tab table (`src/lib/about-tabs.ts`), so a tab and
+   the heading it opens cannot disagree.
+
+### What that changed in the code
+
+- `.section-label` is no longer used above a tab strip. It stays what it always
+  was on a section listing and a year archive: 國內活動, 十分鐘知天下 2024.
+- `.roster-heading` and `.publications-heading` are gone. Both components now
+  render `h1.page-title`, a new rule in `src/styles/base.css` holding the same
+  26 px/600 as `.event h1`.
+- The `## 大事紀` heading came out of the three `src/content/pages/about/*.md`
+  files. The words did not leave the page — they are its `h1` now.
+- `about/` keeps `關於本會 — 福和會` as its `<title>`. It is the section's
+  landing page and the `About.html` legacy stub lands on it.
+
+### What did not change
+
+The tab strip, the accent band under the current tab, the breadcrumb, and the
+year pages of 十分鐘知天下 (`/daily-news/2024/`), which are year archives and
+keep `.section-label` like the event year archives do.
+
+One `h1` per page still holds; `tests/slogan.test.ts` and
+`tests/about-tabs.test.ts` both check it.

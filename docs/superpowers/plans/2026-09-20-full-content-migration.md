@@ -477,7 +477,7 @@ wrong and what it looks like now.
 
 Owner decisions, 2026-09-21, from the Task 10 report.
 
-- [ ] **Step 1: The header marks the section on an event page, and every page
+- [x] **Step 1: The header marks the section on an event page, and every page
   below the top level gets a breadcrumb.** Today an event page lights nothing in
   the header, because an event's section lives in its `event.yaml`, not in its
   path. Pass the section into the layout.
@@ -497,7 +497,7 @@ Owner decisions, 2026-09-21, from the Task 10 report.
   首頁 › 關於本會 › 福和會成員
   ```
 
-- [ ] **Step 2: 十分鐘知天下 becomes one page per year.** At 360 px the index is
+- [x] **Step 2: 十分鐘知天下 becomes one page per year.** At 360 px the index is
   about 64,000 px tall, because 2,088 dates fall into one column.
   - `/{locale}/daily-news/{YYYY}/` — one year, with the year navigation.
   - `/{locale}/daily-news/` — the newest year, plus the year navigation, the way
@@ -506,13 +506,13 @@ Owner decisions, 2026-09-21, from the Task 10 report.
     a year and a full date is a day; both can live in one route file.
   - `DailyNews.html` and `DailyNews{2020…2025}.html` redirect to the right year.
 
-- [ ] **Step 3: Screenshots for the owner, no code change.** They want to see the
+- [x] **Step 3: Screenshots for the owner, no code change.** They want to see the
   heading question before deciding. Render these at 1280 px and 360 px and save
   the PNGs: `conservative-values/`, `left-or-right/`, `daily-news/`, `about/`,
   `about/roster/`, `about/publications/`. Put them in one folder and report the
   paths. Do not change any heading.
 
-- [ ] **Step 4: Record the repeated press-link labels as an open question.** The
+- [x] **Step 4: Record the repeated press-link labels as an open question.** The
   owner wants them left alone until they ask 福和會. 35 event files end their
   prose with plain-text labels — 直播連結, 民視新聞網報導 — that also appear as
   real links from `event.yaml`. Write `docs/open-questions.md` Q6 with: what it
@@ -520,6 +520,35 @@ Owner decisions, 2026-09-21, from the Task 10 report.
   moved the URL into `event.yaml` and left the text), the full list of affected
   files with a count each, and the one-line change to
   `scripts/migrate-legacy.mjs` that would remove them if 福和會 agrees.
+
+---
+
+## Task 10c: one heading rule for the tabbed pages
+
+Owner decision, 2026-09-22, after looking at the Task 10b screenshots. Recorded
+in full as [decision 29](../../decisions.md).
+
+**Files:**
+- Modify: `src/pages/[locale]/[page].astro`, `src/pages/[locale]/about/roster.astro`,
+  `src/pages/[locale]/about/publications.astro`, `src/components/Roster.astro`,
+  `src/components/Publications.astro`, `src/content/pages/about/*.md`,
+  `src/styles/base.css`, `tests/about-tabs.test.ts`, `docs/decisions.md`
+
+- [x] **Step 1: Remove the section eyebrow above the tab strip.** 關於本會
+  printed 關於本會 as an 11 px `.section-label` above its strip and 保守價值
+  printed nothing, so one construct looked like two. The header's
+  current-section marker, the breadcrumb and the strip's `aria-label` all name
+  the section already.
+- [x] **Step 2: Every tabbed page carries its own title at 26 px, weight 600,
+  ink.** The same size `.event h1` and `.day-date` already use. One `h1` per
+  page, read from the tab table so the tab and the heading cannot disagree.
+- [x] **Step 3: All six pages.** 關於本會 (大事紀), 福和會成員, 出版品 changed;
+  保守價值, 左右大測驗, 十分鐘知天下 already had it and were not touched.
+- [x] **Step 4: Screenshots** at 1280 px and 360 px, before and after.
+
+**Verification:** `npm test` green, including the rewritten About-tab
+assertions; the six built pages each hold exactly one `h1` and no
+`class="section-label"`.
 
 ---
 

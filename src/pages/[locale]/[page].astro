@@ -10,7 +10,7 @@ import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
 import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
-import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE } from '../../lib/about-tabs';
+import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE, TAB_LABEL } from '../../lib/about-tabs';
 import { VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab } from '../../lib/values-tabs';
 import { valuesBreadcrumb } from '../../lib/breadcrumb';
 
@@ -34,17 +34,24 @@ const isFallback = resolved.state === 'fallback';
 
 // about/ is not a page but the first of a section's three routes — the 大事紀
 // timeline; the roster and the 出版品 list are their own routes under
-// src/pages/[locale]/about/. So the section's name is not this page's subject:
-// it is an eyebrow above the tab strip, exactly as 國內活動 sits above the year
-// selector (src/pages/[locale]/[section]/index.astro), and the page's own
-// heading is the ## the markdown already opens with. The other three slugs are
-// ordinary single pages and keep their front-matter title as their h1.
+// src/pages/[locale]/about/. So this page's own subject is 大事紀, and that is
+// its h1, at the same size every other tabbed page's title is set at (owner
+// decision 29, 2026-09-22). The section's name used to sit above the tab strip
+// as an 11px eyebrow; the breadcrumb and the header's current-section marker
+// say it now, so the eyebrow was saying it a third time.
 //
-// The label is read from ABOUT_SECTION_LABEL rather than from entry.data.title
-// so that it stays in the page's own language even if the prose below it ever
-// falls back to Chinese.
+// The h1 is read from TAB_LABEL rather than from the markdown's own ## so that
+// the tab and the heading it opens can never disagree, and so that it stays in
+// the page's own language even if the prose below it ever falls back to
+// Chinese. The three markdown files no longer open with that ##.
+//
+// The <title> is still the section's name. about/ is the section's landing page
+// and the About.html legacy stub lands on it, so 關於本會 is what should show in
+// a browser tab and in a search result; the other two tabs are titled for their
+// own contents. tests/about-tabs.ts pins that the three stay distinct.
 const isAbout = page === 'about';
-const heading = isAbout ? ABOUT_SECTION_LABEL[locale] : entry.data.title;
+const title = isAbout ? ABOUT_SECTION_LABEL[locale] : entry.data.title;
+const heading = isAbout ? TAB_LABEL.milestones[locale] : entry.data.title;
 
 // conservative-values/ is where the slogan lives — 保守價值 並非守舊 is the same
 // claim this page's title makes, so here it reads as the page stating itself
@@ -57,12 +64,9 @@ const isValues = page === 'conservative-values';
 // (src/lib/values-tabs.ts). Which of the three this page is, or undefined when
 // the page belongs to no section — only `about` is left in that case.
 //
-// No eyebrow heading above the strip, unlike 關於本會. All three 關於本會 routes
-// take the section's name as their h1 because the tabs' own names are h2s
-// there; these three pages each have their own h1 already, and a second h1
-// would break the one-h1-per-page rule tests/slogan.test.ts enforces. The
-// section's name is still announced: it is the strip's aria-label, and it is
-// the first tab's own text.
+// No heading above the strip, on either section: every tabbed page names itself
+// once, below the strip, at the page-title size. The section's name is still
+// announced to a screen reader — it is the strip's aria-label.
 const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
   (tab) => VALUES_TAB_PATH[tab] === `${page}/`,
 );
@@ -72,16 +76,11 @@ const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
 // other 保守價值 tabs are one level down, so they do.
 const crumbs = valuesTab && valuesTab !== 'values' ? valuesBreadcrumb(locale, valuesTab) : undefined;
 ---
-<BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${page}/`} crumbs={crumbs}>
-  {isAbout && (
-    <Fragment>
-      <h1 class="section-label">{heading}</h1>
-      <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
-    </Fragment>
-  )}
+<BaseLayout locale={locale} title={`${title} — 福和會`} path={`${page}/`} crumbs={crumbs}>
+  {isAbout && <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />}
   {valuesTab && <TabStrip locale={locale} table={VALUES_TAB_TABLE} current={valuesTab} />}
   <article class="event">
-    {!isAbout && <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>}
+    <h1 lang={!isAbout && isFallback ? resolved.lang : undefined}>{heading}</h1>
     <TranslationNotice
       state={resolved.state}
       locale={locale}

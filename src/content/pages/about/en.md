@@ -2,8 +2,6 @@
 title: About
 ---
 
-## Events
-
 - **2018.12.10** FRA Declaration Press Conference
 - **2019.02.27~03.02** FRA members participated in ACU's CPAC 2019
 - **2019.03.17** "Straying Taiwan : Faulty Economic and Financial Policies" Forum

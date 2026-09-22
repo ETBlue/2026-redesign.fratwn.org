@@ -6,7 +6,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TabStrip from '../../../components/TabStrip.astro';
 import Roster from '../../../components/Roster.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
-import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
+import { ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
 import { aboutBreadcrumb } from '../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
@@ -15,17 +15,16 @@ export async function getStaticPaths() {
 
 const { locale } = Astro.params as { locale: Locale };
 
-// The h1 is the section's name, not this tab's: all three About routes carry
-// 關於本會 as an eyebrow above the strip, the way /domestic/ and /domestic/2023/
-// both carry 國內活動. The title is what tells the three apart, so that stays
-// this tab's own name, and the roster's heading below the strip is an h2.
+// This tab's own name is the page's h1, set at the page-title size like every
+// other tabbed page (owner decision 29). Roster.astro renders it, so the words
+// and the tab's label stay one record. The 關於本會 eyebrow that used to sit
+// above the strip is gone: the breadcrumb below the header already says it.
 const heading = TAB_LABEL.roster[locale];
 ---
 <BaseLayout
   locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.roster}
   crumbs={aboutBreadcrumb(locale, 'roster')}
 >
-  <h1 class="section-label">{ABOUT_SECTION_LABEL[locale]}</h1>
   <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="roster" />
   <Roster locale={locale} />
 </BaseLayout>

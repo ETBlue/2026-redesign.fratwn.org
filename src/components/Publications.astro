@@ -18,9 +18,9 @@
 // offer to translate the block rather than a screen reader reading it aloud in
 // the wrong language.
 //
-// The heading is an h2, fixed: the page's h1 is 關於本會, the section name that
-// every About route carries above the tab strip. See Roster.astro, which lost
-// the same headingLevel prop for the same reason.
+// The heading IS the page's h1 — 出版品, the tab's own label — and it is fixed
+// here rather than passed in. See Roster.astro, which has the same one call
+// site and lost the same headingLevel prop for the same reason.
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
 import { PUBLICATIONS, publicationUrl } from '../lib/publications';
@@ -42,7 +42,7 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
 <section class="publications">
   {/* The heading doubles as the tab's label, so both read the one record. */}
-  <h2 class="publications-heading">{TAB_LABEL.publications[locale]}</h2>
+  <h1 class="page-title">{TAB_LABEL.publications[locale]}</h1>
   <p class="publications-note">{NOTE[locale]}</p>
 
   {/* role="list" is not redundant: WebKit drops list semantics from a
