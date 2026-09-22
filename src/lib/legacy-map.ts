@@ -78,8 +78,6 @@ function build(): Record<string, LegacyTarget> {
     'indexEN.html': { locale: 'en', path: '' },
     'DailyNews.html': { locale: 'zh-tw', path: 'daily-news/' },
     'LeftorRight.html': { locale: 'zh-tw', path: 'left-or-right/' },
-    // The only translated year archive the legacy site ever published.
-    'International2020JP.html': { locale: 'ja', path: 'international/2020/' },
   };
 
   const sections: Array<[string, string]> = [
@@ -94,11 +92,39 @@ function build(): Record<string, LegacyTarget> {
     map[`${file}EN.html`] = { locale: 'en', path };
   }
 
+  // The year archives, Chinese and translated.
+  //
+  // This used to list one translated archive, International2020JP.html, with a
+  // comment calling it "the only one the legacy site ever published". That was
+  // wrong. The sweep of 2026-09-21 (Task 5b, decision 27) found 21 more live on
+  // the old site and missing from the snapshot, plus International2025.html.
+  // Without them 22 real inbound URLs would have 404ed on launch day.
+  //
+  // The file names are inconsistent and that is why they were missed: Domestic
+  // writes the locale BEFORE the year, International writes it AFTER.
+  //
+  //   DomesticEN2021.html        International2021EN.html
+  //   DomesticJP2021.html        International2021JP.html
+  //
+  // Which years exist per section and locale is not guessable either, so each
+  // range is written out. A name the old site never published must not be
+  // emitted: it would be a new URL, not a redirect.
   for (let y = 2018; y <= 2025; y++) {
     map[`Domestic${y}.html`] = { locale: 'zh-tw', path: `domestic/${y}/` };
   }
-  for (let y = 2019; y <= 2024; y++) {
+  for (let y = 2018; y <= 2021; y++) {
+    map[`DomesticEN${y}.html`] = { locale: 'en', path: `domestic/${y}/` };
+    map[`DomesticJP${y}.html`] = { locale: 'ja', path: `domestic/${y}/` };
+  }
+  for (let y = 2019; y <= 2025; y++) {
     map[`International${y}.html`] = { locale: 'zh-tw', path: `international/${y}/` };
+    map[`International${y}EN.html`] = { locale: 'en', path: `international/${y}/` };
+  }
+  // Japanese: every year from 2019 to 2025 except 2020, which the old site
+  // spells International2020JP.html — the same shape, and the one archive this
+  // map already knew about.
+  for (const y of [2019, 2020, 2021, 2022, 2023, 2024, 2025]) {
+    map[`International${y}JP.html`] = { locale: 'ja', path: `international/${y}/` };
   }
 
   // The old 十分鐘知天下 year indexes. Since Task 10b each year is its own page
@@ -151,8 +177,9 @@ export const DAY_PAGES: ReadonlyArray<{ date: string; legacy: string }> = dayInd
 /** The dates the index lists but no day page exists for. See build() below. */
 export const MISSING_DAYS: ReadonlySet<string> = new Set(dayIndex.missing);
 
-// 2,134 entries: 6 standalone + 4 sections x 3 locales (12) + 8 Domestic years
-// + 6 International years + 6 十分鐘知天下 year indexes + the 8
+// 2,156 entries: 5 standalone + 4 sections x 3 locales (12) + 8 Domestic years
+// + 8 translated Domestic years + 7 International years + 7 English and 7
+// Japanese International years + 6 十分鐘知天下 year indexes + the 8
 // `2020news/Z*.html` statement pages + the 2,088 day pages. Every consumer that
 // iterates this map (the legacy-stub endpoint, the report's file count) should
 // assert against this length rather than hardcoding the number a second time.

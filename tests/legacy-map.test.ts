@@ -9,12 +9,13 @@ const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 describe('LEGACY_PATHS', () => {
   it('maps exactly the expected number of legacy paths', () => {
     // Guards against a path being added to LEGACY_PATHS without the corresponding
-    // stub being emitted, or removed without noticing. 2,134 = 3 home
+    // stub being emitted, or removed without noticing. 2,156 = 3 home
     // + 12 section (4 sections x 3 locales) + 8 Domestic years
-    // + 6 International years + International2020JP + DailyNews + LeftorRight
+    // + 8 translated Domestic years + 7 International years
+    // + 7 English and 7 Japanese International years + DailyNews + LeftorRight
     // + 6 DailyNews year indexes + 8 statement pages
     // + the 2,088 十分鐘知天下 day pages.
-    expect(Object.keys(LEGACY_PATHS)).toHaveLength(2134);
+    expect(Object.keys(LEGACY_PATHS)).toHaveLength(2156);
   });
   it('maps every legacy path to a target with a known locale', () => {
     for (const [file, target] of Object.entries(LEGACY_PATHS)) {
@@ -32,9 +33,43 @@ describe('LEGACY_PATHS', () => {
   it('maps year archives', () => {
     expect(LEGACY_PATHS['Domestic2019.html']).toEqual({ locale: 'zh-tw', path: 'domestic/2019/' });
     expect(LEGACY_PATHS['International2024.html']).toEqual({ locale: 'zh-tw', path: 'international/2024/' });
+    expect(LEGACY_PATHS['International2025.html']).toEqual({ locale: 'zh-tw', path: 'international/2025/' });
   });
-  it('maps the one translated archive', () => {
-    expect(LEGACY_PATHS['International2020JP.html']).toEqual({ locale: 'ja', path: 'international/2020/' });
+
+  /**
+   * The 22 translated year archives.
+   *
+   * The map used to hold one of them, International2020JP.html, under a comment
+   * calling it the only one the old site ever published. The sweep of
+   * 2026-09-21 found 21 more, live and answering 200 (decision 27). Each is a
+   * real inbound URL, so each needs a redirect or it 404s on launch day.
+   *
+   * The two sections spell the name differently, which is why the gap went
+   * unnoticed: Domestic puts the locale before the year, International after.
+   */
+  it('maps the 4 English and 4 Japanese Domestic year archives', () => {
+    for (let y = 2018; y <= 2021; y++) {
+      expect(LEGACY_PATHS[`DomesticEN${y}.html`], `DomesticEN${y}.html`)
+        .toEqual({ locale: 'en', path: `domestic/${y}/` });
+      expect(LEGACY_PATHS[`DomesticJP${y}.html`], `DomesticJP${y}.html`)
+        .toEqual({ locale: 'ja', path: `domestic/${y}/` });
+    }
+    // 2022 onward were never published in English or Japanese. A stub for one
+    // would be a new URL, not a redirect.
+    expect(LEGACY_PATHS['DomesticEN2022.html']).toBeUndefined();
+    expect(LEGACY_PATHS['DomesticJP2022.html']).toBeUndefined();
+  });
+
+  it('maps the 7 English and 7 Japanese International year archives', () => {
+    for (let y = 2019; y <= 2025; y++) {
+      expect(LEGACY_PATHS[`International${y}EN.html`], `International${y}EN.html`)
+        .toEqual({ locale: 'en', path: `international/${y}/` });
+      expect(LEGACY_PATHS[`International${y}JP.html`], `International${y}JP.html`)
+        .toEqual({ locale: 'ja', path: `international/${y}/` });
+    }
+    // The locale goes after the year in this section. The Domestic spelling is
+    // not an alias for it.
+    expect(LEGACY_PATHS['InternationalEN2021.html']).toBeUndefined();
   });
   it('maps the 8 statement pages, whose keys carry a directory segment', () => {
     // These are the only keys with a slash in them. The stub endpoint is a rest
