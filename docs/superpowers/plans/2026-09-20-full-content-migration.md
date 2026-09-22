@@ -473,6 +473,56 @@ wrong and what it looks like now.
 
 ---
 
+## Task 10b: the owner's changes after the visual pass
+
+Owner decisions, 2026-09-21, from the Task 10 report.
+
+- [ ] **Step 1: The header marks the section on an event page, and every page
+  below the top level gets a breadcrumb.** Today an event page lights nothing in
+  the header, because an event's section lives in its `event.yaml`, not in its
+  path. Pass the section into the layout.
+
+  The breadcrumb goes on **every page that is not a top-level page**: event
+  pages, year archives, the 關於本會 tabs, 左右大測驗, 十分鐘知天下 and its year
+  and day pages, and the article pages. Build the labels from the tables that
+  already exist (`site-nav.ts`, `about-tabs.ts`, `values-tabs.ts`) so the
+  breadcrumb and the navigation can never disagree. Mark it up as an ordered
+  list inside `<nav aria-label>`, with the current page as plain text, not a
+  link.
+
+  Examples:
+  ```
+  首頁 › 國內活動 › 2023 › 福和會2023國安論壇
+  首頁 › 保守價值 › 十分鐘知天下 › 2026 › 2026年8月10日
+  首頁 › 關於本會 › 福和會成員
+  ```
+
+- [ ] **Step 2: 十分鐘知天下 becomes one page per year.** At 360 px the index is
+  about 64,000 px tall, because 2,088 dates fall into one column.
+  - `/{locale}/daily-news/{YYYY}/` — one year, with the year navigation.
+  - `/{locale}/daily-news/` — the newest year, plus the year navigation, the way
+    a section landing page already works.
+  - Day pages keep `/{locale}/daily-news/{YYYY-MM-DD}/`. A four-digit segment is
+    a year and a full date is a day; both can live in one route file.
+  - `DailyNews.html` and `DailyNews{2020…2025}.html` redirect to the right year.
+
+- [ ] **Step 3: Screenshots for the owner, no code change.** They want to see the
+  heading question before deciding. Render these at 1280 px and 360 px and save
+  the PNGs: `conservative-values/`, `left-or-right/`, `daily-news/`, `about/`,
+  `about/roster/`, `about/publications/`. Put them in one folder and report the
+  paths. Do not change any heading.
+
+- [ ] **Step 4: Record the repeated press-link labels as an open question.** The
+  owner wants them left alone until they ask 福和會. 35 event files end their
+  prose with plain-text labels — 直播連結, 民視新聞網報導 — that also appear as
+  real links from `event.yaml`. Write `docs/open-questions.md` Q6 with: what it
+  is, why it happens (the old site made the label itself the link; the migration
+  moved the URL into `event.yaml` and left the text), the full list of affected
+  files with a count each, and the one-line change to
+  `scripts/migrate-legacy.mjs` that would remove them if 福和會 agrees.
+
+---
+
 ## Task 11: Close the coverage test and write the launch note
 
 **Files:**
