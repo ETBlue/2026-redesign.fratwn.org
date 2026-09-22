@@ -33,9 +33,17 @@ link that dies on launch day.
 
 ## Missing items
 
-### `day-index` — 1 missing
+_None. Every item on the old site has a match in this repository, apart
+from the known losses below._
 
-- `2025-10-29`
+## Known losses — what the old site no longer serves either
+
+These are the only items allowed to be missing. Each one is named in
+`KNOWN_LOSSES` in `scripts/build-coverage-inventory.mjs` with its reason, and
+`tests/coverage.test.ts` fails if the list grows or if an entry stops being
+needed.
+
+- `day-index` `2025-10-29` — https://www.fratwn.org/20251029.html answers HTTP 200 with a 140-byte stub: the page furniture and no news at all. The date is listed on the old index, but the old site serves no edition for it. Found by scripts/fetch-daily-news.mjs and recorded in docs/daily-news-fetch-report.md.
 
 ## In the redesign but not on the old site
 
@@ -46,7 +54,22 @@ rule changed rather than that content appeared.
 
 ## Links that still point at www.fratwn.org
 
-_None. Nothing in `src/content/` or `src/lib/` links the old origin._
+Two separate checks, and both have to read zero.
+
+**The source.** Every file under `src/` — content, library code, components,
+pages, layouts and styles.
+
+_None. Nothing in `src/` links the old origin._
+
+**The built site.** `tests/coverage.test.ts` reads every HTML, XML, CSS, JS,
+JSON, SVG and text file in `dist/` after `npm run build` and fails if any of
+them names `www.fratwn.org`. The source check reads what a person wrote; this
+one reads what a visitor is served, so a URL that reached a page through a
+helper or a layout is caught as well.
+
+The number is not printed here on purpose. It is measured against `dist/`,
+which is not in the repository, so a report carrying it would change
+depending on whether the site had been built.
 
 The old origin is also written in these files, but not as a link. They are
 read by the one-shot scripts, never by the build, so no page can break when

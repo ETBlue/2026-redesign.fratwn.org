@@ -17,8 +17,10 @@
 // plain YAML and Markdown, so nothing here imports the Astro runtime, and
 // `npm test` runs without `npm run build` first.
 //
-// Today this REPORTS the gaps. It does not fail on them — Task 11 of the
-// migration plan turns the diff into a hard assertion once the gaps are closed.
+// Since Task 11 this is a GATE, not a report. tests/coverage.test.ts fails when
+// any legacy item has no match here, with one exception: KNOWN_LOSSES, the
+// content the old site itself no longer serves. That list holds one date and
+// the test fails if it grows.
 import { parseHTML } from 'linkedom';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
@@ -415,6 +417,61 @@ export function diff(legacy, built) {
 }
 
 /**
+ * Content the old site itself no longer serves, so this repository cannot serve
+ * it either. These are the ONLY items allowed to be missing.
+ *
+ * Keyed by kind, then by id, with the reason. The reason is written here rather
+ * than in a document because this is what the test reads: an id may be exempt
+ * only if someone wrote down why.
+ *
+ * tests/coverage.test.ts pins the exact contents of this object, so adding an
+ * entry fails the suite until a person changes the test too. That is the point.
+ * A growing exception list is how a coverage gate stops meaning anything.
+ */
+export const KNOWN_LOSSES = {
+  'day-index': {
+    '2025-10-29':
+      'https://www.fratwn.org/20251029.html answers HTTP 200 with a 140-byte stub: ' +
+      'the page furniture and no news at all. The date is listed on the old index, ' +
+      'but the old site serves no edition for it. Found by scripts/fetch-daily-news.mjs ' +
+      'and recorded in docs/daily-news-fetch-report.md.',
+  },
+};
+
+/** Is this missing id one the old site lost too? */
+export const isKnownLoss = (kind, id) => id in (KNOWN_LOSSES[kind] ?? {});
+
+/**
+ * Every missing item that is NOT a known loss — the list that has to be empty.
+ *
+ * Returned as flat `{kind, id, title}` rows so a failing test names the kind as
+ * well as the id.
+ */
+export function unexplainedMissing(byKind) {
+  return KINDS.flatMap((kind) =>
+    byKind[kind].missing
+      .filter((m) => !isKnownLoss(kind, m.id))
+      .map((m) => ({ kind, id: m.id, title: m.title })),
+  );
+}
+
+/**
+ * A known loss that is no longer missing, i.e. an exemption nothing needs.
+ *
+ * A stale exemption is worse than none: it would keep excusing an id that has
+ * since been covered, and would go on excusing it if the coverage were lost
+ * again. The test fails on a non-empty list here.
+ */
+export function staleLosses(byKind) {
+  const rows = [];
+  for (const [kind, ids] of Object.entries(KNOWN_LOSSES)) {
+    const missing = new Set((byKind[kind]?.missing ?? []).map((m) => m.id));
+    for (const id of Object.keys(ids)) if (!missing.has(id)) rows.push({ kind, id });
+  }
+  return rows;
+}
+
+/**
  * An old-origin URL that no page reads, with the reason it may stay.
  *
  * Only one is allowed, and it is not a link: ARCHIVE_BASE tells
@@ -430,26 +487,28 @@ export const NOT_A_LINK = {
 };
 
 /**
- * Every link to the old origin still written into the content collections or
- * the library code.
+ * Every link to the old origin still written anywhere under `src/`.
  *
  * These are what decides launch readiness: the old site is replaced on the same
  * domain, so each one becomes a dead link the day the DNS changes. The count
  * has to be zero.
  *
+ * The scan covers the whole of `src/` — content, library code, components,
+ * pages, layouts and styles. It used to cover only `src/content` and `src/lib`,
+ * which left an old-origin URL hard-coded in a component invisible to it.
+ *
  * Each result carries `counted: false` when NOT_A_LINK exempts the file. The
  * URL is still found and still printed — it is just not a link.
  */
-export async function oldOriginLinks(roots = ['src/content', 'src/lib']) {
-  const pattern = /https?:\/\/www\.fratwn\.org/g;
+export async function oldOriginLinks(roots = ['src']) {
   const found = [];
 
   async function walk(dir) {
     for (const e of (await listDir(dir)).sort((a, b) => a.name.localeCompare(b.name))) {
       const path = `${dir}/${e.name}`;
       if (e.isDirectory()) await walk(path);
-      else if (/\.(yaml|yml|md|ts|mjs|json)$/.test(e.name)) {
-        const count = (await readFile(path, 'utf8')).match(pattern)?.length ?? 0;
+      else if (/\.(yaml|yml|md|ts|mjs|json|astro|css)$/.test(e.name)) {
+        const count = countOldOrigin(await readFile(path, 'utf8'));
         if (count) found.push({ path, count, counted: !(path in NOT_A_LINK) });
       }
     }
@@ -461,6 +520,55 @@ export async function oldOriginLinks(roots = ['src/content', 'src/lib']) {
 
 /** The links that would die on launch day — the ones NOT_A_LINK does not exempt. */
 export const countedLinks = (links) => links.filter((l) => l.counted);
+
+/**
+ * How many times a piece of text names the old origin.
+ *
+ * The host alone, with no scheme: a link written `//www.fratwn.org/x` or
+ * `www.fratwn.org/x` dies on launch day exactly like `https://www.fratwn.org/x`.
+ * `2026-redesign.fratwn.org`, the base path this site is built under, does not
+ * match — the pattern requires the `www.` label at a host boundary.
+ */
+export const countOldOrigin = (text) =>
+  (text.match(/(^|[^a-zA-Z0-9.-])www\.fratwn\.org/g) ?? []).length;
+
+/** Text files in `dist/` worth scanning. An image cannot hold a link. */
+const BUILT_TEXT = /\.(html|xml|txt|css|js|mjs|json|svg)$/;
+
+/**
+ * Every file in the BUILT site that still names the old origin.
+ *
+ * This is the proof the source scan above cannot give. `oldOriginLinks()` reads
+ * what a person wrote; this reads what a visitor is served. A URL that reached
+ * a page through a helper, a layout or a Markdown import shows up here and
+ * nowhere else.
+ *
+ * Returns `undefined` when `dist/` is not there, so a caller can tell "not
+ * built" apart from "built and clean". Nothing is written into `dist/` by this
+ * function; it only reads.
+ */
+export async function builtOutputLinks(root = 'dist') {
+  // listDir() answers [] both for "not there" and for "there and empty", and
+  // an empty dist/ is not a built site either, so one check covers both.
+  if ((await listDir(root)).length === 0) return undefined;
+  const found = [];
+  let files = 0;
+
+  async function walk(dir) {
+    for (const e of (await listDir(dir)).sort((a, b) => a.name.localeCompare(b.name))) {
+      const path = `${dir}/${e.name}`;
+      if (e.isDirectory()) await walk(path);
+      else if (BUILT_TEXT.test(e.name)) {
+        files += 1;
+        const count = countOldOrigin(await readFile(path, 'utf8'));
+        if (count) found.push({ path, count });
+      }
+    }
+  }
+
+  await walk(root);
+  return { files, found };
+}
 
 /** Legacy HTML files that no inventory item names as its source. */
 export function unclaimedLegacyFiles(legacy, files, alsoRead = new Set()) {
@@ -523,22 +631,43 @@ export function renderReport({ byKind, links, unclaimed }) {
     '',
   ];
 
-  const gaps = KINDS.filter((k) => byKind[k].missing.length > 0);
-  if (gaps.length === 0) {
-    lines.push('_None. Every item on the old site has a match in this repository._', '');
+  const unexplained = unexplainedMissing(byKind);
+  if (unexplained.length === 0) {
+    lines.push(
+      '_None. Every item on the old site has a match in this repository, apart',
+      'from the known losses below._',
+      '',
+    );
   } else {
-    for (const kind of gaps) {
-      const { missing } = byKind[kind];
-      lines.push(`### \`${kind}\` — ${missing.length} missing`, '');
-      for (const m of missing.slice(0, MISSING_SHOWN)) {
+    for (const kind of KINDS) {
+      const rows = unexplained.filter((m) => m.kind === kind);
+      if (rows.length === 0) continue;
+      lines.push(`### \`${kind}\` — ${rows.length} missing`, '');
+      for (const m of rows.slice(0, MISSING_SHOWN)) {
         lines.push(`- \`${m.id}\`${m.title && m.title !== m.id ? ` — ${m.title}` : ''}`);
       }
-      if (missing.length > MISSING_SHOWN) {
-        lines.push(`- …and ${missing.length - MISSING_SHOWN} more.`);
+      if (rows.length > MISSING_SHOWN) {
+        lines.push(`- …and ${rows.length - MISSING_SHOWN} more.`);
       }
       lines.push('');
     }
   }
+
+  lines.push(
+    '## Known losses — what the old site no longer serves either',
+    '',
+    'These are the only items allowed to be missing. Each one is named in',
+    '`KNOWN_LOSSES` in `scripts/build-coverage-inventory.mjs` with its reason, and',
+    '`tests/coverage.test.ts` fails if the list grows or if an entry stops being',
+    'needed.',
+    '',
+  );
+  for (const kind of Object.keys(KNOWN_LOSSES)) {
+    for (const [id, why] of Object.entries(KNOWN_LOSSES[kind])) {
+      lines.push(`- \`${kind}\` \`${id}\` — ${why}`);
+    }
+  }
+  lines.push('');
 
   const extras = KINDS.filter((k) => byKind[k].extra.length > 0);
   if (extras.length) {
@@ -555,15 +684,36 @@ export function renderReport({ byKind, links, unclaimed }) {
     lines.push('');
   }
 
-  lines.push('## Links that still point at www.fratwn.org', '');
+  lines.push(
+    '## Links that still point at www.fratwn.org',
+    '',
+    'Two separate checks, and both have to read zero.',
+    '',
+    '**The source.** Every file under `src/` — content, library code, components,',
+    'pages, layouts and styles.',
+    '',
+  );
   const counted = countedLinks(links);
   if (counted.length === 0) {
-    lines.push('_None. Nothing in `src/content/` or `src/lib/` links the old origin._', '');
+    lines.push('_None. Nothing in `src/` links the old origin._', '');
   } else {
-    lines.push('Counted in `src/content/` and `src/lib/`.', '', '| File | Links |', '|---|---:|');
+    lines.push('| File | Links |', '|---|---:|');
     for (const l of counted) lines.push(`| \`${l.path}\` | ${l.count} |`);
     lines.push(`| **Total** | **${counted.reduce((n, l) => n + l.count, 0)}** |`, '');
   }
+
+  lines.push(
+    '**The built site.** `tests/coverage.test.ts` reads every HTML, XML, CSS, JS,',
+    'JSON, SVG and text file in `dist/` after `npm run build` and fails if any of',
+    'them names `www.fratwn.org`. The source check reads what a person wrote; this',
+    'one reads what a visitor is served, so a URL that reached a page through a',
+    'helper or a layout is caught as well.',
+    '',
+    'The number is not printed here on purpose. It is measured against `dist/`,',
+    'which is not in the repository, so a report carrying it would change',
+    'depending on whether the site had been built.',
+    '',
+  );
 
   const exempt = links.filter((l) => !l.counted);
   if (exempt.length) {

@@ -167,8 +167,11 @@ export const opinionSchema = z
     //   pdf      — a filename under src/assets/publications/
     //   local    — a statement page's id, YYYYMMDD, under src/content/articles/
     //   internal — a site-relative path for getRelativeLocaleUrl()
-    // Absent iff `broken`. Nothing here points at www.fratwn.org any more:
-    // decision 18 shuts that origin down at launch.
+    // Absent iff `broken`. Nothing here points at the old origin any more:
+    // decision 18 shuts that origin down at launch. The host is not spelled out
+    // in this comment on purpose — the coverage scan reads every file under
+    // `src/` and counts the bare host name, so writing it here would report a
+    // link that is not one.
     href: z.string().min(1).optional(),
     image: z.string().min(1).optional(),
     // A string, never a Date — see eventSchema.date. Optional because only 41%

@@ -1,15 +1,23 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   coverageInventory,
   builtInventory,
   buildCoverage,
+  builtOutputLinks,
+  countOldOrigin,
   diff,
   opinionId,
   legacyArticle,
   legacyPublications,
   oldOriginLinks,
   countedLinks,
+  isKnownLoss,
+  staleLosses,
+  unexplainedMissing,
+  KNOWN_LOSSES,
   NOT_A_LINK,
   KINDS,
   PAGE_SOURCES,
@@ -19,17 +27,21 @@ import { EXPECTED_TOTAL as DAY_PAGES } from '../scripts/extract-daily-news.mjs';
 import { SOURCES as OPINION_SOURCES } from '../scripts/extract-opinions.mjs';
 
 /**
- * This test REPORTS the gap; it does not fail on it.
+ * This test is the launch gate. Every piece of content on the old site has to
+ * have a match in this repository, because the old site is switched off on the
+ * same domain and whatever has no match here is simply gone.
  *
- * The strict assertion — every legacy item covered — arrives in Task 11 of
- * docs/superpowers/plans/2026-09-20-full-content-migration.md, once the gaps
- * are closed. Until then a failing suite would say nothing new: the whole point
- * of the migration is that content is missing today.
+ * It used to report the gap without failing on it — the migration was not
+ * finished, so a red suite would have said nothing new. Task 11 closed it.
  *
- * So what is guarded here is the instrument, not the result. An inventory that
- * silently stops finding items would read as "nothing is missing" and would
- * keep reading that way right through Task 11, which is exactly the failure
- * mode tests/daily-news.test.ts was written for.
+ * Two things are checked, and they are different things:
+ *
+ *   the RESULT      nothing is missing, apart from KNOWN_LOSSES
+ *   the INSTRUMENT  the inventory still finds what it used to find
+ *
+ * The instrument checks are the counts below — 56 events, 425 opinion cards,
+ * 2,088 day pages and so on. Without them an inventory that quietly stopped
+ * matching a selector would report "nothing is missing" and be believed.
  */
 
 interface Item {
@@ -147,6 +159,59 @@ describe('the built inventory', () => {
   });
 });
 
+/**
+ * The gate itself.
+ *
+ * Nothing on the old site may be missing here, with one exception: content the
+ * old site itself no longer serves. That exception list is KNOWN_LOSSES in
+ * scripts/build-coverage-inventory.mjs, it holds one date, and the second test
+ * below fails the moment it holds anything else.
+ */
+describe('the coverage gate', () => {
+  it('covers every legacy item except the known losses', () => {
+    expect(unexplainedMissing(diff(legacy, built))).toEqual([]);
+  });
+
+  /**
+   * The exception list is pinned exactly, key by key. An id added to
+   * KNOWN_LOSSES fails here until a person edits this test as well, which is
+   * the only way an exception list stays honest: growing it has to be a
+   * decision somebody takes, not a side effect of a run.
+   */
+  it('allows exactly one exception, 2025-10-29, and says why', () => {
+    expect(Object.keys(KNOWN_LOSSES)).toEqual(['day-index']);
+    expect(Object.keys(KNOWN_LOSSES['day-index'])).toEqual(['2025-10-29']);
+
+    const why = KNOWN_LOSSES['day-index']['2025-10-29'];
+    expect(why, 'the reason must name the status and the size').toMatch(/200/);
+    expect(why).toMatch(/140/);
+    expect(why).toMatch(/docs\/daily-news-fetch-report\.md/);
+  });
+
+  /** And the report the reason points at says the same thing. */
+  it('is backed by the fetch report, which lists that date and no other', () => {
+    const report = readFileSync('docs/daily-news-fetch-report.md', 'utf8');
+    const section = report.split('## Pages the old site no longer serves')[1] ?? '';
+    expect(section, 'the fetch report lost its failures section').not.toBe('');
+    const dates = [...section.matchAll(/\| (\d{4}-\d{2}-\d{2}) \|/g)].map((m) => m[1]);
+    expect(dates).toEqual(Object.keys(KNOWN_LOSSES['day-index']));
+  });
+
+  /**
+   * A known loss that is no longer missing is an exemption nothing needs, and
+   * it would go on excusing that id if the coverage were ever lost again.
+   */
+  it('keeps no exemption it does not need', () => {
+    expect(staleLosses(diff(legacy, built))).toEqual([]);
+  });
+
+  it('exempts by kind as well as by id, so a stray id elsewhere is not excused', () => {
+    expect(isKnownLoss('day-index', '2025-10-29')).toBe(true);
+    expect(isKnownLoss('event', '2025-10-29')).toBe(false);
+    expect(isKnownLoss('day-index', '2025-10-30')).toBe(false);
+  });
+});
+
 describe('the diff', () => {
   it('covers every event, opinion and prose page today', () => {
     const byKind = diff(legacy, built);
@@ -239,11 +304,84 @@ describe('oldOriginLinks', () => {
     expect(countedLinks(await oldOriginLinks(['scripts'])).length).toBeGreaterThan(0);
   });
 
+  /**
+   * The scan used to read src/content/ and src/lib/ only. An old-origin URL
+   * written straight into a component, a page, a layout or the stylesheet was
+   * invisible to it. It reads all of src/ now, and .astro and .css files with
+   * it — proved here against real files in a temporary directory, because
+   * src/ itself holds no such link and an empty result proves nothing.
+   */
+  it('reads .astro and .css as well, anywhere under the root it is given', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'fratwn-origin-scan-'));
+    try {
+      mkdirSync(join(dir, 'components'));
+      writeFileSync(join(dir, 'components', 'Old.astro'), '<a href="https://www.fratwn.org/x">x</a>');
+      writeFileSync(join(dir, 'old.css'), '.a { background: url(//www.fratwn.org/y.png); }');
+      writeFileSync(join(dir, 'ignored.jpg'), 'www.fratwn.org');
+
+      const found = await oldOriginLinks([dir]);
+      expect(found.map((l: { path: string }) => l.path)).toEqual([
+        `${dir}/components/Old.astro`,
+        `${dir}/old.css`,
+      ]);
+      expect(found.every((l: { counted: boolean }) => l.counted)).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   // A directory that is not there yet is normal, not an error: src/content/
   // gains collections as the migration proceeds, and the scan must not crash
   // before they exist.
   it('treats a missing directory as empty rather than throwing', async () => {
     expect(await oldOriginLinks(['src/content/not-a-collection'])).toEqual([]);
+  });
+});
+
+/**
+ * The host on its own, with no scheme.
+ *
+ * `//www.fratwn.org/x` and `www.fratwn.org/x` die on launch day exactly like
+ * `https://www.fratwn.org/x`, so the scan cannot be anchored on `https://`.
+ * What it must not do is match the base path this site is built under,
+ * `/2026-redesign.fratwn.org`, which appears about 234,000 times in dist/.
+ */
+describe('countOldOrigin', () => {
+  it('counts the host with a scheme, with none, and protocol-relative', () => {
+    expect(countOldOrigin('https://www.fratwn.org/About.html')).toBe(1);
+    expect(countOldOrigin('http://www.fratwn.org/')).toBe(1);
+    expect(countOldOrigin('//www.fratwn.org/images/x.pdf')).toBe(1);
+    expect(countOldOrigin('go to www.fratwn.org for the old site')).toBe(1);
+    expect(countOldOrigin('a www.fratwn.org b www.fratwn.org')).toBe(2);
+  });
+
+  it('does not count this site\'s own base path', () => {
+    expect(countOldOrigin('/2026-redesign.fratwn.org/zh-tw/about/')).toBe(0);
+    expect(countOldOrigin('https://etblue.github.io/2026-redesign.fratwn.org/')).toBe(0);
+  });
+
+  it('does not count another host that merely ends the same way', () => {
+    expect(countOldOrigin('https://old.www.fratwn.org.example.com/')).toBe(0);
+  });
+});
+
+// Skipped when dist/ doesn't exist, matching tests/about-tabs.test.ts. Run
+// `npm run build` first and this is the real launch check.
+describe.skipIf(!existsSync('dist'))('the built site (requires a prior `npm run build`)', () => {
+  /**
+   * Acceptance criterion 2 of the spec: zero links to the old origin in the
+   * BUILT output.
+   *
+   * The source scan above reads what a person wrote. This reads what a visitor
+   * is served, so it also catches a URL that reached a page through a helper, a
+   * layout, a Markdown file or a component — none of which the old
+   * src/content + src/lib scan looked at.
+   */
+  it('names www.fratwn.org in no file at all', async () => {
+    const result = (await builtOutputLinks())!;
+    expect(result.files, 'dist/ holds no text files — did the build run?')
+      .toBeGreaterThan(1000);
+    expect(result.found).toEqual([]);
   });
 });
 
