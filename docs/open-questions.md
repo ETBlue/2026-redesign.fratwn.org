@@ -11,6 +11,7 @@ what is still open.
 | Q1 | The FAO photo | 福和會 | Not blocking. Revisit any time. |
 | Q4 | The 3.39 GB of original photos | 福和會 | **The DNS change** |
 | Q5 | The day the old site lost | nobody — for information | — |
+| Q6 | The repeated press-link labels | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -68,3 +69,97 @@ migration started.
 
 The archive index keeps the date so the count stays honest, and the coverage test
 lists it as the one allowed exception. All 2,087 other days are migrated.
+
+---
+
+## Q6. The repeated press-link labels in 35 event files
+
+**Nothing is blocked. 福和會 decides. Until they answer, the files stay as they
+are.**
+
+**What it is.** 35 event pages end their text with a run of short plain-text
+lines — 直播連結, 民視新聞網報導, 中央社報導 — and the same words appear again
+just below, as real links, under the 相關報導 heading. The reader sees the label
+twice: once as dead text, once as a link that works.
+
+269 paragraphs are affected, all of them in `zh-tw.md`. No `ja.md` or `en.md`
+file has one: the translations were written from the prose, not from the link
+list.
+
+**Why it happens.** On the old site the label *was* the link. The markup is:
+
+```html
+<a target="_blank" href="https://video.ltn.com.tw/..."><p>自由時報報導</p></a>
+```
+
+The `<p>` sits inside the `<a>`. `scripts/migrate-legacy.mjs` reads the two
+halves separately and both selectors match this one element:
+
+- `article.querySelectorAll('p')` collects every paragraph, including this one,
+  and writes it into the Markdown body.
+- `article.querySelectorAll('a[href]')` collects the URL and the same text, and
+  writes it into `event.yaml` as a `links[]` entry.
+
+So the URL moved to `event.yaml` and the text stayed in the prose. Nothing was
+lost; one thing was copied.
+
+**The change that would remove them.** One line in
+`scripts/migrate-legacy.mjs`, in the `body` chain (around line 96):
+
+```js
+  const body = [...(article?.querySelectorAll('p') ?? [])]
+    .filter((p) => !p.closest('a[href]'))        // <- this line
+    .map((p) => p.textContent.trim())
+    .filter(Boolean);
+```
+
+It drops a paragraph that is itself a link. It matches on the markup, not on the
+text, so a sentence that happens to read like a link label is never touched.
+
+After the change, `node scripts/migrate-legacy.mjs` rewrites the 35 files and
+removes 269 paragraphs. `event.yaml` is not touched, so every link keeps
+working.
+
+**Risk while it waits.** Cosmetic only. The 35 pages show each press label
+twice. Every link works, and no content is missing.
+
+**The 35 files, with how many repeated paragraphs each one has**
+
+| File | Repeated paragraphs |
+|---|---:|
+| `src/content/events/20250106/zh-tw.md` | 30 |
+| `src/content/events/20240413/zh-tw.md` | 29 |
+| `src/content/events/20240521/zh-tw.md` | 22 |
+| `src/content/events/20210105/zh-tw.md` | 19 |
+| `src/content/events/20230801/zh-tw.md` | 19 |
+| `src/content/events/20250426/zh-tw.md` | 16 |
+| `src/content/events/20251018-2/zh-tw.md` | 14 |
+| `src/content/events/20210613/zh-tw.md` | 9 |
+| `src/content/events/20221225/zh-tw.md` | 9 |
+| `src/content/events/20201003/zh-tw.md` | 8 |
+| `src/content/events/20240907/zh-tw.md` | 8 |
+| `src/content/events/20230701/zh-tw.md` | 7 |
+| `src/content/events/20240201/zh-tw.md` | 7 |
+| `src/content/events/20260411/zh-tw.md` | 7 |
+| `src/content/events/20250921/zh-tw.md` | 6 |
+| `src/content/events/20260411-2/zh-tw.md` | 6 |
+| `src/content/events/20220127/zh-tw.md` | 5 |
+| `src/content/events/20221022/zh-tw.md` | 4 |
+| `src/content/events/20230408/zh-tw.md` | 4 |
+| `src/content/events/20231028/zh-tw.md` | 4 |
+| `src/content/events/20241221/zh-tw.md` | 4 |
+| `src/content/events/20260117/zh-tw.md` | 4 |
+| `src/content/events/20260502/zh-tw.md` | 4 |
+| `src/content/events/20200813/zh-tw.md` | 3 |
+| `src/content/events/20240712/zh-tw.md` | 3 |
+| `src/content/events/20250816/zh-tw.md` | 3 |
+| `src/content/events/20251018/zh-tw.md` | 3 |
+| `src/content/events/20251211/zh-tw.md` | 3 |
+| `src/content/events/20210625/zh-tw.md` | 2 |
+| `src/content/events/20250927/zh-tw.md` | 2 |
+| `src/content/events/20201219/zh-tw.md` | 1 |
+| `src/content/events/20210327/zh-tw.md` | 1 |
+| `src/content/events/20220820/zh-tw.md` | 1 |
+| `src/content/events/20230824/zh-tw.md` | 1 |
+| `src/content/events/20260418/zh-tw.md` | 1 |
+| **Total** | **269** |
