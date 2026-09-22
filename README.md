@@ -6,17 +6,34 @@ Taiwan), as a static site generated from structured content.
 The site is trilingual — 繁體中文 / 日本語 / English — and archives the
 organisation's events from 2018 onward.
 
-**Status: in progress.** The build, routing, design system and legacy-URL
-preservation are complete and tested. The real event content has *not* been
-imported yet: `src/content/events/` currently holds two fixture events, and the
-migration that converts the 40 legacy HTML files runs as a separate step. The
-site is not yet deployed.
+**Status: content complete, waiting for the switch.** Every piece of content the
+old site serves is in this repository and served from it. The coverage test
+proves it: 2,719 of 2,720 items, with one allowed exception — see below. Nothing
+on the new site links back to `www.fratwn.org`, so nothing breaks when the old
+files go away.
+
+| | |
+|---|---|
+| Events | 56, with 56 Chinese, 32 English and 31 Japanese write-ups |
+| 保守觀點 opinion cards | 425 |
+| Statement pages | 8 |
+| Publication PDFs | 16, served from this repository |
+| 十分鐘知天下 days | 2,087 |
+| Old addresses that redirect | 2,156 |
+| Tests | 721 |
+
+The one exception is **2025-10-29** of 十分鐘知天下. The old site lists that date
+but serves no page for it — a 140-byte stub with no news. It was lost before this
+work started. The coverage test allows that one date and no other.
 
 ---
 
+**Before the switch, read [`docs/launch-checklist.md`](docs/launch-checklist.md).**
+It is written for the owner, not for a developer. The first item has a deadline:
+the 3.39 GB of original photos live only on the old S3 bucket, and 福和會 must
+take their own backup before it is shut down.
+
 **Open questions for the owner:** [`docs/open-questions.md`](docs/open-questions.md).
-One of them, the backup of the original photos, must be settled **before** the
-domain is moved.
 
 ## Quick start
 
@@ -34,17 +51,44 @@ GitHub Pages, so the root `/` is not the site.
 
 ## Scripts
 
+Everyday commands:
+
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` locally |
-| `npm test` | Vitest unit tests (103 at time of writing) |
+| `npm test` | Vitest unit tests (721 at time of writing) |
 | `npm run test:tz` | The same tests under two timezones — **see below** |
-| `npm run images` | Re-fetch and resize originals from S3 into `src/images/` |
-| `npm run opinions` | Re-extract `src/content/opinions/` from the legacy Conserve pages |
-| `npm run daily-news` | Re-extract `src/content/daily-news/` from the legacy DailyNews indexes |
+| `npm run coverage` | Rebuild `docs/coverage-report.md` — **see below** |
 | `npm run prepare` | Regenerate `.astro/` types (runs automatically on install) |
+
+Content scripts. Each one reads the frozen snapshot in `legacy/` and rewrites a
+part of `src/content/`. **Edit the script, never the generated file.** They are
+re-runnable and each one is idempotent.
+
+| Command | Reads | Writes |
+|---|---|---|
+| `npm run opinions` | `legacy/Conserve{,EN,JP}.html` | `src/content/opinions/` |
+| `npm run daily-news` | the six `legacy/DailyNews*.html` indexes | `src/content/daily-news/archive.yaml` |
+| `npm run daily-news:days` | `legacy/daily/{YYYY}/*.html` | `src/content/daily-news/days/` |
+| `npm run articles` | `legacy/2020news/Z*.html` | `src/content/articles/` |
+| `npm run slugs` | every `event.yaml` and `article.yaml` | `docs/slug-review.md`, then the `slug` fields |
+
+One-shot fetchers. They talk to the old site or to the S3 bucket, so they only
+work while those are alive. Nothing in the build calls them.
+
+| Command | What it fetches |
+|---|---|
+| `npm run images` | Full-size originals from S3, resized into `src/images/` |
+| `npm run publications` | The publication PDFs into `src/assets/publications/` |
+| `npm run article-images` | The pictures used by the 8 statement pages |
+| `npm run daily-news:fetch` | The 2,088 day pages into `legacy/daily/` |
+
+`node scripts/migrate-legacy.mjs` rewrites `src/content/events/` from the legacy
+year archives, and `node scripts/sweep-legacy.mjs` crawls the old site looking
+for pages the snapshot does not have. Neither has an npm alias because neither is
+run casually.
 
 ### Why `test:tz` runs the suite twice
 
@@ -77,6 +121,7 @@ src/content/events/20260502/
 # event.yaml
 date: "2026-05-02"          # quotes are MANDATORY — see below
 dateEnd: "2026-05-04"       # optional, multi-day events only
+slug: "digital-platform-anti-fraud-forum"   # the English half of the URL
 section: domestic           # domestic | international
 gallery:
   - 20260502_01.jpg         # filenames in src/images/
@@ -86,6 +131,10 @@ links:                      # optional, external press coverage
   - url: https://example.com/report
     source: 自由時報
 ```
+
+The directory name is the identity and never changes; `slug` is only the URL.
+`scripts/generate-slugs.mjs` proposes one per event into `docs/slug-review.md`,
+the owner corrects it, and the script writes the approved value back.
 
 ```markdown
 ---
@@ -143,9 +192,15 @@ the source are worth knowing before touching it:
 booklet per forum — that the legacy About page showed as a row of buttons in its
 header. **Do not write an extractor for it**: sixteen entries of two string
 fields, from a frozen snapshot, does not need one. What it does have is
-`tests/publications.test.ts`, which diffs the list against `legacy/About.html`,
-because the PDFs are not in this repo and a mistyped filename would otherwise
-surface as a 404 on the deployed site and nowhere else.
+`tests/publications.test.ts`, which diffs the list against `legacy/About.html`
+and checks that every file exists on disk with a non-zero size.
+
+**The PDFs are in this repository**, in `src/assets/publications/` — 22 files,
+80.7 MB. They used to be deep links to `www.fratwn.org/images/`; decision 18
+shut that origin down, so `npm run publications` copied them in and
+`publicationUrl()` now returns a path this site serves. They live under
+`src/assets/`, not `public/`, because a file in `public/` gets no base-path
+prefix and would 404 on the deployed subpath.
 
 The list is taken from the legacy `#PC` tree, not `#mobile` — the two drifted and
 the mobile one is four years stale. Decision 17 has the details, including why
@@ -175,32 +230,72 @@ The headline's two halves are joined by a per-locale `separator`, which is copy
 and not a CSS margin: Japanese takes none, because its second half opens with the
 particle は.
 
-### 十分鐘知天下 is an index of pages that stay on the old site
+### 十分鐘知天下 is two collections: an index and 2,087 days
 
-`src/content/daily-news/archive.yaml` holds the 2,088 daily editions of
-十分鐘知天下, 2020–2026, generated by `scripts/extract-daily-news.mjs` from the six
-`legacy/DailyNews*.html` indexes. Edit the script, not the YAML.
+`src/content/daily-news/archive.yaml` holds the 2,088 dates of 十分鐘知天下,
+2020–2026, generated by `scripts/extract-daily-news.mjs` from the six
+`legacy/DailyNews*.html` indexes.
 
-**Only the index was migrated.** The day pages themselves — 2,088 HTML files and
-their images — are still served by `www.fratwn.org`, so every `href` in the YAML
-is an absolute URL to that origin and every link on the page opens in a new tab.
-`LEGACY_ORIGIN` is one constant, shared with the opinions extractor, if that ever
-has to move.
+`src/content/daily-news/days/{YYYY}/{YYYYMMDD}.yaml` holds the news itself, one
+file per day, 2,087 files and 17.1 MB, generated by
+`scripts/extract-daily-news-days.mjs`. Edit the scripts, not the YAML.
 
-- **The legacy archive is Traditional Chinese only** — there is no
-  `DailyNewsEN/JP.html` — so unlike opinions there is not even a list per locale.
-  All three locales get the same 2,088 dates, formatted for their own locale from
-  the ISO date rather than reusing the Chinese `8月10日` label.
+**The day pages are served by this site now.** Decision 16 had left them on the
+old origin on the grounds that migrating them would double the image budget. That
+was measured and found to be wrong: a day page carries no photos at all, only the
+shared page furniture, so the whole archive is text. Decision 19 reversed it.
+
+**`legacy/daily/{YYYY}/*.html` is the source for re-extraction.** Those are the
+2,087 day pages as the old site served them, fetched once by
+`scripts/fetch-daily-news.mjs` and committed — 37.4 MB of HTML. After the old
+site is switched off they are the only copy, so `npm run daily-news:days` can be
+re-run at any time against them. Do not delete that directory to save space.
+
+- **A day is one page**, `/{locale}/daily-news/{YYYY-MM-DD}/`, with previous and
+  next links that step over the archive's gaps.
+- **A year is one page**, `/{locale}/daily-news/{YYYY}/`, and
+  `/{locale}/daily-news/` serves the newest year. All 2,088 dates in one column
+  made a 64,000 px page at 360 px.
+- **Each item appears once.** The old page printed a 焦點 block and then the same
+  sentences again under 分區. Here a highlight is a flag on the item, marked in
+  place (decision 20).
+- **The content is Traditional Chinese only** — there is no `DailyNewsEN/JP.html`
+  — so all three locales serve the same items, wrapped in `lang="zh-Hant"` on ja
+  and en. The dates are formatted per locale from the ISO date rather than
+  reusing the Chinese `8月10日` label.
 - **The archive is not every calendar day.** 2021 has 356 entries and 2020 starts
-  in November; days missing from the index are missing from the live site too, so
+  in November; days missing from the index are missing from the old site too, so
   none may be synthesised. The extractor refuses to write unless it finds exactly
   2,088, with the per-year counts it expects.
 - **Day links are found by `a:has(div.daily)` *and* an `href` shaped like
-  `YYYYMMDD.html`.** Both halves are load-bearing: the year buttons at the foot
-  of each index link `DailyNews2024.html`, and `DailyNews2020.html` lists 77
-  further entries, in identical markup, that point at articles on peoplenews.tw
-  rather than at day pages. Those 77 are counted and reported, never silently
-  dropped.
+  `YYYYMMDD.html`.** Both halves matter: the year buttons at the foot of each
+  index link `DailyNews2024.html`, and `DailyNews2020.html` lists 77 further
+  entries, in identical markup, that point at articles on peoplenews.tw rather
+  than at day pages. Those 77 are counted and reported, never silently dropped.
+
+### The 8 statement pages are articles
+
+`src/content/articles/{YYYYMMDD}/` holds the eight 福和會 statements the old site
+served as `2020news/Z*.html`, written by `scripts/migrate-articles.mjs`. Each has
+an `article.yaml` — date, slug, images, and an optional `cta` block — and a
+`zh-tw.md` with the title and the prose. They are linked from the 保守觀點 list
+and routed at `/{locale}/articles/{slug}/`.
+
+### The coverage test is the launch gate
+
+`scripts/build-coverage-inventory.mjs` builds two lists — what the old site has,
+read from `legacy/`, and what this repository has, read from `src/content/` — and
+diffs them. `npm run coverage` writes the result to
+[`docs/coverage-report.md`](docs/coverage-report.md).
+
+`tests/coverage.test.ts` **fails** when anything on the old site has no match
+here. The only allowed exception is `KNOWN_LOSSES` in the script: one date,
+2025-10-29, with the reason written next to it. The test pins that list key by
+key, so adding a second exception fails until a person edits the test too.
+
+It also fails when the string `www.fratwn.org` appears anywhere under `src/` or
+anywhere in `dist/` after a build. Those are two separate checks on purpose: the
+first reads what a person wrote, the second reads what a visitor is served.
 
 ---
 
@@ -229,58 +324,91 @@ These are all enforced by tests or the build, but knowing them saves time:
 
 ```
 src/
-├── content/events/   # one directory per event
-├── content/pages/    # about, conservative-values, daily-news, forum
-├── content/opinions/ # one generated YAML list per locale — see below
-├── content/daily-news/ # the generated 十分鐘知天下 archive index — see below
-├── images/           # 1,087 committed web-sized derivatives (~160 MB)
-├── lib/              # locale, translation, year-nav, events, images, legacy-map, slogan
-├── components/       # EventCard, Gallery, Hero, Slogan, YearNav, SeoHead, …
-├── layouts/          # BaseLayout
-├── pages/            # routes
-└── styles/           # tokens.css, base.css
-scripts/              # prepare-images.mjs, migrate-legacy.mjs, extract-*.mjs
-legacy/               # frozen snapshot of the old site — not built
-docs/                 # audit, decisions, spec, plan
+├── content/events/        # 56 event directories
+├── content/articles/      # the 8 statement pages
+├── content/pages/         # about, conservative-values, daily-news, left-or-right
+├── content/people/        # the board roster
+├── content/opinions/      # one generated YAML list per locale — see above
+├── content/daily-news/    # archive.yaml, plus days/{YYYY}/ — 2,087 files
+├── images/                # 1,090 committed web-sized derivatives (167 MB)
+├── assets/publications/   # the 22 PDFs this site serves (81 MB)
+├── lib/                   # locale, translation, slugs, daily-news, legacy-map, breadcrumb, …
+├── components/            # EventCard, Gallery, TabStrip, DailyNewsDay, SiteFooter, …
+├── layouts/               # BaseLayout
+├── pages/                 # routes, including [...legacy].html.ts
+└── styles/                # tokens.css, base.css
+scripts/                   # the fetchers, the migrators and build-coverage-inventory.mjs
+legacy/                    # frozen snapshot of the old site — not built
+legacy/daily/{YYYY}/       # the 2,087 fetched day pages — the source for re-extraction
+docs/                      # audit, decisions, open questions, launch checklist, spec, plan
 ```
+
+`legacy/` is 39.6 MB and `src/` is 266 MB, almost all of it images and PDFs.
+Tracked content is 306 MB across 5,758 files, under the 400 MB budget the spec
+set.
 
 ### URLs
 
 All three locales are prefixed; `/` redirects to `/zh-tw/`.
 
 ```
-/zh-tw/                      /zh-tw/domestic/          # current year
-/zh-tw/domestic/2019/        /zh-tw/events/20260502/
-/zh-tw/about/                /Domestic.html            # legacy, redirects
-/zh-tw/about/roster/         /zh-tw/about/publications/
+/zh-tw/                                    the home page
+/zh-tw/domestic/                           the newest year of 國內活動
+/zh-tw/domestic/2019/                      one year
+/zh-tw/events/2026-05-02-7th-anniversary/  one event: the date plus an English slug
+/zh-tw/articles/2021-01-21-.../            one statement
+/zh-tw/about/                              大事紀, and the 關於本會 landing page
+/zh-tw/about/roster/                       福和會成員
+/zh-tw/about/publications/                 出版品
+/zh-tw/conservative-values/                保守價值
+/zh-tw/left-or-right/                      左右大測驗
+/zh-tw/daily-news/                         十分鐘知天下, newest year
+/zh-tw/daily-news/2024/                    one year
+/zh-tw/daily-news/2026-08-10/              one day
+/Domestic.html                             legacy, redirects
 ```
 
-關於本會 is three routes, not one page: the 大事紀 timeline on `about/` itself,
-the board roster, and the 出版品 list. The strip across the top of all three is
-ordinary navigation — links with `aria-current` — for the same reason the year
-selector is: a panel switcher would need JavaScript, or would leave the three
-states sharing one URL, one `<title>` and one `<h1>`. The timeline keeps the
-bare `about/` so existing links and the `About.html` stub still land on it.
+**Every dated page carries an English slug** (decision 22). The directory name
+stays `YYYYMMDD` — that is the identity the migration depends on — and the URL
+is built from `date` plus `slug` by `src/lib/slugs.ts`. Every link to an event
+goes through `eventUrl()`; no component builds the path itself.
 
+**Two sections have a tab strip**, and they share one component
+(`src/components/TabStrip.astro`) reading two tables (`src/lib/about-tabs.ts`,
+`src/lib/values-tabs.ts`). 關於本會 is 大事紀 / 福和會成員 / 出版品; 保守價值 is
+保守價值 / 左右大測驗 / 十分鐘知天下. The strip is ordinary navigation — links
+with `aria-current` — for the same reason the year selector is: a panel switcher
+would need JavaScript, or would leave the tabs sharing one URL, one `<title>`
+and one `<h1>`. Each tabbed page names itself once, below the strip, at the page
+title size (decision 29).
 
-Every legacy URL survives as a stub with a canonical link, and `#YYYYMMDD`
-anchors map to their event page.
+**Every page below the top level has a breadcrumb**, built from the same three
+navigation tables, so the breadcrumb and the navigation cannot disagree.
+
+**2,156 legacy URLs survive** as stubs with a canonical link. 62 of them also
+carry a small inline script that maps a `#YYYYMMDD` fragment to that event's
+page, because a fragment never reaches the server.
 
 ---
 
 ## Images
 
-Full-resolution originals stay on S3; the repo carries web-sized derivatives
-(longest edge 1600 px). `npm run images` fetches anything missing and is
-resumable — it never refetches a file already present.
+The repository carries web-sized derivatives, longest edge 1600 px — 1,090 files,
+167 MB in `src/images/`. `npm run images` fetches anything missing from the old
+S3 bucket and is resumable; it never refetches a file already present.
 
-Gallery images carry a `data-archive` attribute holding the S3 URL of the
-original. Astro fingerprints derivative filenames, so this is the only path back
-from a rendered page to its source photograph:
+**The full-size originals are not here, and they are not linked from here.** They
+live on the old S3 bucket: 3.39 GB, about 1,100 files. Decision 23 removed the
+gallery's `data-archive` attribute and the "see the original" link, because the
+bucket is shut down together with the old site.
 
-```js
-$$('[data-archive]').map(e => e.dataset.archive)
-```
+**福和會 must back that bucket up before it goes.** The site does not need it, but
+it is the only copy of their photo archive. See
+[`docs/launch-checklist.md`](docs/launch-checklist.md) section 1.
+
+A gallery tile still links its own 1600 px copy inside this repository. A tile is
+cropped to 640×427, so without that link a panoramic photo would have no
+uncropped view anywhere on the site.
 
 ---
 
@@ -291,22 +419,30 @@ making structural changes:
 
 | Document | What it covers |
 |---|---|
+| [`docs/launch-checklist.md`](docs/launch-checklist.md) | What to do before and after the DNS change. For the owner. |
+| [`docs/open-questions.md`](docs/open-questions.md) | What is still waiting for 福和會 |
+| [`docs/decisions.md`](docs/decisions.md) | Decisions 1–29, with rejected alternatives |
+| [`docs/coverage-report.md`](docs/coverage-report.md) | Generated. What the old site has, and whether this repository serves it. |
 | [`docs/legacy-site-audit.md`](docs/legacy-site-audit.md) | What the old site is, measured |
-| [`docs/decisions.md`](docs/decisions.md) | Decisions 1–17, with rejected alternatives |
-| [`docs/superpowers/specs/`](docs/superpowers/specs/) | The approved design spec |
-| [`docs/superpowers/plans/`](docs/superpowers/plans/) | The implementation plan |
+| [`docs/migration-report.md`](docs/migration-report.md) | Generated. What each legacy file produced. |
+| [`docs/daily-news-fetch-report.md`](docs/daily-news-fetch-report.md) | Generated. The crawl of the 2,088 day pages. |
+| [`docs/slug-review.md`](docs/slug-review.md) | The English slug proposed for every dated page |
+| [`docs/superpowers/specs/`](docs/superpowers/specs/) | The approved design specs |
+| [`docs/superpowers/plans/`](docs/superpowers/plans/) | The implementation plans |
 
-Open questions still outstanding are listed in the spec's "Open questions"
-section — notably the fate of the Elfsight embed. `FRAregulation2020.pdf`, which
-returns 403 on the live site, is no longer among them: it is the *mobile* tree's
-stale copy of a charter the desktop tree links as `FRAregulation2024.pdf`, which
-returns 200 (decision 17).
+Two things that look like open questions and are not. `FRAregulation2020.pdf`
+returns 403 on the old site: it is the *mobile* tree's stale copy of a charter
+the desktop tree links as `FRAregulation2024.pdf`, which returns 200
+(decision 17). The Elfsight X feed on the English home page is gone: both social
+links are plain links in the footer now, in all three locales (decision 25).
 
 ## Deployment
 
-GitHub Pages, built by GitHub Actions, served from
+GitHub Pages, built by GitHub Actions, served today from
 `https://etblue.github.io/2026-redesign.fratwn.org/`.
 
-If the site later moves to a custom domain, change `base` to `/` and `site` to
-the domain in `astro.config.mjs`, and add a `public/CNAME`. Every URL in the
-build derives from those two values.
+**At launch the site moves to `www.fratwn.org`.** Change `base` to `/` and `site`
+to `https://www.fratwn.org` in `astro.config.mjs`, and add a `public/CNAME`.
+Every URL in the build derives from those two values, so this has to happen
+before the switch, not after. `docs/launch-checklist.md` section 2 says the same
+thing in the owner's words.

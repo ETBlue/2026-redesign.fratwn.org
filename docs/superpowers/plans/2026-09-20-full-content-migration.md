@@ -558,17 +558,29 @@ assertions; the six built pages each hold exactly one `h1` and no
 - Modify: `tests/coverage.test.ts`, `docs/coverage-report.md`, `docs/migration-report.md`, `README.md`
 - Create: `docs/launch-checklist.md`
 
-- [ ] **Step 1: Make the test strict.** Every legacy item must be covered. The
+- [x] **Step 1: Make the test strict.** Every legacy item must be covered. The
   only allowed exceptions are the day pages the old site itself no longer serves,
   listed by date with their HTTP status, from Task 5's report.
-- [ ] **Step 2: Assert zero links** to `www.fratwn.org` in the built output.
-- [ ] **Step 3: The launch checklist**, in plain language for the owner: what to
+  `KNOWN_LOSSES` in `scripts/build-coverage-inventory.mjs` holds one date,
+  `2025-10-29`, with its reason. `tests/coverage.test.ts` pins the list key by
+  key, so it cannot grow without a person editing the test.
+- [x] **Step 2: Assert zero links** to `www.fratwn.org` in the built output.
+  `builtOutputLinks()` reads every HTML, XML, CSS, JS, JSON, SVG and text file
+  in `dist/`: 8,703 files, 0 hits. The source scan was widened from
+  `src/content` + `src/lib` to all of `src/`, and now reads `.astro` and `.css`
+  too.
+- [x] **Step 2b: The 22 year archives that had no redirect.** Found while
+  writing the checklist. `DomesticEN2018–2021`, `DomesticJP2018–2021`,
+  `International{2019–2025}EN`, `International{2019,2021–2025}JP` and
+  `International2025.html` are live on the old site and were missing from
+  `legacy-map.ts`. `LEGACY_PATHS` goes from 2,134 to 2,156.
+- [x] **Step 3: The launch checklist**, in plain language for the owner: what to
   back up before the switch (the 3.39 GB of originals), what the redirects cover,
-  and what to check after the DNS change.
-- [ ] **Step 4: Update `README.md`** — the new collections, the new scripts, and
+  and what to check after the DNS change. `docs/launch-checklist.md`.
+- [x] **Step 4: Update `README.md`** — the new collections, the new scripts, and
   the fact that the day-page snapshot in `legacy/daily/` is the source for
   re-extraction.
 
-**Verification:** `npm test` and `npm run test:tz` green; coverage report shows
-zero missing and zero old-origin links; repository size recorded and under
-400 MB.
+**Verification:** `npm test` (721) and `npm run test:tz` green; the coverage
+report shows 1 known loss, 0 unexplained gaps and 0 old-origin links; tracked
+content 306 MB, under the 400 MB budget.
