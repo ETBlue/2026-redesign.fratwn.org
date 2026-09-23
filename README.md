@@ -20,7 +20,7 @@ the old files go away.
 | Publication PDFs | 16, served from this repository |
 | 十分鐘知天下 days | 2,087 |
 | Old addresses that redirect | 2,156 |
-| Tests | 750 |
+| Tests | 756 |
 
 The two exceptions are both named in `KNOWN_LOSSES` in
 `scripts/build-coverage-inventory.mjs`, each with its reason, and the coverage
@@ -398,11 +398,14 @@ and one `<h1>`. Each tabbed page names itself once, below the strip, at the page
 title size (decision 29).
 
 保守價值 also shows a hero above its strip on all three of its tabs: the section's
-name, the slogan and the six value bullets (`src/components/ValuesHero.astro`,
-`src/lib/value-points.ts`, decision 30). Nothing in it is a heading, so the one
-`h1` per page still holds. The year and day pages of 十分鐘知天下 do not carry
-it — a reader who opened one day's news should reach it without scrolling past
-the section's slogan.
+name, the slogan, and then one block that differs by language — the six value
+bullets in Chinese and Japanese, the Barry Goldwater quotation in English
+(`src/components/ValuesHero.astro`, `src/lib/value-points.ts`, decision 30).
+English has no bullets because the legacy English page has no such list, and the
+quotation was its prose. Nothing in the hero is a heading, so the one `h1` per
+page still holds. The year and day pages of 十分鐘知天下 do not carry it — a
+reader who opened one day's news should reach it without scrolling past the
+section's slogan.
 
 **Every page below the top level has a breadcrumb**, built from the same three
 navigation tables, so the breadcrumb and the navigation cannot disagree.

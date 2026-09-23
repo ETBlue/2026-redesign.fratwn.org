@@ -1054,16 +1054,66 @@ The URL, the `Conserve.html` redirect, the header, the breadcrumb (首頁 › �
 › …), the tab strip itself, the accent band under the current tab, and the
 全球保守政黨與組織 prose, which stays on the 保守觀點 page above the list.
 
-### What the owner may want to look at
+### What the owner was asked about
 
 **English has no six bullets.** `legacy/ConserveEN.html` never had that list —
-the English page carries a Barry Goldwater quotation instead, and that
-quotation stays. So the English hero shows the section's name and the slogan,
-and no bullets. Writing six English lines here would be inventing copy for
-福和會, the same reason the English slogan has no four-value row. If 福和會 wants
-them in English, they should supply the wording.
+the English page carries a Barry Goldwater quotation instead. Writing six
+English lines would be inventing copy for 福和會, the same reason the English
+slogan has no four-value row. **Answered on 2026-09-24: the quotation goes into
+the hero.** See the amendment below.
+
+**The page's `<title>` changed as well as its `h1`.** `conservative-values/` is
+titled `保守觀點 — 福和會` now. `about/` keeps its section name as its `<title>`
+under decision 29, so this is the opposite choice for a page in the same
+position. **Answered on 2026-09-24: keep it as built.** The page is the opinion
+list and its title should say so.
 
 **The English tab strip wraps to two rows below 360 px.** `FRA Points of View`
 is longer than the `Values` it replaced. At 360 px and above the three tabs fit
 on one row; at 320 px they run onto two, where the accent band stays attached to
 its own link — the case `.tab-strip`'s 360 px floor was written for.
+
+### Amendment, 2026-09-24: the English hero carries the Goldwater quotation
+
+**Owner decision.** All three languages should have a hero of similar weight.
+English has no six bullets and none will be invented, so the quotation takes
+their place.
+
+The hero has one slot under the slogan. What fills it depends on the language:
+
+| Locale | The slot holds |
+|---|---|
+| zh-tw | the six value bullets |
+| ja | the six value bullets |
+| en | the Barry Goldwater quotation and its source link |
+
+No locale has both, and every locale has one. `tests/values-tabs.test.ts` checks
+that.
+
+- `VALUE_QUOTE` in `src/lib/value-points.ts` holds the quotation, beside
+  `VALUE_POINTS`. It is data for the same reason the bullets are: the hero is on
+  three pages, a Markdown file is on one, and reading the words back out of
+  rendered Markdown would print them twice on the page that owns the file.
+- `src/content/pages/conservative-values/en.md` holds only its front matter now,
+  the same as `ja.md`.
+- The quotation shows on all three English tabs, because the hero is shared:
+  `en/conservative-values/`, `en/left-or-right/`, `en/daily-news/`.
+- Markup is `<figure>` → `<blockquote>` → `<figcaption>`. The attribution is
+  about the quotation, so it sits outside the `<blockquote>`, and a
+  `<figcaption>` is not a heading — the hero still says nothing at heading
+  level, and every page still has exactly one `h1`.
+- The source link to britannica.com is unchanged and still works. It is off-site,
+  so it takes the treatment every off-site link on this site takes: a new tab,
+  `rel="noopener noreferrer"`, and the ↗ of `ExternalIcon.astro`.
+
+**Weight.** The block is 880 bytes of HTML and it now ships on three pages
+instead of one. Across the English site that is about 2 KB more, uncompressed,
+before gzip. The six CSS rules add 421 bytes to the one stylesheet every page
+already shares. No image, no script, no font.
+
+**One tidy-up that came with it.** Two prose files now hold nothing but front
+matter — `conservative-values/ja.md` and `conservative-values/en.md`. An empty
+`<div class="event-body">` is valid, but it still carries its 18 px margin, so
+those two pages printed an `h1`, then a gap, then the opinion list.
+`src/pages/[locale]/[page].astro` skips the div when the Markdown body is empty.
+Every page that has prose is byte-for-byte unchanged.
