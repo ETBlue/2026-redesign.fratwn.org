@@ -950,3 +950,120 @@ keep `.section-label` like the event year archives do.
 
 One `h1` per page still holds; `tests/slogan.test.ts` and
 `tests/about-tabs.test.ts` both check it.
+
+## 30. 保守價值 gets a hero, and its first tab is renamed 保守觀點
+
+**2026-09-23. Owner decisions. This narrows decision 29 for one section.**
+
+Two things were wrong on the 保守價值 pages.
+
+**The section's name was a tab label.** The first tab read 保守價值, which is the
+name of the whole section — the header says it, the breadcrumb says it, and the
+tab strip's `aria-label` says it. The tab said it a fourth time, and it told a
+reader nothing about the page it opens. That page is the list of 福和會's
+published opinion pieces.
+
+**A navigation link sat inside a list of opinions.** The first card of the
+zh-tw list was 福和會「十分鐘知天下」每日國際新聞集錦, pointing at `DailyNews.html`.
+十分鐘知天下 is a tab of this section now, so the same page was both a tab of the
+strip and a card in the list below it.
+
+### The decisions
+
+1. **A shared hero for the section.** It holds the section's name 保守價值, the
+   slogan, and the six value bullets (以穩健的方式…, 尊重個人權利…, and the rest).
+   It shows above the tab strip.
+
+2. **On the three tab pages only** — 保守觀點, 左右大測驗, 十分鐘知天下. Not on the
+   十分鐘知天下 year pages, and not on the 2,087 day pages. A reader who opened
+   one day's news must not have to scroll past the section's slogan to reach it.
+
+3. **The first tab is renamed 保守觀點.** Its URL does not move: it stays
+   `/{locale}/conservative-values/`, and `Conserve.html` still redirects there.
+   Only the label and the page's title change.
+
+4. **The 十分鐘知天下 card leaves the 保守觀點 list.** It is navigation, not an
+   opinion, and the section's own tab links that page from every page of the
+   section.
+
+### The labels
+
+福和會's own words, taken from the legacy pages, not translated here:
+
+| Locale | Label | Source |
+|---|---|---|
+| zh-tw | 保守觀點 | `legacy/Conserve.html`, `div.comming` over the list |
+| ja | 保守観点 | `legacy/ConserveJP.html`, `div.comming` over the list |
+| en | FRA Points of View | `legacy/ConserveEN.html`, `p.comming` over the list |
+
+These are the same three strings `OpinionList.astro` already printed as the
+list's own heading, so nothing new was invented.
+
+### What that changed in the code
+
+- `src/components/ValuesHero.astro` is new. `src/pages/[locale]/[page].astro`
+  renders it above the strip on the three tab routes it builds, and nowhere
+  else. The day and year pages are built by
+  `src/pages/[locale]/daily-news/[entry].astro`, which does not render it.
+- `src/lib/value-points.ts` is new and holds the six bullets as data, the way
+  `src/lib/slogan.ts` holds the slogan. They came out of
+  `src/content/pages/conservative-values/{zh-tw,ja}.md`. They are **not** parsed
+  back out of the rendered Markdown: the hero is on three pages and the Markdown
+  is on one.
+- `VALUES_TAB_LABEL.values` in `src/lib/values-tabs.ts` is 保守觀點 /
+  保守観点 / FRA Points of View. The page reads both its `<title>` and its `h1`
+  from that table, the way the 大事紀 heading is read from `about-tabs.ts`, so a
+  tab and the heading it opens cannot disagree. The front-matter titles of the
+  three Markdown files stay what the legacy pages were called; the coverage
+  report prints them and the page no longer reads them.
+- `OpinionList.astro` lost its own `h2`. 保守觀點 is the page's name now, so the
+  `h1` says it and the list carries an `aria-label` instead. `.opinions-heading`
+  is gone from `src/styles/base.css`.
+- `scripts/extract-opinions.mjs` drops the navigation card when it writes the
+  YAML. zh-tw goes from 309 cards to 308; ja and en never carried one, so they
+  stay at 59 and 57. The list is 424 cards in total.
+
+### Nothing here is a heading
+
+The hero sits above the page's own `h1`. Its name, its slogan headline and its
+six bullets are all `<p>` or `<li>` — a heading there would open an outline
+above the title of the page below it, and then claim a section that the `h1`
+immediately re-opens. The name is set at label size, the same 11 px tracked
+accent the rest of the site uses over a block, for two reasons: the header and
+the breadcrumb already announce the section, and in Chinese the slogan
+headline's own accent phrase **is** 保守價值, so two copies at title size, one
+line apart, would read as a mistake.
+
+One `h1` per page still holds, and `tests/slogan.test.ts` checks it on all three
+tabs.
+
+### The coverage gate
+
+Dropping a card makes the built side 424 against the old site's 425, so the
+coverage test would fail. It is not weakened and the number is not quietly
+lowered. The card is held as a named exception in `KNOWN_LOSSES` in
+`scripts/build-coverage-inventory.mjs`, with the reason written next to it: it
+is a navigation link, the section's tab carries it now, and the page it points
+at is itself fully covered — all 2,087 of its day pages are `day-index` items.
+`tests/coverage.test.ts` pins the exception list key by key, so it still fails
+if the list grows.
+
+### What did not change
+
+The URL, the `Conserve.html` redirect, the header, the breadcrumb (首頁 › 保守價值
+› …), the tab strip itself, the accent band under the current tab, and the
+全球保守政黨與組織 prose, which stays on the 保守觀點 page above the list.
+
+### What the owner may want to look at
+
+**English has no six bullets.** `legacy/ConserveEN.html` never had that list —
+the English page carries a Barry Goldwater quotation instead, and that
+quotation stays. So the English hero shows the section's name and the slogan,
+and no bullets. Writing six English lines here would be inventing copy for
+福和會, the same reason the English slogan has no four-value row. If 福和會 wants
+them in English, they should supply the wording.
+
+**The English tab strip wraps to two rows below 360 px.** `FRA Points of View`
+is longer than the `Values` it replaced. At 360 px and above the three tabs fit
+on one row; at 320 px they run onto two, where the accent band stays attached to
+its own link — the case `.tab-strip`'s 360 px floor was written for.
