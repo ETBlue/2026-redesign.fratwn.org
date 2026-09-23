@@ -4,6 +4,7 @@ import yaml from 'js-yaml';
 import {
   classify,
   dateFromThumb,
+  isSectionNavCard,
   parseOpinions,
   squash,
   tighten,
@@ -32,9 +33,21 @@ describe('parseOpinions — the card selector', () => {
     expect(parseOpinions(legacy(file))).toHaveLength(expected);
   });
 
-  it.each(SOURCES)('$locale.yaml holds the same count as $file', ({ locale, file, expected }) => {
-    expect(parseOpinions(legacy(file))).toHaveLength(expected);
-    expect(written(locale).items).toHaveLength(expected);
+  /**
+   * The YAML holds what the legacy page holds, minus the cards that are not
+   * opinions. Today that is one card in zh-tw and none in ja or en, so `written`
+   * is 308 / 59 / 57 against the legacy 309 / 59 / 57.
+   */
+  it.each(SOURCES)('$locale.yaml holds $written of the $expected cards in $file', (source) => {
+    const { locale, file, expected, written: count } = source as {
+      locale: string; file: string; expected: number; written: number;
+    };
+    const cards = parseOpinions(legacy(file));
+    expect(cards).toHaveLength(expected);
+    expect(cards.filter((o: { kind: string }) => o.kind === 'internal')).toHaveLength(
+      expected - count,
+    );
+    expect(written(locale).items).toHaveLength(count);
   });
 
   it('gives every card a non-empty title', () => {
@@ -114,12 +127,49 @@ describe('classify', () => {
   });
 
   it('maps the DailyNews promo card to the site-relative daily-news path', () => {
+    // classify() still recognises it. It is isSectionNavCard() that decides the
+    // card is navigation and keeps it out of the written list.
     expect(classify('DailyNews.html')).toEqual({ kind: 'internal', href: 'daily-news/' });
   });
 
   it('reports an href that is actually an article title as broken, with no url', () => {
     const bad = '自由廣場》美日澳緊密結合菲律賓，確保台灣安全 - 自由評論網 (ltn.com.tw)';
     expect(classify(bad)).toEqual({ kind: 'broken' });
+  });
+});
+
+/**
+ * The 十分鐘知天下 card. It opened the zh-tw list and it was never an opinion:
+ * it links another page of this site. Owner decision 30 took it out of the
+ * list, because 十分鐘知天下 is a tab of the 保守價值 strip and the section links
+ * it from every one of its pages.
+ *
+ * The drop is recorded, not hidden: scripts/build-coverage-inventory.mjs still
+ * reads 309 cards off the legacy page, and KNOWN_LOSSES there holds this one id
+ * with the reason. tests/coverage.test.ts pins both.
+ */
+describe('the 十分鐘知天下 navigation card', () => {
+  it('is still the first card on the legacy page', () => {
+    const [first] = parseOpinions(legacy('legacy/Conserve.html'));
+    expect(first.title).toBe('福和會「十分鐘知天下」每日國際新聞集錦');
+    expect(first.kind).toBe('internal');
+    expect(first.href).toBe('daily-news/');
+  });
+
+  it('is recognised as navigation, and an ordinary card is not', () => {
+    expect(isSectionNavCard({ kind: 'internal', href: 'daily-news/' })).toBe(true);
+    expect(isSectionNavCard({ kind: 'external', href: 'https://example.com' })).toBe(false);
+    // Not every internal link is this one. A future card pointing somewhere
+    // else inside the site would stay in the list.
+    expect(isSectionNavCard({ kind: 'internal', href: 'about/' })).toBe(false);
+  });
+
+  it('is in no written list, in any locale', () => {
+    for (const { locale } of SOURCES) {
+      const titles = written(locale).items.map((o) => o.title);
+      expect(titles, locale).not.toContain('福和會「十分鐘知天下」每日國際新聞集錦');
+      expect(written(locale).items.filter((o) => o.kind === 'internal'), locale).toHaveLength(0);
+    }
   });
 });
 
@@ -220,7 +270,9 @@ describe('the written YAML', () => {
         (acc, o) => ({ ...acc, [o.kind]: (acc[o.kind] ?? 0) + 1 }),
         {},
       );
-    expect(kinds('zh-tw')).toEqual({ external: 292, pdf: 7, local: 8, internal: 1, broken: 1 });
+    // No `internal` any more: the one card of that kind pointed at
+    // DailyNews.html, and decision 30 dropped it — see the test below.
+    expect(kinds('zh-tw')).toEqual({ external: 292, pdf: 7, local: 8, broken: 1 });
     expect(kinds('en')).toEqual({ external: 56, pdf: 1 });
     expect(kinds('ja')).toEqual({ external: 55, pdf: 4 });
   });

@@ -18,9 +18,9 @@
 // `npm test` runs without `npm run build` first.
 //
 // Since Task 11 this is a GATE, not a report. tests/coverage.test.ts fails when
-// any legacy item has no match here, with one exception: KNOWN_LOSSES, the
-// content the old site itself no longer serves. That list holds one date and
-// the test fails if it grows.
+// any legacy item has no match here, except for what KNOWN_LOSSES names. That
+// list holds two entries, each with the reason it is there, and the test fails
+// if it grows.
 import { parseHTML } from 'linkedom';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
@@ -417,8 +417,16 @@ export function diff(legacy, built) {
 }
 
 /**
- * Content the old site itself no longer serves, so this repository cannot serve
- * it either. These are the ONLY items allowed to be missing.
+ * The items allowed to be missing, and nothing else may be.
+ *
+ * There are two, and they are there for different reasons:
+ *
+ *   day-index 2025-10-29  the old site no longer serves it either
+ *   opinion   the 十分鐘知天下 card  it is a navigation link, not content, and
+ *                                    the section's own tab carries it
+ *
+ * Neither is content this repository dropped. Anything that is belongs in
+ * neither list: it belongs back in the build.
  *
  * Keyed by kind, then by id, with the reason. The reason is written here rather
  * than in a document because this is what the test reads: an id may be exempt
@@ -435,6 +443,19 @@ export const KNOWN_LOSSES = {
       'the page furniture and no news at all. The date is listed on the old index, ' +
       'but the old site serves no edition for it. Found by scripts/fetch-daily-news.mjs ' +
       'and recorded in docs/daily-news-fetch-report.md.',
+  },
+  // The one exception of a different sort. The content is not lost — it is
+  // reached from every page of the section instead of from one card in a list.
+  // Dropped by scripts/extract-opinions.mjs, not by hand; see isSectionNavCard
+  // there.
+  opinion: {
+    'zh-tw:福和會「十分鐘知天下」每日國際新聞集錦':
+      'A navigation link, not an opinion: the first card of legacy/Conserve.html points ' +
+      'at DailyNews.html, which is another page of this site. 十分鐘知天下 is a tab of the ' +
+      '保守價值 strip now (VALUES_TAB_LABEL.dailyNews in src/lib/values-tabs.ts), so every ' +
+      'page of the section links it, and the list holds published articles only. The page ' +
+      'itself is fully covered — all 2,087 of its day pages are day-index items here. ' +
+      'Owner decision 30, 2026-09-23.',
   },
 };
 

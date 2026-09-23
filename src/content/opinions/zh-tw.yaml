@@ -3,10 +3,6 @@
 # Order is the legacy page's order: reverse-chronological, and the only
 # ordering available given 59% of the cards carry no date at all.
 items:
-  - title: 福和會「十分鐘知天下」每日國際新聞集錦
-    kind: internal
-    href: "daily-news/"
-    image: DailyNews.jpg
   - title: 【福和觀點】當韓國瑜都成了正常人，才看見誰在拖垮國會
     kind: external
     href: "https://talk.ltn.com.tw/article/paper/1765284"

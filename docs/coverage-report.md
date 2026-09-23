@@ -14,12 +14,12 @@ link that dies on launch day.
 |---|---:|---:|---:|
 | `event` | 56 | 56 | 0 |
 | `translation` | 119 | 119 | 0 |
-| `opinion` | 425 | 425 | 0 |
+| `opinion` | 425 | 424 | 1 |
 | `publication` | 16 | 16 | 0 |
 | `article` | 8 | 8 | 0 |
 | `page-prose` | 8 | 8 | 0 |
 | `day-index` | 2088 | 2087 | 1 |
-| **Total** | **2720** | **2719** | **1** |
+| **Total** | **2720** | **2718** | **2** |
 
 ## What "covered" means, per kind
 
@@ -44,6 +44,7 @@ These are the only items allowed to be missing. Each one is named in
 needed.
 
 - `day-index` `2025-10-29` — https://www.fratwn.org/20251029.html answers HTTP 200 with a 140-byte stub: the page furniture and no news at all. The date is listed on the old index, but the old site serves no edition for it. Found by scripts/fetch-daily-news.mjs and recorded in docs/daily-news-fetch-report.md.
+- `opinion` `zh-tw:福和會「十分鐘知天下」每日國際新聞集錦` — A navigation link, not an opinion: the first card of legacy/Conserve.html points at DailyNews.html, which is another page of this site. 十分鐘知天下 is a tab of the 保守價值 strip now (VALUES_TAB_LABEL.dailyNews in src/lib/values-tabs.ts), so every page of the section links it, and the list holds published articles only. The page itself is fully covered — all 2,087 of its day pages are day-index items here. Owner decision 30, 2026-09-23.
 
 ## In the redesign but not on the old site
 

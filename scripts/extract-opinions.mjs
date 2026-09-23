@@ -7,14 +7,27 @@
 // 309 entries, en 57 and ja 59, and they point at largely different articles.
 // So each locale gets its own independent, self-contained list and there is no
 // fallback chain.
+//
+// One of the 309 zh-tw cards is not an opinion — it is a link to another page
+// of this site — and it is not written out. See isSectionNavCard below for what
+// it is and why it is dropped here rather than in parseOpinions().
 import { parseHTML } from 'linkedom';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { yamlEscape } from './migrate-legacy.mjs';
 
+/**
+ * The three lists.
+ *
+ * `expected` is what the legacy page holds — the selector check, and the number
+ * scripts/build-coverage-inventory.mjs counts the old site by.
+ *
+ * `written` is what the YAML gets. It is one lower for zh-tw, because one card
+ * there is not an opinion; see SECTION_NAV_CARD below.
+ */
 export const SOURCES = [
-  { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 309 },
-  { locale: 'ja', file: 'legacy/ConserveJP.html', expected: 59 },
-  { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57 },
+  { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 309, written: 308 },
+  { locale: 'ja', file: 'legacy/ConserveJP.html', expected: 59, written: 59 },
+  { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57, written: 57 },
 ];
 
 /** The daily-news page, as a path to hand to getRelativeLocaleUrl(). */
@@ -75,6 +88,30 @@ export function classify(rawHref) {
 
   return { kind: 'broken' };
 }
+
+/**
+ * The one card that is navigation, not an opinion.
+ *
+ * `legacy/Conserve.html` opens its list with a promo card for
+ * 福和會「十分鐘知天下」每日國際新聞集錦, pointing at `DailyNews.html`. It is a
+ * link to another page of the site sitting in a list of published articles.
+ *
+ * Owner decision 30, 2026-09-23 drops it from the written list: 十分鐘知天下 is
+ * a tab of the 保守價值 strip now (src/lib/values-tabs.ts), so the section links
+ * that page from every one of its pages, and the list holds articles only.
+ *
+ * It is dropped here, at the writing step, and NOT inside parseOpinions().
+ * parseOpinions() is what scripts/build-coverage-inventory.mjs reads the old
+ * site with, and the old site really does serve 309 cards. Filtering there
+ * would make the card vanish from both sides of the coverage diff and the loss
+ * would go unrecorded. As it is, the diff reports it, and KNOWN_LOSSES in that
+ * file holds it as a named exception with this reason.
+ *
+ * `classify()` still maps `DailyNews.html` to `{kind: 'internal'}` — the check
+ * below needs it, and so would any second card of the kind.
+ */
+export const isSectionNavCard = (card) =>
+  card.kind === 'internal' && card.href === DAILY_NEWS_PATH;
 
 /**
  * The only date these cards carry is a YYYYMMDD buried in the thumbnail
@@ -161,7 +198,7 @@ export async function extract() {
   await mkdir('src/content/opinions', { recursive: true });
   const report = [];
 
-  for (const { locale, file, expected } of SOURCES) {
+  for (const { locale, file, expected, written } of SOURCES) {
     const items = parseOpinions(await readFile(file, 'utf8'));
 
     if (items.length !== expected) {
@@ -171,15 +208,31 @@ export async function extract() {
       );
     }
 
-    await writeFile(`src/content/opinions/${locale}.yaml`, toYaml(locale, file, items));
+    const kept = items.filter((o) => !isSectionNavCard(o));
+    if (kept.length !== written) {
+      throw new Error(
+        `${file}: ${items.length - kept.length} navigation cards dropped, leaving ` +
+          `${kept.length}, but SOURCES says ${written}. Either the legacy page changed ` +
+          'or a card the list should keep is being read as navigation.',
+      );
+    }
 
-    const byKind = items.reduce((acc, o) => ({ ...acc, [o.kind]: (acc[o.kind] ?? 0) + 1 }), {});
-    report.push({ locale, cards: items.length, dated: items.filter((o) => o.date).length, byKind });
+    await writeFile(`src/content/opinions/${locale}.yaml`, toYaml(locale, file, kept));
+
+    const byKind = kept.reduce((acc, o) => ({ ...acc, [o.kind]: (acc[o.kind] ?? 0) + 1 }), {});
+    report.push({
+      locale,
+      cards: items.length,
+      written: kept.length,
+      dated: kept.filter((o) => o.date).length,
+      byKind,
+    });
   }
 
   for (const r of report) {
     console.log(
-      `${r.locale}: ${r.cards} cards, ${r.dated} dated, ` +
+      `${r.locale}: ${r.cards} cards on the legacy page, ${r.written} written, ` +
+        `${r.dated} dated, ` +
         Object.entries(r.byKind).map(([k, n]) => `${k}=${n}`).join(' '),
     );
   }

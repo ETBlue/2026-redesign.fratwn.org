@@ -42,6 +42,10 @@ import { SOURCES as OPINION_SOURCES } from '../scripts/extract-opinions.mjs';
  * The instrument checks are the counts below — 56 events, 425 opinion cards,
  * 2,088 day pages and so on. Without them an inventory that quietly stopped
  * matching a selector would report "nothing is missing" and be believed.
+ *
+ * The legacy side still counts 425 opinion cards and always will: that is what
+ * the old page holds. The built side writes 424 — see the built-inventory test
+ * and the gate's exception list.
  */
 
 interface Item {
@@ -149,9 +153,17 @@ describe('the built inventory', () => {
     }
   });
 
-  it('has the 56 migrated events and the 425 opinion cards', () => {
+  /**
+   * 424, not the legacy side's 425. One zh-tw card is a link to this site's own
+   * 十分鐘知天下 page, not an opinion, and scripts/extract-opinions.mjs stops
+   * writing it (decision 30). The coverage gate below holds that one card as a
+   * named exception, so the drop is recorded rather than absorbed.
+   */
+  it('has the 56 migrated events and the 424 opinion cards it writes', () => {
+    const written = OPINION_SOURCES.reduce((n: number, s: { written: number }) => n + s.written, 0);
+    expect(written).toBe(424);
     expect(ofKind(built, 'event')).toHaveLength(56);
-    expect(ofKind(built, 'opinion')).toHaveLength(425);
+    expect(ofKind(built, 'opinion')).toHaveLength(424);
   });
 
   it('has one prose file per translation the old site carries', () => {
@@ -162,10 +174,9 @@ describe('the built inventory', () => {
 /**
  * The gate itself.
  *
- * Nothing on the old site may be missing here, with one exception: content the
- * old site itself no longer serves. That exception list is KNOWN_LOSSES in
- * scripts/build-coverage-inventory.mjs, it holds one date, and the second test
- * below fails the moment it holds anything else.
+ * Nothing on the old site may be missing here, apart from what KNOWN_LOSSES in
+ * scripts/build-coverage-inventory.mjs names. That list holds two entries, and
+ * the second test below fails the moment it holds anything else.
  */
 describe('the coverage gate', () => {
   it('covers every legacy item except the known losses', () => {
@@ -178,14 +189,44 @@ describe('the coverage gate', () => {
    * the only way an exception list stays honest: growing it has to be a
    * decision somebody takes, not a side effect of a run.
    */
-  it('allows exactly one exception, 2025-10-29, and says why', () => {
-    expect(Object.keys(KNOWN_LOSSES)).toEqual(['day-index']);
+  it('allows exactly two exceptions, and each one says why', () => {
+    expect(Object.keys(KNOWN_LOSSES)).toEqual(['day-index', 'opinion']);
     expect(Object.keys(KNOWN_LOSSES['day-index'])).toEqual(['2025-10-29']);
+    expect(Object.keys(KNOWN_LOSSES.opinion)).toEqual([
+      'zh-tw:福和會「十分鐘知天下」每日國際新聞集錦',
+    ]);
 
     const why = KNOWN_LOSSES['day-index']['2025-10-29'];
     expect(why, 'the reason must name the status and the size').toMatch(/200/);
     expect(why).toMatch(/140/);
     expect(why).toMatch(/docs\/daily-news-fetch-report\.md/);
+  });
+
+  /**
+   * The second exception is not lost content. The card is a link to this site's
+   * own 十分鐘知天下 page, sitting in a list of published articles, and the
+   * section's tab strip links that page from every page of the section. The
+   * reason has to say both halves: that it is navigation, and where the reader
+   * reaches it instead — otherwise it is just a number quietly going down.
+   */
+  it('explains the 十分鐘知天下 card as navigation the tab strip now carries', () => {
+    const why = KNOWN_LOSSES.opinion['zh-tw:福和會「十分鐘知天下」每日國際新聞集錦'];
+    expect(why, 'the reason must say it is a navigation link').toMatch(/navigation link/);
+    expect(why, 'the reason must name the page it points at').toMatch(/DailyNews\.html/);
+    expect(why, 'the reason must name the tab that carries it now')
+      .toMatch(/src\/lib\/values-tabs\.ts/);
+    expect(why, 'the reason must name the decision').toMatch(/decision 30/);
+  });
+
+  /**
+   * And the card really is gone from the list, in every locale — the Japanese
+   * and English pages never carried one, and nothing may add one back.
+   */
+  it('leaves no card of kind `internal` in any written list', () => {
+    for (const { locale } of OPINION_SOURCES) {
+      const text = readFileSync(`src/content/opinions/${locale}.yaml`, 'utf8');
+      expect(text, `${locale} still has an internal card`).not.toContain('kind: internal');
+    }
   });
 
   /** And the report the reason points at says the same thing. */
@@ -217,8 +258,15 @@ describe('the diff', () => {
     const byKind = diff(legacy, built);
     expect(byKind.event.missing).toEqual([]);
     expect(byKind.translation.missing).toEqual([]);
-    expect(byKind.opinion.missing).toEqual([]);
     expect(byKind['page-prose'].missing).toEqual([]);
+
+    // One opinion card is missing and only one: the 十分鐘知天下 navigation link,
+    // held as a named exception in KNOWN_LOSSES. Listed by id here rather than
+    // filtered out, so a second missing card fails this test as well as the
+    // gate above.
+    expect(byKind.opinion.missing.map((m: { id: string }) => m.id)).toEqual([
+      'zh-tw:福和會「十分鐘知天下」每日國際新聞集錦',
+    ]);
   });
 
   it('matches on id, so a renamed title is not a missing item', () => {
