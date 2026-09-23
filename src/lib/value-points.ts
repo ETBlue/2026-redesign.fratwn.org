@@ -1,4 +1,11 @@
 // src/lib/value-points.ts
+// What the 保守價值 hero says under the slogan: the six value bullets in Chinese
+// and Japanese, the Barry Goldwater quotation in English.
+//
+// One slot, filled with what each language actually has. VALUE_POINTS holds the
+// bullets and VALUE_QUOTE holds the quotation; no locale has both, and every
+// locale has one of the two.
+//
 // The six value bullets of 保守價值 — 以穩健的方式…, 尊重個人權利…, and the rest.
 //
 // They used to be the opening list of
@@ -23,8 +30,8 @@
 //          kept.
 //   en     **none at all.** legacy/ConserveEN.html has no such list — the
 //          English page carries the Barry Goldwater quotation instead, and that
-//          quotation stays in `en.md`. Writing six English bullets here would
-//          be inventing copy for the organisation, the same reason
+//          quotation is VALUE_QUOTE below. Writing six English bullets here
+//          would be inventing copy for the organisation, the same reason
 //          `Slogan.values` is absent in English.
 import type { Locale } from './locale';
 
@@ -66,4 +73,52 @@ export const VALUE_POINTS: Partial<Record<Locale, readonly ValuePoint[]>> = {
     ['急進的、破壊的な行動に反する。'],
     ['共産主義による全体主義的、専制的支配に反する。'],
   ],
+};
+
+/** A quotation, with the page it is quoted from. */
+export interface ValueQuote {
+  /** The words, as one paragraph. */
+  text: string;
+  /** The attribution under the quotation, and the page it links to. */
+  source: { label: string; href: string };
+}
+
+/**
+ * The quotation the hero shows where a locale has no bullets.
+ *
+ * English only, and English has nothing else: `legacy/ConserveEN.html` puts the
+ * Barry Goldwater passage where the Chinese and Japanese pages put their six
+ * statements, under the same heading. It was the whole prose of
+ * `src/content/pages/conservative-values/en.md` until 2026-09-24; the owner
+ * moved it into the hero so that all three languages carry a block of similar
+ * weight there, and so the English hero is not the slogan alone.
+ *
+ * It is here rather than in the Markdown for the same reason the bullets are:
+ * the hero is on three pages and a Markdown file is on one, and reading the
+ * words back out of rendered Markdown would print them twice on the page that
+ * owns the file.
+ *
+ * `text` opens with a real ellipsis character, as the legacy page does — the
+ * passage starts mid-sentence.
+ *
+ * Do not add a Chinese or Japanese quotation to match. Neither legacy page has
+ * one, and translating this one would be putting an English author's words into
+ * 福和會's other two voices.
+ */
+export const VALUE_QUOTE: Partial<Record<Locale, ValueQuote>> = {
+  en: {
+    text:
+      '…conservatives desire a nation whose goal is not just security, or prosperity, ' +
+      'or peace at any price, but a nation determined to provide for each citizen a ' +
+      'maximum of freedom of choice and to require from each citizen the acceptance of ' +
+      'the proud obligations of freedom; a nation not afraid of victory, a nation ' +
+      'strong in its moral belief, equal to any sacrifice required for the maintenance ' +
+      'of freedom.',
+    source: {
+      label: 'Barry Goldwater on Conservatism',
+      href:
+        'https://www.britannica.com/topic/' +
+        'Barry-Goldwater-on-conservatism-1989999/Conservative-principles',
+    },
+  },
 };

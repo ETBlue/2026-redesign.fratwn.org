@@ -225,6 +225,27 @@ img { max-width: 100%; height: auto; }
 .values-points li::before { content: "—"; margin-right: .5em; opacity: .45; }
 .values-points strong { font-weight: 600; opacity: 1; }
 
+/* The English slot, where the other two locales have .values-points: the Barry
+   Goldwater quotation. legacy/ConserveEN.html carries it where the Chinese page
+   carries its six statements, and there is no English list to carry instead.
+
+   The same 14px top margin and the same quiet ink as the bullets, so the three
+   locales' heroes weigh the same. It is set in italic and indented by the same
+   1.1em the bullets reserve for their dash, which is what marks it as quoted
+   without a quotation mark that would then have to be language-specific.
+
+   The rule down the left is the only border in the hero. It is what the eye
+   reads as "someone else's words" at a glance. */
+.values-quote { margin: 14px 0 0; padding: 0 0 0 1.1em;
+  border-left: 1px solid var(--rule-hair);
+  font-size: 13.5px; line-height: 1.8; opacity: .82; }
+.values-quote blockquote { margin: 0; }
+.values-quote p { margin: 0; font-style: italic; }
+.values-quote figcaption { margin-top: 6px; font-size: 12.5px; opacity: .85; }
+.values-quote a { color: inherit; text-decoration: none;
+  border-bottom: 1px solid rgba(140, 47, 36, .3); }
+.values-quote a:hover { border-bottom-color: var(--accent); }
+
 /* The slogan. Set as text, from src/lib/slogan.ts.
 
    It sits inside .values-hero, under the section's name, so it takes no gutter

@@ -10,7 +10,7 @@ import {
   type ValuesTab,
 } from '../src/lib/values-tabs';
 import { ABOUT_TAB_TABLE } from '../src/lib/about-tabs';
-import { VALUE_POINTS } from '../src/lib/value-points';
+import { VALUE_POINTS, VALUE_QUOTE } from '../src/lib/value-points';
 import { SLOGANS } from '../src/lib/slogan';
 import type { TabTable } from '../src/lib/tab-strip';
 import { SITE_NAV, SECTION_PATHS } from '../src/lib/site-nav';
@@ -226,13 +226,70 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   /**
    * English has no such list at all — legacy/ConserveEN.html carries the Barry
    * Goldwater quotation instead, and inventing six English bullets would be
-   * putting words in the organisation's mouth. So English gets no empty <ul>.
+   * putting words in the organisation's mouth. So English gets no empty <ul>;
+   * it gets the quotation in that slot.
    */
-  it('gives the English hero no bullet list', () => {
+  it('gives the English hero the quotation and no bullet list', () => {
     expect(VALUE_POINTS.en).toBeUndefined();
+    expect(VALUE_QUOTE.en).toBeDefined();
     const html = readFileSync(pageFor('en', 'values'), 'utf8');
     expect(html).toContain('class="values-hero"');
     expect(html).not.toContain('class="values-points"');
+    expect(html).toContain('class="values-quote"');
+  });
+
+  /**
+   * Chinese and Japanese must not gain a quotation, and English must not gain
+   * bullets. One slot, one filling, per locale.
+   */
+  it('fills the slot under the slogan exactly once in every locale', () => {
+    for (const locale of LOCALES) {
+      const hasPoints = VALUE_POINTS[locale] !== undefined;
+      const hasQuote = VALUE_QUOTE[locale] !== undefined;
+      expect(hasPoints !== hasQuote, `${locale} has both or neither`).toBe(true);
+    }
+    expect(Object.keys(VALUE_QUOTE)).toEqual(['en']);
+  });
+
+  /**
+   * The quotation is on all three English tabs, because the hero is shared, and
+   * exactly once on each. It used to be the prose of en.md, which is on one
+   * page only; that file holds no prose now, so a second copy would mean the
+   * Markdown had it back.
+   */
+  it.each(VALUES_TABS)('prints the English quotation once on the %s tab', (tab) => {
+    const html = readFileSync(pageFor('en', tab), 'utf8');
+    const quote = VALUE_QUOTE.en!;
+
+    // The figure, not every blockquote on the page: the 左右大測驗 prose quotes
+    // things of its own.
+    expect(html.match(/<figure class="values-quote">/g) ?? [], 'figure count').toHaveLength(1);
+
+    const text = html.replace(/<[^>]+>/g, '');
+    expect(text.split(quote.text).length - 1, 'the quotation is printed twice').toBe(1);
+    expect(text.split(quote.source.label).length - 1, 'the attribution is printed twice').toBe(1);
+  });
+
+  /** A quotation is not a heading, and the attribution is not one either. */
+  it('marks the quotation up as a blockquote with a figcaption, not a heading', () => {
+    const html = readFileSync(pageFor('en', 'values'), 'utf8');
+    const figure = html.match(/<figure class="values-quote">[\s\S]*?<\/figure>/)?.[0] ?? '';
+    expect(figure, 'no values-quote figure').not.toBe('');
+    expect(figure).toContain('<blockquote><p>');
+    expect(figure).toContain('<figcaption>');
+    expect(figure, 'the quotation carries a heading').not.toMatch(/<h[1-6][ >]/);
+  });
+
+  /** The source link still works, and it opens the way every off-site link does. */
+  it('links the source off-site, in a new tab, with the ↗', () => {
+    const html = readFileSync(pageFor('en', 'values'), 'utf8');
+    const figure = html.match(/<figure class="values-quote">[\s\S]*?<\/figure>/)?.[0] ?? '';
+    const link = figure.match(/<a [^>]*>/)?.[0] ?? '';
+
+    expect(link).toContain(`href="${VALUE_QUOTE.en!.source.href}"`);
+    expect(link).toContain('target="_blank"');
+    expect(link).toContain('rel="noopener noreferrer"');
+    expect(figure, 'the link has no external-link icon').toContain('class="ext-icon"');
   });
 
   /**
@@ -256,6 +313,11 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     }
     for (const line of expectedPoints(locale)) {
       expect(html.includes(line), `${page} carries a value bullet`).toBe(false);
+    }
+    const quote = VALUE_QUOTE[locale];
+    if (quote) {
+      expect(html.includes(quote.text), `${page} carries the quotation`).toBe(false);
+      expect(html, `${page} carries the quotation block`).not.toContain('class="values-quote"');
     }
     // It is still inside the section, so it still carries the strip.
     expect(stripOf(html), `${page} lost its tab strip`).not.toBe('');

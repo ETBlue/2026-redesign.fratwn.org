@@ -1,6 +1,9 @@
 ---
 // src/components/ValuesHero.astro
-// The 保守價值 hero: the section's name, its slogan, and its six value bullets.
+// The 保守價值 hero: the section's name, its slogan, and — under the slogan —
+// the six value bullets in Chinese and Japanese, the Barry Goldwater quotation
+// in English. One slot, filled with what each language has; see
+// src/lib/value-points.ts.
 //
 // Owner decision 30, 2026-09-23. It shows above the tab strip on the three tab
 // pages of the section — 保守觀點, 左右大測驗, 十分鐘知天下 — and nowhere else.
@@ -22,14 +25,19 @@
 // 保守價值 — printed twice at the same weight, one line apart, it would read as
 // a mistake. A quiet label above a loud claim reads as one masthead.
 import Slogan from './Slogan.astro';
+import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
-import { VALUE_POINTS } from '../lib/value-points';
+import { VALUE_POINTS, VALUE_QUOTE } from '../lib/value-points';
 import { VALUES_SECTION_LABEL } from '../lib/values-tabs';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 
+// One slot under the slogan, and what fills it depends on what the locale has.
+// Chinese and Japanese have the six value bullets; English has the Barry
+// Goldwater quotation and no bullets. No locale has both.
 const points = VALUE_POINTS[locale];
+const quote = VALUE_QUOTE[locale];
 ---
 <div class="values-hero">
   <p class="values-hero-name">{VALUES_SECTION_LABEL[locale]}</p>
@@ -44,5 +52,23 @@ const points = VALUE_POINTS[locale];
         <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
       ))}
     </ul>
+  )}
+
+  {/* The English slot. A <figure> around the quotation and its attribution,
+      which is the pair HTML has for this: the attribution is *about* the
+      quotation, so it must not sit inside the <blockquote>, and a <figcaption>
+      is not a heading, so the hero still says nothing at heading level.
+
+      The source link is off-site, so it takes the same treatment every other
+      off-site link on this site takes: a new tab, rel="noopener noreferrer",
+      and the ↗ of ExternalIcon. */}
+  {quote && (
+    <figure class="values-quote">
+      <blockquote><p>{quote.text}</p></blockquote>
+      <figcaption>
+        — <a href={quote.source.href} target="_blank" rel="noopener noreferrer"
+          >{quote.source.label}<ExternalIcon /></a>
+      </figcaption>
+    </figure>
   )}
 </div>

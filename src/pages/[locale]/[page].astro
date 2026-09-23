@@ -97,6 +97,18 @@ const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
 // `conservative-values/` are section landing pages, so they get none; the two
 // other 保守價值 tabs are one level down, so they do.
 const crumbs = valuesTab && valuesTab !== 'values' ? valuesBreadcrumb(locale, valuesTab) : undefined;
+
+// Two of the eleven prose files hold nothing but their front matter now:
+// conservative-values/ja.md and conservative-values/en.md. Their content moved
+// into the section's hero — the six bullets in Japanese, the Goldwater
+// quotation in English (decision 30) — and neither legacy page has anything
+// else to put there.
+//
+// An empty <div class="event-body"> is valid but it still carries its 18px
+// margin, so the page would print an h1, then a measurable gap, then the
+// opinion list. The div is skipped instead. Every page that does have prose is
+// unchanged: entry.body is the raw Markdown under the front matter.
+const hasProse = (entry.body ?? '').trim() !== '';
 ---
 <BaseLayout locale={locale} title={`${title} — 福和會`} path={`${page}/`} crumbs={crumbs}>
   {isAbout && <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />}
@@ -113,9 +125,11 @@ const crumbs = valuesTab && valuesTab !== 'values' ? valuesBreadcrumb(locale, va
       slug={page}
       href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
     />
-    <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
-      <Content />
-    </div>
+    {hasProse && (
+      <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
+        <Content />
+      </div>
+    )}
   </article>
   {isValues && <OpinionList locale={locale} />}
   {page === 'daily-news' && <DailyNewsArchive locale={locale} />}
