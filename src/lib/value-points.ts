@@ -1,0 +1,69 @@
+// src/lib/value-points.ts
+// The six value bullets of 保守價值 — 以穩健的方式…, 尊重個人權利…, and the rest.
+//
+// They used to be the opening list of
+// `src/content/pages/conservative-values/<locale>.md`. Owner decision 30 puts
+// them in the section's hero, which shows on all three tabs of 保守價值, so they
+// can no longer live in the prose of one of those three pages: the hero would
+// have to read them back out of rendered Markdown, and on the 保守觀點 page they
+// would then print twice.
+//
+// So they are data here, the way src/lib/slogan.ts holds the slogan, and the
+// Markdown files no longer carry them.
+//
+// **The three wordings are not translations of one another**, exactly as the
+// slogan's are not. Each locale carries what 福和會 itself wrote:
+//
+//   zh-tw  six lines, each with bold terms — legacy/Conserve.html sets those
+//          terms in <b> at 24px, in three colours (black, royalblue, darkred).
+//          Only the emphasis is kept, not the colours; see `strong` below.
+//   ja     the same six statements, with no emphasis anywhere in the legacy
+//          markup, so none here. legacy/ConserveJP.html runs them together as
+//          one paragraph; the migration split them into six and that split is
+//          kept.
+//   en     **none at all.** legacy/ConserveEN.html has no such list — the
+//          English page carries the Barry Goldwater quotation instead, and that
+//          quotation stays in `en.md`. Writing six English bullets here would
+//          be inventing copy for the organisation, the same reason
+//          `Slogan.values` is absent in English.
+import type { Locale } from './locale';
+
+/**
+ * One run of a bullet: plain text, or a term the organisation set in bold.
+ *
+ * `strong` renders as `<strong>`, not as a colour class. The legacy page gives
+ * its bold terms three colours and the colour carries no meaning the page ever
+ * explains — 穩健 is black, 個人權利 is royalblue, 激進 is darkred — so the
+ * emphasis is kept and the colour is not.
+ */
+export type ValueRun = string | { readonly strong: string };
+
+/** One bullet, in reading order. A line with no emphasis is a single string. */
+export type ValuePoint = readonly ValueRun[];
+
+/**
+ * The bullets, per locale.
+ *
+ * `Partial` rather than a locale whose value is `[]`: English has no such list,
+ * and an empty array would read as "the list is there and happens to be empty".
+ * src/components/ValuesHero.astro omits the whole `<ul>` when a locale has
+ * none. Do not "complete" English here.
+ */
+export const VALUE_POINTS: Partial<Record<Locale, readonly ValuePoint[]>> = {
+  'zh-tw': [
+    ['以', { strong: '穩健' }, '的方式，', { strong: '務實' }, '的解決問題'],
+    ['以可', { strong: '永續' }, '的經營思維來', { strong: '發展' }, '進步'],
+    ['尊重', { strong: '個人權利' }, '，人人有', { strong: '平等機會' }],
+    ['維護', { strong: '市場自由' }, '，減少', { strong: '政府干預' }],
+    ['反對', { strong: '激進' }, '與', { strong: '顛覆' }],
+    ['反對', { strong: '共產主義極權專制' }],
+  ],
+  ja: [
+    ['穏健な姿勢で、現実的に課題を解決する。'],
+    ['持続可能な経営、発展の理念に基づき、着実な進歩を目指す。'],
+    ['個人の権利を尊重し、すべての人に平等な機会を保障する。'],
+    ['市場の自由を守り、政府の過度な介入を抑制する。'],
+    ['急進的、破壊的な行動に反する。'],
+    ['共産主義による全体主義的、専制的支配に反する。'],
+  ],
+};

@@ -10,6 +10,8 @@ import {
   type ValuesTab,
 } from '../src/lib/values-tabs';
 import { ABOUT_TAB_TABLE } from '../src/lib/about-tabs';
+import { VALUE_POINTS } from '../src/lib/value-points';
+import { SLOGANS } from '../src/lib/slogan';
 import type { TabTable } from '../src/lib/tab-strip';
 import { SITE_NAV, SECTION_PATHS } from '../src/lib/site-nav';
 import { LOCALES, type Locale } from '../src/lib/locale';
@@ -89,16 +91,32 @@ describe('the 保守價值 tabs', () => {
     }
   });
 
-  /** The first tab and the header item open the same page, so they must read
-   * the same; a reader who sees two names for one page sees two pages. */
-  it('names the section the way the site header names it', () => {
+  /**
+   * The first tab is the opinion list, 保守觀點 — 福和會's own heading over that
+   * list on the legacy pages. It is deliberately NOT the section's name any
+   * more (decision 30): the header, the breadcrumb and the hero above the strip
+   * all say 保守價值, and a tab that repeated it told a reader nothing about the
+   * page it opens.
+   */
+  it('labels the first tab 保守觀點, not the section name', () => {
+    expect(VALUES_TAB_LABEL.values).toEqual({
+      'zh-tw': '保守觀點',
+      ja: '保守観点',
+      en: 'FRA Points of View',
+    });
+    for (const locale of LOCALES) {
+      expect(VALUES_TAB_LABEL.values[locale], `${locale} first tab`).not.toBe(
+        VALUES_SECTION_LABEL[locale],
+      );
+    }
+  });
+
+  /** The header still names the section, and the section label is what it uses. */
+  it('keeps the header item on the section name', () => {
     for (const locale of LOCALES) {
       const item = SITE_NAV[locale].find((i) => i.href === VALUES_TAB_PATH.values);
       expect(item, `${locale} has no 保守價值 nav item`).toBeTruthy();
       expect(item!.label, `${locale} header label`).toBe(VALUES_SECTION_LABEL[locale]);
-      expect(VALUES_TAB_LABEL.values[locale], `${locale} first tab`).toBe(
-        VALUES_SECTION_LABEL[locale],
-      );
     }
   });
 
@@ -157,6 +175,90 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(strip, 'a day page has no tab strip').not.toBe('');
     expect(strip).toContain(`aria-current="page">${VALUES_TAB_LABEL.dailyNews[locale]}</a>`);
     expect(strip.match(/aria-current="page"/g) ?? []).toHaveLength(1);
+  });
+
+  /**
+   * The section's hero: its name, its slogan and its six value bullets, above
+   * the tab strip. Owner decision 30.
+   *
+   * It is one block shown on three pages, so the three must carry the same one,
+   * and each must carry it once.
+   */
+  const heroName = (html: string) =>
+    [...html.matchAll(/<p class="values-hero-name">([^<]*)<\/p>/g)].map((m) => m[1]);
+
+  /** The rendered bullets, one string per <li>, with the <strong> tags removed. */
+  const heroPoints = (html: string) => {
+    const list = html.match(/<ul class="values-points"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    return [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+  };
+
+  /** What VALUE_POINTS says those lines are, as plain text. */
+  const expectedPoints = (locale: Locale) =>
+    (VALUE_POINTS[locale] ?? []).map((point) =>
+      point.map((run) => (typeof run === 'string' ? run : run.strong)).join(''),
+    );
+
+  it.each(cases)('shows the section hero once on $locale $tab', ({ locale, tab }) => {
+    const html = readFileSync(pageFor(locale, tab), 'utf8');
+    expect(html.match(/class="values-hero"/g) ?? [], 'hero count').toHaveLength(1);
+    expect(heroName(html)).toEqual([VALUES_SECTION_LABEL[locale]]);
+    expect(html.match(/<p class="slogan-headline"/g) ?? [], 'slogan count').toHaveLength(1);
+    expect(heroPoints(html), `${locale} bullets`).toEqual(expectedPoints(locale));
+  });
+
+  /**
+   * The bullets used to be the opening list of the Markdown prose. They are
+   * data now (src/lib/value-points.ts) and the Markdown no longer has them, so
+   * each line has to appear on the page exactly once — in the hero.
+   *
+   * Counted on the text of the whole page with the tags stripped, because the
+   * hero sets terms of each line in <strong>: a search for the line as a
+   * literal string would find neither copy.
+   */
+  it.each(LOCALES)('prints each %s value bullet once on the page, not twice', (locale) => {
+    const text = readFileSync(pageFor(locale, 'values'), 'utf8').replace(/<[^>]+>/g, '');
+    for (const line of expectedPoints(locale)) {
+      expect(text.split(line).length - 1, `${locale}: ${line}`).toBe(1);
+    }
+  });
+
+  /**
+   * English has no such list at all — legacy/ConserveEN.html carries the Barry
+   * Goldwater quotation instead, and inventing six English bullets would be
+   * putting words in the organisation's mouth. So English gets no empty <ul>.
+   */
+  it('gives the English hero no bullet list', () => {
+    expect(VALUE_POINTS.en).toBeUndefined();
+    const html = readFileSync(pageFor('en', 'values'), 'utf8');
+    expect(html).toContain('class="values-hero"');
+    expect(html).not.toContain('class="values-points"');
+  });
+
+  /**
+   * And the hero stops at the three tabs. A reader who opened one day's news
+   * must not have to scroll past the section's slogan to reach it, and the year
+   * pages are archives, not the section's front.
+   */
+  const notHero = LOCALES.flatMap((locale) => [
+    { locale, page: `${locale}/daily-news/2026-08-10/`, kind: 'a day page' },
+    { locale, page: `${locale}/daily-news/2023/`, kind: 'a year page' },
+    { locale, page: `${locale}/articles/2021-01-21-us-policy-unchanged/`, kind: 'an article' },
+  ]);
+
+  it.each(notHero)('puts no hero on $kind ($page)', ({ locale, page }) => {
+    const html = readFileSync(`${distDir}${page}index.html`, 'utf8');
+    expect(html, 'the page is not there').not.toBe('');
+    expect(html, `${page} carries the hero`).not.toContain('class="values-hero"');
+    expect(html, `${page} carries the slogan`).not.toContain('class="slogan');
+    for (const line of SLOGANS[locale].bridge) {
+      expect(html.includes(line), `${page} carries a slogan bridge line`).toBe(false);
+    }
+    for (const line of expectedPoints(locale)) {
+      expect(html.includes(line), `${page} carries a value bullet`).toBe(false);
+    }
+    // It is still inside the section, so it still carries the strip.
+    expect(stripOf(html), `${page} lost its tab strip`).not.toBe('');
   });
 
   /**

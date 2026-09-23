@@ -7,6 +7,12 @@
 // no date at all — the date is only ever inferred from a YYYYMMDD in the
 // thumbnail filename — so a year filter would hide most of the list behind a
 // control that cannot see them.
+//
+// **No heading of its own.** It used to print 保守觀點 as an 11px h2 above the
+// cards. Since decision 30 that is the page's own name and its h1, so the h2
+// said it a second time, two blocks apart. The list keeps an accessible name —
+// `aria-label`, from the same table the h1 is read from — so a screen reader
+// can still jump to the region.
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
@@ -15,15 +21,10 @@ import { formatEventDate, type Locale } from '../lib/locale';
 import { loadImage } from '../lib/images';
 import { publicationUrl } from '../lib/publications';
 import { articlePathById } from '../lib/articles';
+import { VALUES_TAB_LABEL } from '../lib/values-tabs';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-
-const HEADING: Record<Locale, string> = {
-  'zh-tw': '保守觀點',
-  ja: '保守観点',
-  en: 'FRA Points of View',
-};
 
 const entry = (await getCollection('opinions')).find((e) => e.id === locale);
 if (!entry) {
@@ -75,8 +76,7 @@ const items = await Promise.all(
   })),
 );
 ---
-<section class="opinions">
-  <h2 class="opinions-heading">{HEADING[locale]}</h2>
+<section class="opinions" aria-label={VALUES_TAB_LABEL.values[locale]}>
   {/* role="list" is not redundant: WebKit drops list semantics from a
       list-style:none list, and this one has 309 items worth of them. */}
   <ol class="opinion-list" role="list">

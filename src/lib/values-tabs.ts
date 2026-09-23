@@ -7,10 +7,14 @@
 //
 // The three tabs:
 //
-//   values        conservative-values/   the section's own page, with the
-//                                        slogan and the 保守觀點 list
+//   values        conservative-values/   the 保守觀點 list — 424 opinion cards,
+//                                        with the 全球保守政黨與組織 prose above
 //   leftOrRight   left-or-right/         the quiz 你是左派還是右派？大測驗
 //   dailyNews     daily-news/            the 十分鐘知天下 archive
+//
+// The section's own name, its slogan and its six value bullets are not on any
+// one of the three: they are the hero above the strip, shared by all three
+// (src/components/ValuesHero.astro, owner decision 30).
 //
 // **The paths do not nest.** `left-or-right/` and `daily-news/` stay where they
 // are rather than moving under `conservative-values/` (spec §10.2): nesting
@@ -25,8 +29,14 @@
 //
 // Wording:
 //
-//   values        SITE_NAV's own labels for the section, so the header item and
-//                 the first tab read the same.
+//   values        福和會's own heading over that list on the legacy pages —
+//                 `div.comming` in legacy/Conserve.html and
+//                 legacy/ConserveJP.html, `p.comming` in legacy/ConserveEN.html.
+//                 Until decision 30 this tab was labelled 保守價值, the section's
+//                 name, which the header, the breadcrumb and now the hero all
+//                 say as well; the tab said it a fourth time and told a reader
+//                 nothing about the page it opens. The label is deliberately
+//                 NOT VALUES_SECTION_LABEL any more.
 //   leftOrRight   owner decision, 2026-09-21. The old site gave this page no
 //                 text label at all — Conserve.html linked to it with an image,
 //                 LeftorRight.svg, alt text "Left or Right?".
@@ -46,11 +56,15 @@ export const VALUES_TAB_PATH: Record<ValuesTab, string> = {
 };
 
 export const VALUES_TAB_LABEL: Record<ValuesTab, Record<Locale, string>> = {
-  values: { 'zh-tw': '保守價值', ja: '保守的価値', en: 'Values' },
+  values: { 'zh-tw': '保守觀點', ja: '保守観点', en: 'FRA Points of View' },
   leftOrRight: { 'zh-tw': '左右大測驗', ja: '左右診断テスト', en: 'Left or Right?' },
   dailyNews: { 'zh-tw': '十分鐘知天下', ja: '十分鐘知天下', en: '十分鐘知天下' },
 };
 
+/**
+ * The section's own name. It is the strip's accessible name, the header's label
+ * for the section, and the name printed in the hero above the strip.
+ */
 export const VALUES_SECTION_LABEL: Record<Locale, string> = {
   'zh-tw': '保守價值',
   ja: '保守的価値',

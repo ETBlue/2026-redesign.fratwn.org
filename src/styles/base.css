@@ -200,25 +200,47 @@ img { max-width: 100%; height: auto; }
   .card-thumb img { width: 100%; height: 180px; }
 }
 
-/* The slogan on conservative-values/. Set as text, from src/lib/slogan.ts.
+/* The 保守價值 hero, above the tab strip on the section's three tab pages.
+   Section name, slogan, six value bullets. See src/components/ValuesHero.astro.
 
-   It sits inside .event, between that page's h1 and .event-body, so it takes no
-   gutter and no max-width of its own — the article already supplies both, and
-   repeating them here would indent the block a second time. All it needs is a
-   top margin, and it borrows .event-body's 18px: the h1 above has margin:0, so
-   that 18px is the whole gap under the title, and .event-body's own 18px is the
-   gap below the slogan — one rhythm down the article rather than a third number.
+   It carries the gutter and the 42em measure itself, because unlike the rest of
+   the page's blocks it sits outside .event — it belongs to the section, not to
+   the page below it.
 
-   Deliberately quieter than the h1 above it: this is the page restating its own
-   title at length, not a second title, so the headline stays well under
-   .event h1's 26px and the accent colour is spent on the claim alone — the
-   values and the bridge line are ink at reduced opacity, not a second colour.
-   No background, no box: it reads as the page's opening line, not a banner.
+   No background and no box. It is the section's opening lines, not a banner,
+   and the strip's own hairline 20px below is the only rule this area needs. */
+.values-hero { padding: 18px var(--gutter) 0; max-width: 42em; }
+/* The name is the small tracked accent label, one of the group below. It is a
+   label over the block, not a title: the page's own h1 follows under the strip,
+   and in Chinese the slogan headline's accent phrase is these same four
+   characters. */
+.values-hero-name { margin: 0; }
+/* The six bullets. Ink at reduced opacity, like .slogan-bridge: the claim in
+   accent above them is what the eye should land on first. The marker is a
+   hairline dash rather than a disc, which is what the rest of the site does
+   with a short list of statements. */
+.values-points { list-style: none; margin: 14px 0 0; padding: 0;
+  font-size: 13.5px; line-height: 1.8; opacity: .82; }
+.values-points li { padding-left: 1.1em; text-indent: -1.1em; }
+.values-points li::before { content: "—"; margin-right: .5em; opacity: .45; }
+.values-points strong { font-weight: 600; opacity: 1; }
+
+/* The slogan. Set as text, from src/lib/slogan.ts.
+
+   It sits inside .values-hero, under the section's name, so it takes no gutter
+   and no max-width of its own — the hero already supplies both, and repeating
+   them here would indent the block a second time. All it needs is a top margin,
+   and it keeps the 18px it had when it sat under the page's h1.
+
+   Deliberately quieter than an h1: this is the section restating its own name
+   at length, not a title, so the headline stays well under .event h1's 26px and
+   the accent colour is spent on the claim alone — the values and the bridge
+   line are ink at reduced opacity, not a second colour.
 
    19px flat, with no wide-viewport bump. The old 22px was there to hold the
    block's own against a 23px .hero-title on the photograph below it; there is
-   no hero here, and at 22px against a 26px h1 the two would read as competing
-   headings on the one page where the distinction has to be obvious. */
+   no photograph here, and at 22px against a 26px h1 the two would read as
+   competing headings on the one page where the distinction has to be obvious. */
 .slogan { margin-top: 18px; }
 .slogan-headline { margin: 0; font-size: 19px; line-height: 1.45;
   font-weight: 600; color: var(--accent); }
@@ -283,9 +305,13 @@ img { max-width: 100%; height: auto; }
    Two of the six left this list on 2026-09-22: .roster-heading and
    .publications-heading were the names of their pages, not labels over a block
    inside one, and a page's name is now set the size of a page's name. See
-   .page-title. */
+   .page-title.
+
+   A third left on 2026-09-23: .opinions-heading. 保守觀點 is the name of that
+   page now, so the page's h1 says it and the list needs no heading of its own
+   (decision 30). .values-hero-name joined the list the same day. */
 .section-label,
-.opinions-heading,
+.values-hero-name,
 .daily-heading,
 .day-area-heading,
 .event-links-label,
@@ -296,8 +322,11 @@ img { max-width: 100%; height: auto; }
 /* A section listing's or a year archive's own name, above the year row. It
    carries the gutter itself, so it sits outside any container.
 
-   Not used above a tab strip any more: 關於本會 used to print its name here and
-   保守價值 did not, so the same construct looked like two. Owner decision 29. */
+   Not used above a tab strip: 關於本會 used to print its name here and 保守價值
+   did not, so the same construct looked like two (decision 29). 保守價值 does
+   print its name above its strip again since decision 30, but as part of the
+   section's hero and through .values-hero-name, which supplies its own margin
+   because the hero already supplies the gutter. */
 .section-label { margin: 20px var(--gutter) 12px; }
 
 /* The page's own title, where the page is not an `.event` and so has no
@@ -448,11 +477,13 @@ img { max-width: 100%; height: auto; }
    accent on the hairline. See the floor query under the base rules for the
    arithmetic and for why the floor exists at all.
 
-   One position, one rule. The strip sits directly under the site header (or
-   under the breadcrumb) on all six tabbed pages, and the 20px margin is its
-   own — the same 20px .section-label used to carry when 關於本會 printed its
-   name above the strip and 保守價值 did not. The page's title now comes after
-   the strip, never before it. */
+   One position, one rule. The strip sits directly under the site header, or
+   under the breadcrumb, or — on the three 保守價值 tabs only — under that
+   section's hero (.values-hero, decision 30). The 20px margin is its own, the
+   same 20px .section-label used to carry when 關於本會 printed its name above
+   the strip and 保守價值 did not. The page's title still comes after the strip,
+   never before it: what the hero prints above it is the section's name, at
+   label size, not a title. */
 .tab-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
   font-size: 13px; margin-top: 20px;
   border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
@@ -511,8 +542,9 @@ img { max-width: 100%; height: auto; }
 .person-deceased .person-name { opacity: .55; }
 .person-deceased .person-role { opacity: .5; }
 
+/* No heading rule any more: the page's h1 names this list (decision 30), so the
+   section starts at its first card. */
 .opinions { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
-.opinions-heading { margin: 24px 0 4px; }
 .opinion-list { list-style: none; margin: 0; padding: 0; }
 .opinion { display: flex; gap: 14px; align-items: flex-start;
   padding: 12px 0; border-bottom: 1px solid var(--rule-hair); }

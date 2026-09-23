@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SLOGANS, type Slogan } from '../src/lib/slogan';
+import { VALUES_TAB_LABEL } from '../src/lib/values-tabs';
 import { LOCALES, type Locale } from '../src/lib/locale';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -124,13 +125,13 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<[^>]+>/g, '');
 
   /**
-   * The slogan moved off the home page and onto conservative-values/, where it
-   * restates that page's own title instead of introducing the organisation. It
-   * is one block of copy and it belongs in one place: a well-meant edit that
-   * puts it back on the front page as well would have the site making its
-   * headline claim twice, in two different roles.
+   * The slogan moved off the home page and into the 保守價值 hero, which shows
+   * on the section's three tab pages (decision 30). It is one block of copy and
+   * it belongs in one place: a well-meant edit that puts it back on the front
+   * page as well would have the site making its headline claim twice, in two
+   * different roles.
    */
-  it('renders the slogan headline on conservative-values/ and on no home page', () => {
+  it('renders the slogan headline in the 保守價值 hero and on no home page', () => {
     for (const locale of LOCALES) {
       const home = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
       const values = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
@@ -181,24 +182,44 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * conservative-values/ keeps its front-matter title as its h1. The slogan
-   * headline is a <p> there precisely so that stays true; demoting it was the
-   * point of the move, and re-promoting it for styling reasons would give the
-   * page two h1s saying nearly the same thing.
+   * The hero sits above the page's own h1 on all three tabs, and nothing in it
+   * is a heading: not the section's name, not the slogan headline, not the six
+   * value bullets. Each page keeps exactly one h1, its own title.
+   *
+   * conservative-values/ is titled 保守觀點 since decision 30 — the name of the
+   * list it holds, read from VALUES_TAB_LABEL so the tab and the heading cannot
+   * disagree. It is no longer the front-matter title, which stays what the
+   * legacy page was called.
    */
-  it('gives conservative-values/ one h1, and it is the front-matter title', () => {
-    const TITLES: Record<Locale, string> = {
-      'zh-tw': '保守價值',
-      ja: '保守主義',
-      en: 'Conservatism',
-    };
+  it('gives each 保守價值 tab one h1, under a hero that has none', () => {
+    const TABS = ['conservative-values/', 'left-or-right/', 'daily-news/'];
+
+    for (const locale of LOCALES) {
+      for (const path of TABS) {
+        const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
+        expect(html.match(/<h1[ >]/g) ?? [], `${locale}/${path} h1 count`).toHaveLength(1);
+        expect(textOfFirstH1(html).trim(), `${locale}/${path} h1 is empty`).not.toBe('');
+        expect(html, `${locale}/${path} slogan headline is not a <p>`)
+          .toContain('<p class="slogan-headline"');
+        expect(html, `${locale}/${path} hero name is not a <p>`)
+          .toContain('<p class="values-hero-name"');
+        // The hero says nothing at heading level, so the page's own h1 is never
+        // the slogan and never the section's name.
+        expect(textOfFirstH1(html).trim(), `${locale}/${path} h1 is the slogan`)
+          .not.toBe(headlineText(locale));
+      }
+      const values = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
+      expect(textOfFirstH1(values).trim(), `${locale} conservative-values h1`)
+        .toBe(VALUES_TAB_LABEL.values[locale]);
+    }
+  });
+
+  /** The page's title in the browser tab follows its h1, not the front matter. */
+  it('titles conservative-values/ with the name of the list it holds', () => {
     for (const locale of LOCALES) {
       const html = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
-      expect(html.match(/<h1[ >]/g) ?? [], `${locale} conservative-values h1 count`)
-        .toHaveLength(1);
-      expect(textOfFirstH1(html).trim(), `${locale} conservative-values h1`).toBe(TITLES[locale]);
-      expect(html, `${locale} slogan headline is not a <p>`).toContain('<p class="slogan-headline"');
-      expect(headlineText(locale)).not.toBe(TITLES[locale]);
+      const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
+      expect(title, `${locale} <title>`).toBe(`${VALUES_TAB_LABEL.values[locale]} — 福和會`);
     }
   });
 

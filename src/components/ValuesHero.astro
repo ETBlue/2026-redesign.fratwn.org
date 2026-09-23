@@ -1,0 +1,48 @@
+---
+// src/components/ValuesHero.astro
+// The 保守價值 hero: the section's name, its slogan, and its six value bullets.
+//
+// Owner decision 30, 2026-09-23. It shows above the tab strip on the three tab
+// pages of the section — 保守觀點, 左右大測驗, 十分鐘知天下 — and nowhere else.
+// Not on a 十分鐘知天下 year page and not on any of the 2,087 day pages: a
+// reader who opened one day's news must not have to scroll past the section's
+// slogan to reach it. The call site is src/pages/[locale]/[page].astro, which
+// builds exactly those three routes of this section.
+//
+// **Nothing here is a heading.** The block sits above the page's own `h1`, and
+// a heading here would open an outline above the title of the page — and then
+// claim a section that the `h1` immediately re-opens. The name is a `<p>`, the
+// slogan headline is a `<p>` for the same reason (see Slogan.astro), and the
+// page keeps exactly one `h1`, which tests/slogan.test.ts enforces.
+//
+// The name is set as the small tracked accent label the rest of the site uses
+// over a block (`.section-label` and friends), not at title size. Two reasons.
+// The header and the breadcrumb already say 保守價值, so this is a label, not an
+// announcement. And in Chinese the slogan headline's own accent phrase *is*
+// 保守價值 — printed twice at the same weight, one line apart, it would read as
+// a mistake. A quiet label above a loud claim reads as one masthead.
+import Slogan from './Slogan.astro';
+import type { Locale } from '../lib/locale';
+import { VALUE_POINTS } from '../lib/value-points';
+import { VALUES_SECTION_LABEL } from '../lib/values-tabs';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const points = VALUE_POINTS[locale];
+---
+<div class="values-hero">
+  <p class="values-hero-name">{VALUES_SECTION_LABEL[locale]}</p>
+  <Slogan locale={locale} />
+
+  {/* English has no bullets at all — see src/lib/value-points.ts — so it gets
+      no empty <ul>. role="list" is not redundant: WebKit drops list semantics
+      from a list-style:none list. */}
+  {points && (
+    <ul class="values-points" role="list">
+      {points.map((point) => (
+        <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
+      ))}
+    </ul>
+  )}
+</div>
