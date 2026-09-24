@@ -9,10 +9,12 @@
 // control that cannot see them.
 //
 // **No heading of its own.** It used to print 保守觀點 as an 11px h2 above the
-// cards. Since decision 30 that is the page's own name and its h1, so the h2
-// said it a second time, two blocks apart. The list keeps an accessible name —
-// `aria-label`, from the same table the h1 is read from — so a screen reader
-// can still jump to the region.
+// cards. Decision 30 made 保守觀點 the page's own name and its h1, so the h2 said
+// it a second time, two blocks apart. Decision 31 then made the page's h1 保守價值
+// — the section introduces itself on its landing page — and left 保守觀點 as the
+// list's accessible name only: `aria-label`, from VALUES_TAB_LABEL, the same
+// table the tab label and the page's <title> come from. So a screen reader can
+// still jump to the region and hear what it is.
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';

@@ -200,21 +200,25 @@ img { max-width: 100%; height: auto; }
   .card-thumb img { width: 100%; height: 180px; }
 }
 
-/* The 保守價值 hero, above the tab strip on the section's three tab pages.
-   Section name, slogan, six value bullets. See src/components/ValuesHero.astro.
+/* The hero of one 保守價值 page, above the tab strip. Since decision 31 it holds
+   that page's own h1 and that page's own opening prose; it is not one shared
+   block any more. See src/components/ValuesHero.astro.
 
    It carries the gutter and the 42em measure itself, because unlike the rest of
-   the page's blocks it sits outside .event — it belongs to the section, not to
-   the page below it.
+   the page's blocks it sits outside .event.
 
-   No background and no box. It is the section's opening lines, not a banner,
-   and the strip's own hairline 20px below is the only rule this area needs. */
+   No background and no box. It is the page's opening lines, not a banner, and
+   the strip's own hairline 20px below is the only rule this area needs. */
 .values-hero { padding: 18px var(--gutter) 0; max-width: 42em; }
-/* The name is the small tracked accent label, one of the group below. It is a
-   label over the block, not a title: the page's own h1 follows under the strip,
-   and in Chinese the slogan headline's accent phrase is these same four
-   characters. */
-.values-hero-name { margin: 0; }
+/* The hero's own 18px is the space above the title, so .page-title's top margin
+   would double it. Its 4px below stays: the slogan, the prose and the banner all
+   set their own top margin, and 4px is what .day-date leaves under a title. */
+.values-hero .page-title { margin-top: 0; }
+/* The 十分鐘知天下 banner, under that page's h1. It was an image in the Markdown
+   until decision 31 and took `img`'s max-width; it is a real width now, so the
+   picture fills the measure at every viewport instead of stopping at its own
+   1000-odd pixels on a wide screen. */
+.values-banner { display: block; width: 100%; height: auto; margin: 14px 0 0; }
 /* The six bullets. Ink at reduced opacity, like .slogan-bridge: the claim in
    accent above them is what the eye should land on first. The marker is a
    hairline dash rather than a disc, which is what the rest of the site does
@@ -248,7 +252,8 @@ img { max-width: 100%; height: auto; }
 
 /* The slogan. Set as text, from src/lib/slogan.ts.
 
-   It sits inside .values-hero, under the section's name, so it takes no gutter
+   It sits inside .values-hero on the 保守價值 landing page only, under that
+   page's h1 — which is the section's name — so it takes no gutter
    and no max-width of its own — the hero already supplies both, and repeating
    them here would indent the block a second time. All it needs is a top margin,
    and it keeps the 18px it had when it sat under the page's h1.
@@ -330,9 +335,10 @@ img { max-width: 100%; height: auto; }
 
    A third left on 2026-09-23: .opinions-heading. 保守觀點 is the name of that
    page now, so the page's h1 says it and the list needs no heading of its own
-   (decision 30). .values-hero-name joined the list the same day. */
+   (decision 30). .values-hero-name joined the list the same day, and left it
+   again on 2026-09-25: the 保守價值 hero prints the section's name as that page's
+   h1 now, so there is no label above the slogan to set (decision 31). */
 .section-label,
-.values-hero-name,
 .daily-heading,
 .day-area-heading,
 .event-links-label,
@@ -343,20 +349,19 @@ img { max-width: 100%; height: auto; }
 /* A section listing's or a year archive's own name, above the year row. It
    carries the gutter itself, so it sits outside any container.
 
-   Not used above a tab strip: 關於本會 used to print its name here and 保守價值
-   did not, so the same construct looked like two (decision 29). 保守價值 does
-   print its name above its strip again since decision 30, but as part of the
-   section's hero and through .values-hero-name, which supplies its own margin
-   because the hero already supplies the gutter. */
+   Not used above a tab strip. 關於本會 used to print its name here and 保守價值
+   did not, so the same construct looked like two (decision 29), and neither does
+   it now: each 保守價值 page prints its own name above the strip as an h1, at
+   .page-title size, inside the hero (decision 31). */
 .section-label { margin: 20px var(--gutter) 12px; }
 
 /* The page's own title, where the page is not an `.event` and so has no
    `.event h1` to take it. Same 26px at 600 as `.event h1` and `.day-date`: one
    size for a page title, whatever kind of page it is.
 
-   It sits inside the section it names — `.roster`, `.publications` — which
-   already supplies the gutter, so only the vertical margin is set here, and it
-   matches `.day-date`'s. */
+   It sits inside the section it names — `.roster`, `.publications`, and since
+   decision 31 the 保守價值 hero — which already supplies the gutter, so only the
+   vertical margin is set here, and it matches `.day-date`'s. */
 .page-title { margin: 18px 0 4px; font-size: 26px; line-height: 1.4;
   font-weight: 600; }
 
@@ -499,12 +504,16 @@ img { max-width: 100%; height: auto; }
    arithmetic and for why the floor exists at all.
 
    One position, one rule. The strip sits directly under the site header, or
-   under the breadcrumb, or — on the three 保守價值 tabs only — under that
-   section's hero (.values-hero, decision 30). The 20px margin is its own, the
+   under the breadcrumb, or — on the three 保守價值 tabs only — under that page's
+   own hero (.values-hero, decisions 30 and 31). The 20px margin is its own, the
    same 20px .section-label used to carry when 關於本會 printed its name above
-   the strip and 保守價值 did not. The page's title still comes after the strip,
-   never before it: what the hero prints above it is the section's name, at
-   label size, not a title. */
+   the strip and 保守價值 did not.
+
+   The two sections order their pages differently, and that is the owner's
+   choice, not an oversight. In 關於本會 the page's h1 comes after the strip. On
+   the three 保守價值 pages it comes before it, inside the hero, because the hero
+   is the page introducing itself and the strip is the way on to its two
+   neighbours (decision 31). */
 .tab-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
   font-size: 13px; margin-top: 20px;
   border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }

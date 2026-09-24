@@ -1,18 +1,19 @@
 ---
 // src/components/Slogan.astro
-// The organisation's slogan, in the 保守價值 hero and nowhere else. Since
-// decision 30 that hero shows on the section's three tab pages — 保守觀點,
-// 左右大測驗, 十分鐘知天下 — and on no other page of the site. Its only call site
-// is src/components/ValuesHero.astro.
+// The organisation's slogan, in the 保守價值 hero and nowhere else. Decision 30
+// put it there and showed it on all three tabs of the section; decision 31
+// narrowed it to the section's landing page, `conservative-values/`, because the
+// other two pages introduce themselves now. Its only call site is
+// src/components/ValuesHero.astro.
 //
 // Real HTML text, not the legacy outlined-type SVG — see src/lib/slogan.ts for
 // what that costs and why the words are transcribed instead.
 //
 // Nothing here is a heading, the headline included. It sits above the tab strip
-// and above the page's own h1, and says at greater length what the section's
-// name says: 保守價值 並非守舊 is the section's argument, not a title. A heading
-// here would open an outline above the title of the page below it. So the
-// headline is a <p>, and every page keeps exactly one h1.
+// and directly under that page's h1, which is the section's name, and it says at
+// greater length what that name says: 保守價值 並非守舊 is the section's argument,
+// not a title. A heading here would open a second outline under the h1 one line
+// above it. So the headline is a <p>, and every page keeps exactly one h1.
 //
 // It kept an <h1> while it opened the home page, which had none of its own —
 // Hero rendered the lead event as <h2>, right on a listing page where the

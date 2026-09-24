@@ -8,13 +8,16 @@
 // The three tabs:
 //
 //   values        conservative-values/   the 保守觀點 list — 424 opinion cards,
-//                                        with the 全球保守政黨與組織 prose above
+//                                        with the 全球保守政黨與組織 prose in the
+//                                        hero above the strip
 //   leftOrRight   left-or-right/         the quiz 你是左派還是右派？大測驗
 //   dailyNews     daily-news/            the 十分鐘知天下 archive
 //
-// The section's own name, its slogan and its six value bullets are not on any
-// one of the three: they are the hero above the strip, shared by all three
-// (src/components/ValuesHero.astro, owner decision 30).
+// Each of the three has its own hero above the strip, and the hero holds that
+// page's own h1 (src/components/ValuesHero.astro, owner decisions 30 and 31).
+// The section's own name, its slogan and its six value bullets are on the first
+// of the three only: the header and the breadcrumb already say which section you
+// are in, so a section introduces itself once.
 //
 // **The paths do not nest.** `left-or-right/` and `daily-news/` stay where they
 // are rather than moving under `conservative-values/` (spec §10.2): nesting
@@ -63,7 +66,9 @@ export const VALUES_TAB_LABEL: Record<ValuesTab, Record<Locale, string>> = {
 
 /**
  * The section's own name. It is the strip's accessible name, the header's label
- * for the section, and the name printed in the hero above the strip.
+ * for the section, and the `h1` of the section's landing page,
+ * `conservative-values/` (decision 31). It is deliberately not that page's
+ * `<title>`, which says 保守觀點 — the list the page holds.
  */
 export const VALUES_SECTION_LABEL: Record<Locale, string> = {
   'zh-tw': '保守價值',

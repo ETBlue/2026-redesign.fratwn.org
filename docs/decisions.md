@@ -1117,3 +1117,75 @@ matter — `conservative-values/ja.md` and `conservative-values/en.md`. An empty
 those two pages printed an `h1`, then a gap, then the opinion list.
 `src/pages/[locale]/[page].astro` skips the div when the Markdown body is empty.
 Every page that has prose is byte-for-byte unchanged.
+
+## 31. Every 保守價值 page introduces itself
+
+**2026-09-25. Owner decision. This narrows decisions 29 and 30.**
+
+### Each tab page gets its own hero
+
+Decision 30 gave 保守價值 one hero and showed it on all three tab pages. So every
+page of the section opened by naming the section, printing its slogan and listing
+its six value bullets — and then the next page did it again. The site header marks
+保守價值 as the current section, and the breadcrumb names it. That is three
+statements of the same fact before a reader reaches the page.
+
+**The hero is per page now, and it holds that page's own `h1`.** The page order on
+all three is: site header → breadcrumb → hero → tab strip → the page's main
+content, starting immediately.
+
+| Page | Its hero holds | Below the strip |
+|---|---|---|
+| 保守觀點, the section landing | 保守價值 as the `h1`, the slogan, the six value bullets (English: the Goldwater quotation), and the 全球保守政黨與組織 paragraphs, which moved up from the body | the 424-card opinion list |
+| 左右大測驗 | the `h1` 你是左派還是右派？大測驗, the introduction, and the whole 什麼是左膠? section — everything above `## 測驗開始` | the quiz, from `## 測驗開始` down |
+| 十分鐘知天下 | the `h1` 十分鐘知天下, the `DailyNews1.jpg` banner, and the line 十分鐘知天下，每天十分鐘，洞悉國際脈動。 | the year archive |
+
+**The section's name and its slogan are on the first page only.** A section
+introduces itself once.
+
+### What that changed in the code
+
+- `src/components/ValuesHero.astro` takes a `tab`, a `heading` and the page's
+  prose through a slot. It prints the `h1`, then the section's introduction on the
+  first page only, then the banner on 十分鐘知天下, then the prose.
+- `.values-hero-name` is gone from `src/components/ValuesHero.astro` and from
+  `src/styles/base.css`. On the landing page 保守價值 is the `h1`; the 11 px label
+  would have printed the same four characters one line above it.
+- **The `h1` of `conservative-values/` is 保守價值, not 保守觀點.** Its `<title>`
+  stays `保守觀點 — 福和會` (owner decision, 2026-09-24). The page introduces the
+  section; the browser tab says which of the section's pages it is. 保守觀點 is
+  still the opinion list's accessible name, through the `aria-label` it has
+  carried since decision 30.
+- `src/lib/prose-split.ts` is new. 左右大測驗 is one Markdown file printed in two
+  places, and this is the cut: `splitAtHeading()` finds the `## 測驗開始` heading in
+  the rendered HTML by the id that same render generated, and returns the two
+  halves. **It throws if that heading is missing, renamed or doubled**, naming the
+  file, the heading it wanted and the headings the file has. The two wrong answers
+  — everything in the hero, everything below the strip — both build a page that
+  looks plausible, so a silent cut is the one outcome that had to be impossible.
+  `tests/prose-split.test.ts` pins every failure case, and it pins that the two
+  halves joined are the whole file again.
+- The file is **not** split on disk. One file is what the writer edits, what the
+  coverage report counts as one `page-prose` item, and what the ja and en pages
+  fall back to. The cut runs on the entry that was actually resolved, so it works
+  on the fallback as well; the test runs it in all three locales.
+- `src/content/pages/daily-news/zh-tw.md` no longer holds
+  `![…](../../../images/DailyNews1.jpg)`. The hero loads that image itself, so it
+  is shown once. Its alt text is the Chinese the Markdown carried, in all three
+  locales: the picture is a banner of Chinese type and the archive it opens is
+  Traditional Chinese only.
+- `src/lib/value-points.ts` still holds the bullets and the quotation as data,
+  although they are on one page again. The hero composes that page in a fixed
+  order — `h1`, slogan, these lines, then the prose — and prose arrives as one
+  block; and the English slot is a quotation with an off-site link, which needs
+  the site's own new-tab and ↗ treatment.
+
+### What did not change
+
+The tab strip, the accent band under the current tab, the tab labels, the
+breadcrumb, the `<title>` of any page, and the rule that 關於本會 prints its page
+title *below* its strip (decision 29). The two sections order their pages
+differently on purpose: 保守價值 has a hero, 關於本會 does not.
+
+One `h1` per page still holds. `tests/slogan.test.ts` checks it, and now also
+checks that the `h1` is inside the hero and above the strip.

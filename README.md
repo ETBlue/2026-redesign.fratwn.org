@@ -222,10 +222,10 @@ the mobile one is four years stale. Decision 17 has the details, including why
 ### The slogan is text, and the three wordings are not translations
 
 `src/lib/slogan.ts` holds the slogan — 保守價值 並非守舊, the four values, and the
-bridge line under the rule. It is shown in the 保守價值 hero
-(`src/components/ValuesHero.astro`), above the tab strip on that section's three
-tab pages and nowhere else. It is a hand-kept typed
-module for the same reasons the publications list is one.
+bridge line under the rule. It is shown in the hero of the 保守價值 landing page
+(`src/components/ValuesHero.astro`), above the tab strip, and nowhere else
+(decision 31). It is a hand-kept typed module for the same reasons the
+publications list is one.
 
 **The legacy site has this only as `images/FRAslogan{,JP,EN}.svg`, with the type
 converted to outlines** — no `<text>` element, so no search engine, screen reader
@@ -394,18 +394,31 @@ goes through `eventUrl()`; no component builds the path itself.
 保守觀點 / 左右大測驗 / 十分鐘知天下. The strip is ordinary navigation — links
 with `aria-current` — for the same reason the year selector is: a panel switcher
 would need JavaScript, or would leave the tabs sharing one URL, one `<title>`
-and one `<h1>`. Each tabbed page names itself once, below the strip, at the page
-title size (decision 29).
+and one `<h1>`. Each tabbed page names itself once, at the page title size
+(decision 29). The two strips differ in one thing only: where that title sits.
 
-保守價值 also shows a hero above its strip on all three of its tabs: the section's
-name, the slogan, and then one block that differs by language — the six value
-bullets in Chinese and Japanese, the Barry Goldwater quotation in English
-(`src/components/ValuesHero.astro`, `src/lib/value-points.ts`, decision 30).
+In 關於本會 the title is below the strip. **On the three 保守價值 pages it is above
+it, inside that page's own hero** (`src/components/ValuesHero.astro`, decision
+31), so the order is header → breadcrumb → hero → strip → the page's content:
+
+| Page | Its hero holds |
+|---|---|
+| `conservative-values/` | 保守價值 as the `h1`, the slogan, then one block that differs by language — the six value bullets in Chinese and Japanese, the Barry Goldwater quotation in English (`src/lib/value-points.ts`) — then the 全球保守政黨與組織 prose |
+| `left-or-right/` | 你是左派還是右派？大測驗, the introduction, and the 什麼是左膠? section |
+| `daily-news/` | 十分鐘知天下, the `DailyNews1.jpg` banner, and its one-line introduction |
+
 English has no bullets because the legacy English page has no such list, and the
-quotation was its prose. Nothing in the hero is a heading, so the one `h1` per
-page still holds. The year and day pages of 十分鐘知天下 do not carry it — a
-reader who opened one day's news should reach it without scrolling past the
-section's slogan.
+quotation was its prose. The section's name and slogan are on the landing page
+only: a section introduces itself once, and the header and breadcrumb already say
+which one you are in. Nothing in a hero below its `h1` is a heading, so the one
+`h1` per page still holds. The year and day pages of 十分鐘知天下 carry no hero — a
+reader who opened one day's news should reach it without scrolling past an
+introduction.
+
+`left-or-right/` is one Markdown file printed in two places, cut at its
+`## 測驗開始` heading by `src/lib/prose-split.ts`. That cut throws if the heading
+is ever missing, renamed or doubled, so the page can never quietly end up with
+everything on one side of the strip.
 
 **Every page below the top level has a breadcrumb**, built from the same three
 navigation tables, so the breadcrumb and the navigation cannot disagree.

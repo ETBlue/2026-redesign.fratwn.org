@@ -9,14 +9,16 @@
 // The six value bullets of 保守價值 — 以穩健的方式…, 尊重個人權利…, and the rest.
 //
 // They used to be the opening list of
-// `src/content/pages/conservative-values/<locale>.md`. Owner decision 30 puts
-// them in the section's hero, which shows on all three tabs of 保守價值, so they
-// can no longer live in the prose of one of those three pages: the hero would
-// have to read them back out of rendered Markdown, and on the 保守觀點 page they
-// would then print twice.
+// `src/content/pages/conservative-values/<locale>.md`. Owner decision 30 moved
+// them into the section's hero, which then showed on all three tabs; decision 31
+// gave each page its own hero, so they are on the landing page alone again.
 //
-// So they are data here, the way src/lib/slogan.ts holds the slogan, and the
-// Markdown files no longer carry them.
+// They stay data here, the way src/lib/slogan.ts holds the slogan, for two
+// reasons. The hero composes that page in a fixed order — h1, slogan, these
+// lines, then the page's Markdown prose — and prose arrives as one block, so the
+// order cannot be built from Markdown alone. And the English slot is a quotation
+// with an off-site link, which needs the site's own new-tab and ↗ treatment that
+// Markdown cannot give it. One module holds both fillings of that slot.
 //
 // **The three wordings are not translations of one another**, exactly as the
 // slogan's are not. Each locale carries what 福和會 itself wrote:
@@ -94,9 +96,8 @@ export interface ValueQuote {
  * weight there, and so the English hero is not the slogan alone.
  *
  * It is here rather than in the Markdown for the same reason the bullets are:
- * the hero is on three pages and a Markdown file is on one, and reading the
- * words back out of rendered Markdown would print them twice on the page that
- * owns the file.
+ * the hero composes the page in a fixed order around it, and a link this site
+ * opens off-site needs its new-tab and ↗ treatment, which Markdown cannot give.
  *
  * `text` opens with a real ellipsis character, as the legacy page does — the
  * passage starts mid-sentence.

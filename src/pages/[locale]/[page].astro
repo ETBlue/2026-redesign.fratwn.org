@@ -12,9 +12,10 @@ import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
 import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE, TAB_LABEL } from '../../lib/about-tabs';
 import {
-  VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab,
+  VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab,
 } from '../../lib/values-tabs';
 import { valuesBreadcrumb } from '../../lib/breadcrumb';
+import { QUIZ_SPLIT_HEADING, splitAtHeading } from '../../lib/prose-split';
 
 export async function getStaticPaths() {
   const SLUGS = ['about', 'conservative-values', 'daily-news', 'left-or-right'] as const;
@@ -30,7 +31,7 @@ const translationOf = (id: string) => byId.get(id)?.data.translation;
 
 const resolved = resolveProse(page, locale, pageIds, translationOf);
 const entry = byId.get(resolved.entryId)!;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 
 const isFallback = resolved.state === 'fallback';
 
@@ -51,86 +52,136 @@ const isFallback = resolved.state === 'fallback';
 // and the About.html legacy stub lands on it, so 關於本會 is what should show in
 // a browser tab and in a search result; the other two tabs are titled for their
 // own contents. tests/about-tabs.ts pins that the three stay distinct.
+//
+// 關於本會 keeps the shape decision 29 gave it — strip, then the page's h1 below
+// it. Only 保守價值 moved its h1 above the strip, into a hero of its own
+// (decision 31); the two sections' page order therefore differs, and that is
+// what the branch below is.
 const isAbout = page === 'about';
 
-// conservative-values/ is the 保守觀點 list — the 424 opinion cards, with the
-// 全球保守政黨與組織 prose above them. Owner decision 30 renamed it: the tab used
-// to be labelled 保守價值, which is the *section's* name, and the section now
-// says that name once, in the hero above the strip.
+// Which of the three 保守價值 routes this is, or undefined when the page belongs
+// to no section — only `about` is left in that case.
+const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
+  (tab) => VALUES_TAB_PATH[tab] === `${page}/`,
+);
+
+// conservative-values/ is the section's landing page: the 保守觀點 list of 424
+// opinion cards.
 //
-// Its URL does not move, and Conserve.html still redirects to it.
+// **Its h1 is 保守價值, the section's name** (owner decision 31, 2026-09-25).
+// Decision 30 had given it 保守觀點 and put the section's name in a shared hero
+// above the strip. There is no shared hero now — each page has its own — so the
+// section introduces itself on its first page, and that introduction is the h1
+// plus the slogan plus the six value bullets.
 //
-// Both the title and the h1 are read from VALUES_TAB_LABEL, not from the
-// front matter, for the reason the 大事紀 heading is read from TAB_LABEL: the
-// tab and the heading it opens can then never disagree, and the heading stays
-// in the page's own language even when the prose below falls back to Chinese.
-// The front-matter titles stay what the legacy pages were called — the coverage
-// report prints them — and this page no longer reads them.
-const isValues = page === 'conservative-values';
+// **Its <title> stays 保守觀點 — 福和會** (owner decision, 2026-09-24). The page
+// is the opinion list and a browser tab should say so; the header and the
+// breadcrumb say which section it is.
+const isValues = valuesTab === 'values';
 
 const title = isAbout
   ? ABOUT_SECTION_LABEL[locale]
   : isValues
     ? VALUES_TAB_LABEL.values[locale]
     : entry.data.title;
+
+// The h1. 大事紀 and 保守價值 are read from their section's own table so a label
+// and the heading it opens can never disagree, and so the heading stays in the
+// page's own language even when the prose below it falls back to Chinese. The
+// other two 保守價值 pages take the front-matter title of the file they render —
+// 你是左派還是右派？大測驗 and 十分鐘知天下 — which is Chinese on every locale,
+// because neither page has a translation.
 const heading = isAbout
   ? TAB_LABEL.milestones[locale]
   : isValues
-    ? VALUES_TAB_LABEL.values[locale]
+    ? VALUES_SECTION_LABEL[locale]
     : entry.data.title;
-
-// 保守價值 is a section of three routes too, so it carries the same strip
-// (src/lib/values-tabs.ts). Which of the three this page is, or undefined when
-// the page belongs to no section — only `about` is left in that case.
-//
-// 關於本會 prints no heading above its strip: every tabbed page names itself
-// once, below the strip, at the page-title size (decision 29). 保守價值 is the
-// one exception, and decision 30 is what made it one — the section has a hero,
-// and the hero carries the section's name, its slogan and its six value
-// bullets. It is above the strip because it belongs to all three tabs, not to
-// the page one of them opens.
-const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
-  (tab) => VALUES_TAB_PATH[tab] === `${page}/`,
-);
+const headingLang = !isAbout && !isValues && isFallback ? resolved.lang : undefined;
 
 // A breadcrumb only on the pages below the top level. `about/` and
 // `conservative-values/` are section landing pages, so they get none; the two
 // other 保守價值 tabs are one level down, so they do.
-const crumbs = valuesTab && valuesTab !== 'values' ? valuesBreadcrumb(locale, valuesTab) : undefined;
+const crumbs = valuesTab && !isValues ? valuesBreadcrumb(locale, valuesTab) : undefined;
 
-// Two of the eleven prose files hold nothing but their front matter now:
-// conservative-values/ja.md and conservative-values/en.md. Their content moved
-// into the section's hero — the six bullets in Japanese, the Goldwater
-// quotation in English (decision 30) — and neither legacy page has anything
-// else to put there.
+// Two of the eleven prose files hold nothing but their front matter:
+// conservative-values/ja.md and conservative-values/en.md. Their content is in
+// the hero — the six bullets in Japanese, the Goldwater quotation in English
+// (decision 30) — and neither legacy page has anything else to put there.
 //
 // An empty <div class="event-body"> is valid but it still carries its 18px
-// margin, so the page would print an h1, then a measurable gap, then the
-// opinion list. The div is skipped instead. Every page that does have prose is
-// unchanged: entry.body is the raw Markdown under the front matter.
+// margin, so the page would print an h1 and then a measurable gap. The div is
+// skipped instead. entry.body is the raw Markdown under the front matter.
 const hasProse = (entry.body ?? '').trim() !== '';
+
+// 左右大測驗 is one Markdown file printed in two places (decision 31): its
+// opening — the introduction and the whole 什麼是左膠? section — in the hero, and
+// the quiz itself, from `## 測驗開始` down, below the tab strip.
+//
+// The cut is made on the rendered HTML of the entry that was actually resolved,
+// so it works the same on the ja and en pages, which have no file of their own
+// and fall back to left-or-right/zh-tw.md.
+//
+// splitAtHeading() throws when that heading is missing, renamed or doubled, so
+// this can never quietly put the whole file on one side of the strip. See
+// src/lib/prose-split.ts.
+const quiz =
+  valuesTab === 'leftOrRight'
+    ? splitAtHeading(
+        entry.rendered?.html ?? '',
+        headings,
+        QUIZ_SPLIT_HEADING,
+        `src/content/pages/${resolved.entryId}.md`,
+      )
+    : undefined;
+
+const proseLang = isFallback ? resolved.lang : undefined;
 ---
 <BaseLayout locale={locale} title={`${title} — 福和會`} path={`${page}/`} crumbs={crumbs}>
-  {isAbout && <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />}
-  {/* The hero belongs to the section, so it is above the strip and it is on all
-      three tabs. The year pages and the 2,087 day pages of 十分鐘知天下 are
-      built by src/pages/[locale]/daily-news/[entry].astro and get no hero. */}
-  {valuesTab && <ValuesHero locale={locale} />}
-  {valuesTab && <TabStrip locale={locale} table={VALUES_TAB_TABLE} current={valuesTab} />}
-  <article class="event">
-    <h1 lang={!isAbout && isFallback ? resolved.lang : undefined}>{heading}</h1>
-    <TranslationNotice
-      state={resolved.state}
-      locale={locale}
-      slug={page}
-      href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
-    />
-    {hasProse && (
-      <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
-        <Content />
-      </div>
-    )}
-  </article>
-  {isValues && <OpinionList locale={locale} />}
-  {page === 'daily-news' && <DailyNewsArchive locale={locale} />}
+  {isAbout && (
+    <Fragment>
+      <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
+      <article class="event">
+        <h1>{heading}</h1>
+        <TranslationNotice
+          state={resolved.state}
+          locale={locale}
+          href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
+        />
+        {hasProse && (
+          <div class="event-body" lang={proseLang}><Content /></div>
+        )}
+      </article>
+    </Fragment>
+  )}
+
+  {/* 保守價值: header, breadcrumb, this page's own hero — which holds its h1 —
+      then the strip, then the page's main content, starting immediately
+      (decision 31). */}
+  {valuesTab && (
+    <Fragment>
+      <ValuesHero locale={locale} tab={valuesTab} heading={heading} headingLang={headingLang}>
+        <TranslationNotice
+          slot="notice"
+          state={resolved.state}
+          locale={locale}
+          href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
+        />
+        {valuesTab === 'leftOrRight' ? (
+          <div class="event-body" lang={proseLang} set:html={quiz!.above} />
+        ) : (
+          hasProse && <div class="event-body" lang={proseLang}><Content /></div>
+        )}
+      </ValuesHero>
+
+      <TabStrip locale={locale} table={VALUES_TAB_TABLE} current={valuesTab} />
+
+      {isValues && <OpinionList locale={locale} />}
+      {valuesTab === 'leftOrRight' && (
+        <article class="event">
+          <div class="event-body" lang={proseLang} set:html={quiz!.below} />
+        </article>
+      )}
+      {valuesTab === 'dailyNews' && <DailyNewsArchive locale={locale} />}
+    </Fragment>
+  )}
 </BaseLayout>

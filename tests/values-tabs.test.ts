@@ -177,16 +177,6 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(strip.match(/aria-current="page"/g) ?? []).toHaveLength(1);
   });
 
-  /**
-   * The section's hero: its name, its slogan and its six value bullets, above
-   * the tab strip. Owner decision 30.
-   *
-   * It is one block shown on three pages, so the three must carry the same one,
-   * and each must carry it once.
-   */
-  const heroName = (html: string) =>
-    [...html.matchAll(/<p class="values-hero-name">([^<]*)<\/p>/g)].map((m) => m[1]);
-
   /** The rendered bullets, one string per <li>, with the <strong> tags removed. */
   const heroPoints = (html: string) => {
     const list = html.match(/<ul class="values-points"[\s\S]*?<\/ul>/)?.[0] ?? '';
@@ -199,12 +189,68 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
       point.map((run) => (typeof run === 'string' ? run : run.strong)).join(''),
     );
 
-  it.each(cases)('shows the section hero once on $locale $tab', ({ locale, tab }) => {
+  /**
+   * Each page's own hero, above the tab strip. Owner decision 30 created it as
+   * one shared block; decision 31 made it one hero per page, holding that page's
+   * own h1 and its own opening prose.
+   */
+  it.each(cases)('gives $locale $tab one hero of its own, above the strip', ({ locale, tab }) => {
     const html = readFileSync(pageFor(locale, tab), 'utf8');
     expect(html.match(/class="values-hero"/g) ?? [], 'hero count').toHaveLength(1);
-    expect(heroName(html)).toEqual([VALUES_SECTION_LABEL[locale]]);
+    expect(html.indexOf('class="values-hero"'), 'the hero is below the strip')
+      .toBeLessThan(html.indexOf('<nav class="tab-strip"'));
+  });
+
+  /**
+   * The section's name, its slogan and its six bullets are on the landing page
+   * only (decision 31). The name is that page's h1, so there is no 11px
+   * .values-hero-name label above the slogan any more.
+   */
+  it.each(LOCALES)('introduces the section once, on the %s landing page', (locale) => {
+    const html = readFileSync(pageFor(locale, 'values'), 'utf8');
     expect(html.match(/<p class="slogan-headline"/g) ?? [], 'slogan count').toHaveLength(1);
     expect(heroPoints(html), `${locale} bullets`).toEqual(expectedPoints(locale));
+    expect(html, 'the old name label is back').not.toContain('values-hero-name');
+
+    for (const tab of ['leftOrRight', 'dailyNews'] as const) {
+      const other = readFileSync(pageFor(locale, tab), 'utf8');
+      expect(other, `${locale} ${tab} repeats the slogan`).not.toContain('class="slogan');
+      expect(heroPoints(other), `${locale} ${tab} repeats the bullets`).toEqual([]);
+      expect(other, `${locale} ${tab} repeats the section name label`)
+        .not.toContain('values-hero-name');
+    }
+  });
+
+  /**
+   * What each hero holds, and what starts immediately under the strip
+   * (decision 31). One check per page, on the halves either side of the strip.
+   */
+  const halves = (html: string) => {
+    const at = html.indexOf('<nav class="tab-strip"');
+    expect(at, 'no tab strip').toBeGreaterThan(-1);
+    const below = html.slice(at);
+    return { above: html.slice(0, at), after: below.slice(below.indexOf('</nav>') + 6) };
+  };
+
+  it('moves the 全球保守政黨與組織 prose into the hero, above the strip', () => {
+    const { above, after } = halves(readFileSync(pageFor('zh-tw', 'values'), 'utf8'));
+    expect(above, 'the prose is not in the hero').toContain('全球保守政黨與組織');
+    expect(after, 'the prose is repeated below the strip').not.toContain('全球保守政黨與組織');
+    // The 424-card list is the first thing under the strip.
+    expect(after.startsWith('<section class="opinions"'), 'the list does not start at the strip')
+      .toBe(true);
+  });
+
+  it('puts the 十分鐘知天下 banner and its line in the hero, the archive under the strip', () => {
+    for (const locale of LOCALES) {
+      const { above, after } = halves(readFileSync(pageFor(locale, 'dailyNews'), 'utf8'));
+      expect(above, `${locale} hero has no banner`).toContain('class="values-banner"');
+      expect(above, `${locale} hero has no intro line`).toContain('十分鐘知天下，每天十分鐘，洞悉國際脈動。');
+      // The banner was an image in the Markdown until decision 31. One copy only.
+      expect(after, `${locale} shows the banner twice`).not.toContain('class="values-banner"');
+      expect(after.startsWith('<section class="daily-archive">'), `${locale} archive start`)
+        .toBe(true);
+    }
   });
 
   /**
@@ -257,8 +303,8 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * page only; that file holds no prose now, so a second copy would mean the
    * Markdown had it back.
    */
-  it.each(VALUES_TABS)('prints the English quotation once on the %s tab', (tab) => {
-    const html = readFileSync(pageFor('en', tab), 'utf8');
+  it('prints the English quotation once, on the landing page only', () => {
+    const html = readFileSync(pageFor('en', 'values'), 'utf8');
     const quote = VALUE_QUOTE.en!;
 
     // The figure, not every blockquote on the page: the 左右大測驗 prose quotes
@@ -268,6 +314,15 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     const text = html.replace(/<[^>]+>/g, '');
     expect(text.split(quote.text).length - 1, 'the quotation is printed twice').toBe(1);
     expect(text.split(quote.source.label).length - 1, 'the attribution is printed twice').toBe(1);
+
+    // It is the section introducing itself, so the other two English pages do
+    // not repeat it (decision 31).
+    for (const tab of ['leftOrRight', 'dailyNews'] as const) {
+      const other = readFileSync(pageFor('en', tab), 'utf8');
+      expect(other, `en ${tab} carries the quotation block`).not.toContain('class="values-quote"');
+      expect(other.replace(/<[^>]+>/g, ''), `en ${tab} carries the quotation`)
+        .not.toContain(quote.text);
+    }
   });
 
   /** A quotation is not a heading, and the attribution is not one either. */
