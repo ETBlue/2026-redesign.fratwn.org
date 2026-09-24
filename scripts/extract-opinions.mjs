@@ -30,8 +30,14 @@ export const SOURCES = [
   { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57, written: 57 },
 ];
 
-/** The daily-news page, as a path to hand to getRelativeLocaleUrl(). */
-export const DAILY_NEWS_PATH = 'daily-news/';
+/**
+ * The daily-news page, as a path to hand to getRelativeLocaleUrl().
+ *
+ * It nests under 保守價值 since decision 31. Written out here rather than
+ * imported from src/lib/daily-news.ts because this is a plain Node script and
+ * that module is TypeScript; tests/opinions.test.ts pins the two agree.
+ */
+export const DAILY_NEWS_PATH = 'conservative-values/daily-news/';
 
 /**
  * Titles are authored with literal tabs and newlines inside the <p> — the

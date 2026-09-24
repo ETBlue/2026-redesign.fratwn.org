@@ -1,9 +1,13 @@
 ---
-// src/pages/[locale]/articles/[slug].astro
+// src/pages/[locale]/conservative-values/articles/[slug].astro
 //
 // One of the organisation's own statements or opinion pieces (decision 21).
 // The old site served these at 2020news/Z<YYYYMMDD>.html; src/lib/legacy-map.ts
 // redirects those paths here.
+//
+// The page nests under 保守價值 since decision 31 — it is a leaf of that
+// section's first tab — and articlePath() in src/lib/slugs.ts is the one place
+// that spells the path out.
 //
 // All eight are Traditional Chinese only, so the ja and en pages show the
 // Chinese prose under a notice, exactly as an untranslated event does
@@ -12,17 +16,17 @@
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import TranslationNotice from '../../../components/TranslationNotice.astro';
-import CallToAction from '../../../components/CallToAction.astro';
-import TabStrip from '../../../components/TabStrip.astro';
-import { VALUES_TAB_TABLE } from '../../../lib/values-tabs';
-import ExternalIcon from '../../../components/ExternalIcon.astro';
-import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
-import { resolveProse } from '../../../lib/translation';
-import { loadImage } from '../../../lib/images';
-import { articlePath, articleSegment } from '../../../lib/articles';
-import { articleBreadcrumb } from '../../../lib/breadcrumb';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import TranslationNotice from '../../../../components/TranslationNotice.astro';
+import CallToAction from '../../../../components/CallToAction.astro';
+import TabStrip from '../../../../components/TabStrip.astro';
+import { VALUES_TAB_TABLE } from '../../../../lib/values-tabs';
+import ExternalIcon from '../../../../components/ExternalIcon.astro';
+import { formatEventDate, LOCALES, type Locale } from '../../../../lib/locale';
+import { resolveProse } from '../../../../lib/translation';
+import { loadImage } from '../../../../lib/images';
+import { articlePath, articleSegment } from '../../../../lib/articles';
+import { articleBreadcrumb } from '../../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -79,8 +83,8 @@ const ogImage = firstOwn ? new URL(firstOwn.src, Astro.site).href : undefined;
 >
   {/* The 保守價值 strip, with 保守價值 as the current tab. An article is a leaf
       of that tab: the 保守觀點 list that links here lives on the
-      conservative-values page, and SECTION_PATHS already gives 保守價值 the
-      `articles/` path so the header marks the section. The day pages do the
+      conservative-values page, and the page's own path starts with
+      `conservative-values/`, so the header marks the section. The day pages do the
       same thing one tab along — a day of 十分鐘知天下 is not the archive index
       either, and it still shows the strip with 十分鐘知天下 current. Without
       this the article pages were the one page type in the section with no way

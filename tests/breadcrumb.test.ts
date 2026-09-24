@@ -39,8 +39,10 @@ describe('the label a crumb gets', () => {
     for (const locale of LOCALES) {
       expect(pathLabel('about/roster/', locale)).toBe(TAB_LABEL.roster[locale]);
       expect(pathLabel('about/publications/', locale)).toBe(TAB_LABEL.publications[locale]);
-      expect(pathLabel('left-or-right/', locale)).toBe(VALUES_TAB_LABEL.leftOrRight[locale]);
-      expect(pathLabel('daily-news/', locale)).toBe(VALUES_TAB_LABEL.dailyNews[locale]);
+      expect(pathLabel('conservative-values/left-or-right/', locale))
+        .toBe(VALUES_TAB_LABEL.leftOrRight[locale]);
+      expect(pathLabel('conservative-values/daily-news/', locale))
+        .toBe(VALUES_TAB_LABEL.dailyNews[locale]);
     }
   });
 
@@ -137,9 +139,9 @@ describe('the trail each kind of page gets', () => {
     expect(dailyNewsBreadcrumb('zh-tw', { year: '2026', newest: true })[3])
       .toEqual({ label: '2026' });
     expect(dailyNewsBreadcrumb('zh-tw', { year: '2026', newest: true, date: '2026-08-10' })[3])
-      .toEqual({ path: 'daily-news/', label: '2026' });
+      .toEqual({ path: 'conservative-values/daily-news/', label: '2026' });
     expect(dailyNewsBreadcrumb('zh-tw', { year: '2023', date: '2023-03-01' })[3])
-      .toEqual({ path: 'daily-news/2023/', label: '2023' });
+      .toEqual({ path: 'conservative-values/daily-news/2023/', label: '2023' });
   });
 
   it('builds the archive index and the two other 保守價值 tabs', () => {
@@ -205,10 +207,11 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     ['zh-tw/domestic/2023/index.html', ['首頁', '國內活動', '2023']],
     ['zh-tw/about/roster/index.html', ['首頁', '關於本會', '福和會成員']],
     ['zh-tw/about/publications/index.html', ['首頁', '關於本會', '出版品']],
-    ['zh-tw/left-or-right/index.html', ['首頁', '保守價值', '左右大測驗']],
-    ['zh-tw/daily-news/index.html', ['首頁', '保守價值', '十分鐘知天下']],
-    ['zh-tw/daily-news/2023/index.html', ['首頁', '保守價值', '十分鐘知天下', '2023']],
-    ['zh-tw/daily-news/2026-08-10/index.html',
+    ['zh-tw/conservative-values/left-or-right/index.html', ['首頁', '保守價值', '左右大測驗']],
+    ['zh-tw/conservative-values/daily-news/index.html', ['首頁', '保守價值', '十分鐘知天下']],
+    ['zh-tw/conservative-values/daily-news/2023/index.html',
+      ['首頁', '保守價值', '十分鐘知天下', '2023']],
+    ['zh-tw/conservative-values/daily-news/2026-08-10/index.html',
       ['首頁', '保守價值', '十分鐘知天下', '2026', '2026年8月10日']],
     ['ja/about/roster/index.html', ['ホーム', '当会について', '会員']],
     ['en/domestic/2023/index.html', ['Home', 'Domestic', '2023']],

@@ -10,22 +10,36 @@
 // src/lib/slugs.ts does for events and articles. A day page has no title, so
 // its URL is the date alone (decision 22).
 import { DAILY_NEWS_AREAS } from '../content/schema';
+import { VALUES_SECTION_PATH } from './values-tabs';
 
 export type DailyNewsArea = (typeof DAILY_NEWS_AREAS)[number];
 
-/** The site-relative path of one day, ready for getRelativeLocaleUrl(). */
-export function dayPath(date: string): string {
-  return `daily-news/${date}/`;
-}
-
-/** The archive index itself, so no component spells the path out twice. */
-export const DAILY_NEWS_PATH = 'daily-news/';
+/**
+ * The archive index itself, so no component spells the path out twice.
+ *
+ * It nests under 保守價值 since decision 31 —
+ * `/{locale}/conservative-values/daily-news/` — and the prefix is read from
+ * src/lib/values-tabs.ts rather than written again here.
+ */
+export const DAILY_NEWS_PATH = `${VALUES_SECTION_PATH}daily-news/`;
 
 /**
- * One year of the archive: `daily-news/2023/`.
+ * The same path without its trailing slash, which is the shape
+ * src/components/YearNav.astro takes as its `section`: it appends `/` for the
+ * newest year and `/{year}/` for the rest.
+ */
+export const DAILY_NEWS_SECTION = DAILY_NEWS_PATH.slice(0, -1);
+
+/** The site-relative path of one day, ready for getRelativeLocaleUrl(). */
+export function dayPath(date: string): string {
+  return `${DAILY_NEWS_PATH}${date}/`;
+}
+
+/**
+ * One year of the archive: `conservative-values/daily-news/2023/`.
  *
- * The newest year has no page of its own. `daily-news/` serves it, exactly the
- * way `/domestic/` serves the newest year of 國內活動 and
+ * The newest year has no page of its own. `conservative-values/daily-news/`
+ * serves it, exactly the way `/domestic/` serves the newest year of 國內活動 and
  * src/pages/[locale]/[section]/[year].astro builds only the years before it.
  */
 export function yearPath(year: number | string): string {
@@ -33,7 +47,7 @@ export function yearPath(year: number | string): string {
 }
 
 /**
- * What one segment after `daily-news/` means.
+ * What one segment after `conservative-values/daily-news/` means.
  *
  * Both shapes share a route file, so this is the rule that tells them apart:
  * four digits is a year, a full ISO date is a day, anything else is neither.

@@ -1,11 +1,17 @@
 ---
-// src/pages/[locale]/daily-news/[entry].astro
+// src/pages/[locale]/conservative-values/daily-news/[entry].astro
 //
 // Everything under 十分鐘知天下 that is one segment deep. Two kinds of page
 // share this route, and the segment itself says which:
 //
-//   /{locale}/daily-news/{YYYY}/        one year of the archive
-//   /{locale}/daily-news/{YYYY-MM-DD}/  one day's edition
+//   /{locale}/conservative-values/daily-news/{YYYY}/        one year
+//   /{locale}/conservative-values/daily-news/{YYYY-MM-DD}/  one day's edition
+//
+// The section's pages nest since decision 31, so these two shapes moved with
+// the archive index. Their paths are built by dayPath() and yearPath() in
+// src/lib/daily-news.ts, which is also what src/lib/legacy-map.ts points the
+// old site's `{YYYYMMDD}.html`, `{YYYY}news/{YYYYMMDD}.html` and
+// `DailyNews{YYYY}.html` redirects at.
 //
 // The two cannot be confused. readSegment() in src/lib/daily-news.ts matches
 // four digits and nothing else for a year, and a full ISO date for a day, so
@@ -13,7 +19,7 @@
 // pins that. The decision is made in getStaticPaths(), which is why the route
 // needs no runtime guard: only the params it returns are ever built.
 //
-// The newest year has no page here. /{locale}/daily-news/ is its page, the same
+// The newest year has no page here. The archive index is its page, the same
 // way /{locale}/domestic/ is the newest year of 國內活動 — see the groups.slice(1)
 // in src/pages/[locale]/[section]/[year].astro, which this follows.
 //
@@ -24,17 +30,17 @@
 // locales serve the same items and DailyNewsDay.astro wraps them in
 // lang="zh-Hant" on ja and en.
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import DailyNewsDay from '../../../components/DailyNewsDay.astro';
-import DailyNewsArchive from '../../../components/DailyNewsArchive.astro';
-import TabStrip from '../../../components/TabStrip.astro';
-import { formatEventDate, LOCALES, type Locale } from '../../../lib/locale';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import DailyNewsDay from '../../../../components/DailyNewsDay.astro';
+import DailyNewsArchive from '../../../../components/DailyNewsArchive.astro';
+import TabStrip from '../../../../components/TabStrip.astro';
+import { formatEventDate, LOCALES, type Locale } from '../../../../lib/locale';
 import {
   archiveYears, dayPath, readSegment, withNeighbours, yearPath,
-} from '../../../lib/daily-news';
-import { dailyNewsBreadcrumb } from '../../../lib/breadcrumb';
-import { VALUES_TAB_LABEL, VALUES_TAB_TABLE } from '../../../lib/values-tabs';
-import type { DailyNewsItemData } from '../../../content/schema';
+} from '../../../../lib/daily-news';
+import { dailyNewsBreadcrumb } from '../../../../lib/breadcrumb';
+import { VALUES_TAB_LABEL, VALUES_TAB_TABLE } from '../../../../lib/values-tabs';
+import type { DailyNewsItemData } from '../../../../content/schema';
 
 export async function getStaticPaths() {
   const archive = (await getCollection('dailyNews')).find((e) => e.id === 'archive');
@@ -63,7 +69,7 @@ export async function getStaticPaths() {
 
   const paths = [];
 
-  // Skip years[0]: the newest year is served at /daily-news/ itself.
+  // Skip years[0]: the newest year is served at the archive index itself.
   for (const y of years.slice(1)) {
     for (const locale of LOCALES) {
       paths.push({
@@ -84,7 +90,7 @@ export async function getStaticPaths() {
         params: { locale, entry: segment(day.date, 'day') },
         // The items travel as a prop so the page body does not re-read the
         // whole 2,087-entry collection once per built page. So does
-        // `newestYear`: the day's year crumb links to /daily-news/ when the day
+        // `newestYear`: the day's year crumb links to the archive index when the day
         // is in the newest year, because that year has no page of its own.
         props: {
           kind: 'day',

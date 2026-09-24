@@ -265,9 +265,9 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
       'zh-tw/about/index.html',
       'zh-tw/about/roster/index.html',
       'zh-tw/about/publications/index.html',
-      'zh-tw/left-or-right/index.html',
+      'zh-tw/conservative-values/left-or-right/index.html',
       'zh-tw/conservative-values/index.html',
-      'zh-tw/daily-news/index.html',
+      'zh-tw/conservative-values/daily-news/index.html',
       'zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html',
     ];
     for (const page of pages) {

@@ -197,14 +197,14 @@ describe('article URLs', () => {
   it('uses the date alone while the slug is empty', () => {
     expect(articleSegment({ id: '20210121', date: '2021-01-21', slug: '' })).toBe('2021-01-21');
     expect(articlePath({ id: '20210121', date: '2021-01-21', slug: '' })).toBe(
-      'articles/2021-01-21/',
+      'conservative-values/articles/2021-01-21/',
     );
   });
 
   it('appends the slug once it is filled in', () => {
     const r = { id: '20210121', date: '2021-01-21', slug: 'us-policy-unchanged' };
     expect(articleSegment(r)).toBe('2021-01-21-us-policy-unchanged');
-    expect(articlePath(r)).toBe('articles/2021-01-21-us-policy-unchanged/');
+    expect(articlePath(r)).toBe('conservative-values/articles/2021-01-21-us-policy-unchanged/');
   });
 });
 

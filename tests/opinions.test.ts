@@ -9,9 +9,13 @@ import {
   squash,
   tighten,
   toYaml,
+  DAILY_NEWS_PATH,
   SOURCES,
 } from '../scripts/extract-opinions.mjs';
 import { opinionSchema, opinionListSchema } from '../src/content/schema';
+// The script is plain Node and cannot import the TypeScript module, so it holds
+// its own copy of the path. This is what stops the two drifting.
+import { DAILY_NEWS_PATH as LIB_DAILY_NEWS_PATH } from '../src/lib/daily-news';
 
 interface Opinion {
   title: string;
@@ -129,7 +133,13 @@ describe('classify', () => {
   it('maps the DailyNews promo card to the site-relative daily-news path', () => {
     // classify() still recognises it. It is isSectionNavCard() that decides the
     // card is navigation and keeps it out of the written list.
-    expect(classify('DailyNews.html')).toEqual({ kind: 'internal', href: 'daily-news/' });
+    //
+    // The path nests under 保守價值 since decision 31, and it is checked against
+    // src/lib/daily-news.ts rather than written again, so a second card of this
+    // kind could not be written with an address the site does not serve.
+    expect(classify('DailyNews.html'))
+      .toEqual({ kind: 'internal', href: 'conservative-values/daily-news/' });
+    expect(DAILY_NEWS_PATH).toBe(LIB_DAILY_NEWS_PATH);
   });
 
   it('reports an href that is actually an article title as broken, with no url', () => {
@@ -153,11 +163,11 @@ describe('the 十分鐘知天下 navigation card', () => {
     const [first] = parseOpinions(legacy('legacy/Conserve.html'));
     expect(first.title).toBe('福和會「十分鐘知天下」每日國際新聞集錦');
     expect(first.kind).toBe('internal');
-    expect(first.href).toBe('daily-news/');
+    expect(first.href).toBe(DAILY_NEWS_PATH);
   });
 
   it('is recognised as navigation, and an ordinary card is not', () => {
-    expect(isSectionNavCard({ kind: 'internal', href: 'daily-news/' })).toBe(true);
+    expect(isSectionNavCard({ kind: 'internal', href: DAILY_NEWS_PATH })).toBe(true);
     expect(isSectionNavCard({ kind: 'external', href: 'https://example.com' })).toBe(false);
     // Not every internal link is this one. A future card pointing somewhere
     // else inside the site would stay in the list.

@@ -12,6 +12,7 @@
 // cannot import a .ts file. This module is the typed front door the site and
 // the tests use. See the header of slug-rule.mjs.
 import { MAX_SLUG_LENGTH, buildPath, dedupeSlugs, slugify } from './slug-rule.mjs';
+import { VALUES_SECTION_PATH } from './values-tabs';
 
 export { MAX_SLUG_LENGTH, buildPath, dedupeSlugs, slugify };
 
@@ -39,9 +40,16 @@ export function articleSegment(ref: DatedRef): string {
   return buildPath(ref.date, ref.slug);
 }
 
-/** The site-relative path for an article, ready for getRelativeLocaleUrl(). */
+/**
+ * The site-relative path for an article, ready for getRelativeLocaleUrl().
+ *
+ * The 8 statements are leaves of 保守價值's first tab — the 保守觀點 list links
+ * them — so they nest under the section since decision 31:
+ * `/{locale}/conservative-values/articles/{date}-{slug}/`. The prefix is read
+ * from src/lib/values-tabs.ts, not written again here.
+ */
 export function articlePath(ref: DatedRef): string {
-  return `articles/${articleSegment(ref)}/`;
+  return `${VALUES_SECTION_PATH}articles/${articleSegment(ref)}/`;
 }
 
 /**

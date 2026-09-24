@@ -6,6 +6,7 @@ import {
   VALUES_TAB_LABEL,
   VALUES_TAB_PATH,
   VALUES_SECTION_LABEL,
+  VALUES_SECTION_PATH,
   VALUES_TAB_TABLE,
   type ValuesTab,
 } from '../src/lib/values-tabs';
@@ -13,7 +14,9 @@ import { ABOUT_TAB_TABLE } from '../src/lib/about-tabs';
 import { VALUE_POINTS, VALUE_QUOTE } from '../src/lib/value-points';
 import { SLOGANS } from '../src/lib/slogan';
 import type { TabTable } from '../src/lib/tab-strip';
-import { SITE_NAV, SECTION_PATHS } from '../src/lib/site-nav';
+import { SITE_NAV, SECTION_PATHS, isCurrentSection } from '../src/lib/site-nav';
+import { DAILY_NEWS_PATH, dayPath, yearPath } from '../src/lib/daily-news';
+import { articlePath } from '../src/lib/slugs';
 import { LOCALES, type Locale } from '../src/lib/locale';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -64,16 +67,31 @@ describe('the 保守價值 tabs', () => {
   });
 
   /**
-   * Neither the quiz nor the archive moved under conservative-values/ (spec
-   * §10.2). If one ever does, SECTION_PATHS in site-nav.ts has to lose that
-   * entry, and this test is the reminder.
+   * The three paths nest, the way 關於本會's already did (decision 31). The quiz
+   * and the archive sat at the top level until then, and SECTION_PATHS in
+   * site-nav.ts was what told the header they were in this section. They are
+   * under the section's own path now, so the header's prefix rule finds them and
+   * that table is empty — which the next test checks.
    */
-  it('keeps the quiz and the archive on their own top-level paths', () => {
+  it('nests every page of the section under conservative-values/', () => {
     expect(VALUES_TAB_PATH).toEqual({
       values: 'conservative-values/',
-      leftOrRight: 'left-or-right/',
-      dailyNews: 'daily-news/',
+      leftOrRight: 'conservative-values/left-or-right/',
+      dailyNews: 'conservative-values/daily-news/',
     });
+    for (const tab of VALUES_TABS) {
+      expect(VALUES_TAB_PATH[tab].startsWith(VALUES_SECTION_PATH), `${tab} is outside the section`)
+        .toBe(true);
+    }
+  });
+
+  /** The two other page kinds of the section nest as well. */
+  it('nests the day pages, the year pages and the statements too', () => {
+    expect(DAILY_NEWS_PATH).toBe('conservative-values/daily-news/');
+    expect(dayPath('2026-08-10')).toBe('conservative-values/daily-news/2026-08-10/');
+    expect(yearPath(2023)).toBe('conservative-values/daily-news/2023/');
+    expect(articlePath({ id: '20210121', date: '2021-01-21', slug: 'us-policy-unchanged' }))
+      .toBe('conservative-values/articles/2021-01-21-us-policy-unchanged/');
   });
 
   /** The quiz is 左右大測驗 in the strip, never 左右大論壇 — that is the event
@@ -126,13 +144,12 @@ describe('the 保守價值 tabs', () => {
    * own href or an entry in SECTION_PATHS.
    */
   it('has every tab path covered by the header rule', () => {
-    const own = VALUES_TAB_PATH.values;
-    const covered = new Set([own, ...(SECTION_PATHS[own] ?? [])]);
     for (const tab of VALUES_TABS) {
-      expect(covered.has(VALUES_TAB_PATH[tab]), `${tab} is not in the header's match list`).toBe(
-        true,
-      );
+      expect(isCurrentSection(VALUES_TAB_PATH[tab], VALUES_TAB_PATH.values), `${tab}`).toBe(true);
     }
+    // And it needs no help from SECTION_PATHS any more: every path is under the
+    // section's own href, so the prefix rule alone is enough (decision 31).
+    expect(SECTION_PATHS[VALUES_TAB_PATH.values]).toBeUndefined();
   });
 });
 
@@ -170,7 +187,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * sample each.
    */
   it.each(LOCALES)('marks 十分鐘知天下 on a %s day page', (locale) => {
-    const html = readFileSync(`${distDir}${locale}/daily-news/2026-08-10/index.html`, 'utf8');
+    const html = readFileSync(`${distDir}${locale}/${dayPath('2026-08-10')}index.html`, 'utf8');
     const strip = stripOf(html);
     expect(strip, 'a day page has no tab strip').not.toBe('');
     expect(strip).toContain(`aria-current="page">${VALUES_TAB_LABEL.dailyNews[locale]}</a>`);
@@ -353,9 +370,13 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * pages are archives, not the section's front.
    */
   const notHero = LOCALES.flatMap((locale) => [
-    { locale, page: `${locale}/daily-news/2026-08-10/`, kind: 'a day page' },
-    { locale, page: `${locale}/daily-news/2023/`, kind: 'a year page' },
-    { locale, page: `${locale}/articles/2021-01-21-us-policy-unchanged/`, kind: 'an article' },
+    { locale, page: `${locale}/${dayPath('2026-08-10')}`, kind: 'a day page' },
+    { locale, page: `${locale}/${yearPath(2023)}`, kind: 'a year page' },
+    {
+      locale,
+      page: `${locale}/${articlePath({ id: '20210121', date: '2021-01-21', slug: 'us-policy-unchanged' })}`,
+      kind: 'an article',
+    },
   ]);
 
   it.each(notHero)('puts no hero on $kind ($page)', ({ locale, page }) => {
@@ -393,7 +414,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   /** The old URL still works, and the directory it used to live at is gone. */
   it('redirects LeftorRight.html and no longer builds forum/', () => {
     const redirect = readFileSync(`${distDir}LeftorRight.html`, 'utf8');
-    expect(redirect).toContain('/zh-tw/left-or-right/');
+    expect(redirect).toContain('/zh-tw/conservative-values/left-or-right/');
     expect(existsSync(`${distDir}zh-tw/forum/`)).toBe(false);
   });
 });

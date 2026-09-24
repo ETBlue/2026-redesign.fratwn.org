@@ -6,6 +6,10 @@
 //   首頁 › 保守價值 › 十分鐘知天下 › 2026 › 2026年8月10日
 //   首頁 › 關於本會 › 福和會成員
 //
+// Since decision 31 the trail matches the URL segment for segment in every
+// section: `conservative-values/daily-news/2026/` reads 首頁 › 保守價值 ›
+// 十分鐘知天下 › 2026, one crumb per segment.
+//
 // **No label is written twice.** A crumb that points at a path the navigation
 // already knows takes its text from that table — SITE_NAV in ./site-nav.ts,
 // ABOUT_TAB_TABLE in ./about-tabs.ts, VALUES_TAB_TABLE in ./values-tabs.ts. Ask
@@ -169,7 +173,8 @@ export function valuesBreadcrumb(locale: Locale, tab: ValuesTab): Crumb[] {
  * 首頁 › 保守價值 › 十分鐘知天下, plus the year, plus the day.
  *
  * `year` is absent on the archive's own page. `newest` follows the same rule as
- * an event section's: the newest year is served at `daily-news/` itself.
+ * an event section's: the newest year is served at
+ * `conservative-values/daily-news/` itself.
  */
 export function dailyNewsBreadcrumb(
   locale: Locale,
@@ -192,7 +197,8 @@ export function dailyNewsBreadcrumb(
  * An article is a leaf of the section's first tab — the 保守觀點 list that links
  * to it is on the conservative-values page — so there is no tab crumb between
  * the section and the article, and the page's tab strip marks 保守價值 for the
- * same reason.
+ * same reason. Its URL says the same thing:
+ * `conservative-values/articles/{date}-{slug}/` (decision 31).
  */
 export function articleBreadcrumb(locale: Locale, title: string): Crumb[] {
   return buildBreadcrumb(locale, ['conservative-values/', { label: title }]);

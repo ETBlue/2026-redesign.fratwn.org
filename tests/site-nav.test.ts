@@ -30,15 +30,17 @@ describe('the section the header marks', () => {
     // …and a year archive of an event section.
     ['domestic/2023/', 'domestic/'],
     ['international/2019/', 'international/'],
-    // 保守價值 owns three paths that do not start with its own href, so they
-    // come from SECTION_PATHS rather than from the plain prefix rule: the two
-    // other tabs of its strip, the 2,087 day pages under one of them, and the
-    // 保守觀點 statements.
-    ['left-or-right/', 'conservative-values/'],
-    ['daily-news/', 'conservative-values/'],
-    ['daily-news/2026-08-10/', 'conservative-values/'],
-    ['articles/', 'conservative-values/'],
-    ['articles/2021-01-21-us-policy-unchanged/', 'conservative-values/'],
+    // 保守價值's other pages. They sat at the top level until decision 31 and
+    // needed SECTION_PATHS to be found; they nest now, so the same prefix rule
+    // that marks about/roster/ marks them: the two other tabs of its strip, the
+    // 2,087 day pages and the year archives under one of them, and the 保守觀點
+    // statements.
+    ['conservative-values/left-or-right/', 'conservative-values/'],
+    ['conservative-values/daily-news/', 'conservative-values/'],
+    ['conservative-values/daily-news/2023/', 'conservative-values/'],
+    ['conservative-values/daily-news/2026-08-10/', 'conservative-values/'],
+    ['conservative-values/articles/', 'conservative-values/'],
+    ['conservative-values/articles/2021-01-21-us-policy-unchanged/', 'conservative-values/'],
   ];
 
   it.each(inside)('marks %s as being in %s', (path, href) => {
@@ -82,9 +84,9 @@ describe('the section the header marks', () => {
    * day page that stated 國內活動 would mark two items.
    */
   it('lets a stated section override what the path would say', () => {
-    expect(isCurrentSection('daily-news/2026-08-10/', 'conservative-values/', 'domestic/'))
-      .toBe(false);
-    expect(isCurrentSection('daily-news/2026-08-10/', 'domestic/', 'domestic/')).toBe(true);
+    const day = 'conservative-values/daily-news/2026-08-10/';
+    expect(isCurrentSection(day, 'conservative-values/', 'domestic/')).toBe(false);
+    expect(isCurrentSection(day, 'domestic/', 'domestic/')).toBe(true);
   });
 
   /**
@@ -121,17 +123,18 @@ describe('the section the header marks', () => {
   });
 
   /**
-   * The extra paths go through the same segment-boundary rule as an item's own
-   * href. A section that claimed `articles` without the slash would claim a
-   * future `articles-archive/` as well.
+   * SECTION_PATHS is empty since decision 31 — every page of every section lives
+   * under that section's own path now. The mechanism stays, so these two checks
+   * stay: any entry added later must carry its trailing slash, and a sibling
+   * whose name merely starts the same way is not claimed.
    */
-  it('matches the extra section paths at segment boundaries too', () => {
+  it('keeps the extra-path table empty, and its rule intact', () => {
+    expect(Object.keys(SECTION_PATHS)).toEqual([]);
     for (const extra of Object.values(SECTION_PATHS).flat()) {
       expect(extra.endsWith('/'), `${extra} needs a trailing slash`).toBe(true);
     }
-    expect(isCurrentSection('daily-news-archive/', 'conservative-values/')).toBe(false);
-    expect(isCurrentSection('articles-archive/', 'conservative-values/')).toBe(false);
-    expect(isCurrentSection('left-or-right-2/', 'conservative-values/')).toBe(false);
+    expect(isCurrentSection('conservative-values-archive/', 'conservative-values/')).toBe(false);
+    expect(isCurrentSection('conservative-values/daily-news/', 'conservative-values/')).toBe(true);
   });
 
   /**
@@ -166,9 +169,9 @@ describe('the section the header marks', () => {
       ...outside,
       'about/roster/deep/',
       'domestic/2023/something/',
-      'daily-news/2026-08-10/',
-      'articles/2021-01-21-us-policy-unchanged/',
-      'left-or-right/',
+      'conservative-values/daily-news/2026-08-10/',
+      'conservative-values/articles/2021-01-21-us-policy-unchanged/',
+      'conservative-values/left-or-right/',
     ];
     for (const locale of LOCALES) {
       for (const path of paths) {
@@ -232,13 +235,14 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     ['zh-tw/domestic/index.html', ['國內活動', '國內活動']],
     ['zh-tw/domestic/2023/index.html', ['國內活動', '國內活動']],
     ['zh-tw/international/index.html', ['國際交流', '國際交流']],
-    ['zh-tw/left-or-right/index.html', ['保守價值', '保守價值']],
-    ['zh-tw/daily-news/index.html', ['保守價值', '保守價值']],
-    ['zh-tw/daily-news/2023/index.html', ['保守價值', '保守價值']],
-    ['zh-tw/daily-news/2026-08-10/index.html', ['保守價值', '保守價值']],
-    ['zh-tw/articles/2021-01-21-us-policy-unchanged/index.html', ['保守價值', '保守價值']],
-    ['ja/daily-news/2026-08-10/index.html', ['保守的価値', '保守的価値']],
-    ['en/left-or-right/index.html', ['Values', 'Values']],
+    ['zh-tw/conservative-values/left-or-right/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/conservative-values/daily-news/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/conservative-values/daily-news/2023/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/conservative-values/daily-news/2026-08-10/index.html', ['保守價值', '保守價值']],
+    ['zh-tw/conservative-values/articles/2021-01-21-us-policy-unchanged/index.html',
+      ['保守價值', '保守價值']],
+    ['ja/conservative-values/daily-news/2026-08-10/index.html', ['保守的価値', '保守的価値']],
+    ['en/conservative-values/left-or-right/index.html', ['Values', 'Values']],
     // An event page now marks its section, because the route reads it out of
     // event.yaml and hands it to the header. These two are the same URL shape
     // and light up different items, which is the whole reason the path cannot

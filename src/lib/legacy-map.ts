@@ -1,5 +1,10 @@
 // src/lib/legacy-map.ts
 //
+// **Every target is built, never written.** The paths come from dayPath(),
+// yearPath(), articlePath() and VALUES_TAB_PATH, so when decision 31 nested the
+// 保守價值 URLs, all 2,104 redirects that point into that section moved with
+// them and no literal in this file had to be edited.
+//
 // The old site was a flat pile of hand-named .html files (Domestic.html,
 // DomesticEN.html, Domestic2019.html, ...) plus in-page #YYYYMMDD anchors
 // linking to individual event write-ups. Search results, other sites, and
@@ -16,6 +21,7 @@ import dayIndex from './daily-news-index.json';
 import { ARTICLES, articlePath } from './articles';
 import { eventSegment, type DatedRef } from './slugs';
 import { DAILY_NEWS_PATH, dayPath, yearPath } from './daily-news';
+import { VALUES_TAB_PATH } from './values-tabs';
 
 export interface LegacyTarget {
   locale: Locale;
@@ -76,8 +82,11 @@ function build(): Record<string, LegacyTarget> {
     'index.html': { locale: 'zh-tw', path: '' },
     'indexJP.html': { locale: 'ja', path: '' },
     'indexEN.html': { locale: 'en', path: '' },
-    'DailyNews.html': { locale: 'zh-tw', path: 'daily-news/' },
-    'LeftorRight.html': { locale: 'zh-tw', path: 'left-or-right/' },
+    // Both nest under 保守價值 since decision 31, so both read their target from
+    // the tab table rather than spelling a path that could be moved without
+    // this file noticing.
+    'DailyNews.html': { locale: 'zh-tw', path: DAILY_NEWS_PATH },
+    'LeftorRight.html': { locale: 'zh-tw', path: VALUES_TAB_PATH.leftOrRight },
   };
 
   const sections: Array<[string, string]> = [
@@ -129,9 +138,9 @@ function build(): Record<string, LegacyTarget> {
 
   // The old 十分鐘知天下 year indexes. Since Task 10b each year is its own page
   // here too, so each of these lands on the matching year rather than on one
-  // 64,000px-tall list of all 2,088 dates. `DailyNews.html` stays on
-  // `daily-news/` above: it was the index of every year, and that path now
-  // serves the newest year with the selector for the rest.
+  // 64,000px-tall list of all 2,088 dates. `DailyNews.html` stays on the archive
+  // index above: it was the index of every year, and that path now serves the
+  // newest year with the selector for the rest.
   //
   // 2026 has no entry because the old site never published a DailyNews2026.html.
   // A day index never carried a `#YYYYMMDD` deep link to an event, so the anchor

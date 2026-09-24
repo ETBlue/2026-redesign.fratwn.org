@@ -371,17 +371,29 @@ All three locales are prefixed; `/` redirects to `/zh-tw/`.
 /zh-tw/domestic/                           the newest year of 國內活動
 /zh-tw/domestic/2019/                      one year
 /zh-tw/events/2026-05-02-7th-anniversary/  one event: the date plus an English slug
-/zh-tw/articles/2021-01-21-.../            one statement
 /zh-tw/about/                              大事紀, and the 關於本會 landing page
 /zh-tw/about/roster/                       福和會成員
 /zh-tw/about/publications/                 出版品
 /zh-tw/conservative-values/                保守觀點, and the 保守價值 landing page
-/zh-tw/left-or-right/                      左右大測驗
-/zh-tw/daily-news/                         十分鐘知天下, newest year
-/zh-tw/daily-news/2024/                    one year
-/zh-tw/daily-news/2026-08-10/              one day
+/zh-tw/conservative-values/left-or-right/  左右大測驗
+/zh-tw/conservative-values/daily-news/     十分鐘知天下, newest year
+/zh-tw/conservative-values/daily-news/2024/       one year
+/zh-tw/conservative-values/daily-news/2026-08-10/ one day
+/zh-tw/conservative-values/articles/2021-01-21-.../ one statement
 /Domestic.html                             legacy, redirects
 ```
+
+**Both sections with a tab strip nest their pages** (decision 31). 關於本會 always
+did; 保守價值 kept its quiz, its archive and its statements at the top level until
+2026-09-25, and they moved under `conservative-values/`. The section's path is
+written once, as `VALUES_SECTION_PATH` in `src/lib/values-tabs.ts`, and
+`VALUES_TAB_PATH`, `DAILY_NEWS_PATH` and `articlePath()` are built from it.
+
+Nothing links the old top-level paths and no redirect was written for them: they
+were only ever served by this preview build. The **old site's** URLs —
+`LeftorRight.html`, `DailyNews2023.html`, `20260810.html`,
+`2024news/20241231.html`, `2020news/Z20210121.html` — all still land, because
+every target in `src/lib/legacy-map.ts` is built from those same path functions.
 
 **Every dated page carries an English slug** (decision 22). The directory name
 stays `YYYYMMDD` — that is the identity the migration depends on — and the URL

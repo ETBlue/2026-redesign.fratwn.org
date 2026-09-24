@@ -46,22 +46,22 @@ const DATES = builtDates();
 
 describe('dayPath', () => {
   it('is the date alone — a day page has no title (decision 22)', () => {
-    expect(dayPath('2026-08-10')).toBe('daily-news/2026-08-10/');
-    expect(DAILY_NEWS_PATH).toBe('daily-news/');
+    expect(dayPath('2026-08-10')).toBe('conservative-values/daily-news/2026-08-10/');
+    expect(DAILY_NEWS_PATH).toBe('conservative-values/daily-news/');
   });
 
   /** Task 10b split the archive into one page per year. The day URL did not move. */
   it('did not change when the archive became one page per year', () => {
     for (const date of ['2020-11-05', '2023-03-01', '2026-08-10']) {
-      expect(dayPath(date)).toBe(`daily-news/${date}/`);
+      expect(dayPath(date)).toBe(`conservative-values/daily-news/${date}/`);
     }
   });
 });
 
 describe('yearPath', () => {
   it('is the year under the archive', () => {
-    expect(yearPath(2023)).toBe('daily-news/2023/');
-    expect(yearPath('2020')).toBe('daily-news/2020/');
+    expect(yearPath(2023)).toBe('conservative-values/daily-news/2023/');
+    expect(yearPath('2020')).toBe('conservative-values/daily-news/2020/');
   });
 });
 
@@ -267,12 +267,12 @@ describe('the redirect stubs for the old day URLs', () => {
   it('sends each old day URL to that day inside this site', () => {
     expect(LEGACY_PATHS['20260810.html']).toEqual({
       locale: 'zh-tw',
-      path: 'daily-news/2026-08-10/',
+      path: 'conservative-values/daily-news/2026-08-10/',
       anchors: false,
     });
     expect(LEGACY_PATHS['2020news/20201105.html']).toEqual({
       locale: 'zh-tw',
-      path: 'daily-news/2020-11-05/',
+      path: 'conservative-values/daily-news/2020-11-05/',
       anchors: false,
     });
   });
@@ -281,7 +281,7 @@ describe('the redirect stubs for the old day URLs', () => {
     expect([...MISSING_DAYS]).toEqual(['2025-10-29']);
     expect(LEGACY_PATHS['20251029.html']).toEqual({
       locale: 'zh-tw',
-      path: 'daily-news/',
+      path: 'conservative-values/daily-news/',
       anchors: false,
     });
   });
@@ -303,17 +303,18 @@ describe('the redirect stubs for the old day URLs', () => {
 
   it('sends each old year index to that year inside this site', () => {
     // DailyNews2020.html ... DailyNews2025.html. The old site published no
-    // DailyNews2026.html, and DailyNews.html keeps pointing at daily-news/,
-    // which now serves the newest year.
+    // DailyNews2026.html, and DailyNews.html keeps pointing at the archive
+    // index, which now serves the newest year.
     for (let y = 2020; y <= 2025; y++) {
       expect(LEGACY_PATHS[`DailyNews${y}.html`]).toEqual({
         locale: 'zh-tw',
-        path: `daily-news/${y}/`,
+        path: `conservative-values/daily-news/${y}/`,
         anchors: false,
       });
     }
     expect(LEGACY_PATHS['DailyNews2026.html']).toBeUndefined();
-    expect(LEGACY_PATHS['DailyNews.html']).toEqual({ locale: 'zh-tw', path: 'daily-news/' });
+    expect(LEGACY_PATHS['DailyNews.html'])
+      .toEqual({ locale: 'zh-tw', path: 'conservative-values/daily-news/' });
   });
 
   it('leaves the 40 older stubs with their anchor script', () => {

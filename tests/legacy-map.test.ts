@@ -82,16 +82,19 @@ describe('LEGACY_PATHS', () => {
     expect(Object.keys(LEGACY_PATHS).filter((f) => f.startsWith('2020news/'))).toHaveLength(57);
     expect(LEGACY_PATHS['2020news/Z20210121.html']).toEqual({
       locale: 'zh-tw',
-      path: 'articles/2021-01-21-us-policy-unchanged/',
+      path: 'conservative-values/articles/2021-01-21-us-policy-unchanged/',
     });
   });
   it('maps the standalone pages', () => {
-    expect(LEGACY_PATHS['DailyNews.html']).toEqual({ locale: 'zh-tw', path: 'daily-news/' });
-    expect(LEGACY_PATHS['LeftorRight.html']).toEqual({ locale: 'zh-tw', path: 'left-or-right/' });
+    // Both nest under 保守價值 since decision 31.
+    expect(LEGACY_PATHS['DailyNews.html'])
+      .toEqual({ locale: 'zh-tw', path: 'conservative-values/daily-news/' });
+    expect(LEGACY_PATHS['LeftorRight.html'])
+      .toEqual({ locale: 'zh-tw', path: 'conservative-values/left-or-right/' });
   });
   it('maps the 6 十分鐘知天下 year indexes to their year pages', () => {
     expect(LEGACY_PATHS['DailyNews2023.html']).toEqual({
-      locale: 'zh-tw', path: 'daily-news/2023/', anchors: false,
+      locale: 'zh-tw', path: 'conservative-values/daily-news/2023/', anchors: false,
     });
     expect(Object.keys(LEGACY_PATHS).filter((f) => /^DailyNews\d{4}\.html$/.test(f)))
       .toHaveLength(6);

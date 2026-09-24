@@ -1118,11 +1118,15 @@ those two pages printed an `h1`, then a gap, then the opinion list.
 `src/pages/[locale]/[page].astro` skips the div when the Markdown body is empty.
 Every page that has prose is byte-for-byte unchanged.
 
-## 31. Every 保守價值 page introduces itself
+## 31. Every 保守價值 page introduces itself, and the section's URLs nest
 
-**2026-09-25. Owner decision. This narrows decisions 29 and 30.**
+**2026-09-25. Owner decisions. This narrows decisions 29 and 30, and reverses the
+"the paths do not nest" ruling of spec §10.2.**
 
-### Each tab page gets its own hero
+Two changes, recorded together because they are one idea: the section stops
+repeating itself, and its addresses say where its pages sit.
+
+### Part 1 — each tab page gets its own hero
 
 Decision 30 gave 保守價值 one hero and showed it on all three tab pages. So every
 page of the section opened by naming the section, printing its slogan and listing
@@ -1189,3 +1193,89 @@ differently on purpose: 保守價值 has a hero, 關於本會 does not.
 
 One `h1` per page still holds. `tests/slogan.test.ts` checks it, and now also
 checks that the `h1` is inside the hero and above the strip.
+
+### Part 2 — the section's URLs nest
+
+保守價值 was the one section of the four whose pages did not all live under its own
+path. 關於本會 has nested since it was built — `about/roster/`,
+`about/publications/` — and 保守價值 had three kinds of page at the top level.
+They nest now, so an address says which section a page is in.
+
+| Was | Is |
+|---|---|
+| `/{locale}/conservative-values/` | unchanged — the section landing |
+| `/{locale}/left-or-right/` | `/{locale}/conservative-values/left-or-right/` |
+| `/{locale}/daily-news/` | `/{locale}/conservative-values/daily-news/` |
+| `/{locale}/daily-news/{YYYY}/` | `/{locale}/conservative-values/daily-news/{YYYY}/` |
+| `/{locale}/daily-news/{YYYY-MM-DD}/` | `/{locale}/conservative-values/daily-news/{YYYY-MM-DD}/` |
+| `/{locale}/articles/{date-slug}/` | `/{locale}/conservative-values/articles/{date-slug}/` |
+
+That is about 6,300 of the 6,544 built pages.
+
+**Why it was refused before, and why the reason is gone.** Spec §10.2 said
+nesting would buy nothing a reader notices and would cost a second round of
+redirects. The second round cost nothing: the top-level paths were never
+published outside this preview, so nobody holds a link to one, and **no redirect
+was written for them.** The redirects that matter are the old site's, and they
+did not have to be touched at all — see below.
+
+### The old site's redirects still land
+
+| Old site URL | Lands on |
+|---|---|
+| `Conserve.html`, `ConserveJP.html`, `ConserveEN.html` | the section landing, per locale |
+| `LeftorRight.html` | `zh-tw/conservative-values/left-or-right/` |
+| `DailyNews.html` | `zh-tw/conservative-values/daily-news/` |
+| `DailyNews2020.html` … `DailyNews2025.html` | that year under the archive |
+| `{YYYYMMDD}.html`, `{YYYY}news/{YYYYMMDD}.html` | that day under the archive |
+| `2020news/Z{YYYYMMDD}.html` | that statement under `conservative-values/articles/` |
+
+All 2,156 entries still resolve, and 2,155 of them were re-pointed without one
+literal being edited in `src/lib/legacy-map.ts`. Every target there is built by
+`dayPath()`, `yearPath()`, `articlePath()` or `VALUES_TAB_PATH`, so moving the
+paths moved the redirects with them. Only the two hand-written entries —
+`DailyNews.html` and `LeftorRight.html` — changed, and they now read their target
+from those same tables instead of spelling it out.
+
+### What that changed in the code
+
+- `VALUES_SECTION_PATH` is new in `src/lib/values-tabs.ts`: `conservative-values/`,
+  the one place the section's own path is written. `VALUES_TAB_PATH`,
+  `DAILY_NEWS_PATH` and `articlePath()` are all built from it.
+- The three route files moved to match their URLs:
+  `src/pages/[locale]/conservative-values/daily-news/[entry].astro` and
+  `.../conservative-values/articles/[slug].astro`.
+- `src/pages/[locale]/[page].astro` became `[...page].astro`, a rest route,
+  because two of the four paths it builds now contain a slash. It carries a
+  small table of `{ url path, Markdown directory }`: those two were the same
+  string until today, and the table is what stops them being assumed equal
+  again. The content directories under `src/content/pages/` did **not** move.
+- `SECTION_PATHS` in `src/lib/site-nav.ts` is empty. It existed to tell the
+  header that `daily-news/`, `left-or-right/` and `articles/` were inside
+  保守價值; every path of the section starts with `conservative-values/` now, so
+  the header's own segment-boundary prefix rule finds them. The mechanism stays
+  for a section that one day needs it.
+- `PAGE_SOURCES` in `scripts/build-coverage-inventory.mjs` was **not** changed,
+  and that is correct: its `page` field is the directory under
+  `src/content/pages/`, not the URL. A comment now says so, because the two were
+  the same string until today.
+- `daily-news-index.json` and `article-index.json` were not changed either.
+  The first holds the **old site's** paths, which do not move; the second holds
+  dates and slugs, not paths.
+- The sitemap, `robots.txt`, the canonical link and the `hreflang` alternates
+  are all derived from the path each route hands the layout, so all 6,544
+  entries moved by themselves.
+
+### What did not change
+
+The page count (6,544), the coverage numbers (`day-index` 2087/2088, `opinion`
+424/425), the tab labels, the breadcrumb wording, the `<title>` of any page, and
+every URL outside this section.
+
+### The redirects that were deliberately not added
+
+None for `/{locale}/daily-news/…`, `/{locale}/left-or-right/` or
+`/{locale}/articles/…`. Those addresses were only ever served by this preview
+build. Writing about 6,300 redirect stubs for links nobody has would add roughly
+6,300 files to `dist/` and would tell a search engine that a page it has never
+seen has moved.

@@ -6,11 +6,12 @@
 // component, under seven headings, with a nav that jumped to an anchor. At
 // 360px that page was about 64,000px tall, because 2,088 dates fall into one
 // narrow column. Now it works the way an event section already does: the newest
-// year at /{locale}/daily-news/, every earlier year at
-// /{locale}/daily-news/{YYYY}/, and the year selector navigates rather than
-// jumps.
+// year at /{locale}/conservative-values/daily-news/, every earlier year at
+// /{locale}/conservative-values/daily-news/{YYYY}/, and the year selector
+// navigates rather than jumps.
 //
-// Every date links to a page in this site, /{locale}/daily-news/{date}/.
+// Every date links to a page in this site,
+// /{locale}/conservative-values/daily-news/{date}/.
 // Nothing here points at the old origin any more.
 //
 // One date, 2025-10-29, is listed but has no page: the old site answers it with
@@ -25,11 +26,11 @@ import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import YearNav from './YearNav.astro';
 import { formatEventDate, type Locale } from '../lib/locale';
-import { archiveYears, dayPath } from '../lib/daily-news';
+import { DAILY_NEWS_SECTION, archiveYears, dayPath } from '../lib/daily-news';
 
 interface Props {
   locale: Locale;
-  /** Which year to list. Left out on /daily-news/, which shows the newest. */
+  /** Which year to list. Left out on the archive index, which shows the newest. */
   year?: number;
   /**
    * Print the 歷年彙整 heading above the list. The index page does; a year page
@@ -75,7 +76,7 @@ if (!years.some((y) => y.year === shown)) {
   throw new Error(`The archive lists no date in ${shown}`);
 }
 
-// The newest year has no page of its own — /daily-news/ is its page — so it is
+// The newest year has no page of its own — the archive index is its page — so it is
 // the selector's 最新 slot, exactly as the newest year of 國內活動 is.
 const currentKey = shown === years[0].year ? 'recent' : String(shown);
 
@@ -91,7 +92,7 @@ const built = new Set((await getCollection('dailyNewsDays')).map((d) => d.id));
 
   {/* Each year is its own route now, so the selector navigates — the same
       `pages` mode the event listings use. */}
-  <YearNav locale={locale} section="daily-news" currentKey={currentKey} years={years} />
+  <YearNav locale={locale} section={DAILY_NEWS_SECTION} currentKey={currentKey} years={years} />
 
   {/* role="list" is not redundant: WebKit drops list semantics from a
       list-style:none list, and there are 365 of them in here. */}

@@ -28,9 +28,9 @@ const X = 'https://x.com/FRA_Taiwan';
 const PAGES = (locale: Locale) => [
   `${locale}/index.html`,
   `${locale}/conservative-values/index.html`,
-  `${locale}/left-or-right/index.html`,
-  `${locale}/daily-news/index.html`,
-  `${locale}/daily-news/2026-08-10/index.html`,
+  `${locale}/conservative-values/left-or-right/index.html`,
+  `${locale}/conservative-values/daily-news/index.html`,
+  `${locale}/conservative-values/daily-news/2026-08-10/index.html`,
   `${locale}/about/publications/index.html`,
   `${locale}/domestic/index.html`,
   `${locale}/events/2026-05-02-digital-platform-anti-fraud-forum/index.html`,

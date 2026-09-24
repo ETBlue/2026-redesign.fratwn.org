@@ -1,5 +1,19 @@
 ---
-// src/pages/[locale]/[page].astro
+// src/pages/[locale]/[...page].astro
+//
+// The four pages that are one Markdown file plus whatever their section puts
+// around them:
+//
+//   about/                                關於本會, the 大事紀 timeline
+//   conservative-values/                  保守價值, the 保守觀點 list
+//   conservative-values/left-or-right/    左右大測驗
+//   conservative-values/daily-news/       十分鐘知天下, the newest year
+//
+// **A rest route, because two of the four now have a slash in their path**
+// (decision 31). `page` is the URL under the locale root without its trailing
+// slash; `dir` is the Markdown directory under src/content/pages/, which did not
+// move. Those two were the same string until the URLs nested, and the pair below
+// is what keeps them from being assumed equal again.
 import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -17,19 +31,47 @@ import {
 import { valuesBreadcrumb } from '../../lib/breadcrumb';
 import { QUIZ_SPLIT_HEADING, splitAtHeading } from '../../lib/prose-split';
 
+/**
+ * The four routes, as `{ url path, Markdown directory }`.
+ *
+ * The three 保守價值 paths are read from VALUES_TAB_PATH, so a page cannot be
+ * built at one address while its tab links another. `about/` is its own entry
+ * because 關於本會's landing page is the 大事紀 tab and that table spells the
+ * path the same way.
+ */
+// `export` is load-bearing: Astro lifts exported bindings to module scope, and
+// getStaticPaths() — which runs on its own, before the component body — cannot
+// see a plain `const` declared in the frontmatter.
+export const PAGES: ReadonlyArray<{ path: string; dir: string }> = [
+  { path: 'about/', dir: 'about' },
+  { path: VALUES_TAB_PATH.values, dir: 'conservative-values' },
+  { path: VALUES_TAB_PATH.leftOrRight, dir: 'left-or-right' },
+  { path: VALUES_TAB_PATH.dailyNews, dir: 'daily-news' },
+];
+
 export async function getStaticPaths() {
-  const SLUGS = ['about', 'conservative-values', 'daily-news', 'left-or-right'] as const;
-  return LOCALES.flatMap((locale) => SLUGS.map((page) => ({ params: { locale, page } })));
+  return LOCALES.flatMap((locale) =>
+    PAGES.map(({ path, dir }) => ({
+      // A rest param holds the whole path, so the trailing slash comes off here
+      // and Astro puts it back (trailingSlash: 'always').
+      params: { locale, page: path.slice(0, -1) },
+      props: { dir },
+    })),
+  );
 }
 
-const { locale, page } = Astro.params as { locale: Locale; page: string };
+const { locale } = Astro.params as { locale: Locale };
+const { dir } = Astro.props as { dir: string };
+
+/** The page's path under the locale root, with its trailing slash. */
+const path = PAGES.find((p) => p.dir === dir)!.path;
 
 const all = await getCollection('pages');
 const pageIds = new Set(all.map((p) => p.id));
 const byId = new Map(all.map((p) => [p.id, p]));
 const translationOf = (id: string) => byId.get(id)?.data.translation;
 
-const resolved = resolveProse(page, locale, pageIds, translationOf);
+const resolved = resolveProse(dir, locale, pageIds, translationOf);
 const entry = byId.get(resolved.entryId)!;
 const { Content, headings } = await render(entry);
 
@@ -57,12 +99,12 @@ const isFallback = resolved.state === 'fallback';
 // it. Only 保守價值 moved its h1 above the strip, into a hero of its own
 // (decision 31); the two sections' page order therefore differs, and that is
 // what the branch below is.
-const isAbout = page === 'about';
+const isAbout = dir === 'about';
 
 // Which of the three 保守價值 routes this is, or undefined when the page belongs
 // to no section — only `about` is left in that case.
 const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
-  (tab) => VALUES_TAB_PATH[tab] === `${page}/`,
+  (tab) => VALUES_TAB_PATH[tab] === path,
 );
 
 // conservative-values/ is the section's landing page: the 保守觀點 list of 424
@@ -136,7 +178,7 @@ const quiz =
 
 const proseLang = isFallback ? resolved.lang : undefined;
 ---
-<BaseLayout locale={locale} title={`${title} — 福和會`} path={`${page}/`} crumbs={crumbs}>
+<BaseLayout locale={locale} title={`${title} — 福和會`} path={path} crumbs={crumbs}>
   {isAbout && (
     <Fragment>
       <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
@@ -145,7 +187,7 @@ const proseLang = isFallback ? resolved.lang : undefined;
         <TranslationNotice
           state={resolved.state}
           locale={locale}
-          href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
+          href={getRelativeLocaleUrl('zh-tw', path)}
         />
         {hasProse && (
           <div class="event-body" lang={proseLang}><Content /></div>
@@ -164,7 +206,7 @@ const proseLang = isFallback ? resolved.lang : undefined;
           slot="notice"
           state={resolved.state}
           locale={locale}
-          href={getRelativeLocaleUrl('zh-tw', `${page}/`)}
+          href={getRelativeLocaleUrl('zh-tw', path)}
         />
         {valuesTab === 'leftOrRight' ? (
           <div class="event-body" lang={proseLang} set:html={quiz!.above} />

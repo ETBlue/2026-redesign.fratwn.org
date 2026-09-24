@@ -7,11 +7,13 @@
 //
 // The three tabs:
 //
-//   values        conservative-values/   the 保守觀點 list — 424 opinion cards,
-//                                        with the 全球保守政黨與組織 prose in the
-//                                        hero above the strip
-//   leftOrRight   left-or-right/         the quiz 你是左派還是右派？大測驗
-//   dailyNews     daily-news/            the 十分鐘知天下 archive
+//   values        conservative-values/                the 保守觀點 list — 424
+//                                                     opinion cards, with the
+//                                                     全球保守政黨與組織 prose in
+//                                                     the hero above the strip
+//   leftOrRight   conservative-values/left-or-right/  the quiz
+//                                                     你是左派還是右派？大測驗
+//   dailyNews     conservative-values/daily-news/     the 十分鐘知天下 archive
 //
 // Each of the three has its own hero above the strip, and the hero holds that
 // page's own h1 (src/components/ValuesHero.astro, owner decisions 30 and 31).
@@ -19,11 +21,22 @@
 // of the three only: the header and the breadcrumb already say which section you
 // are in, so a section introduces itself once.
 //
-// **The paths do not nest.** `left-or-right/` and `daily-news/` stay where they
-// are rather than moving under `conservative-values/` (spec §10.2): nesting
-// would buy nothing a reader notices and would cost a second round of
-// redirects. Because of that the header cannot find this section by a path
-// prefix, so SECTION_PATHS in src/lib/site-nav.ts lists these paths explicitly.
+// **The paths nest**, as 關於本會's already do (owner decision 31, 2026-09-25).
+// Until then the quiz and the archive sat at the top level, on the grounds that
+// nesting would buy nothing a reader notices (spec §10.2). It buys one thing:
+// the address of a page says which section it is in, the way `about/roster/`
+// does, and 保守價值 was the one section of the four where it did not.
+//
+// The cost was a second round of redirects, and it turned out to be nothing.
+// The top-level paths were never published outside this preview, so nobody has
+// a link to one. The redirects that matter are the **old site's** — `Conserve*`,
+// `LeftorRight.html`, `DailyNews*.html`, `{YYYYMMDD}.html`,
+// `{YYYY}news/{YYYYMMDD}.html`, `2020news/Z{YYYYMMDD}.html` — and those are
+// built from these paths by src/lib/legacy-map.ts, so they moved with them.
+//
+// Because every path of the section now starts with `conservative-values/`, the
+// header finds the section by its own prefix rule and SECTION_PATHS in
+// src/lib/site-nav.ts no longer needs an entry for it.
 //
 // **The labels are not the page headings**, and this is where this table
 // differs from about-tabs.ts. The quiz page's heading is the long
@@ -52,10 +65,24 @@ import type { TabTable } from './tab-strip';
 export const VALUES_TABS = ['values', 'leftOrRight', 'dailyNews'] as const;
 export type ValuesTab = (typeof VALUES_TABS)[number];
 
+/**
+ * The section's own path, and the prefix of every page inside it.
+ *
+ * One place spells it. src/lib/daily-news.ts and src/lib/slugs.ts build
+ * `conservative-values/daily-news/…` and `conservative-values/articles/…` from
+ * it, so the section cannot be moved in one file and left behind in another.
+ */
+export const VALUES_SECTION_PATH = 'conservative-values/';
+
+/**
+ * Path under the locale root. All three nest under the section's own path
+ * (decision 31), so `conservative-values/` is both the landing page and the
+ * prefix every other page of the section shares.
+ */
 export const VALUES_TAB_PATH: Record<ValuesTab, string> = {
-  values: 'conservative-values/',
-  leftOrRight: 'left-or-right/',
-  dailyNews: 'daily-news/',
+  values: VALUES_SECTION_PATH,
+  leftOrRight: `${VALUES_SECTION_PATH}left-or-right/`,
+  dailyNews: `${VALUES_SECTION_PATH}daily-news/`,
 };
 
 export const VALUES_TAB_LABEL: Record<ValuesTab, Record<Locale, string>> = {

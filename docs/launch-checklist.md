@@ -62,15 +62,23 @@ pages to check the links.
 served has a redirect. Someone who clicks an old link, an old search result or an
 old bookmark lands on the same content in the new design.
 
-| Shape of the old address | Example | How many |
-|---|---|---:|
-| A day of 十分鐘知天下, in a year folder | `2024news/20241231.html` | 1,501 |
-| A day of 十分鐘知天下, at the top level | `20260810.html` | 587 |
-| A year archive of events | `Domestic2023.html`, `DomesticEN2021.html`, `International2025JP.html` | 37 |
-| A 十分鐘知天下 year index | `DailyNews2023.html`, `DailyNews.html` | 7 |
-| A top-level page | `Domestic.html`, `AboutEN.html`, `LeftorRight.html`, `index.html` | 16 |
-| A statement page | `2020news/Z20210121.html` | 8 |
-| **Total** | | **2,156** |
+| Shape of the old address | Example | Where it lands now | How many |
+|---|---|---|---:|
+| A day of 十分鐘知天下, in a year folder | `2024news/20241231.html` | `/zh-tw/conservative-values/daily-news/2024-12-31/` | 1,501 |
+| A day of 十分鐘知天下, at the top level | `20260810.html` | `/zh-tw/conservative-values/daily-news/2026-08-10/` | 587 |
+| A year archive of events | `Domestic2023.html`, `DomesticEN2021.html`, `International2025JP.html` | `/zh-tw/domestic/2023/` and the like | 37 |
+| A 十分鐘知天下 year index | `DailyNews2023.html` | `/zh-tw/conservative-values/daily-news/2023/` | 6 |
+| The 十分鐘知天下 index | `DailyNews.html` | `/zh-tw/conservative-values/daily-news/` | 1 |
+| The quiz | `LeftorRight.html` | `/zh-tw/conservative-values/left-or-right/` | 1 |
+| A top-level page | `Domestic.html`, `AboutEN.html`, `Conserve.html`, `index.html` | `/zh-tw/domestic/`, `/en/about/`, `/zh-tw/conservative-values/`, `/zh-tw/` | 15 |
+| A statement page | `2020news/Z20210121.html` | `/zh-tw/conservative-values/articles/2021-01-21-us-policy-unchanged/` | 8 |
+| **Total** | | | **2,156** |
+
+**The 保守價值 addresses changed on 2026-09-25**, after all of these redirects were
+written (decision 31). Every page of that section now sits under
+`/{locale}/conservative-values/`, the way 關於本會's pages sit under
+`/{locale}/about/`. The redirects above were re-pointed with it and were checked
+again: all 2,156 land on a page that exists.
 
 **Links to one event still work too.** The old site pointed at a single event
 with an address ending in `#` and a date, like `Domestic.html#20260502`. A
@@ -96,14 +104,22 @@ A short walk-through. Do it on a phone and on a computer if you can.
 4. Open 關於本會 and click its three tabs: 大事紀, 福和會成員, 出版品.
 5. On 出版品, open one PDF. It should open in a new tab and come from
    `www.fratwn.org`, not from anywhere else.
-6. Open 保守價值 and click its three tabs: 保守觀點, 左右大測驗, 十分鐘知天下.
+6. Open 保守價值 and click its three tabs: 保守觀點, 左右大測驗, 十分鐘知天下. The
+   address should stay inside `/conservative-values/` on all three, for example
+   `https://www.fratwn.org/zh-tw/conservative-values/left-or-right/`.
 7. On 十分鐘知天下, open one day, for example 2026年8月10日. Then use 前一天 and
-   後一天 to move between days.
+   後一天 to move between days. That day's address should be
+   `https://www.fratwn.org/zh-tw/conservative-values/daily-news/2026-08-10/`.
 8. Open one event page with photos and check the pictures load.
 9. Paste an old address into the browser and check it forwards:
    - `https://www.fratwn.org/Domestic.html`
-   - `https://www.fratwn.org/2024news/20241231.html`
    - `https://www.fratwn.org/Domestic.html#20260502`
+   - `https://www.fratwn.org/LeftorRight.html` → 左右大測驗
+   - `https://www.fratwn.org/DailyNews.html` → 十分鐘知天下
+   - `https://www.fratwn.org/DailyNews2023.html` → 十分鐘知天下 2023
+   - `https://www.fratwn.org/2024news/20241231.html` → 2024年12月31日
+   - `https://www.fratwn.org/20260810.html` → 2026年8月10日
+   - `https://www.fratwn.org/2020news/Z20210121.html` → that statement
 10. Scroll to the bottom of any page. The contact block should show the phone,
     the e-mail, the address and the donation account. Tap the phone number on a
     phone and check it offers to call.
@@ -150,6 +166,6 @@ allows this one date and no other.
 |---|---|
 | Content of the old site served by the new one | 2,719 of 2,720 items; the one exception is 2025-10-29 above |
 | Links to the old address left in the new site | 0 in the source, 0 in the 8,703 built files |
-| Old addresses that redirect | 2,156 — every `.html` file the old site served |
-| Tests | 721 pass, and pass again in America/New_York and in Asia/Tokyo |
+| Old addresses that redirect | 2,156 — every `.html` file the old site served. Each one was re-checked after the 保守價值 addresses changed, and all 2,156 land on a page that exists |
+| Tests | 775 pass, and pass again in America/New_York and in Asia/Tokyo |
 | Size of the repository | 306 MB of content, under the 400 MB budget |

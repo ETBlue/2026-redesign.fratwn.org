@@ -79,6 +79,13 @@ export const COVERAGE_RULES = {
  * test reports a page that is merely renamed as a page that is missing. That
  * has happened once: Task 8 renamed `forum` to `left-or-right`, and the
  * LeftorRight.html row below moved with it.
+ *
+ * **`page` is the directory under `src/content/pages/`, not the URL.** The two
+ * were the same string until decision 31 nested the 保守價值 URLs; the pages are
+ * served at `conservative-values/left-or-right/` and
+ * `conservative-values/daily-news/` now, and the directories did not move, so
+ * this table did not either. Change a row when a content directory is renamed,
+ * not when a URL moves.
  */
 export const PAGE_SOURCES = [
   { source: 'legacy/About.html', locale: 'zh-tw', page: 'about', title: '關於本會' },

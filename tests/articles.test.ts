@@ -313,8 +313,9 @@ describe('article URLs', () => {
   it('builds the path from the date and the slug', () => {
     expect(
       articlePath({ id: '20210121', date: '2021-01-21', slug: 'us-policy-unchanged' }),
-    ).toBe('articles/2021-01-21-us-policy-unchanged/');
-    expect(articlePathById('20210121')).toBe('articles/2021-01-21-us-policy-unchanged/');
+    ).toBe('conservative-values/articles/2021-01-21-us-policy-unchanged/');
+    expect(articlePathById('20210121'))
+      .toBe('conservative-values/articles/2021-01-21-us-policy-unchanged/');
   });
 
   it('returns nothing for an id no article has, so a bad reference cannot render', () => {
@@ -328,7 +329,7 @@ describe('the legacy redirects', () => {
       const slug = (yamlOf(id) as { slug: string }).slug;
       expect(LEGACY_PATHS[`2020news/Z${id}.html`], id).toEqual({
         locale: 'zh-tw',
-        path: `articles/${isoDate(id)}-${slug}/`,
+        path: `conservative-values/articles/${isoDate(id)}-${slug}/`,
       });
     }
   });

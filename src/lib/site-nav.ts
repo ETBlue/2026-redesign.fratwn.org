@@ -41,28 +41,26 @@ export const SITE_NAV: Record<Locale, readonly NavItem[]> = {
 /**
  * Extra paths a section owns, keyed by the nav item's own href.
  *
- * 保守價值 is the only section whose pages do not all live under its own path.
- * Three of its four kinds of page sit at the top level instead:
+ * **It is empty, and that is the finished state, not a stub.** Every page of
+ * every section now lives under that section's own path, so the prefix rule in
+ * isCurrentSection() finds them all by itself.
  *
- *   left-or-right/   the quiz 你是左派還是右派？大測驗 (decision 23)
- *   daily-news/      the 十分鐘知天下 archive and its 2,087 day pages
- *   articles/        the 保守觀點 statements (decision 21)
+ * It was not always empty. Until decision 31, three kinds of 保守價值 page sat at
+ * the top level — `left-or-right/`, `daily-news/` and `articles/` — and this
+ * table was what stopped the header going blank on the 6,000-odd pages that
+ * were plainly inside the section. Those paths nest now
+ * (`conservative-values/daily-news/2026-08-10/`, and so on), so the entry was
+ * removed rather than left saying something no longer true.
  *
- * They were left there on purpose (spec §10.2): moving them under
- * `conservative-values/` would buy nothing a reader notices and would cost a
- * second round of redirects. The price is this table — without it the header
- * goes blank on 6,000-odd pages that are plainly inside 保守價值.
- *
- * One table for all three locales, because the paths are locale-relative and
- * the three navs already share every href. A per-locale copy could drift.
+ * The mechanism stays. A section that one day owns a path outside its own href
+ * adds it here, and gets the same segment-boundary prefix match. One table for
+ * all three locales, because the paths are locale-relative and the three navs
+ * already share every href.
  *
  * Every entry must keep the invariant the tests pin: no path may match two nav
- * items. `articles/` here and `about/` in the nav cannot collide, because both
- * sides are matched at a segment boundary.
+ * items.
  */
-export const SECTION_PATHS: Record<string, readonly string[]> = {
-  'conservative-values/': ['left-or-right/', 'daily-news/', 'articles/'],
-};
+export const SECTION_PATHS: Record<string, readonly string[]> = {};
 
 /**
  * Is `path` — the current page's path under the locale root, as every route
