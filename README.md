@@ -251,6 +251,14 @@ The headline's two halves are joined by a per-locale `separator`, which is copy
 and not a CSS margin: Japanese takes none, because its second half opens with the
 particle は.
 
+**The block ends with the organisation's own name, in Chinese only.** All three
+images were fetched and rendered on 2026-09-25 to proofread the transcription,
+which was correct everywhere. One thing had been left out: `FRAslogan.svg` sets
+福和會 as type, beside its bridge panel. `FRAsloganJP.svg` and `FRAsloganEN.svg`
+put the FRA globe logo mark in that slot and spell no name at all, so `name` is
+optional and those two have none — the same rule as the missing English
+four-value line. `tests/slogan.test.ts` pins that.
+
 ### 十分鐘知天下 is two collections: an index and 2,087 days
 
 `src/content/daily-news/archive.yaml` holds the 2,088 dates of 十分鐘知天下,

@@ -21,6 +21,7 @@ const allText = (s: Slogan): string[] => [
   s.headline.rest,
   ...(s.values ?? []),
   ...s.bridge,
+  ...(s.name ? [s.name] : []),
 ];
 
 describe('the slogan', () => {
@@ -53,6 +54,22 @@ describe('the slogan', () => {
   it('gives en no values line at all and two bridge lines', () => {
     expect(SLOGANS.en.values).toBeUndefined();
     expect(SLOGANS.en.bridge).toHaveLength(2);
+  });
+
+  /**
+   * The name is Chinese only, and that is what the artwork says (decision 32).
+   * `FRAslogan.svg` sets 福和會 as type beside the bridge panel;
+   * `FRAsloganJP.svg` and `FRAsloganEN.svg` put the FRA globe logo mark there
+   * and spell no name at all.
+   *
+   * Filling ja or en in from SiteFooter.astro's NAME — 福和会, FRA Taiwan — or
+   * from the globe's letters would be putting words in the organisation's mouth,
+   * the same mistake an English four-value line would be.
+   */
+  it('gives the name to zh-tw only', () => {
+    expect(SLOGANS['zh-tw'].name).toBe('福和會');
+    expect(SLOGANS.ja.name).toBeUndefined();
+    expect(SLOGANS.en.name).toBeUndefined();
   });
 
   /**
@@ -193,6 +210,36 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         for (const line of SLOGANS[locale].bridge) {
           expect(html.includes(line), `${file} carries a bridge line`).toBe(false);
         }
+      }
+    }
+  });
+
+  /**
+   * The name line, from the artwork, on the pages that carry the slogan. Chinese
+   * has it and the other two do not — see `SLOGANS` and decision 32.
+   */
+  it('prints 福和會 in the zh-tw slogan block and no name in ja or en', () => {
+    const nameLine = (html: string) =>
+      (html.match(/<p class="slogan-name"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
+        .replace(/<[^>]+>/g, '');
+
+    for (const path of ABOUT_PAGES) {
+      const zh = readFileSync(`${distDir}zh-tw/${path}index.html`, 'utf8');
+      expect(nameLine(zh), `zh-tw/${path} name line`).toBe(SLOGANS['zh-tw'].name);
+      // It is inside the bridge block and above the bridge line, the way the
+      // artwork stands it beside that panel.
+      const bridge = zh.match(/<div class="slogan-bridge">[\s\S]*?<\/div>/)?.[0] ?? '';
+      expect(bridge, `zh-tw/${path} name is outside the bridge block`)
+        .toContain('class="slogan-name"');
+      expect(bridge.indexOf('class="slogan-name"'), `zh-tw/${path} name is below the bridge line`)
+        .toBeLessThan(bridge.indexOf(SLOGANS['zh-tw'].bridge[0]));
+
+      for (const locale of ['ja', 'en'] as const) {
+        const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
+        expect(html, `${locale}/${path} invented a name line`)
+          .not.toContain('class="slogan-name"');
+        // And not the Chinese one by any other route.
+        expect(nameLine(html), `${locale}/${path} name line`).toBe('');
       }
     }
   });

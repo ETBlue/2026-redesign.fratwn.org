@@ -44,7 +44,7 @@ import type { Locale } from '../lib/locale';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 
-const { headline, values, bridge } = SLOGANS[locale];
+const { headline, values, bridge, name } = SLOGANS[locale];
 ---
 <div class="slogan">
   {/* <strong> rather than a styling-only span: the accent phrase is the claim
@@ -66,8 +66,15 @@ const { headline, values, bridge } = SLOGANS[locale];
 
   {/* The rule above this is a CSS border, not an <hr>: it separates two parts
       of one tagline, which is not the thematic break <hr> means. One <p> per
-      line, because English says this in two and the others in one. */}
+      line, because English says this in two and the others in one.
+
+      The name opens the block because that is where the artwork puts it: in
+      FRAslogan.svg 福和會 stands to the left of the teal bridge panel, level
+      with it, so in one column it comes first. Chinese only — the Japanese and
+      English images put the FRA globe mark in that slot and set no name in
+      type. See src/lib/slogan.ts. */}
   <div class="slogan-bridge">
+    {name && <p class="slogan-name">{name}</p>}
     {bridge.map((line) => <p>{line}</p>)}
   </div>
 </div>

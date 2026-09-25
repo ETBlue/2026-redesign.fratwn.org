@@ -9,6 +9,12 @@
 // words. The text below was transcribed from those images and is re-set as HTML
 // text; the SVGs are not imported, embedded or linked anywhere.
 //
+// **The transcription was checked against the pictures on 2026-09-25.** All
+// three files were fetched from the live site and rendered, and every headline,
+// value word and bridge line below matches what the artwork says, down to the 樑
+// of 聯繫橋樑. One thing had been left out: the 福和會 of the Chinese image. It is
+// `name` below, and only Chinese has it — see that field.
+//
 // The three wordings are **not** translations of one another. They are the
 // organisation's own parallel copy, and they differ in structure, not only in
 // language — see `values` and `bridge` below. Like the opinion lists, each
@@ -52,6 +58,30 @@ export interface Slogan {
    * the value at home, and the link outward.
    */
   bridge: readonly string[];
+
+  /**
+   * The organisation's own name, beside the bridge line, as the artwork sets it.
+   *
+   * **Chinese only**, and optional for the same reason `values` is. The three
+   * images were rendered and read on 2026-09-25, and they fill that slot
+   * differently:
+   *
+   * - `FRAslogan.svg` sets 福和會 as type — three teal characters stacked
+   *   vertically, left of the bridge panel. That is the line below.
+   * - `FRAsloganJP.svg` and `FRAsloganEN.svg` put the **FRA globe logo mark**
+   *   there instead. Neither spells a name in type.
+   *
+   * So Japanese and English get no name line. `FRA` on that globe is a logo
+   * mark, not a line of copy — the site already ships the mark, as
+   * SiteHeader.astro's logo image — and writing a name here that the artwork
+   * does not set would be inventing copy for 福和會, exactly as an English
+   * four-value line would be.
+   *
+   * Note this is **not** the same string as SiteFooter.astro's NAME, which is
+   * 社團法人福和會 / 福和会 / FRA Taiwan. That table is the registered name, taken
+   * from the legacy footers. This one is what the slogan artwork says.
+   */
+  name?: string;
 }
 
 export const SLOGANS: Record<Locale, Slogan> = {
@@ -59,10 +89,12 @@ export const SLOGANS: Record<Locale, Slogan> = {
     headline: { emphasis: '保守價值', separator: ' ', rest: '並非守舊' },
     values: ['穩健', '務實', '傳承', '發展'],
     bridge: ['台灣與全球保守價值的聯繫橋樑'],
+    name: '福和會',
   },
   ja: {
     headline: { emphasis: '保守的な価値', separator: '', rest: 'は時代遅れではありません' },
     values: ['安定', '実用', '持続', '発展'],
+    // No name: the Japanese artwork puts the FRA globe mark there, not 福和会.
     bridge: ['台湾と世界、保守主義価値観の架け橋'],
   },
   en: {
@@ -71,7 +103,7 @@ export const SLOGANS: Record<Locale, Slogan> = {
       separator: ' ',
       rest: 'Conservatism is the Foundation of Social Stability and Continuity',
     },
-    // No values line: see `Slogan.values`.
+    // No values line and no name: see `Slogan.values` and `Slogan.name`.
     bridge: [
       'Promote Conservative Value in Taiwan',
       'Link Taiwan to Global Conservative Society',

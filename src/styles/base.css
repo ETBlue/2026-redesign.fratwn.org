@@ -297,6 +297,17 @@ img { max-width: 100%; height: auto; }
 .slogan-bridge { margin-top: 12px; padding-top: 10px;
   border-top: 1px solid var(--rule-hair); }
 .slogan-bridge p { margin: 0; font-size: 13px; line-height: 1.7; opacity: .72; }
+/* The organisation's own name, opening the bridge block. FRAslogan.svg sets
+   福和會 to the left of the teal bridge panel, level with it; one column puts it
+   first instead. Chinese only — the other two images put the FRA globe mark
+   there and set no name in type, so this rule finds nothing to style in ja and
+   en. See src/lib/slogan.ts.
+
+   Label size, tracked like every other 11px accent on this site, because it is a
+   signature on the claim and not a further claim. It keeps .slogan-bridge p's
+   own line-height, so the two lines sit on one rhythm. */
+.slogan-name { font-size: 11px; letter-spacing: .22em; color: var(--accent);
+  opacity: .8; }
 
 .hero { position: relative; }
 .hero img { width: 100%; height: 230px; object-fit: cover; display: block; }

@@ -1413,6 +1413,9 @@ reader. Decision 30 put it on 保守價值 anyway. This corrects that.
    保守價值, the six bullets (English: the Goldwater quotation), then the
    全球保守政黨與組織 prose.
 
+4. **The 福和會 line joins the slogan block.** See below — the artwork carries
+   the organisation's name and the transcription had left it out.
+
 ### The amendment of 2026-09-25 to decision 30 is undone
 
 That amendment made the slogan headline the landing page's `h1`, because 保守價值
@@ -1463,3 +1466,45 @@ One `h1` per page still holds, on all 6,544. `tests/slogan.test.ts` now pins
 three things: the slogan is on the nine 關於本會 pages and on no other page of the
 site, its headline is a `<p>` and not a heading, and the order on the page is
 slogan, then strip, then `h1`.
+
+### The name line, and what the artwork actually says
+
+The slogan text was transcribed from three SVGs whose type is converted to
+outlines, so nobody could proofread it by reading the file. All three were
+fetched from the live site and rendered on 2026-09-25, and the words were read
+off the picture.
+
+**The transcription in `src/lib/slogan.ts` was correct in all three locales.**
+Every headline, every value word and every bridge line matches, down to the 樑 of
+聯繫橋樑. Nothing was changed.
+
+One thing was missing, and only in Chinese:
+
+| Locale | The name, in the artwork | Where it sits |
+|---|---|---|
+| zh-tw | **福和會**, set as type, three characters stacked vertically in teal | left of the bridge panel, under the four values |
+| ja | none — the **FRA globe logo mark** fills that slot | left of the bridge panel |
+| en | none — the same **FRA globe logo mark** | left of the bridge panel |
+
+So `name` in `src/lib/slogan.ts` is **optional, and Chinese has it**. Japanese
+and English get no name line, for the same reason English gets no four-value
+line: the artwork does not carry one, and writing one would be inventing copy for
+福和會. `FRA` on the globe is a logo mark, not a line of copy — the site already
+ships that mark, as `SiteHeader.astro`'s logo image.
+
+It prints as the first line of `.slogan-bridge`, above the bridge line and below
+the rule, at the site's 11 px tracked accent size. In the artwork 福和會 stands to
+the *left* of the teal bridge panel, level with it; one column of text puts it
+first instead. It is a signature on that claim, not a further claim, which is why
+it is set at label size and not at the bridge line's 13 px.
+
+It is **not** the same string as `NAME` in `src/components/SiteFooter.astro`,
+which is 社團法人福和會 / 福和会 / FRA Taiwan. That table is the registered name,
+taken from the legacy footers. This one is what the slogan artwork says.
+
+If the owner wants a name line in Japanese and English too, the wording has to
+come from 福和會. The old site's own `alt` text is the nearest evidence there is:
+`legacy/indexJP.html` line 58 reads the Japanese artwork as 福和会, and
+`legacy/indexEN.html` line 72 reads the English one as FRA. That is the
+organisation describing its own picture, not copy set in it, so it is recorded
+here rather than shipped.
