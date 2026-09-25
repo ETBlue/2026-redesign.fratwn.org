@@ -144,7 +144,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
       // src/lib/site-nav.ts — and the header ships on every page, so a substring
       // test would report the slogan as present on the home page forever.
       const headline = (html: string) =>
-        (html.match(/<p class="slogan-headline"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
+        (html.match(/<h1 class="slogan-headline"[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
           .replace(/<[^>]+>/g, '');
 
       expect(headline(values), `${locale} conservative-values slogan headline`)
@@ -186,13 +186,14 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   /**
    * Each of the three tabs has its own hero, and the page's one h1 is inside it,
-   * above the tab strip (decision 31). Nothing else in the hero is a heading:
-   * the slogan headline is a <p>, the six value bullets are <li>, and the
-   * prose the hero carries starts at h2.
+   * above the tab strip (decision 31). Nothing else in a hero is a heading: the
+   * four values and the six bullets are <li>, the bridge lines are <p>, and the
+   * prose a hero carries starts at h2.
    *
-   * The slogan and the six bullets are on the landing page only now. They are
-   * the section introducing itself, and the other two pages introduce
-   * themselves instead.
+   * The two pages differ in where the h1 comes from, and that is the point of
+   * this test. The landing page's h1 **is** the slogan headline; the other two
+   * print their own title. The slogan and the six bullets are on the landing
+   * page only.
    */
   it('gives each 保守價值 tab one h1, inside its own hero, above the strip', () => {
     for (const locale of LOCALES) {
@@ -209,38 +210,49 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         expect(hero, `${locale}/${path} h1 is not inside the hero`).toBeLessThan(h1);
         expect(h1, `${locale}/${path} h1 is not above the strip`).toBeLessThan(strip);
 
-        // The hero says nothing at heading level below its own h1, so the page's
-        // h1 is never the slogan.
-        expect(textOfFirstH1(html).trim(), `${locale}/${path} h1 is the slogan`)
-          .not.toBe(headlineText(locale));
+        // No heading below the h1 anywhere in the hero: an h2 in the hero's
+        // prose is allowed, but nothing between the h1 and the strip may be a
+        // second h1.
+        expect(
+          html.slice(hero, strip).match(/<h1[ >]/g) ?? [],
+          `${locale}/${path} hero h1 count`,
+        ).toHaveLength(1);
       }
 
-      // The landing page carries the section's name as its h1, then the slogan.
+      // The landing page: the slogan headline IS the h1, and it says the whole
+      // headline, not just the accent phrase.
       const values = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
+      expect(values, `${locale} landing page slogan headline is not the h1`)
+        .toContain('<h1 class="slogan-headline"');
       expect(textOfFirstH1(values).trim(), `${locale} conservative-values h1`)
-        .toBe(VALUES_SECTION_LABEL[locale]);
-      expect(values, `${locale} landing page slogan headline is not a <p>`)
-        .toContain('<p class="slogan-headline"');
+        .toBe(headlineText(locale));
+      // The separate 保守價值 title is gone, and so is the older 11px label.
+      expect(values, `${locale} landing page still prints a separate page title`)
+        .not.toContain('class="page-title"');
+      expect(values, `${locale} landing page still has the old hero name label`)
+        .not.toContain('values-hero-name');
 
-      // The other two do not repeat it. Neither carries the 11px name label
-      // decision 30 put above the slogan: that label is gone everywhere.
+      // The other two print their own title and do not repeat the slogan.
       for (const path of VALUES_PAGES) {
-        const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
-        expect(html, `${locale}/${path} still has the old hero name label`)
-          .not.toContain('values-hero-name');
         if (path === 'conservative-values/') continue;
+        const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
         expect(html, `${locale}/${path} repeats the slogan`).not.toContain('class="slogan');
+        expect(html, `${locale}/${path} has no page title`).toContain('<h1 class="page-title"');
+        expect(textOfFirstH1(html).trim(), `${locale}/${path} h1 is the slogan`)
+          .not.toBe(headlineText(locale));
         expect(textOfFirstH1(html).trim(), `${locale}/${path} h1 is the section's name`)
           .not.toBe(VALUES_SECTION_LABEL[locale]);
+        expect(html, `${locale}/${path} still has the old hero name label`)
+          .not.toContain('values-hero-name');
       }
     }
   });
 
   /**
    * The page's title in the browser tab is the name of the list it holds, not
-   * its h1 and not the front matter. Owner decision, 2026-09-24, kept by
-   * decision 31: the h1 is 保守價值 because the page introduces the section, and
-   * the browser tab says 保守觀點 because that is what is on the page.
+   * its h1 and not the front matter. Owner decision, 2026-09-24, unchanged: the
+   * h1 is the slogan because the page opens the section, and the browser tab
+   * says 保守觀點 because that is what is on the page.
    */
   it('titles conservative-values/ with the name of the list it holds', () => {
     for (const locale of LOCALES) {

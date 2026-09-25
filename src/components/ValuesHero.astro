@@ -12,31 +12,34 @@
 //
 // What each hero holds:
 //
-//   values        保守價值 as the h1, the slogan, the six value bullets
-//                 (English: the Barry Goldwater quotation), and the
-//                 全球保守政黨與組織 paragraphs, which used to sit below the strip.
+//   values        the slogan as the h1, the six value bullets (English: the
+//                 Barry Goldwater quotation), and the 全球保守政黨與組織
+//                 paragraphs, which used to sit below the strip.
 //   leftOrRight   the page's h1 你是左派還是右派？大測驗, its introduction, and
 //                 the whole 什麼是左膠? section — everything above `## 測驗開始`.
 //   dailyNews     the h1 十分鐘知天下, the DailyNews1.jpg banner, and the line
 //                 十分鐘知天下，每天十分鐘，洞悉國際脈動。
 //
-// The section's name 保守價值 and the slogan are on the first page only. They are
-// the section introducing itself, and a section introduces itself once. On that
-// page the name is the `h1`, so the 11 px `.values-hero-name` label decision 30
-// put above the slogan is gone: it would have printed 保守價值 twice, one line
-// apart.
+// **The landing page takes no `heading` prop, and the other two require one.**
+// That is what `heading` being optional means here, and the check below turns it
+// into a build error rather than a page with two h1s or none.
+//
+// The reason is the owner's count on 2026-09-25. In the top-left corner of the
+// Chinese landing page 保守價值 was printed three times: the header's current nav
+// item, the page's h1, and the slogan's own accent phrase in 保守價值 並非守舊.
+// Two is right, three is not, so the separate h1 went and the slogan line became
+// the h1. It says what the section's name says, at greater length, and it is the
+// page's title now. See the amendment to decision 30.
 //
 // The prose of each page arrives through the default slot, from
-// src/pages/[locale]/[page].astro, which owns the Markdown. A fallback notice
+// src/pages/[locale]/[...page].astro, which owns the Markdown. A fallback notice
 // arrives through the `notice` slot, so it prints directly under the h1 rather
 // than after a banner.
 //
-// The `h1` is the page's one heading and it is here, above the strip — decision
-// 31 moved it up from below. Nothing else in this block is a heading: the slogan
-// headline is a `<p>` (see Slogan.astro), the bullets are `<li>`, and the
-// quotation's attribution is a `<figcaption>`. Headings inside the slotted prose
-// start at `h2`, so the outline still opens once. tests/slogan.test.ts pins one
-// `h1` per page.
+// Nothing else in this block is a heading: the four values and the six bullets
+// are `<li>`, the bridge lines are `<p>`, and the quotation's attribution is a
+// `<figcaption>`. Headings inside the slotted prose start at `h2`, so the outline
+// opens once. tests/slogan.test.ts pins one `h1` per page.
 //
 // The hero is on these three pages and nowhere else. The year pages and the
 // 2,087 day pages of 十分鐘知天下 are built by
@@ -55,18 +58,34 @@ interface Props {
   locale: Locale;
   /** Which of the three pages this is. It decides what the hero holds. */
   tab: ValuesTab;
-  /** The page's own title, which this block prints as the page's one `h1`. */
-  heading: string;
+  /**
+   * The page's own title, printed as its one `h1`.
+   *
+   * Left out on the landing page, and only there: the slogan is that page's h1.
+   */
+  heading?: string;
   /** Set when the heading is Chinese on a ja or en page, as `lang` demands. */
   headingLang?: string;
 }
 const { locale, tab, heading, headingLang } = Astro.props;
 
-// The section's own introduction: its name, its slogan, and one slot under the
-// slogan whose filling depends on the language. Chinese and Japanese have the
-// six value bullets; English has the Barry Goldwater quotation and no bullets.
-// No locale has both. Decision 31 keeps all of it on the first page only.
+// The section's own introduction: its slogan, and one slot under the slogan
+// whose filling depends on the language. Chinese and Japanese have the six value
+// bullets; English has the Barry Goldwater quotation and no bullets. No locale
+// has both. Decision 31 keeps all of it on the first page only.
 const isFirst = tab === 'values';
+
+// Exactly one of the two ways of opening the page, per page. Without this a
+// mistaken call site gives the landing page two h1s, or one of the other two
+// pages none, and both render without complaint.
+if (isFirst === (heading !== undefined)) {
+  throw new Error(
+    isFirst
+      ? 'The 保守價值 landing page takes no `heading`: the slogan is its h1. ' +
+        `Got "${heading}".`
+      : `The ${tab} page needs a \`heading\`; only the landing page may omit one.`,
+  );
+}
 const points = isFirst ? VALUE_POINTS[locale] : undefined;
 const quote = isFirst ? VALUE_QUOTE[locale] : undefined;
 
@@ -83,12 +102,12 @@ const BANNER_ALT = '福和會十分鐘知天下每日國際新聞';
 const banner = tab === 'dailyNews' ? await loadImage('DailyNews1.jpg') : undefined;
 ---
 <div class="values-hero">
-  <h1 class="page-title" lang={headingLang}>{heading}</h1>
+  {/* Two ways of opening a page, and each page uses one. The landing page's h1
+      is the slogan's headline, inside <Slogan>; the other two print their own
+      title here. The check above makes any other combination a build error. */}
+  {heading !== undefined && <h1 class="page-title" lang={headingLang}>{heading}</h1>}
   <slot name="notice" />
 
-  {/* The slogan, on the first page only. It has no name label above it any
-      more: the name IS the h1 on this page, and printing 保守價值 twice, one
-      line apart, would read as a mistake. .values-hero-name is gone. */}
   {isFirst && <Slogan locale={locale} />}
 
   {/* English has no bullets at all — see src/lib/value-points.ts — so it gets

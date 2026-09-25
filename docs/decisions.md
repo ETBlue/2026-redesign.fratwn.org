@@ -1025,6 +1025,11 @@ list's own heading, so nothing new was invented.
 
 ### Nothing here is a heading
 
+> **Superseded for the slogan headline by the amendment of 2026-09-25 below.**
+> The headline is the landing page's `h1` now. Everything else in this section
+> still holds: the six bullets, the four values and the bridge lines are still
+> `<li>` and `<p>`, and there is still exactly one `h1` per page.
+
 The hero sits above the page's own `h1`. Its name, its slogan headline and its
 six bullets are all `<p>` or `<li>` — a heading there would open an outline
 above the title of the page below it, and then claim a section that the `h1`
@@ -1118,6 +1123,73 @@ those two pages printed an `h1`, then a gap, then the opinion list.
 `src/pages/[locale]/[page].astro` skips the div when the Markdown body is empty.
 Every page that has prose is byte-for-byte unchanged.
 
+### Amendment, 2026-09-25: the slogan headline is the landing page's `h1`
+
+**Owner decision.** Three copies of 保守價值 sat in the top-left corner of the
+Chinese landing page:
+
+1. the site header's current nav item, 保守價值
+2. the page's `h1`, 保守價值
+3. the slogan's accent phrase, in 保守價值 並非守舊
+
+Two is enough. The third is the one that says something, so the separate `h1`
+went and **the slogan line became the `h1`.** The page now opens:
+
+```
+保守價值 並非守舊          ← the h1
+穩健  務實  傳承  發展
+台灣與全球保守價值的聯繫橋樑
+— the six value bullets —
+全球保守政黨與組織
+…prose…
+[ 保守觀點 | 左右大測驗 | 十分鐘知天下 ]
+…the 424-card list…
+```
+
+**Why the earlier reasoning no longer applies.** Decision 30 made the headline a
+`<p>` so it would not compete with the page title one line above it. That title
+is gone. Nothing is left for the headline to compete with, and a page needs an
+`h1`. The block was an `h1` before decision 30 as well, when it opened the home
+page; it stopped being one because it moved onto a page that had a title of its
+own, and it has that job back on one page.
+
+**All three locales, same structure.** The slogan is the `h1` in Japanese and
+English too, so the three landing pages do not diverge.
+
+| Locale | The `h1` reads |
+|---|---|
+| zh-tw | 保守價值 並非守舊 |
+| ja | 保守的な価値は時代遅れではありません |
+| en | Conservative Value is Right! Conservatism is the Foundation of Social Stability and Continuity |
+
+**The size is 22 px, not 19 px and not 26 px.** 22 px is what the block had on
+the home page. 19 px came with decision 30, when a separate 26 px `h1` sat 3 px
+away and the two would have read as competing headings; that `h1` is gone, so
+the size goes back. It stops short of `.page-title`'s 26 px on purpose: every
+other page title on this site is a name — 大事紀, 十分鐘知天下, one day's date —
+and this one is a sentence whose English half is 62 characters. At 26 px that
+half would be 19 px and would fill a phone screen. At 22 px it is 16 px, the
+body size. The accent/ink split is unchanged, and it is what keeps the English
+readable.
+
+**One typographic fix.** `text-wrap: pretty` on the headline. The Japanese
+sentence is 24 characters and at 360 px the plain wrap left the last ん alone on
+the second line. `text-wrap: balance` was tried and is worse: it evens the lines
+by breaking inside 時代, a word, where `pretty` only pulls the tail back to
+ませ|ん. A browser with neither property wraps as before.
+
+**What did not change.** The `<title>` of `conservative-values/` is still
+`保守觀點 — 福和會` (owner decision, 2026-09-24, restated today). The other two
+tab pages keep their own `h1` — 你是左派還是右派？大測驗 and 十分鐘知天下 — and
+their built HTML is byte-for-byte identical apart from the stylesheet's hash.
+
+**One `h1` per page, enforced twice.** `tests/slogan.test.ts` checks the count
+and now also checks which of the two openings each page uses.
+`src/components/ValuesHero.astro` throws at build time if the landing page is
+given a `heading` or if either other page is not: those are the two ways to get
+a page with two `h1`s or none, and both would otherwise render without
+complaint.
+
 ## 31. Every 保守價值 page introduces itself, and the section's URLs nest
 
 **2026-09-25. Owner decisions. This narrows decisions 29 and 30, and reverses the
@@ -1140,12 +1212,18 @@ content, starting immediately.
 
 | Page | Its hero holds | Below the strip |
 |---|---|---|
-| 保守觀點, the section landing | 保守價值 as the `h1`, the slogan, the six value bullets (English: the Goldwater quotation), and the 全球保守政黨與組織 paragraphs, which moved up from the body | the 424-card opinion list |
+| 保守觀點, the section landing | the slogan as the `h1`, the six value bullets (English: the Goldwater quotation), and the 全球保守政黨與組織 paragraphs, which moved up from the body | the 424-card opinion list |
 | 左右大測驗 | the `h1` 你是左派還是右派？大測驗, the introduction, and the whole 什麼是左膠? section — everything above `## 測驗開始` | the quiz, from `## 測驗開始` down |
 | 十分鐘知天下 | the `h1` 十分鐘知天下, the `DailyNews1.jpg` banner, and the line 十分鐘知天下，每天十分鐘，洞悉國際脈動。 | the year archive |
 
-**The section's name and its slogan are on the first page only.** A section
-introduces itself once.
+**The section's introduction is on the first page only.** A section introduces
+itself once.
+
+> **Amended the same day.** This part first gave the landing page 保守價值 as its
+> `h1`, with the slogan under it. The owner then counted 保守價值 three times in
+> the corner of that page and asked for two, so the separate `h1` went and the
+> slogan line became the `h1`. See the amendment of 2026-09-25 under decision
+> 30. The rest of this part is unchanged.
 
 ### What that changed in the code
 
@@ -1153,12 +1231,12 @@ introduces itself once.
   prose through a slot. It prints the `h1`, then the section's introduction on the
   first page only, then the banner on 十分鐘知天下, then the prose.
 - `.values-hero-name` is gone from `src/components/ValuesHero.astro` and from
-  `src/styles/base.css`. On the landing page 保守價值 is the `h1`; the 11 px label
-  would have printed the same four characters one line above it.
-- **The `h1` of `conservative-values/` is 保守價值, not 保守觀點.** Its `<title>`
-  stays `保守觀點 — 福和會` (owner decision, 2026-09-24). The page introduces the
-  section; the browser tab says which of the section's pages it is. 保守觀點 is
-  still the opinion list's accessible name, through the `aria-label` it has
+  `src/styles/base.css`. The 11 px label printed 保守價值 directly above a title
+  that said the same four characters.
+- **The `h1` of `conservative-values/` is the slogan, not 保守觀點.** Its
+  `<title>` stays `保守觀點 — 福和會` (owner decision, 2026-09-24). The page opens
+  the section; the browser tab says which of the section's pages it is. 保守觀點
+  is still the opinion list's accessible name, through the `aria-label` it has
   carried since decision 30.
 - `src/lib/prose-split.ts` is new. 左右大測驗 is one Markdown file printed in two
   places, and this is the cut: `splitAtHeading()` finds the `## 測驗開始` heading in

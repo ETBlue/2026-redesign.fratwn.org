@@ -26,7 +26,7 @@ import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
 import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE, TAB_LABEL } from '../../lib/about-tabs';
 import {
-  VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab,
+  VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab,
 } from '../../lib/values-tabs';
 import { valuesBreadcrumb } from '../../lib/breadcrumb';
 import { QUIZ_SPLIT_HEADING, splitAtHeading } from '../../lib/prose-split';
@@ -110,11 +110,12 @@ const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
 // conservative-values/ is the section's landing page: the 保守觀點 list of 424
 // opinion cards.
 //
-// **Its h1 is 保守價值, the section's name** (owner decision 31, 2026-09-25).
-// Decision 30 had given it 保守觀點 and put the section's name in a shared hero
-// above the strip. There is no shared hero now — each page has its own — so the
-// section introduces itself on its first page, and that introduction is the h1
-// plus the slogan plus the six value bullets.
+// **It passes no heading, because its h1 is the slogan** — 保守價值 並非守舊, in
+// src/components/Slogan.astro (owner decision, 2026-09-25, amending decision
+// 30). The page used to print 保守價值 as a title of its own with the slogan
+// under it; the header's current nav item says 保守價值 as well, so the corner of
+// the page said it three times. Two is enough, and the slogan is the one of the
+// three that says something.
 //
 // **Its <title> stays 保守觀點 — 福和會** (owner decision, 2026-09-24). The page
 // is the opinion list and a browser tab should say so; the header and the
@@ -127,16 +128,19 @@ const title = isAbout
     ? VALUES_TAB_LABEL.values[locale]
     : entry.data.title;
 
-// The h1. 大事紀 and 保守價值 are read from their section's own table so a label
-// and the heading it opens can never disagree, and so the heading stays in the
-// page's own language even when the prose below it falls back to Chinese. The
-// other two 保守價值 pages take the front-matter title of the file they render —
-// 你是左派還是右派？大測驗 and 十分鐘知天下 — which is Chinese on every locale,
-// because neither page has a translation.
+// The h1, or undefined on the one page that gets it from somewhere else.
+//
+// 大事紀 is read from 關於本會's own tab table, so a tab and the heading it opens
+// can never disagree, and so the heading stays in the page's own language even
+// when the prose below it falls back to Chinese. 左右大測驗 and 十分鐘知天下 take
+// the front-matter title of the file they render — 你是左派還是右派？大測驗 and
+// 十分鐘知天下 — which is Chinese on every locale, because neither page has a
+// translation. The 保守價值 landing page has none here: ValuesHero renders the
+// slogan as its h1, and passing one as well would give that page two.
 const heading = isAbout
   ? TAB_LABEL.milestones[locale]
   : isValues
-    ? VALUES_SECTION_LABEL[locale]
+    ? undefined
     : entry.data.title;
 const headingLang = !isAbout && !isValues && isFallback ? resolved.lang : undefined;
 

@@ -224,8 +224,11 @@ the mobile one is four years stale. Decision 17 has the details, including why
 `src/lib/slogan.ts` holds the slogan — 保守價值 並非守舊, the four values, and the
 bridge line under the rule. It is shown in the hero of the 保守價值 landing page
 (`src/components/ValuesHero.astro`), above the tab strip, and nowhere else
-(decision 31). It is a hand-kept typed module for the same reasons the
-publications list is one.
+(decision 31). **Its headline is that page's `h1`**, in all three locales
+(amendment to decision 30, 2026-09-25): the page used to print 保守價值 as a
+separate title, and with the header's current nav item that made three copies of
+the same four characters in one corner. It is a hand-kept typed module for the
+same reasons the publications list is one.
 
 **The legacy site has this only as `images/FRAslogan{,JP,EN}.svg`, with the type
 converted to outlines** — no `<text>` element, so no search engine, screen reader
@@ -415,15 +418,17 @@ it, inside that page's own hero** (`src/components/ValuesHero.astro`, decision
 
 | Page | Its hero holds |
 |---|---|
-| `conservative-values/` | 保守價值 as the `h1`, the slogan, then one block that differs by language — the six value bullets in Chinese and Japanese, the Barry Goldwater quotation in English (`src/lib/value-points.ts`) — then the 全球保守政黨與組織 prose |
+| `conservative-values/` | the slogan as the `h1` (`src/components/Slogan.astro`), then one block that differs by language — the six value bullets in Chinese and Japanese, the Barry Goldwater quotation in English (`src/lib/value-points.ts`) — then the 全球保守政黨與組織 prose |
 | `left-or-right/` | 你是左派還是右派？大測驗, the introduction, and the 什麼是左膠? section |
 | `daily-news/` | 十分鐘知天下, the `DailyNews1.jpg` banner, and its one-line introduction |
 
 English has no bullets because the legacy English page has no such list, and the
-quotation was its prose. The section's name and slogan are on the landing page
-only: a section introduces itself once, and the header and breadcrumb already say
-which one you are in. Nothing in a hero below its `h1` is a heading, so the one
-`h1` per page still holds. The year and day pages of 十分鐘知天下 carry no hero — a
+quotation was its prose. The slogan is on the landing page only: a section
+introduces itself once, and the header and breadcrumb already say which one you
+are in. Nothing in a hero below its `h1` is a heading, so the one `h1` per page
+still holds — and `ValuesHero.astro` throws at build time if the landing page is
+passed a heading, or if either other page is not, because those are the two ways
+to end up with two `h1`s or none. The year and day pages of 十分鐘知天下 carry no hero — a
 reader who opened one day's news should reach it without scrolling past an
 introduction.
 

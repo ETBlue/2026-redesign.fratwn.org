@@ -219,13 +219,13 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * The section's name, its slogan and its six bullets are on the landing page
-   * only (decision 31). The name is that page's h1, so there is no 11px
-   * .values-hero-name label above the slogan any more.
+   * The slogan and the six bullets are on the landing page only (decision 31),
+   * and the slogan headline is that page's h1 (amendment to decision 30). There
+   * is no 11px .values-hero-name label and no separate page title above it.
    */
   it.each(LOCALES)('introduces the section once, on the %s landing page', (locale) => {
     const html = readFileSync(pageFor(locale, 'values'), 'utf8');
-    expect(html.match(/<p class="slogan-headline"/g) ?? [], 'slogan count').toHaveLength(1);
+    expect(html.match(/<h1 class="slogan-headline"/g) ?? [], 'slogan count').toHaveLength(1);
     expect(heroPoints(html), `${locale} bullets`).toEqual(expectedPoints(locale));
     expect(html, 'the old name label is back').not.toContain('values-hero-name');
 
