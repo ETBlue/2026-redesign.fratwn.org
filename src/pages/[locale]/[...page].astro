@@ -19,6 +19,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
 import TabStrip from '../../components/TabStrip.astro';
+import Slogan from '../../components/Slogan.astro';
 import ValuesHero from '../../components/ValuesHero.astro';
 import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
@@ -26,7 +27,8 @@ import { LOCALES, type Locale } from '../../lib/locale';
 import { resolveProse } from '../../lib/translation';
 import { ABOUT_SECTION_LABEL, ABOUT_TAB_TABLE, TAB_LABEL } from '../../lib/about-tabs';
 import {
-  VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH, type ValuesTab,
+  VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH,
+  type ValuesTab,
 } from '../../lib/values-tabs';
 import { valuesBreadcrumb } from '../../lib/breadcrumb';
 import { QUIZ_SPLIT_HEADING, splitAtHeading } from '../../lib/prose-split';
@@ -99,6 +101,13 @@ const isFallback = resolved.state === 'fallback';
 // it. Only 保守價值 moved its h1 above the strip, into a hero of its own
 // (decision 31); the two sections' page order therefore differs, and that is
 // what the branch below is.
+//
+// **The slogan sits above that strip**, on all three 關於本會 tabs (owner
+// decision 32, 2026-09-25). That is where the legacy site had it: the
+// images/FRAslogan{,JP,EN}.svg artwork opens About.html, AboutJP.html and
+// AboutEN.html, above 大事紀. So the page order here is: header → breadcrumb →
+// slogan → tab strip → the page's h1 → content. The slogan headline is a <p>,
+// because the page's real title is the h1 below the strip.
 const isAbout = dir === 'about';
 
 // Which of the three 保守價值 routes this is, or undefined when the page belongs
@@ -110,12 +119,11 @@ const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
 // conservative-values/ is the section's landing page: the 保守觀點 list of 424
 // opinion cards.
 //
-// **It passes no heading, because its h1 is the slogan** — 保守價值 並非守舊, in
-// src/components/Slogan.astro (owner decision, 2026-09-25, amending decision
-// 30). The page used to print 保守價值 as a title of its own with the slogan
-// under it; the header's current nav item says 保守價值 as well, so the corner of
-// the page said it three times. Two is enough, and the slogan is the one of the
-// three that says something.
+// **Its h1 is 保守價值, the section's own name** (owner decision 32,
+// 2026-09-25). For one day the slogan headline held that job instead, because
+// 保守價值 was printed three times in the corner of the page — the header's
+// current nav item, the h1, and the slogan's accent phrase in 保守價值 並非守舊.
+// The slogan has moved to 關於本會, so the count is two and the title comes back.
 //
 // **Its <title> stays 保守觀點 — 福和會** (owner decision, 2026-09-24). The page
 // is the opinion list and a browser tab should say so; the header and the
@@ -128,19 +136,18 @@ const title = isAbout
     ? VALUES_TAB_LABEL.values[locale]
     : entry.data.title;
 
-// The h1, or undefined on the one page that gets it from somewhere else.
+// The h1 of the page. Every one of the four has its own.
 //
-// 大事紀 is read from 關於本會's own tab table, so a tab and the heading it opens
-// can never disagree, and so the heading stays in the page's own language even
-// when the prose below it falls back to Chinese. 左右大測驗 and 十分鐘知天下 take
-// the front-matter title of the file they render — 你是左派還是右派？大測驗 and
-// 十分鐘知天下 — which is Chinese on every locale, because neither page has a
-// translation. The 保守價值 landing page has none here: ValuesHero renders the
-// slogan as its h1, and passing one as well would give that page two.
+// 大事紀 is read from 關於本會's own tab table, and 保守價值 from its section's
+// label, so a tab or a section name and the heading it opens can never disagree,
+// and the heading stays in the page's own language even when the prose below it
+// falls back to Chinese. 左右大測驗 and 十分鐘知天下 take the front-matter title of
+// the file they render — 你是左派還是右派？大測驗 and 十分鐘知天下 — which is
+// Chinese on every locale, because neither page has a translation.
 const heading = isAbout
   ? TAB_LABEL.milestones[locale]
   : isValues
-    ? undefined
+    ? VALUES_SECTION_LABEL[locale]
     : entry.data.title;
 const headingLang = !isAbout && !isValues && isFallback ? resolved.lang : undefined;
 
@@ -185,6 +192,7 @@ const proseLang = isFallback ? resolved.lang : undefined;
 <BaseLayout locale={locale} title={`${title} — 福和會`} path={path} crumbs={crumbs}>
   {isAbout && (
     <Fragment>
+      <Slogan locale={locale} />
       <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
       <article class="event">
         <h1>{heading}</h1>

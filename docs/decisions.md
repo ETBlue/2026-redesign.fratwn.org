@@ -1125,6 +1125,14 @@ Every page that has prose is byte-for-byte unchanged.
 
 ### Amendment, 2026-09-25: the slogan headline is the landing page's `h1`
 
+> **Superseded the same day by decision 32.** The slogan moved to 關於本會, where
+> the legacy site had it, so it is not on the 保守價值 landing page at all any
+> more and cannot be its `h1`. That page has 保守價值 as its `h1` again, at
+> `.page-title` size. The headline is a `<p>` again, which is what decision 30
+> made it and for the reason decision 30 gave: a real page title sits near it.
+> This amendment is kept here because its reasoning is still the record of why
+> 保守價值 is printed twice in that corner and not three times.
+
 **Owner decision.** Three copies of 保守價值 sat in the top-left corner of the
 Chinese landing page:
 
@@ -1357,3 +1365,101 @@ None for `/{locale}/daily-news/…`, `/{locale}/left-or-right/` or
 build. Writing about 6,300 redirect stubs for links nobody has would add roughly
 6,300 files to `dist/` and would tell a search engine that a page it has never
 seen has moved.
+
+## 32. The slogan goes back to 關於本會, and 保守價值 gets its name back
+
+**2026-09-25. Owner decisions. This reverses the part of decisions 30 and 31
+that put the slogan on 保守價值, and undoes the amendment of 2026-09-25 to
+decision 30.**
+
+The slogan block — 保守價值 並非守舊, the four values, the bridge line — was never
+on the old site's 保守價值 page. It opened 關於本會. It is back there.
+
+### The evidence from the old site
+
+The slogan is artwork, `images/FRAslogan{,JP,EN}.svg`, and this is where it sits:
+
+| Legacy file | Line | What is there |
+|---|---|---|
+| `legacy/About.html` | 46 | `<img src="images/FRAslogan.svg">`, above everything |
+| `legacy/About.html` | 400 | the 大事紀 block starts |
+| `legacy/AboutJP.html` | 42 | `<img src="images/FRAsloganJP.svg">` |
+| `legacy/AboutEN.html` | 52 | `<img src="images/FRAsloganEN.svg">` |
+| `legacy/Conserve.html` | 11 | the file name, in an `og:image` meta tag only |
+| `legacy/ConserveJP.html` | 12 | the same, `og:image` only |
+| `legacy/ConserveEN.html` | 12 | the same, `og:image` only |
+
+So on About the slogan is a picture on the page, above 大事紀. On Conserve it is
+a social-sharing image and nothing more — no Conserve page ever showed it to a
+reader. Decision 30 put it on 保守價值 anyway. This corrects that.
+
+### The decisions
+
+1. **The slogan shows on all three 關於本會 tabs** — 大事紀, 福和會成員, 出版品 —
+   above the tab strip, the way the artwork sat above the whole legacy About
+   page. The page order on all three is:
+
+   ```
+   site header → breadcrumb → slogan → tab strip → the page's h1 → content
+   ```
+
+2. **It is not the `h1` there.** Each tab keeps its own title below the strip, so
+   the slogan headline is a `<p>` again. That is what decision 30 made it, for
+   the reason decision 30 gave: a heading above a page's real title opens an
+   outline that the title then re-opens one line later.
+
+3. **`/conservative-values/` has 保守價值 as its `h1` again**, at
+   `.page-title`'s 26 px, above the six value bullets. Its hero holds: the `h1`
+   保守價值, the six bullets (English: the Goldwater quotation), then the
+   全球保守政黨與組織 prose.
+
+### The amendment of 2026-09-25 to decision 30 is undone
+
+That amendment made the slogan headline the landing page's `h1`, because 保守價值
+was printed three times in the top-left corner of the Chinese page: the header's
+current nav item, the page's `h1`, and the slogan's own accent phrase in
+保守價值 並非守舊.
+
+The count is two again, and by the other route. The slogan has left the page, so
+the accent phrase is gone from it, and the `h1` comes back. The owner's rule —
+two, not three — still holds.
+
+**The amendment is not deleted from this file.** It is marked superseded in
+place, under decision 30, because it records why that corner says 保守價值 twice
+and not three times, which is still the reason the page is shaped the way it is.
+
+### What that changed in the code
+
+- `src/components/Slogan.astro` renders `<p class="slogan-headline">` instead of
+  `<h1>`. Its three call sites are `src/pages/[locale]/[...page].astro` (the
+  大事紀 route), `src/pages/[locale]/about/roster.astro` and
+  `src/pages/[locale]/about/publications.astro`, each printing it directly above
+  its `<TabStrip>`.
+- `src/components/ValuesHero.astro` no longer imports or renders `Slogan`, and
+  `heading` is **required** on all three pages instead of refused on the landing
+  page. The build-time guard changed with it: it used to throw when the landing
+  page was given a heading, and it now throws when any of the three has none or
+  an empty one. That is the one way left to build a 保守價值 page with no `h1`.
+- `src/pages/[locale]/[...page].astro` passes `VALUES_SECTION_LABEL[locale]` as
+  the landing page's heading — 保守價值 / 保守的価値 / Values — read from the
+  section's own label so the header, the breadcrumb and the title cannot
+  disagree.
+- `.slogan` in `src/styles/base.css` carries the gutter and the 42 em measure
+  itself now. It sat inside `.values-hero`, which supplied both; it sits directly
+  in `<main>` on the About pages.
+- `.slogan-headline` goes back to **19 px**. 22 px was right while it was an
+  `h1` with nothing near it. A 26 px page title sits one strip away again, which
+  is the case decision 30 chose 19 px for. `text-wrap: pretty` stays — it is what
+  keeps the Japanese headline from leaving its last ん alone at 360 px.
+
+### What did not change
+
+The `<title>` of any page. `conservative-values/` is still `保守觀點 — 福和會`
+(owner decision, 2026-09-24) and `about/` is still `關於本會 — 福和會`. The tab
+strips, the tab labels, the breadcrumbs, the six value bullets, the Goldwater
+quotation, the URLs of decision 31, and the page count (6,544).
+
+One `h1` per page still holds, on all 6,544. `tests/slogan.test.ts` now pins
+three things: the slogan is on the nine 關於本會 pages and on no other page of the
+site, its headline is a `<p>` and not a heading, and the order on the page is
+slogan, then strip, then `h1`.

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SLOGANS, type Slogan } from '../src/lib/slogan';
 import { VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../src/lib/values-tabs';
+import { TAB_LABEL, TAB_PATH } from '../src/lib/about-tabs';
 import { LOCALES, type Locale } from '../src/lib/locale';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -127,37 +128,115 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   /** The three 保守價值 pages, read from the tab table so a URL move updates both. */
   const VALUES_PAGES = Object.values(VALUES_TAB_PATH);
 
-  /**
-   * The slogan moved off the home page and into the 保守價值 hero (decision 30),
-   * and since decision 31 it is on that section's landing page only. It is one
-   * block of copy and it belongs in one place: a well-meant edit that puts it
-   * back on the front page as well would have the site making its headline claim
-   * twice, in two different roles.
-   */
-  it('renders the slogan headline in the 保守價值 hero and on no home page', () => {
-    for (const locale of LOCALES) {
-      const home = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
-      const values = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
+  /** The three 關於本會 tabs, read from the tab table so a URL move updates both. */
+  const ABOUT_PAGES = Object.values(TAB_PATH);
 
+  /** Every built page, so "on these pages and nowhere else" can be checked. */
+  const everyPage = (): string[] => {
+    const out: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (name === 'index.html') out.push(path);
+      }
+    };
+    walk(distDir);
+    return out;
+  };
+
+  /**
+   * The slogan is on the three 關於本會 tabs and on no other page of the site
+   * (owner decision 32, 2026-09-25). That is where the legacy site had it:
+   * images/FRAslogan{,JP,EN}.svg opens About.html, AboutJP.html and AboutEN.html,
+   * above 大事紀 — line 46 against line 400 — and no Conserve page ever showed it.
+   *
+   * It is one block of copy and it belongs in one place. Decision 30 put it on
+   * 保守價值 and decision 31 narrowed it to that section's landing page; this
+   * pins that neither of those comes back, and that the home page does not get
+   * it either.
+   */
+  it('renders the slogan on the three 關於本會 tabs and on no other page', () => {
+    const headline = (html: string) =>
+      (html.match(/<p class="slogan-headline"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
+        .replace(/<[^>]+>/g, '');
+
+    const withSlogan = everyPage().filter((f) =>
+      readFileSync(f, 'utf8').includes('class="slogan"'),
+    );
+    const expected = LOCALES.flatMap((locale) =>
+      ABOUT_PAGES.map((path) => `${distDir}${locale}/${path}index.html`),
+    );
+    expect(withSlogan.sort()).toEqual(expected.sort());
+
+    for (const locale of LOCALES) {
+      for (const path of ABOUT_PAGES) {
+        const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
+        expect(headline(html), `${locale}/${path} slogan headline`).toBe(headlineText(locale));
+      }
+
+      // Nothing of the block on the home page or in 保守價值: not the headline,
+      // and not the values row or the bridge lines either.
+      //
       // Matched through the element, not as a bare substring of the page. The
       // zh-tw emphasis is 保守價值, which is also this page's nav label in
       // src/lib/site-nav.ts — and the header ships on every page, so a substring
-      // test would report the slogan as present on the home page forever.
-      const headline = (html: string) =>
-        (html.match(/<h1 class="slogan-headline"[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
-          .replace(/<[^>]+>/g, '');
-
-      expect(headline(values), `${locale} conservative-values slogan headline`)
-        .toBe(headlineText(locale));
-
-      // Nothing of the block on the home page: not the headline, and not the
-      // values row or the bridge line either.
-      expect(headline(home), `${locale} home page still renders the slogan headline`).toBe('');
-      expect(home.includes('class="slogan'), `${locale} home page still renders the slogan`)
-        .toBe(false);
-      for (const line of SLOGANS[locale].bridge) {
-        expect(home.includes(line), `${locale} home page still carries a bridge line`).toBe(false);
+      // test would report the slogan as present everywhere forever.
+      const others = [
+        `${distDir}${locale}/index.html`,
+        ...VALUES_PAGES.map((path) => `${distDir}${locale}/${path}index.html`),
+      ];
+      for (const file of others) {
+        const html = readFileSync(file, 'utf8');
+        expect(headline(html), `${file} renders the slogan headline`).toBe('');
+        expect(html.includes('class="slogan'), `${file} renders the slogan`).toBe(false);
+        for (const line of SLOGANS[locale].bridge) {
+          expect(html.includes(line), `${file} carries a bridge line`).toBe(false);
+        }
       }
+    }
+  });
+
+  /**
+   * The headline is a <p>, not a heading. Each 關於本會 tab prints its own title
+   * below the strip — 大事紀, 福和會成員, 出版品 — so a heading here would open an
+   * outline above the title of the page below it.
+   *
+   * It was an h1 for one day, on the 保守價值 landing page (the amendment to
+   * decision 30). Decision 32 undid that with the move. If it becomes a heading
+   * again on a page that has a title of its own, this is what says so.
+   */
+  it('keeps the slogan headline below heading level, and the page title above it', () => {
+    for (const locale of LOCALES) {
+      for (const path of ABOUT_PAGES) {
+        const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
+        expect(html, `${locale}/${path} slogan headline is a heading`)
+          .not.toMatch(/<h[1-6][^>]*class="slogan-headline"/);
+        expect(html, `${locale}/${path} slogan headline is not a <p>`)
+          .toContain('<p class="slogan-headline"');
+
+        // Order on the page: slogan, then the strip, then the page's one h1.
+        const slogan = html.indexOf('<div class="slogan"');
+        const strip = html.indexOf('<nav class="tab-strip"');
+        const h1 = html.search(/<h1[ >]/);
+        expect(slogan, `${locale}/${path} has no slogan`).toBeGreaterThan(-1);
+        expect(strip, `${locale}/${path} has no tab strip`).toBeGreaterThan(-1);
+        expect(slogan, `${locale}/${path} slogan is below the strip`).toBeLessThan(strip);
+        expect(strip, `${locale}/${path} h1 is above the strip`).toBeLessThan(h1);
+
+        // One h1 per page, and it is the tab's own name.
+        expect(html.match(/<h1[ >]/g) ?? [], `${locale}/${path} h1 count`).toHaveLength(1);
+      }
+
+      // The three names, one per tab, in this locale.
+      const headings = ABOUT_PAGES.map((path) =>
+        textOfFirstH1(readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8')).trim(),
+      );
+      expect(headings).toEqual([
+        TAB_LABEL.milestones[locale],
+        TAB_LABEL.roster[locale],
+        TAB_LABEL.publications[locale],
+      ]);
     }
   });
 
@@ -190,10 +269,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * four values and the six bullets are <li>, the bridge lines are <p>, and the
    * prose a hero carries starts at h2.
    *
-   * The two pages differ in where the h1 comes from, and that is the point of
-   * this test. The landing page's h1 **is** the slogan headline; the other two
-   * print their own title. The slogan and the six bullets are on the landing
-   * page only.
+   * All three print their own title, and the landing page's is the section's own
+   * name 保守價值 (decision 32). The six bullets — English: the Goldwater
+   * quotation — are on the landing page only. The slogan is on none of the
+   * three; it is in 關於本會.
    */
   it('gives each 保守價值 tab one h1, inside its own hero, above the strip', () => {
     for (const locale of LOCALES) {
@@ -219,24 +298,21 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         ).toHaveLength(1);
       }
 
-      // The landing page: the slogan headline IS the h1, and it says the whole
-      // headline, not just the accent phrase.
+      // The landing page's h1 is the section's own name, 保守價值 — and it is
+      // back there after one day as the slogan headline (decision 32).
       const values = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
-      expect(values, `${locale} landing page slogan headline is not the h1`)
-        .toContain('<h1 class="slogan-headline"');
+      expect(values, `${locale} landing page has no page title`)
+        .toContain('<h1 class="page-title"');
       expect(textOfFirstH1(values).trim(), `${locale} conservative-values h1`)
-        .toBe(headlineText(locale));
-      // The separate 保守價值 title is gone, and so is the older 11px label.
-      expect(values, `${locale} landing page still prints a separate page title`)
-        .not.toContain('class="page-title"');
+        .toBe(VALUES_SECTION_LABEL[locale]);
       expect(values, `${locale} landing page still has the old hero name label`)
         .not.toContain('values-hero-name');
 
-      // The other two print their own title and do not repeat the slogan.
+      // The other two print their own title, which is neither the section's name
+      // nor the slogan.
       for (const path of VALUES_PAGES) {
         if (path === 'conservative-values/') continue;
         const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
-        expect(html, `${locale}/${path} repeats the slogan`).not.toContain('class="slogan');
         expect(html, `${locale}/${path} has no page title`).toContain('<h1 class="page-title"');
         expect(textOfFirstH1(html).trim(), `${locale}/${path} h1 is the slogan`)
           .not.toBe(headlineText(locale));
@@ -251,8 +327,8 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   /**
    * The page's title in the browser tab is the name of the list it holds, not
    * its h1 and not the front matter. Owner decision, 2026-09-24, unchanged: the
-   * h1 is the slogan because the page opens the section, and the browser tab
-   * says 保守觀點 because that is what is on the page.
+   * h1 is 保守價值 because the page opens the section, and the browser tab says
+   * 保守觀點 because that is what is on the page.
    */
   it('titles conservative-values/ with the name of the list it holds', () => {
     for (const locale of LOCALES) {
@@ -270,10 +346,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     const pages = [
       'zh-tw/domestic/index.html',
       'zh-tw/international/index.html',
-      // 關於本會 is three routes, and all three carry the section's name as
-      // their h1 — deliberately, the way the event listings do; what tells them
-      // apart is the h2 under the tab strip. tests/about-tabs.test.ts pins that
-      // shape. What matters here is only that each still has exactly one.
+      // 關於本會 is three routes, each with its own name as its h1 below the
+      // strip, and the slogan above the strip on all three (decisions 29 and
+      // 32). tests/about-tabs.test.ts pins that shape. What matters here is
+      // only that each still has exactly one h1.
       'zh-tw/about/index.html',
       'zh-tw/about/roster/index.html',
       'zh-tw/about/publications/index.html',

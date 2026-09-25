@@ -4,6 +4,7 @@
 // three routes rather than one page.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TabStrip from '../../../components/TabStrip.astro';
+import Slogan from '../../../components/Slogan.astro';
 import Roster from '../../../components/Roster.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
@@ -25,6 +26,10 @@ const heading = TAB_LABEL.roster[locale];
   locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.roster}
   crumbs={aboutBreadcrumb(locale, 'roster')}
 >
+  {/* The slogan, above the strip on all three 關於本會 tabs — where the legacy
+      site had it (owner decision 32). Its headline is a <p>; this page's h1 is
+      the title below the strip. */}
+  <Slogan locale={locale} />
   <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="roster" />
   <Roster locale={locale} />
 </BaseLayout>

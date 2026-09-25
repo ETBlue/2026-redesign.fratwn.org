@@ -222,13 +222,16 @@ the mobile one is four years stale. Decision 17 has the details, including why
 ### The slogan is text, and the three wordings are not translations
 
 `src/lib/slogan.ts` holds the slogan — 保守價值 並非守舊, the four values, and the
-bridge line under the rule. It is shown in the hero of the 保守價值 landing page
-(`src/components/ValuesHero.astro`), above the tab strip, and nowhere else
-(decision 31). **Its headline is that page's `h1`**, in all three locales
-(amendment to decision 30, 2026-09-25): the page used to print 保守價值 as a
-separate title, and with the header's current nav item that made three copies of
-the same four characters in one corner. It is a hand-kept typed module for the
-same reasons the publications list is one.
+bridge line under the rule. **It is shown on the three 關於本會 tabs, above the
+tab strip, and nowhere else** (decision 32, 2026-09-25), which is where the
+legacy site had it: `images/FRAslogan{,JP,EN}.svg` opens `About.html` line 46,
+above 大事紀 at line 400, and no `Conserve*.html` page ever showed it to a reader.
+Decisions 30 and 31 had it on 保守價值 for two days; this is the move back.
+
+**Its headline is a `<p>`, not a heading.** Each 關於本會 tab prints its own title
+below the strip, so a heading in the slogan would open an outline above that
+title. It is a hand-kept typed module for the same reasons the publications list
+is one.
 
 **The legacy site has this only as `images/FRAslogan{,JP,EN}.svg`, with the type
 converted to outlines** — no `<text>` element, so no search engine, screen reader
@@ -412,25 +415,27 @@ would need JavaScript, or would leave the tabs sharing one URL, one `<title>`
 and one `<h1>`. Each tabbed page names itself once, at the page title size
 (decision 29). The two strips differ in one thing only: where that title sits.
 
-In 關於本會 the title is below the strip. **On the three 保守價值 pages it is above
-it, inside that page's own hero** (`src/components/ValuesHero.astro`, decision
-31), so the order is header → breadcrumb → hero → strip → the page's content:
+In 關於本會 the title is below the strip, with the slogan above it — header →
+breadcrumb → slogan → strip → the page's `h1` → content (decision 32). **On the
+three 保守價值 pages the title is above the strip, inside that page's own hero**
+(`src/components/ValuesHero.astro`, decision 31), so the order there is header →
+breadcrumb → hero → strip → the page's content:
 
 | Page | Its hero holds |
 |---|---|
-| `conservative-values/` | the slogan as the `h1` (`src/components/Slogan.astro`), then one block that differs by language — the six value bullets in Chinese and Japanese, the Barry Goldwater quotation in English (`src/lib/value-points.ts`) — then the 全球保守政黨與組織 prose |
+| `conservative-values/` | the `h1` 保守價值, then one block that differs by language — the six value bullets in Chinese and Japanese, the Barry Goldwater quotation in English (`src/lib/value-points.ts`) — then the 全球保守政黨與組織 prose |
 | `left-or-right/` | 你是左派還是右派？大測驗, the introduction, and the 什麼是左膠? section |
 | `daily-news/` | 十分鐘知天下, the `DailyNews1.jpg` banner, and its one-line introduction |
 
 English has no bullets because the legacy English page has no such list, and the
-quotation was its prose. The slogan is on the landing page only: a section
+quotation was its prose. Those bullets are on the landing page only: a section
 introduces itself once, and the header and breadcrumb already say which one you
 are in. Nothing in a hero below its `h1` is a heading, so the one `h1` per page
-still holds — and `ValuesHero.astro` throws at build time if the landing page is
-passed a heading, or if either other page is not, because those are the two ways
-to end up with two `h1`s or none. The year and day pages of 十分鐘知天下 carry no hero — a
-reader who opened one day's news should reach it without scrolling past an
-introduction.
+still holds — and `ValuesHero.astro` throws at build time if any of the three
+pages is given no heading or an empty one, because that is the way to end up with
+a page that has no `h1` at all. The year and day pages of 十分鐘知天下 carry no
+hero — a reader who opened one day's news should reach it without scrolling past
+an introduction.
 
 `left-or-right/` is one Markdown file printed in two places, cut at its
 `## 測驗開始` heading by `src/lib/prose-split.ts`. That cut throws if the heading

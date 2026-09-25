@@ -219,21 +219,29 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * The slogan and the six bullets are on the landing page only (decision 31),
-   * and the slogan headline is that page's h1 (amendment to decision 30). There
-   * is no 11px .values-hero-name label and no separate page title above it.
+   * The six bullets are on the landing page only (decision 31), and that page's
+   * h1 is the section's own name 保守價值 (decision 32). There is no 11px
+   * .values-hero-name label above it.
+   *
+   * **The slogan is on none of the three.** It moved to 關於本會, where the
+   * legacy site had it; tests/slogan.test.ts pins where it went.
    */
   it.each(LOCALES)('introduces the section once, on the %s landing page', (locale) => {
     const html = readFileSync(pageFor(locale, 'values'), 'utf8');
-    expect(html.match(/<h1 class="slogan-headline"/g) ?? [], 'slogan count').toHaveLength(1);
+    expect(html.match(/<h1 class="page-title"/g) ?? [], 'page title count').toHaveLength(1);
+    expect(html.match(/<h1[ >]/g) ?? [], 'h1 count').toHaveLength(1);
     expect(heroPoints(html), `${locale} bullets`).toEqual(expectedPoints(locale));
     expect(html, 'the old name label is back').not.toContain('values-hero-name');
 
-    for (const tab of ['leftOrRight', 'dailyNews'] as const) {
-      const other = readFileSync(pageFor(locale, tab), 'utf8');
-      expect(other, `${locale} ${tab} repeats the slogan`).not.toContain('class="slogan');
-      expect(heroPoints(other), `${locale} ${tab} repeats the bullets`).toEqual([]);
-      expect(other, `${locale} ${tab} repeats the section name label`)
+    for (const tab of VALUES_TABS) {
+      const page = readFileSync(pageFor(locale, tab), 'utf8');
+      expect(page, `${locale} ${tab} carries the slogan`).not.toContain('class="slogan');
+      for (const line of SLOGANS[locale].bridge) {
+        expect(page.includes(line), `${locale} ${tab} carries a bridge line`).toBe(false);
+      }
+      if (tab === 'values') continue;
+      expect(heroPoints(page), `${locale} ${tab} repeats the bullets`).toEqual([]);
+      expect(page, `${locale} ${tab} repeats the section name label`)
         .not.toContain('values-hero-name');
     }
   });

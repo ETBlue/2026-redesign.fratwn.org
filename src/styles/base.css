@@ -211,8 +211,9 @@ img { max-width: 100%; height: auto; }
    the strip's own hairline 20px below is the only rule this area needs. */
 .values-hero { padding: 18px var(--gutter) 0; max-width: 42em; }
 /* The hero's own 18px is the space above the title, so .page-title's top margin
-   would double it. Its 4px below stays: the slogan, the prose and the banner all
-   set their own top margin, and 4px is what .day-date leaves under a title. */
+   would double it. Its 4px below stays: the bullets, the quotation, the prose
+   and the banner all set their own top margin, and 4px is what .day-date leaves
+   under a title. */
 .values-hero .page-title { margin-top: 0; }
 /* The 十分鐘知天下 banner, under that page's h1. It was an image in the Markdown
    until decision 31 and took `img`'s max-width; it is a real width now, so the
@@ -252,30 +253,28 @@ img { max-width: 100%; height: auto; }
 
 /* The slogan. Set as text, from src/lib/slogan.ts.
 
-   It sits inside .values-hero on the 保守價值 landing page only, and it opens that
-   page: `.slogan-headline` is the page's h1. It takes no gutter and no max-width
-   of its own — the hero already supplies both, and repeating them here would
-   indent the block a second time.
+   It sits on the three 關於本會 tabs, between the breadcrumb and the tab strip,
+   and nowhere else (owner decision 32, 2026-09-25). That is where the legacy
+   site had it: images/FRAslogan{,JP,EN}.svg opens About.html, AboutJP.html and
+   AboutEN.html, above 大事紀.
 
-   The hero's own 18px is the space above it, so `.slogan` carries no top margin
-   when it is first in the block. It keeps one for the case it is not: on a page
-   that ever prints a fallback notice above it.
+   It carries the gutter and the 42em measure itself, because it sits directly in
+   <main> rather than inside a block that supplies them. It sat inside
+   .values-hero from decision 30 until now, which is why it used to need neither.
 
-   **22px, not 19px and not 26px.** Three numbers have been right at different
+   **19px, not 22px and not 26px.** Three numbers have been right at different
    times, so the reasoning matters:
 
-   - 22px is what it had on the home page, held against a 23px .hero-title.
-   - 19px came with decision 30, when the page also printed 保守價值 as a separate
-     26px h1: two headings 3px apart would have read as competing.
-   - That separate h1 is gone (amendment to decision 30, 2026-09-25) — the owner
-     counted 保守價值 three times in the corner of the Chinese page — so nothing
-     competes any more and the size goes back to 22px.
+   - 22px is what it had on the home page, held against a 23px .hero-title, and
+     again for one day as the h1 of conservative-values/.
+   - 19px is what decision 30 gave it, because a 26px page title sat near it and
+     two headings that close would have read as competing.
+   - A 26px page title sits near it again. Each 關於本會 tab prints its own —
+     大事紀, 福和會成員, 出版品 — just under the strip, so the size goes back to
+     19px. The slogan introduces the section; the title names the page.
 
-   It stops short of .page-title's 26px on purpose. Every other page title on
-   this site is a name: 大事紀, 十分鐘知天下, one day's date. This one is a
-   sentence, and its English half is 62 characters. At 26px that half would be
-   19px and would fill a phone screen before the reader reached anything else.
-   At 22px it is 16px, the body size, which is where a long sentence belongs.
+   The English half is why the two halves are sized apart rather than set alike:
+   `rest` is 62 characters in English where Chinese has four.
 
    `text-wrap: pretty`, not `balance`. Japanese is why. The headline is 24
    characters and at 360px the plain wrap left the last ん alone on line two;
@@ -283,13 +282,11 @@ img { max-width: 100%; height: auto; }
    matter of one character's width. `balance` was tried and is worse here: it
    evens the two lines by breaking inside 時代, a word, where `pretty` only pulls
    the tail back to ませ|ん. A browser with neither wraps the way it always did. */
-.slogan { margin-top: 18px; }
-.values-hero .slogan:first-child { margin-top: 0; }
-.slogan-headline { margin: 0; font-size: 22px; line-height: 1.45;
+.slogan { padding: 18px var(--gutter) 0; max-width: 42em; }
+.slogan-headline { margin: 0; font-size: 19px; line-height: 1.45;
   font-weight: 600; color: var(--accent); text-wrap: pretty; }
 /* The secondary half: smaller and in ink, which is what keeps English legible —
-   its `rest` is a 62-character sentence where Chinese has four characters. At
-   the headline's 22px this lands on the 16px body size. */
+   its `rest` is a 62-character sentence where Chinese has four characters. */
 .slogan-rest { font-size: .74em; font-weight: 400; color: var(--ink); opacity: .78; }
 /* Four short words on one row. The gap is in em and the row is allowed to wrap
    as a whole, so the narrowest phone gets even pairs rather than an overflow;
@@ -355,7 +352,7 @@ img { max-width: 100%; height: auto; }
    page now, so the page's h1 says it and the list needs no heading of its own
    (decision 30). .values-hero-name joined the list the same day, and left it
    again on 2026-09-25: the 保守價值 hero prints the section's name as that page's
-   h1 now, so there is no label above the slogan to set (decision 31). */
+   h1 now, so there is no 11px label left above it (decisions 31 and 32). */
 .section-label,
 .daily-heading,
 .day-area-heading,
