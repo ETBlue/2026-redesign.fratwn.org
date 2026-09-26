@@ -70,9 +70,11 @@ const { headline, values, bridge, name } = SLOGANS[locale];
 
       The name opens the block because that is where the artwork puts it: in
       FRAslogan.svg 福和會 stands to the left of the teal bridge panel, level
-      with it, so in one column it comes first. Chinese only — the Japanese and
-      English images put the FRA globe mark in that slot and set no name in
-      type. See src/lib/slogan.ts. */}
+      with it, so in one column it comes first. All three locales have one, but
+      only the Chinese is transcribed — the Japanese and English images put the
+      FRA globe mark in that slot and set no name in type, so those two take the
+      footer's wording by owner decision. It stays optional for a locale added
+      later that has none. See src/lib/slogan.ts. */}
   <div class="slogan-bridge">
     {name && <p class="slogan-name">{name}</p>}
     {bridge.map((line) => <p>{line}</p>)}

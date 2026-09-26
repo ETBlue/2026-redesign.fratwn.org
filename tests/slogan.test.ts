@@ -57,19 +57,59 @@ describe('the slogan', () => {
   });
 
   /**
-   * The name is Chinese only, and that is what the artwork says (decision 32).
-   * `FRAslogan.svg` sets 福和會 as type beside the bridge panel;
-   * `FRAsloganJP.svg` and `FRAsloganEN.svg` put the FRA globe logo mark there
-   * and spell no name at all.
+   * All three locales carry the organisation's name, and the three strings are
+   * pinned here (decision 32, amended 2026-09-27).
    *
-   * Filling ja or en in from SiteFooter.astro's NAME — 福和会, FRA Taiwan — or
-   * from the globe's letters would be putting words in the organisation's mouth,
-   * the same mistake an English four-value line would be.
+   * Only the Chinese is transcribed: `FRAslogan.svg` sets 福和會 as type beside
+   * the bridge panel. `FRAsloganJP.svg` and `FRAsloganEN.svg` put the FRA globe
+   * logo mark there and spell no name at all, so the owner chose the footer's
+   * wording for those two — 福和会 and FRA Taiwan — to make the three blocks
+   * match. This is the one place in this section where the site says something
+   * the artwork does not.
+   *
+   * The test stays after the change for the reason it was written: a name that
+   * goes missing from one locale renders perfectly and is invisible to anyone
+   * who does not read all three languages.
    */
-  it('gives the name to zh-tw only', () => {
+  it('gives every locale a name, and pins which name', () => {
     expect(SLOGANS['zh-tw'].name).toBe('福和會');
-    expect(SLOGANS.ja.name).toBeUndefined();
-    expect(SLOGANS.en.name).toBeUndefined();
+    expect(SLOGANS.ja.name).toBe('福和会');
+    expect(SLOGANS.en.name).toBe('FRA Taiwan');
+  });
+
+  /**
+   * The Japanese and English names are the footer's, and they must not drift
+   * apart from it: the owner's reason for choosing them was that the site should
+   * name the organisation the same way in each language.
+   *
+   * Chinese is deliberately **not** the footer's string. The footer signs off
+   * with the registered 社團法人福和會; the slogan uses the artwork's shorter
+   * 福和會.
+   */
+  it('takes the ja and en names from the footer, and the zh-tw name from the artwork', () => {
+    const footer = readFileSync('src/components/SiteFooter.astro', 'utf8');
+    const table = footer.match(/const NAME: Record<Locale, string> = \{([\s\S]*?)\}/)?.[1] ?? '';
+    expect(table, 'the footer NAME table moved or was renamed').not.toBe('');
+
+    const footerName = (locale: string) =>
+      table.match(new RegExp(`(?:'${locale}'|${locale}):\\s*'([^']+)'`))?.[1];
+
+    expect(footerName('ja'), 'the ja slogan name no longer matches the footer')
+      .toBe(SLOGANS.ja.name);
+    expect(footerName('en'), 'the en slogan name no longer matches the footer')
+      .toBe(SLOGANS.en.name);
+    expect(footerName('zh-tw'), 'zh-tw should keep the artwork wording, not the footer')
+      .not.toBe(SLOGANS['zh-tw'].name);
+  });
+
+  /**
+   * `name` stays optional even though all three locales fill it. A locale added
+   * later may have none, and Slogan.astro omits the line rather than printing an
+   * empty one.
+   */
+  it('keeps the name optional in the type', () => {
+    const source = readFileSync('src/lib/slogan.ts', 'utf8');
+    expect(source, '`name` stopped being optional').toContain('name?: string;');
   });
 
   /**
@@ -215,31 +255,41 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * The name line, from the artwork, on the pages that carry the slogan. Chinese
-   * has it and the other two do not — see `SLOGANS` and decision 32.
+   * The name line on every page that carries the slogan, in every locale — see
+   * `SLOGANS` and decision 32. It is each locale's own name, never another
+   * locale's: 福和會, 福和会 and FRA Taiwan are three different strings and a
+   * copy-paste between them would render perfectly.
    */
-  it('prints 福和會 in the zh-tw slogan block and no name in ja or en', () => {
+  it('prints each locale its own name, above its bridge line', () => {
     const nameLine = (html: string) =>
       (html.match(/<p class="slogan-name"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
         .replace(/<[^>]+>/g, '');
 
     for (const path of ABOUT_PAGES) {
-      const zh = readFileSync(`${distDir}zh-tw/${path}index.html`, 'utf8');
-      expect(nameLine(zh), `zh-tw/${path} name line`).toBe(SLOGANS['zh-tw'].name);
-      // It is inside the bridge block and above the bridge line, the way the
-      // artwork stands it beside that panel.
-      const bridge = zh.match(/<div class="slogan-bridge">[\s\S]*?<\/div>/)?.[0] ?? '';
-      expect(bridge, `zh-tw/${path} name is outside the bridge block`)
-        .toContain('class="slogan-name"');
-      expect(bridge.indexOf('class="slogan-name"'), `zh-tw/${path} name is below the bridge line`)
-        .toBeLessThan(bridge.indexOf(SLOGANS['zh-tw'].bridge[0]));
-
-      for (const locale of ['ja', 'en'] as const) {
+      for (const locale of LOCALES) {
         const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
-        expect(html, `${locale}/${path} invented a name line`)
-          .not.toContain('class="slogan-name"');
-        // And not the Chinese one by any other route.
-        expect(nameLine(html), `${locale}/${path} name line`).toBe('');
+        const name = SLOGANS[locale].name!;
+        expect(nameLine(html), `${locale}/${path} name line`).toBe(name);
+
+        // It is inside the bridge block and above the bridge lines, the way the
+        // artwork stands it beside that panel. English has two bridge lines, so
+        // the name must sit above the first of them.
+        const bridge = html.match(/<div class="slogan-bridge">[\s\S]*?<\/div>/)?.[0] ?? '';
+        expect(bridge, `${locale}/${path} name is outside the bridge block`)
+          .toContain('class="slogan-name"');
+        expect(
+          bridge.indexOf('class="slogan-name"'),
+          `${locale}/${path} name is below a bridge line`,
+        ).toBeLessThan(bridge.indexOf(SLOGANS[locale].bridge[0]));
+
+        // Exactly one name line, and no other locale's name anywhere on it.
+        expect(html.match(/class="slogan-name"/g) ?? [], `${locale}/${path} name count`)
+          .toHaveLength(1);
+        for (const other of LOCALES) {
+          if (other === locale) continue;
+          expect(nameLine(html), `${locale}/${path} prints the ${other} name`)
+            .not.toBe(SLOGANS[other].name);
+        }
       }
     }
   });

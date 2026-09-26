@@ -1413,8 +1413,10 @@ reader. Decision 30 put it on 保守價值 anyway. This corrects that.
    保守價值, the six bullets (English: the Goldwater quotation), then the
    全球保守政黨與組織 prose.
 
-4. **The 福和會 line joins the slogan block.** See below — the artwork carries
-   the organisation's name and the transcription had left it out.
+4. **The organisation's name joins the slogan block.** See below — the Chinese
+   artwork carries it and the transcription had left it out. Amended on
+   2026-09-27: Japanese and English get a name line too, from the footer's
+   wording, because their artwork carries none.
 
 ### The amendment of 2026-09-25 to decision 30 is undone
 
@@ -1478,7 +1480,7 @@ off the picture.
 Every headline, every value word and every bridge line matches, down to the 樑 of
 聯繫橋樑. Nothing was changed.
 
-One thing was missing, and only in Chinese:
+One thing was missing, and the artwork has it in one language only:
 
 | Locale | The name, in the artwork | Where it sits |
 |---|---|---|
@@ -1486,11 +1488,11 @@ One thing was missing, and only in Chinese:
 | ja | none — the **FRA globe logo mark** fills that slot | left of the bridge panel |
 | en | none — the same **FRA globe logo mark** | left of the bridge panel |
 
-So `name` in `src/lib/slogan.ts` is **optional, and Chinese has it**. Japanese
-and English get no name line, for the same reason English gets no four-value
-line: the artwork does not carry one, and writing one would be inventing copy for
-福和會. `FRA` on the globe is a logo mark, not a line of copy — the site already
-ships that mark, as `SiteHeader.astro`'s logo image.
+The Chinese line was added straight away. Japanese and English were left empty
+until the owner chose their wording two days later — see the amendment below.
+
+`FRA` on the globe is a logo mark, not a line of copy — the site already ships
+that mark, as `SiteHeader.astro`'s logo image.
 
 It prints as the first line of `.slogan-bridge`, above the bridge line and below
 the rule, at the site's 11 px tracked accent size. In the artwork 福和會 stands to
@@ -1498,13 +1500,46 @@ the *left* of the teal bridge panel, level with it; one column of text puts it
 first instead. It is a signature on that claim, not a further claim, which is why
 it is set at label size and not at the bridge line's 13 px.
 
-It is **not** the same string as `NAME` in `src/components/SiteFooter.astro`,
-which is 社團法人福和會 / 福和会 / FRA Taiwan. That table is the registered name,
-taken from the legacy footers. This one is what the slogan artwork says.
+### Amendment, 2026-09-27: Japanese and English get a name line too
 
-If the owner wants a name line in Japanese and English too, the wording has to
-come from 福和會. The old site's own `alt` text is the nearest evidence there is:
-`legacy/indexJP.html` line 58 reads the Japanese artwork as 福和会, and
-`legacy/indexEN.html` line 72 reads the English one as FRA. That is the
-organisation describing its own picture, not copy set in it, so it is recorded
-here rather than shipped.
+**Owner decision.** The three blocks should match. The site should name the
+organisation the same way in each language, and one block out of three ending
+with a name looked like an oversight rather than a choice.
+
+| Locale | Name line | Where the words come from |
+|---|---|---|
+| zh-tw | 福和會 | the artwork, `FRAslogan.svg` |
+| ja | 福和会 | `NAME` in `src/components/SiteFooter.astro` |
+| en | FRA Taiwan | `NAME` in `src/components/SiteFooter.astro` |
+
+**Say this plainly, because it is the one place in this section where the site
+says something the artwork does not.** `FRAsloganJP.svg` and `FRAsloganEN.svg`
+carry no name in type, in any language. They put the FRA globe logo mark in that
+slot. The Japanese and English lines above are therefore **not** transcription.
+They are the owner's choice of wording, and the wording he chose is the one the
+footer already prints, which came from each locale's own legacy footer. So they
+are 福和會's own words about itself — just not the words in this picture.
+
+**If 福和會 ever gives its own Japanese or English wording for this line, this is
+the line to change**: `name` in `src/lib/slogan.ts`, not the footer. The two
+tables stay separate on purpose, and Chinese is the proof that they are not the
+same record: the footer signs off with the registered 社團法人福和會, while the
+slogan keeps the artwork's shorter 福和會.
+
+`name` stays **optional** in the type although all three locales now fill it. A
+locale added later may have none, and `Slogan.astro` omits the line rather than
+printing an empty one — the same shape `values` has for the missing English
+four-value row.
+
+**One spacing change came with it.** `.slogan-name` gained 4 px below. English
+follows the name with *two* bridge lines where the others have one, and without
+that gap the name read as the first of three lines rather than as a signature
+over the pair.
+
+**What the tests pin.** `tests/slogan.test.ts` keeps the test that says which
+locales have a name — a name that goes missing from one locale renders perfectly
+and is invisible to anyone who does not read all three languages. It now checks
+three things: each locale's exact string; that the ja and en strings still equal
+the footer's, read out of `SiteFooter.astro` itself, so the two cannot drift
+apart; and that zh-tw does **not** equal the footer's, so nobody "fixes" it to
+社團法人福和會. A fourth test pins that `name` is still optional in the type.

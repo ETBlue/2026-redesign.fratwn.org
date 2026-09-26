@@ -251,13 +251,21 @@ The headline's two halves are joined by a per-locale `separator`, which is copy
 and not a CSS margin: Japanese takes none, because its second half opens with the
 particle は.
 
-**The block ends with the organisation's own name, in Chinese only.** All three
-images were fetched and rendered on 2026-09-25 to proofread the transcription,
-which was correct everywhere. One thing had been left out: `FRAslogan.svg` sets
-福和會 as type, beside its bridge panel. `FRAsloganJP.svg` and `FRAsloganEN.svg`
-put the FRA globe logo mark in that slot and spell no name at all, so `name` is
-optional and those two have none — the same rule as the missing English
-four-value line. `tests/slogan.test.ts` pins that.
+**The block ends with the organisation's own name** — 福和會 / 福和会 / FRA
+Taiwan. All three images were fetched and rendered on 2026-09-25 to proofread the
+transcription, which was correct everywhere. One thing had been left out:
+`FRAslogan.svg` sets 福和會 as type, beside its bridge panel.
+
+`name` is the one field in `slogan.ts` that is **not** all transcription, and it
+is worth knowing why. `FRAsloganJP.svg` and `FRAsloganEN.svg` spell no name at
+all — they put the FRA globe logo mark in that slot. The owner chose the
+footer's wording for those two on 2026-09-27, so the three blocks match and the
+site names the organisation the same way in each language. Chinese deliberately
+does not follow the footer, which signs off with the registered 社團法人福和會.
+If 福和會 ever gives its own Japanese or English wording, `name` is the line to
+change. The field stays optional for a locale added later that has none.
+`tests/slogan.test.ts` pins each string, pins that ja and en still equal the
+footer's, and pins that zh-tw does not.
 
 ### 十分鐘知天下 is two collections: an index and 2,087 days
 
