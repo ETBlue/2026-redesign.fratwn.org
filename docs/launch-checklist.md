@@ -167,5 +167,5 @@ allows this one date and no other.
 | Content of the old site served by the new one | 2,719 of 2,720 items; the one exception is 2025-10-29 above |
 | Links to the old address left in the new site | 0 in the source, 0 in the 8,703 built files |
 | Old addresses that redirect | 2,156 — every `.html` file the old site served. Each one was re-checked after the 保守價值 addresses changed, and all 2,156 land on a page that exists |
-| Tests | 775 pass, and pass again in America/New_York and in Asia/Tokyo |
+| Tests | 780 pass, and pass again in America/New_York and in Asia/Tokyo |
 | Size of the repository | 306 MB of content, under the 400 MB budget |

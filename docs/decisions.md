@@ -601,6 +601,11 @@ default.
 
 **2026-09-21, owner decision.**
 
+> **The slug rule below still holds. The paths in the example are out of date:**
+> decision 31 of 2026-09-25 nested the 保守價值 section, so a day page is now
+> `/zh-tw/conservative-values/daily-news/2026-08-10/` and a statement is
+> `/zh-tw/conservative-values/articles/{date-slug}/`. Event URLs are unchanged.
+
 ```
 /zh-tw/events/2026-05-02-7th-anniversary/
 /ja/events/2026-05-02-7th-anniversary/

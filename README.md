@@ -20,7 +20,7 @@ the old files go away.
 | Publication PDFs | 16, served from this repository |
 | 十分鐘知天下 days | 2,087 |
 | Old addresses that redirect | 2,156 |
-| Tests | 756 |
+| Tests | 780 |
 
 The two exceptions are both named in `KNOWN_LOSSES` in
 `scripts/build-coverage-inventory.mjs`, each with its reason, and the coverage
