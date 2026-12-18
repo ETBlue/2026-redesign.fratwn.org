@@ -19,7 +19,7 @@
 //
 // Since Task 11 this is a GATE, not a report. tests/coverage.test.ts fails when
 // any legacy item has no match here, except for what KNOWN_LOSSES names. That
-// list holds two entries, each with the reason it is there, and the test fails
+// list holds three entries, each with the reason it is there, and the test fails
 // if it grows.
 import { parseHTML } from 'linkedom';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
@@ -426,11 +426,13 @@ export function diff(legacy, built) {
 /**
  * The items allowed to be missing, and nothing else may be.
  *
- * There are two, and they are there for different reasons:
+ * There are three, and they are there for different reasons:
  *
  *   day-index 2025-10-29  the old site no longer serves it either
  *   opinion   the 十分鐘知天下 card  it is a navigation link, not content, and
  *                                    the section's own tab carries it
+ *   opinion   the second "Pelosi" card  the English page had the same card
+ *                                    twice; the list keeps the first one
  *
  * Neither is content this repository dropped. Anything that is belongs in
  * neither list: it belongs back in the build.
@@ -463,6 +465,15 @@ export const KNOWN_LOSSES = {
       'page of the section links it, and the list holds published articles only. The page ' +
       'itself is fully covered — all 2,087 of its day pages are day-index items here. ' +
       'Owner decision 30, 2026-09-23.',
+    // The old English page shows this card twice in a row, with the same link.
+    // The first copy is written; this second copy is not. Dropped by
+    // dropRepeatedLinks() in scripts/extract-opinions.mjs, not by hand.
+    'en:Pelosi has succeeded in highlighting Taiwan#2':
+      'A repeated card, not a second article: legacy/ConserveEN.html has this card twice, ' +
+      'next to each other, with the same link ' +
+      '(https://taipeitimes.com/News/editorials/archives/2022/08/03/2003782874). The ' +
+      'duplicate comes from the old site. The first copy is in src/content/opinions/en.yaml, ' +
+      'so the article is still listed once.',
   },
 };
 

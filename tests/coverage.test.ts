@@ -44,7 +44,7 @@ import { SOURCES as OPINION_SOURCES } from '../scripts/extract-opinions.mjs';
  * matching a selector would report "nothing is missing" and be believed.
  *
  * The legacy side still counts 425 opinion cards and always will: that is what
- * the old page holds. The built side writes 424 — see the built-inventory test
+ * the old page holds. The built side writes 423 — see the built-inventory test
  * and the gate's exception list.
  */
 
@@ -154,16 +154,21 @@ describe('the built inventory', () => {
   });
 
   /**
-   * 424, not the legacy side's 425. One zh-tw card is a link to this site's own
-   * 十分鐘知天下 page, not an opinion, and scripts/extract-opinions.mjs stops
-   * writing it (decision 30). The coverage gate below holds that one card as a
-   * named exception, so the drop is recorded rather than absorbed.
+   * 423, not the legacy side's 425. Two cards are not written:
+   *
+   * - One zh-tw card is a link to this site's own 十分鐘知天下 page, not an
+   *   opinion (decision 30).
+   * - One en card is a second copy of "Pelosi has succeeded in highlighting
+   *   Taiwan". The old page has it twice, with the same link.
+   *
+   * scripts/extract-opinions.mjs drops both. The coverage gate below holds each
+   * one as a named exception, so the drops are recorded rather than absorbed.
    */
-  it('has the 56 migrated events and the 424 opinion cards it writes', () => {
+  it('has the 56 migrated events and the 423 opinion cards it writes', () => {
     const written = OPINION_SOURCES.reduce((n: number, s: { written: number }) => n + s.written, 0);
-    expect(written).toBe(424);
+    expect(written).toBe(423);
     expect(ofKind(built, 'event')).toHaveLength(56);
-    expect(ofKind(built, 'opinion')).toHaveLength(424);
+    expect(ofKind(built, 'opinion')).toHaveLength(423);
   });
 
   it('has one prose file per translation the old site carries', () => {
@@ -175,7 +180,7 @@ describe('the built inventory', () => {
  * The gate itself.
  *
  * Nothing on the old site may be missing here, apart from what KNOWN_LOSSES in
- * scripts/build-coverage-inventory.mjs names. That list holds two entries, and
+ * scripts/build-coverage-inventory.mjs names. That list holds three entries, and
  * the second test below fails the moment it holds anything else.
  */
 describe('the coverage gate', () => {
@@ -189,11 +194,12 @@ describe('the coverage gate', () => {
    * the only way an exception list stays honest: growing it has to be a
    * decision somebody takes, not a side effect of a run.
    */
-  it('allows exactly two exceptions, and each one says why', () => {
+  it('allows exactly three exceptions, and each one says why', () => {
     expect(Object.keys(KNOWN_LOSSES)).toEqual(['day-index', 'opinion']);
     expect(Object.keys(KNOWN_LOSSES['day-index'])).toEqual(['2025-10-29']);
     expect(Object.keys(KNOWN_LOSSES.opinion)).toEqual([
       'zh-tw:福和會「十分鐘知天下」每日國際新聞集錦',
+      'en:Pelosi has succeeded in highlighting Taiwan#2',
     ]);
 
     const why = KNOWN_LOSSES['day-index']['2025-10-29'];
@@ -216,6 +222,19 @@ describe('the coverage gate', () => {
     expect(why, 'the reason must name the tab that carries it now')
       .toMatch(/src\/lib\/values-tabs\.ts/);
     expect(why, 'the reason must name the decision').toMatch(/decision 30/);
+  });
+
+  /**
+   * The third exception is a repeat. The old English page has the same card
+   * twice, with the same link. The reason has to say the source had it twice,
+   * and the written list must still hold the article once.
+   */
+  it('explains the second Pelosi card as a repeat the old page had', () => {
+    const why = KNOWN_LOSSES.opinion['en:Pelosi has succeeded in highlighting Taiwan#2'];
+    expect(why, 'the reason must name the source page').toMatch(/legacy\/ConserveEN\.html/);
+    expect(why, 'the reason must say the card is there twice').toMatch(/twice/);
+    const text = readFileSync('src/content/opinions/en.yaml', 'utf8');
+    expect(text.split('title: Pelosi has succeeded in highlighting Taiwan\n')).toHaveLength(2);
   });
 
   /**
@@ -260,12 +279,13 @@ describe('the diff', () => {
     expect(byKind.translation.missing).toEqual([]);
     expect(byKind['page-prose'].missing).toEqual([]);
 
-    // One opinion card is missing and only one: the 十分鐘知天下 navigation link,
-    // held as a named exception in KNOWN_LOSSES. Listed by id here rather than
-    // filtered out, so a second missing card fails this test as well as the
-    // gate above.
+    // Two opinion cards are missing and only two: the 十分鐘知天下 navigation
+    // link, and the second copy of the repeated English card. Both are named
+    // exceptions in KNOWN_LOSSES. Listed by id here rather than filtered out,
+    // so a third missing card fails this test as well as the gate above.
     expect(byKind.opinion.missing.map((m: { id: string }) => m.id)).toEqual([
       'zh-tw:福和會「十分鐘知天下」每日國際新聞集錦',
+      'en:Pelosi has succeeded in highlighting Taiwan#2',
     ]);
   });
 

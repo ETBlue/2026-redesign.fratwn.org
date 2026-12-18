@@ -27,7 +27,7 @@ import { yamlEscape } from './migrate-legacy.mjs';
 export const SOURCES = [
   { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 309, written: 308 },
   { locale: 'ja', file: 'legacy/ConserveJP.html', expected: 59, written: 59 },
-  { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57, written: 57 },
+  { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57, written: 56 },
 ];
 
 /**
@@ -118,6 +118,37 @@ export function classify(rawHref) {
  */
 export const isSectionNavCard = (card) =>
   card.kind === 'internal' && card.href === DAILY_NEWS_PATH;
+
+/**
+ * Drops a card whose link already appeared earlier in the same list.
+ *
+ * `legacy/ConserveEN.html` has the card "Pelosi has succeeded in highlighting
+ * Taiwan" twice, next to each other, with the same link. The old page showed it
+ * twice. The list here shows it once. The first card is kept, so the order does
+ * not change. A card with no link is never treated as a repeat.
+ *
+ * Like the navigation card above, this runs at the writing step and NOT inside
+ * parseOpinions(). The coverage inventory still reads 57 English cards, and
+ * KNOWN_LOSSES in scripts/build-coverage-inventory.mjs holds the second copy as
+ * a named exception.
+ *
+ * Returns the kept cards and the dropped ones.
+ */
+export function dropRepeatedLinks(cards) {
+  const seen = new Set();
+  const kept = [];
+  const dropped = [];
+  for (const card of cards) {
+    const key = card.href ? `${card.kind}|${card.href}` : null;
+    if (key && seen.has(key)) {
+      dropped.push(card);
+      continue;
+    }
+    if (key) seen.add(key);
+    kept.push(card);
+  }
+  return { kept, dropped };
+}
 
 /**
  * The only date these cards carry is a YYYYMMDD buried in the thumbnail
@@ -214,12 +245,14 @@ export async function extract() {
       );
     }
 
-    const kept = items.filter((o) => !isSectionNavCard(o));
+    const notNav = items.filter((o) => !isSectionNavCard(o));
+    const { kept, dropped: repeats } = dropRepeatedLinks(notNav);
     if (kept.length !== written) {
       throw new Error(
-        `${file}: ${items.length - kept.length} navigation cards dropped, leaving ` +
+        `${file}: ${items.length - notNav.length} navigation cards and ` +
+          `${repeats.length} repeated links dropped, leaving ` +
           `${kept.length}, but SOURCES says ${written}. Either the legacy page changed ` +
-          'or a card the list should keep is being read as navigation.',
+          'or a card the list should keep is being read as navigation or as a repeat.',
       );
     }
 
@@ -230,6 +263,8 @@ export async function extract() {
       locale,
       cards: items.length,
       written: kept.length,
+      nav: items.length - notNav.length,
+      repeats: repeats.length,
       dated: kept.filter((o) => o.date).length,
       byKind,
     });
@@ -237,7 +272,8 @@ export async function extract() {
 
   for (const r of report) {
     console.log(
-      `${r.locale}: ${r.cards} cards on the legacy page, ${r.written} written, ` +
+      `${r.locale}: ${r.cards} cards on the legacy page, ${r.written} written ` +
+        `(${r.nav} navigation and ${r.repeats} repeated links dropped), ` +
         `${r.dated} dated, ` +
         Object.entries(r.byKind).map(([k, n]) => `${k}=${n}`).join(' '),
     );
