@@ -4,6 +4,7 @@ import yaml from 'js-yaml';
 import {
   classify,
   dateFromThumb,
+  dropRepeatedLinks,
   isSectionNavCard,
   parseOpinions,
   squash,
@@ -39,8 +40,9 @@ describe('parseOpinions — the card selector', () => {
 
   /**
    * The YAML holds what the legacy page holds, minus the cards that are not
-   * opinions. Today that is one card in zh-tw and none in ja or en, so `written`
-   * is 308 / 59 / 57 against the legacy 309 / 59 / 57.
+   * opinions and the cards that repeat an earlier link. Today that is one
+   * navigation card in zh-tw and one repeated card in en, so `written` is
+   * 308 / 59 / 56 against the legacy 309 / 59 / 57.
    */
   it.each(SOURCES)('$locale.yaml holds $written of the $expected cards in $file', (source) => {
     const { locale, file, expected, written: count } = source as {
@@ -48,9 +50,9 @@ describe('parseOpinions — the card selector', () => {
     };
     const cards = parseOpinions(legacy(file));
     expect(cards).toHaveLength(expected);
-    expect(cards.filter((o: { kind: string }) => o.kind === 'internal')).toHaveLength(
-      expected - count,
-    );
+    const internal = cards.filter((o: { kind: string }) => o.kind === 'internal').length;
+    const repeats = dropRepeatedLinks(cards).dropped.length;
+    expect(internal + repeats).toBe(expected - count);
     expect(written(locale).items).toHaveLength(count);
   });
 
@@ -283,7 +285,9 @@ describe('the written YAML', () => {
     // No `internal` any more: the one card of that kind pointed at
     // DailyNews.html, and decision 30 dropped it — see the test below.
     expect(kinds('zh-tw')).toEqual({ external: 292, pdf: 7, local: 8, broken: 1 });
-    expect(kinds('en')).toEqual({ external: 56, pdf: 1 });
+    // 55, not 56: the old English page has one external card twice, and the
+    // extractor writes it once. See dropRepeatedLinks().
+    expect(kinds('en')).toEqual({ external: 55, pdf: 1 });
     expect(kinds('ja')).toEqual({ external: 55, pdf: 4 });
   });
 
