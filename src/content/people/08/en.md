@@ -1,8 +1,7 @@
 ---
-name: "Yung-hsing Chen"
-role: "Excutive Director Dr."
+name: "Maysing Yang"
+role: "Excutive Director"
 ---
 
-- Former Member of the Legislative Yuan of Taiwan
-- Former Member of National Assembly of Taiwan
-- Former President of Camillian Saint Mary’s Hospital Luodong Chairman of Mennonite Social Welfare Foundation
+- Former Ambassador-at-Large of Taiwan
+- Former Deputy Director of Overseas Community Affairs Council ,Taiwan
