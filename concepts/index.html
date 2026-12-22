@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>福和會網站設計方案比較</title>
+<meta name="description" content="福和會網站改版的五個設計方案：圓桌、黑潮、光譜、橋樑、頭版。">
+<style>
+  :root {
+    --ink: #1c2126;
+    --muted: #4a525a;
+    --line: #d5d9dd;
+    --bg: #f5f6f7;
+    --card: #ffffff;
+    --link: #0b4f8a;
+    --tag: #e8ebee;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 8px 12px; }
+  .skip:focus { left: 8px; top: 8px; color: #fff; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  header.top { background: var(--card); border-bottom: 1px solid var(--line); padding: 40px 0 32px; }
+  h1 { font-size: 32px; line-height: 1.3; margin: 0 0 12px; }
+  .lead { max-width: 46em; margin: 0 0 12px; }
+  .note { color: var(--muted); font-size: 15px; margin: 0; max-width: 52em; }
+  nav.toc { margin-top: 20px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.toc a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); text-decoration: none; color: var(--ink); font-size: 15px; }
+  nav.toc a:hover { border-color: var(--ink); }
+  main { padding: 32px 0 48px; }
+  section.opt { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 28px; margin-bottom: 28px; }
+  .opt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 12px; }
+  h2 { font-size: 26px; line-height: 1.3; margin: 0; }
+  h2 .en { font-weight: 400; color: var(--muted); font-size: 20px; margin-left: 6px; }
+  .who { font-size: 14px; background: var(--tag); padding: 2px 10px; border-radius: 12px; }
+  dl.facts { display: grid; grid-template-columns: 7em 1fr; gap: 4px 16px; margin: 0 0 20px; }
+  dl.facts dt { color: var(--muted); font-size: 15px; }
+  dl.facts dd { margin: 0; }
+  .shots { display: grid; grid-template-columns: 5fr 2fr 4fr 4fr; gap: 12px; margin: 0 0 20px; }
+  .shots figure { margin: 0; }
+  .shots a { display: block; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--bg); }
+  .shots a:hover { border-color: var(--ink); }
+  .shots img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: top center; }
+    section.opt > h3 { margin-top: 24px; }
+  .shots figcaption { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  h3 { font-size: 17px; margin: 0 0 6px; }
+  .cols ul { margin: 0; padding-left: 1.2em; }
+  .cols li { margin-bottom: 4px; }
+  .score { margin: 8px 0 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
+  .score small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .added { font-size: 13px; background: var(--tag); padding: 0 6px; border-radius: 3px; margin-left: 4px; white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: var(--tag); padding: 1px 5px; border-radius: 3px; }
+  section.qs { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 28px; }
+  section.qs .cols ol { margin: 0; padding-left: 1.4em; }
+  section.qs .cols li { margin-bottom: 8px; }
+  footer { color: var(--muted); font-size: 14px; padding: 0 0 40px; }
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: 1fr; gap: 20px; }
+  }
+  @media (max-width: 640px) {
+    h1 { font-size: 26px; }
+    section.opt, section.qs { padding: 20px 16px; }
+    .wrap { padding: 0 12px; }
+    .shots { grid-template-columns: 1fr 1fr; }
+    .shots figure:first-child { grid-column: 1 / -1; }
+    .shots img { height: 220px; }
+    .shots figure:first-child img { height: auto; aspect-ratio: 16 / 10; }
+    dl.facts { grid-template-columns: 1fr; gap: 0; }
+    dl.facts dd { margin-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="top">
+  <div class="wrap">
+    <h1>福和會網站設計方案比較</h1>
+    <p class="lead">這一頁並排五個網站設計方案，讓大家用同樣的內容比較。每個方案都附四張整頁截圖（電腦首頁、手機首頁、活動頁「福和會2025民防聯合演訓」、十分鐘知天下 2026-01-10 那一天），以及可以點開的頁面。每個方案都有中文、English、日本語三種語言。這些方案都還是提案，不是正式網站。</p>
+    <p class="note">頁面上的分數都是 AI 自己檢查的結果，不是評審結果，只供參考。</p>
+    <nav class="toc" aria-label="方案目錄">
+      <ol>
+        <li><a href="#v1">圓桌</a></li>
+        <li><a href="#kuroshio">黑潮</a></li>
+        <li><a href="#spectrum">光譜</a></li>
+        <li><a href="#bridge">橋樑</a></li>
+        <li><a href="#opinion">頭版</a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+<!-- 圓桌 (folder and file names still use v1) -->
+<section class="opt" id="v1" aria-labelledby="v1-h">
+  <div class="opt-head">
+    <h2 id="v1-h">圓桌 <span class="en" lang="en">The Round Table</span></h2>
+    <span class="who">對象：政策圈、學界與國際專家，以及想了解福和會的人</span>
+  </div>
+  <dl class="facts">
+    <dt>核心想法</dt><dd>把福和會畫成一張圓桌：大家坐下來談，座上有來自台灣和各國的來賓。</dd>
+    <dt>想法來源</dt><dd>現有網站 fratwn.org 的全部內容：成員名單、歷年活動報導，以及福和會和各國專家、政策圈的交流紀錄。</dd>
+    <dt>設計主題</dt><dd>圓桌。圓桌沒有主位，大家平等坐下來談。網站以「人」為中心：首頁第一個畫面是一張斜看的松綠圓桌，桌面就是地球：嵌著經緯線，中央是台灣，四周有 16 個不具名的座位（不列姓名和人數，名單變動時首頁不必更新）；「福和會成員」頁的圓桌上是 22 位成員；已故的成員用空心座位和「已故」兩字標示。</dd>
+    <dt>顏色</dt><dd>松綠（圓桌和深色區塊）、帶一點綠的淺灰（頁面底色）、灰綠（座位和小標記）。綠色來自福和會現有網站和標誌上的綠，調得更深、更安靜。標誌和網頁看起來是一體的。十分鐘知天下等內頁的標題放在松綠的色帶上。</dd>
+    <dt>標誌提案</dt><dd>用原本標誌的三個元素（地球、台灣、FRA）重新繪製，改成平面的松綠和淺灰。台灣輪廓取自公開地圖資料，包含澎湖、綠島和蘭嶼。地球上的虛線是北回歸線，畫在它實際通過台灣的位置（嘉義附近）。截圖中頁首用的是這個新標誌。原本的標誌仍保留，新標誌需要本會同意才會使用。</dd>
+    <dt>首頁</dt><dd>淺灰底色上的圓桌畫面（會名、標語、本會〈保守價值〉的六點主張、創立日期），接著是本會工作、最新活動、「座上賓」（活動報導中的國內外來賓，依國家分組）、「出訪交流」（出訪時拜會的對象）、支持福和會、十分鐘知天下和保守觀點。</dd>
+    <dt>活動頁</dt><dd>日期、標題、大照片和襯線字的報導；旁邊是「在座來賓」和相關報導，下面是活動照片。</dd>
+    <dt>已完成</dt><dd>全部活動、十分鐘知天下 2,087 天、福和觀點、三種語言（華語、<span lang="ja">日本語</span>、<span lang="en">English</span>），以及舊網址的轉址。</dd>
+  </dl>
+  <div class="shots">
+    <figure><a href="compare/v1-home.webp"><img src="compare/v1-home.webp" width="1440" height="5474" alt="圓桌電腦版首頁整頁：上方是淺灰底色的畫面，左邊是會名、標語和本會〈保守價值〉的六點主張，右邊是一張斜看的松綠圓桌，桌面有經緯線，中央是灰綠色的台灣，四周有 16 個灰綠色座位；下面是本會工作、最新活動、松綠底色的座上賓（依國家分組）和出訪交流、支持福和會、十分鐘知天下和保守觀點。" loading="lazy"></a><figcaption>電腦首頁（1440，整頁）</figcaption></figure>
+    <figure><a href="compare/v1-phone.webp"><img src="compare/v1-phone.webp" width="390" height="10109" alt="圓桌手機版首頁整頁：會名和標語下面是松綠的圓桌（桌面是地球，中央是台灣）和「福和會成員」連結，接著是六點主張，其餘內容排成一欄。" loading="lazy"></a><figcaption>手機首頁（390）</figcaption></figure>
+    <figure><a href="compare/v1-event.webp"><img src="compare/v1-event.webp" width="1440" height="4467" alt="圓桌活動頁：福和會2025民防聯合演訓。左邊是報導全文，右邊是在座來賓（馬士元、大橋秀夫、Jikkie Verlare、馬幕楊）和 16 則相關報導，下面是 34 張照片。" loading="lazy"></a><figcaption>活動頁：2025 民防聯合演訓（1440）</figcaption></figure>
+    <figure><a href="compare/v1-day.webp"><img src="compare/v1-day.webp" width="1440" height="2536" alt="圓桌十分鐘知天下 2026年1月10日：標題在松綠的色帶上；下面依印太、歐俄、美洲、亞非分區，左欄是國家，右欄是新聞，★ 是本日焦點。" loading="lazy"></a><figcaption>十分鐘知天下（1440）</figcaption></figure>
+    <figure><a href="compare/v1-identity.webp"><img src="compare/v1-identity.webp" width="1600" height="810" alt="圓桌的標誌提案：右上是原本的標誌和新標誌提案的對照。新標誌是松綠的圓形地球，有經線和一條虛線的北回歸線，中央是淺灰色的台灣和澎湖、綠島、蘭嶼。下面兩排是淺色底和深色底的用法：主要標誌（地球加 FRA 字樣）、頁首組合（地球加「福和會 FRA Taiwan」）、16 到 48 像素的小尺寸，以及單色版。" loading="lazy"></a><figcaption>標誌提案：地球、台灣、FRA 三個元素重新繪製（原本的標誌仍保留）</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>頁面</h3>
+      <p>圓桌是完整網站，不在 <code>concepts/</code> 資料夾裡。在分支 <code>design/roundtable</code> 執行 <code>npm run dev</code> 預覽。</p>
+      <h3>優點</h3>
+      <ul>
+        <li>唯一以「人」為設計主題的方向：成員、來賓和交流對象都有名有姓。</li>
+        <li>第一個畫面安靜、穩重，像政策論壇。綠色來自本會現有的網站和標誌，大家看了熟悉；標誌和網頁看起來是一體的。</li>
+        <li>內容最完整，最快可以上線。舊網址會轉到新網址。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>分數</h3>
+      <p class="score">8.1 / 10<small>AI 自評，非評審結果</small></p>
+    </div>
+  </div>
+</section>
+
+<!-- 黑潮 -->
+<section class="opt" id="kuroshio" aria-labelledby="kuroshio-h">
+  <div class="opt-head">
+    <h2 id="kuroshio-h">黑潮 <span class="en" lang="en">Kuroshio</span></h2>
+    <span class="who">由另一位開發者設計，我們改編</span>
+  </div>
+  <dl class="facts">
+    <dt>核心想法</dt><dd>黑潮像一張海圖，把台灣和夥伴（馬尼拉、台北、那霸、東京）連在一起。</dd>
+    <dt>想法來源</dt><dd>設計者自己的提案（另有一份設計說明），不是來自福和會自己的文字。</dd>
+    <dt>我們加的頁</dt><dd>活動頁（2025 民防聯合演訓）和十分鐘知天下 2026-01-10 這一天，用黑潮自己的元件和樣式做成。</dd>
+    <dt>我們改的地方</dt><dd>
+      <ul>
+        <li>首頁、英文頁、日文頁改用和其他方案相同的真實資料，並連到新加的頁面。</li>
+        <li>4 處把「中文」改成「台灣華語」：英文頁 2 處（<span lang="en">“in Chinese” → “in Taiwanese Mandarin”</span>、頁尾 <span lang="en">“Full site (Taiwanese Mandarin)”</span>），日文頁 2 處（<span lang="ja">「中国語」→「台湾華語」</span>、頁尾<span lang="ja">「台湾華語版サイト」</span>）。</li>
+        <li>所有照片改存在本機，不再從舊網站載入。</li>
+        <li>換了新標誌：深海色圓形裡有三道洋流線和代表台北的黃點，用黑潮自己的顏色。新標誌是我們設計的，不是原設計者的作品。</li>
+        <li>每一頁都加上「中文 · English · 日本語」語言切換。</li>
+      </ul>
+      除了標誌和語言切換，設計本身沒有改：版面、顏色、字型、動態和原本的文字都保持原樣。
+    </dd>
+  </dl>
+  <div class="shots">
+    <figure><a href="compare/kuroshio-home.webp"><img src="compare/kuroshio-home.webp" width="1440" height="7002" alt="黑潮電腦版首頁上方：深色海面上有一道流動的洋流線，台灣是唯一亮起的形狀，旁邊是大標題。" loading="lazy"></a><figcaption>電腦首頁（1440，整頁）</figcaption></figure>
+    <figure><a href="compare/kuroshio-phone.webp"><img src="compare/kuroshio-phone.webp" width="390" height="9543" alt="黑潮手機版首頁整頁。" loading="lazy"></a><figcaption>手機首頁（390）</figcaption></figure>
+    <figure><a href="compare/kuroshio-event.webp"><img src="compare/kuroshio-event.webp" width="1440" height="10358" alt="黑潮活動頁：福和會2025民防聯合演訓，大標題、活動資料框、全文、34 張照片、媒體報導，以及日文和英文全文。" loading="lazy"></a><figcaption>活動頁：2025 民防聯合演訓（1440）</figcaption></figure>
+    <figure><a href="compare/kuroshio-day.webp"><img src="compare/kuroshio-day.webp" width="1440" height="4761" alt="黑潮十分鐘知天下 2026.01.10：左邊是固定的資訊框，右邊是 30 則新聞清單。" loading="lazy"></a><figcaption>十分鐘知天下（1440）</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>頁面</h3>
+      <ul>
+        <li><a href="kuroshio/index.html">首頁</a></li>
+        <li><a href="kuroshio/event.html">活動頁</a><span class="added">我們加的</span></li>
+        <li><a href="kuroshio/day.html">十分鐘知天下</a><span class="added">我們加的</span></li>
+        <li><a href="kuroshio/en.html" lang="en">English</a>、<a href="kuroshio/ja.html" lang="ja">日本語</a></li>
+        <li><a href="kuroshio/work.html">行動（代表頁）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>分數</h3>
+      <p class="score">7.4 / 10<small>AI 自評，非評審結果（只評一次）</small></p>
+    </div>
+    <div>
+      <h3>主要問題</h3>
+      <ul>
+        <li>鍵盤焦點框的顏色在淺色頁上太淡，看不見。</li>
+        <li>首頁的洋流動畫一直動，沒有暫停按鈕。</li>
+        <li>黑潮的想法只出現在首頁第一屏，內頁看起來像同一個樣板。</li>
+        <li>平板寬度（768、1024 px）：首頁的標題和介紹文字蓋到地圖上的台灣和說明文字；內頁頁首的台灣圖形蓋到介紹文字。這是原設計的問題，我們沒有修改。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- spectrum -->
+<section class="opt" id="spectrum" aria-labelledby="spectrum-h">
+  <div class="opt-head">
+    <h2 id="spectrum-h">光譜 <span class="en" lang="en">The Spectrum</span></h2>
+    <span class="who">主要對象：台灣大眾</span>
+  </div>
+  <dl class="facts">
+    <dt>核心想法</dt><dd>在台灣的公共討論裡，保守價值這一塊常常空著；福和會倡議的就是這一塊。</dd>
+    <dt>想法來源</dt><dd>本會左右大測驗頁的「台灣長年來政治只分藍綠，不像歐美主要國家分左右」，以及本會〈保守價值〉一文。</dd>
+  </dl>
+  <div class="shots">
+    <figure><a href="compare/spectrum-home.webp"><img src="compare/spectrum-home.webp" width="1440" height="8144" alt="光譜電腦版首頁上方：上方一排由深到淺的灰色方塊，其中一格是金色的「保守價值」，原位留下虛線空格；下方是大字標語「保守價值並非守舊」。" loading="lazy"></a><figcaption>電腦首頁（1440，整頁）</figcaption></figure>
+    <figure><a href="compare/spectrum-phone.webp"><img src="compare/spectrum-phone.webp" width="390" height="11538" alt="光譜手機版首頁整頁。" loading="lazy"></a><figcaption>手機首頁（390）</figcaption></figure>
+    <figure><a href="compare/spectrum-event.webp"><img src="compare/spectrum-event.webp" width="1440" height="4650" alt="光譜活動頁：福和會2025民防聯合演訓，上方是歷年活動的色帶，接著是大照片、全文、照片和 16 則媒體報導。" loading="lazy"></a><figcaption>活動頁：2025 民防聯合演訓（1440）</figcaption></figure>
+    <figure><a href="compare/spectrum-day.webp"><img src="compare/spectrum-day.webp" width="1440" height="3660" alt="光譜十分鐘知天下 2026-01-10：依地區分組的新聞清單。" loading="lazy"></a><figcaption>十分鐘知天下（1440）</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>頁面</h3>
+      <ul>
+        <li><a href="spectrum/index.html">首頁</a></li>
+        <li><a href="spectrum/event.html">活動頁</a></li>
+        <li><a href="spectrum/day.html">十分鐘知天下</a></li>
+        <li><a href="spectrum/en.html" lang="en">English</a>、<a href="spectrum/ja.html" lang="ja">日本語</a></li>
+        <li><a href="spectrum/quiz.html">左右大測驗（代表頁）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>分數</h3>
+      <p class="score">7.9 / 10<small>AI 自評，非評審結果</small></p>
+    </div>
+    <div>
+      <h3>主要問題</h3>
+      <ul>
+        <li>測驗頁是代表頁，但第一屏看不到光譜色帶，12 題的樣子都一樣。</li>
+        <li>首頁下半部每一區都是同樣的清單樣式，電腦版有大片空白。</li>
+        <li>十分鐘知天下的 30 個來源連結文字都一樣（<span lang="en">reuters.com</span>），讀屏軟體分不出來。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- bridge -->
+<section class="opt" id="bridge" aria-labelledby="bridge-h">
+  <div class="opt-head">
+    <h2 id="bridge-h">橋樑 <span class="en" lang="en">The Bridge</span></h2>
+    <span class="who">主要對象：國際夥伴</span>
+  </div>
+  <dl class="facts">
+    <dt>核心想法</dt><dd>一道拱橋橫跨首頁，橋下站著台灣、美國、日本三欄，每欄列出福和會和這個盟友的真實合作。每頁只顯示一種語言，用「中文 · English · 日本語」切換。</dd>
+    <dt>想法來源</dt><dd>本會標語「台灣與全球保守價值的聯繫橋樑」，以及網站上的國際交流紀錄（CPAC、J-CPAC、訪日、兵推）。</dd>
+  </dl>
+  <div class="shots">
+    <figure><a href="compare/bridge-home.webp"><img src="compare/bridge-home.webp" width="1440" height="7785" alt="橋樑電腦版首頁：一道銅色拱線下是標語，下面台灣、美國、日本三欄，各列出福和會的真實合作活動。" loading="lazy"></a><figcaption>電腦首頁（1440，整頁）</figcaption></figure>
+    <figure><a href="compare/bridge-phone.webp"><img src="compare/bridge-phone.webp" width="390" height="12361" alt="橋樑手機版首頁整頁。" loading="lazy"></a><figcaption>手機首頁（390）</figcaption></figure>
+    <figure><a href="compare/bridge-event.webp"><img src="compare/bridge-event.webp" width="1440" height="5609" alt="橋樑活動頁：福和會2025民防聯合演訓，拱線下是活動資料，有來觀摩的國際友人圖、全文、照片和媒體報導。" loading="lazy"></a><figcaption>活動頁：2025 民防聯合演訓（1440）</figcaption></figure>
+    <figure><a href="compare/bridge-day.webp"><img src="compare/bridge-day.webp" width="1440" height="4129" alt="橋樑十分鐘知天下 2026-01-10：兩欄排列的新聞清單。" loading="lazy"></a><figcaption>十分鐘知天下（1440）</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>頁面</h3>
+      <ul>
+        <li><a href="bridge/index.html">首頁</a></li>
+        <li><a href="bridge/event.html">活動頁</a></li>
+        <li><a href="bridge/day.html">十分鐘知天下</a></li>
+        <li><a href="bridge/en.html" lang="en">English</a>、<a href="bridge/ja.html" lang="ja">日本語</a></li>
+        <li><a href="bridge/japan.html">日本夥伴頁（代表頁）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>分數</h3>
+      <p class="score">7.8 / 10<small>AI 自評，非評審結果</small></p>
+    </div>
+    <div>
+      <h3>主要問題</h3>
+      <ul>
+        <li>年表的拱線高度太接近，看不出各國距離的差別。</li>
+        <li>日文頁幾乎每段都有「示意」標記，看起來像草稿。</li>
+        <li>頁面很長，同樣的清單樣式重複很多次。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- opinion -->
+<section class="opt" id="opinion" aria-labelledby="opinion-h">
+  <div class="opt-head">
+    <h2 id="opinion-h">頭版 <span class="en" lang="en">The Front Page</span></h2>
+    <span class="who">主要對象：想知道福和會做了什麼的讀者、媒體與政策圈</span>
+  </div>
+  <dl class="facts">
+    <dt>核心想法</dt><dd>把網站做成一份報紙的頭版：福和會的活動是頭條，福和觀點是旁邊的專欄。</dd>
+    <dt>首頁</dt><dd>報頭「福和會」配一枚紅色的 F 印記（FRA 的 F）。頭條是福和會2026民防聯合演訓，有一張大照片和直排標題；福和觀點在左邊一欄。往下是本會活動（國內、國際交流）、2018 年以來每年的活動方格、十分鐘知天下。</dd>
+    <dt>想法來源</dt><dd>本會的福和觀點，以及從自由時報、Taipei Times 讀到的作者署名：已知作者的 325 篇中，林逸民寫了 317 篇。</dd>
+  </dl>
+  <div class="shots">
+    <figure><a href="compare/opinion-home.webp"><img src="compare/opinion-home.webp" width="1440" height="6083" alt="頭版電腦版首頁整頁：報頭「福和會」和紅色的 F 印記；頭條是福和會2026民防聯合演訓，中間是大照片，右邊是直排標題，左邊一欄是福和觀點；下面是本會活動、每年的活動方格、十分鐘知天下、關於福和會和媒體聯絡。" loading="lazy"></a><figcaption>電腦首頁（1440，整頁）</figcaption></figure>
+    <figure><a href="compare/opinion-phone.webp"><img src="compare/opinion-phone.webp" width="390" height="10200" alt="頭版手機版首頁整頁：報頭「福和會」和 F 印記，接著是頭條活動、福和觀點、本會活動和十分鐘知天下。" loading="lazy"></a><figcaption>手機首頁（390）</figcaption></figure>
+    <figure><a href="compare/opinion-event.webp"><img src="compare/opinion-event.webp" width="1440" height="4829" alt="頭版活動頁：福和會2025民防聯合演訓，報紙版面樣式，三欄全文旁邊是媒體報導，下面是日文、英文和照片。" loading="lazy"></a><figcaption>活動頁：2025 民防聯合演訓（1440）</figcaption></figure>
+    <figure><a href="compare/opinion-day.webp"><img src="compare/opinion-day.webp" width="1440" height="2297" alt="頭版十分鐘知天下 2026-01-10：報紙版面樣式的新聞清單。" loading="lazy"></a><figcaption>十分鐘知天下（1440）</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>頁面</h3>
+      <ul>
+        <li><a href="opinion/index.html">首頁</a></li>
+        <li><a href="opinion/event.html">活動頁</a></li>
+        <li><a href="opinion/day.html">十分鐘知天下</a></li>
+        <li><a href="opinion/en.html" lang="en">English</a>、<a href="opinion/ja.html" lang="ja">日本語</a></li>
+        <li><a href="opinion/writer.html">主筆頁（代表頁）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>分數</h3>
+      <p class="score">8.2 / 10<small>改版前的分數（AI 自評，非評審結果）。首頁改成以活動為頭條之後，還沒有重新評分。</small></p>
+    </div>
+    <div>
+      <h3>主要問題</h3>
+      <ul>
+        <li>主筆頁的 317 篇清單很長，沒有依年份跳轉的連結。</li>
+        <li>十分鐘知天下沒有前一天、後一天的連結。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>設計方案比較頁，2026 年 12 月。這不是正式網站。點截圖可以看大圖。</p>
+  </div>
+</footer>
+</body>
+</html>
