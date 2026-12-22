@@ -1,0 +1,4258 @@
+{
+  "slogan": {
+    "zh-tw": {
+      "headline": {
+        "emphasis": "保守價值",
+        "separator": " ",
+        "rest": "並非守舊"
+      },
+      "values": [
+        "穩健",
+        "務實",
+        "傳承",
+        "發展"
+      ],
+      "bridge": [
+        "台灣與全球保守價值的聯繫橋樑"
+      ],
+      "name": "福和會"
+    },
+    "ja": {
+      "headline": {
+        "emphasis": "保守的な価値",
+        "separator": "",
+        "rest": "は時代遅れではありません"
+      },
+      "values": [
+        "安定",
+        "実用",
+        "持続",
+        "発展"
+      ],
+      "bridge": [
+        "台湾と世界、保守主義価値観の架け橋"
+      ],
+      "name": "福和会"
+    },
+    "en": {
+      "headline": {
+        "emphasis": "Conservative Value is Right!",
+        "separator": " ",
+        "rest": "Conservatism is the Foundation of Social Stability and Continuity"
+      },
+      "bridge": [
+        "Promote Conservative Value in Taiwan",
+        "Link Taiwan to Global Conservative Society"
+      ],
+      "name": "FRA Taiwan"
+    }
+  },
+  "valuePoints": {
+    "points": {
+      "zh-tw": [
+        [
+          "以",
+          {
+            "strong": "穩健"
+          },
+          "的方式，",
+          {
+            "strong": "務實"
+          },
+          "的解決問題"
+        ],
+        [
+          "以可",
+          {
+            "strong": "永續"
+          },
+          "的經營思維來",
+          {
+            "strong": "發展"
+          },
+          "進步"
+        ],
+        [
+          "尊重",
+          {
+            "strong": "個人權利"
+          },
+          "，人人有",
+          {
+            "strong": "平等機會"
+          }
+        ],
+        [
+          "維護",
+          {
+            "strong": "市場自由"
+          },
+          "，減少",
+          {
+            "strong": "政府干預"
+          }
+        ],
+        [
+          "反對",
+          {
+            "strong": "激進"
+          },
+          "與",
+          {
+            "strong": "顛覆"
+          }
+        ],
+        [
+          "反對",
+          {
+            "strong": "共產主義極權專制"
+          }
+        ]
+      ],
+      "ja": [
+        [
+          "穏健な姿勢で、現実的に課題を解決する。"
+        ],
+        [
+          "持続可能な経営、発展の理念に基づき、着実な進歩を目指す。"
+        ],
+        [
+          "個人の権利を尊重し、すべての人に平等な機会を保障する。"
+        ],
+        [
+          "市場の自由を守り、政府の過度な介入を抑制する。"
+        ],
+        [
+          "急進的、破壊的な行動に反する。"
+        ],
+        [
+          "共産主義による全体主義的、専制的支配に反する。"
+        ]
+      ]
+    },
+    "quote": {
+      "en": {
+        "text": "…conservatives desire a nation whose goal is not just security, or prosperity, or peace at any price, but a nation determined to provide for each citizen a maximum of freedom of choice and to require from each citizen the acceptance of the proud obligations of freedom; a nation not afraid of victory, a nation strong in its moral belief, equal to any sacrifice required for the maintenance of freedom.",
+        "source": {
+          "label": "Barry Goldwater on Conservatism",
+          "href": "https://www.britannica.com/topic/Barry-Goldwater-on-conservatism-1989999/Conservative-principles"
+        }
+      }
+    }
+  },
+  "event": {
+    "dir": "20250426",
+    "date": "2025-04-26",
+    "dateEnd": "2025-04-27",
+    "slug": "civil-defense-joint-exercise",
+    "section": "domestic",
+    "hero": "20250426_01.jpg",
+    "gallery": [
+      "20250426_01.jpg",
+      "20250426_02.jpg",
+      "20250426_03.jpg",
+      "20250426_04.jpg",
+      "20250426_05.jpg",
+      "20250426_06.jpg",
+      "20250426_07.jpg",
+      "20250426_08.jpg",
+      "20250426_09.jpg",
+      "20250426_10.jpg",
+      "20250426_11.jpg",
+      "20250426_13.jpg",
+      "20250426_14.jpg",
+      "20250426_15.jpg",
+      "20250426_16.jpg",
+      "20250426_17.jpg",
+      "20250426_18.jpg",
+      "20250426_19.jpg",
+      "20250426_20.jpg",
+      "20250426_21.jpg",
+      "20250426_22.jpg",
+      "20250426_23.jpg",
+      "20250426_24.jpg",
+      "20250426_25.jpg",
+      "20250426_26.jpg",
+      "20250426_27.jpg",
+      "20250426_28.jpg",
+      "20250426_29.jpg",
+      "20250426_30.jpg",
+      "20250426_31.jpg",
+      "20250426_32.jpg",
+      "20250426_33.jpg",
+      "20250426_34.jpg",
+      "20250426_35.jpg"
+    ],
+    "links": [
+      {
+        "url": "https://www.youtube.com/watch?v=A3SmwgXTsYA",
+        "source": "民視新聞報導"
+      },
+      {
+        "url": "https://www.4gtv.tv/article/2025042705000010",
+        "source": "民視新聞網報導"
+      },
+      {
+        "url": "https://www.cna.com.tw/news/aipl/202504270161.aspx",
+        "source": "中央社報導‧之一"
+      },
+      {
+        "url": "https://udn.com/news/story/10930/8702210",
+        "source": "聯合新聞網引用"
+      },
+      {
+        "url": "https://fantasticnewmedia.com/2025/04/27/210865/",
+        "source": "筱君台灣PLUS引用"
+      },
+      {
+        "url": "https://news.pchome.com.tw/politics/cna/20250427/index-17457526685042418001.html",
+        "source": "PChome新聞引用"
+      },
+      {
+        "url": "https://www.cna.com.tw/news/aipl/202504270159.aspx",
+        "source": "中央社報導‧之二"
+      },
+      {
+        "url": "https://news.cts.com.tw/cna/politics/202504/202504272465640.html",
+        "source": "華視新聞引用"
+      },
+      {
+        "url": "https://www.rti.org.tw/news/view/id/2247431",
+        "source": "中央廣播電台引用"
+      },
+      {
+        "url": "https://money.udn.com/money/story/7307/8702202",
+        "source": "經濟日報引用"
+      },
+      {
+        "url": "https://www.cna.com.tw/news/aipl/202504260221.aspx",
+        "source": "中央社報導‧之三"
+      },
+      {
+        "url": "https://news.cts.com.tw/cna/politics/202504/202504262465436.html",
+        "source": "華視新聞引用"
+      },
+      {
+        "url": "https://udn.com/news/story/7314/8701072",
+        "source": "聯合新聞網引用"
+      },
+      {
+        "url": "https://money.udn.com/money/story/7307/8701072",
+        "source": "經濟日報引用"
+      },
+      {
+        "url": "https://vigormedia.tw/%E7%A6%8F%E5%92%8C%E6%9C%83%E6%B0%91%E9%98%B2%E8%81%AF%E5%90%88%E8%A8%93%E7%B7%B4%E3%80%80-%E5%85%AD%E5%A4%A7%E4%BB%BB%E5%8B%99-%E5%BC%B7%E5%8C%96%E9%9F%8C%E6%80%A7/",
+        "source": "銳傳媒報導"
+      },
+      {
+        "url": "https://www.bigmedia.com.tw/article/1745679920107",
+        "source": "BigMedia報導"
+      }
+    ],
+    "text": {
+      "zh-tw": {
+        "frontMatter": {
+          "title": "福和會2025民防聯合演訓",
+          "summary": "福和會於4月26、27兩日，於竹山內政部消防署訓練中心主辦「福和會2025民防聯合演訓」，由福和會監事、總統府全社會防衛韌性委員會劉玉皙委員，任聯訓召集人，福和",
+          "translation": "human"
+        },
+        "body": "福和會於4月26、27兩日，於竹山內政部消防署訓練中心主辦「福和會2025民防聯合演訓」，由福和會監事、總統府全社會防衛韌性委員會劉玉皙委員，任聯訓召集人，福和會發起人之一的吳正淙任指揮官，麥迪克急救小組協辦，參訓人員、裁判來自台南市民團協會、嘉義防災自訓團、高雄防災救護自訓團、台中自訓團暨台中市民團協會、林口防災自訓團、板橋自訓團、汐止自訓團、桃源防災自訓團、新竹曙豐防災研習社、台灣災難醫療隊發展協會等。\n\n聯訓開訓典禮由內政部馬士元次長、福和會理事長陳彥升博士致詞，消防署署長蕭煥章到場。聯訓活動並邀請到多位國際友人蒞臨，包括日本台灣交流協會台北事務所大橋秀夫主任、荷蘭駐台辦事處Jikkie Verlare、加拿大駐台北貿易辦事處、烏克蘭自由民主聯盟東亞主席馬幕楊，以及中研院學者群彭保羅、溫賈舒等觀摩團，共同見證台灣民間力量展現的韌性與決心。\n\n各自訓團以自主、在地、實作為訓練宗旨，涵蓋基礎體能、搏鬥技巧、急救、災害應對、避難所管理、無線電通訊與無人機操作等多項課程。民防人員目標是救災和救難，在非常時期配合軍、警、消等政府單位進行急難救助與社會穩定維持工作，不直接參與軍事衝突。\n\n此次聯合訓練以「無預設劇本」方式進行，情境想定為：島內出現不明衝突與災害，伴隨假訊息與心理戰侵擾，造成急救、疏散、收容與維安等需求。民防團體需即刻因應，整合情報、指揮調度，並測試各隊間的無線電通訊與協作能力。\n\n演練情境細節包括：熱區發生武裝衝突（民防人員不進入熱區）、暖區搜救戰傷人員、冷區處理突發疾病與騷亂個體、收容所應對心理恐慌等。各單位將分工負責急救、巡邏、通訊、物資管理及收容所運作等任務，並進行傷患分類、後送安排與初步搜救行動。\n\n此次聯訓聚焦六大核心任務：\r\n1. 協助國軍與地方民防醫療單位銜接後送。\r\n2. 支援警局民防、義交、巡守業務。\r\n3. 支援社會局救濟站設立與運作。\r\n4. 協助消防隊救援任務。\r\n5. 支援衛生局急救站運作。\r\n6. 在任務範圍內具備獨立指揮與自救能力。\n\n指揮體系明確，包含指揮官、副指揮官、通訊官、安全官及各任務小組，分別負責現場急救、秩序維護、資源調配與災民安置，展現高度組織力與行動力。\n\n「決定台灣命運的，不是恐懼，不是時間，而是我們的願景有多清晰，以及人民有多勇敢。」劉玉皙教授以郭育仁及王宏仁老師日前的文句鼓勵國人，秉持自主自立，為守護台灣自由而努力。\n\n此次民防聯合演訓，總規模達百人，是至今國內最大規模民防演訓，也是全國各自訓團首度聯合演訓，意義非凡，福和會首次主辦，期望吸取經驗，再更加精進，未來可以規劃為年度活動，並逐年擴大規模。\n\n民視新聞報導\n\n民視新聞網報導\n\n中央社報導‧之一\n\n聯合新聞網引用\n\n筱君台灣PLUS引用\n\nPChome新聞引用\n\n中央社報導‧之二\n\n華視新聞引用\n\n中央廣播電台引用\n\n經濟日報引用\n\n中央社報導‧之三\n\n華視新聞引用\n\n聯合新聞網引用\n\n經濟日報引用\n\n銳傳媒報導\n\nBigMedia報導"
+      },
+      "ja": {
+        "frontMatter": {
+          "title": "福和会「2025年民間防衛合同訓練」を開催",
+          "summary": "福和会は、4月26日から27日にかけて「2025年民間防衛合同訓練」を実施しました。本訓練には、台湾各地からの自主防災組織が参加し、100名を超える参加者が集ま",
+          "translation": "human"
+        },
+        "body": "福和会は、4月26日から27日にかけて「2025年民間防衛合同訓練」を実施しました。本訓練には、台湾各地からの自主防災組織が参加し、100名を超える参加者が集まり、台湾史上最大規模の民間防衛訓練となりました。これは、台湾社会の自己防衛における組織力と行動力を明確に示すものです。\n\n今回の訓練は、シナリオなしで行われ、突発的な衝突や偽情報による混乱を想定しながら、緊急対応、指揮統制、負傷者の処置、通信協力など、各民間防衛チームの実戦能力を検証しました。各チームは、明確な指揮命令系統の下、迅速に行動を展開し、応急処置、秩序維持、避難者の受け入れ、資源の配分などを遂行しました。これにより、非常事態における民間の協働と対応力が際立ち、今後の防災協力拡大に向けた基盤が築かれました。\n\nまた、本訓練には、日本、オランダ、カナダ、ウクライナなどの友好国から専門家や関係者が視察・交流のために来訪し、民主主義の防衛のためのグローバルなネットワークにおける台湾への強い支持が示されました。\n\n福和会は、今後も本訓練を毎年恒例の訓練として推進し、国民の防災意識を高め、社会全体の連携及び回復力を強化し、台湾におけるより強靭で機動性のある国民全体による防衛体制の構築を目指します。\n\nFocus Taiwan: Large-scale civil defense drill staged in Nantou County\n\nICRT: Civil defense drill held in Nantou County\n\nTaipei Times: Civil defense exercises held in Nantou County\n\nTaiwan News: NGO conducts civil defense training in central Taiwan"
+      },
+      "en": {
+        "frontMatter": {
+          "title": "FRA 2025 Civil Defense Joint Exercise",
+          "summary": "The Formosa Republican Association (FRA) held its “2025 Civil Defense Joint Exer",
+          "translation": "human"
+        },
+        "body": "The Formosa Republican Association (FRA) held its “2025 Civil Defense Joint Exercise” from April 26th to 27th, bringing together civil disaster response organizations from across Taiwan. With over a hundred participants, the event was Taiwan’s largest civil defense exercise to-date, and demonstrated the organizational strength and proactiveness of Taiwanese society in self-defense efforts.\n\nThe exercise adopted a \"scriptless” approach and simulated sudden conflict and disinformation scenarios to test civil defense groups’ emergency response, leadership, casualty management, and communcation capabilities. During the exercise, each team followed a clear system of command to act swiftly, conducting first-aid, maintaining order, relocating civilians, and managing resources. These processes highlighted the coordination and reponse abilities of civil organizations in high-pressure situations, and established a foundation for expanded civil disaster reponse cooperation in the future.\n\nThe exercise also drew observers and experts from Japan, the Netherlands, Canada, Ukraine, and other friendly nations, showcasing avid international support for Taiwan in the global network for democratic defense.\n\nThe FRA will continue advocating this exercise as an annual drill and through it, strengthen public awareness and societal resilience to create a more robust and responsive national civil defense system for Taiwan.\n\nFocus Taiwan: Large-scale civil defense drill staged in Nantou County\n\nICRT: Civil defense drill held in Nantou County\n\nTaipei Times: Civil defense exercises held in Nantou County\n\nTaiwan News: NGO conducts civil defense training in central Taiwan"
+      }
+    }
+  },
+  "events": [
+    {
+      "dir": "20260502",
+      "date": "2026-05-02",
+      "section": "domestic",
+      "hero": "20260502_01.jpg",
+      "title": {
+        "zh-tw": "數位平台反詐欺治理國是論壇"
+      }
+    },
+    {
+      "dir": "20260418",
+      "date": "2026-04-18",
+      "section": "domestic",
+      "hero": "20260418_01.jpg",
+      "title": {
+        "zh-tw": "「走向文明或退回野蠻？台灣的抉擇」曹興誠講座"
+      }
+    },
+    {
+      "dir": "20260411-2",
+      "date": "2026-04-11",
+      "section": "domestic",
+      "hero": "2026041113_01.jpg",
+      "title": {
+        "zh-tw": "福和會2026民防聯合演訓"
+      }
+    },
+    {
+      "dir": "20260411",
+      "date": "2026-04-11",
+      "section": "international",
+      "hero": "20260411_01.jpg",
+      "title": {
+        "zh-tw": "「民主之盾：第一島鏈全社會韌性合作」論壇"
+      }
+    },
+    {
+      "dir": "20260205",
+      "date": "2026-02-05",
+      "section": "domestic",
+      "hero": "20260205_01.jpg",
+      "title": {
+        "zh-tw": "「面對應對突發災難的民間韌性：台灣民防架構探討」論壇"
+      }
+    },
+    {
+      "dir": "20260117",
+      "date": "2026-01-17",
+      "section": "domestic",
+      "hero": "20260117_01.jpg",
+      "title": {
+        "zh-tw": "福和會左右大論壇 第三場"
+      }
+    },
+    {
+      "dir": "20251211",
+      "date": "2025-12-11",
+      "section": "domestic",
+      "hero": "20251211_01.jpg",
+      "title": {
+        "zh-tw": "福和會七週年年會"
+      }
+    },
+    {
+      "dir": "20251018-2",
+      "date": "2025-10-18",
+      "section": "international",
+      "hero": "20251018-1_01.jpg",
+      "title": {
+        "zh-tw": "愛、信念、勇氣──查理柯克紀念會",
+        "ja": "愛、信念、勇気──チャーリー・カーク追悼会",
+        "en": "The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk– Calls Echo Across Society to Defend Freedom and Faith"
+      }
+    },
+    {
+      "dir": "20251018",
+      "date": "2025-10-18",
+      "section": "domestic",
+      "hero": "20251018-2_02.jpg",
+      "title": {
+        "zh-tw": "福和會左右大論壇 第二場",
+        "en": "FRA Hosts Second “Left-Right Forum.”"
+      }
+    },
+    {
+      "dir": "20250927",
+      "date": "2025-09-27",
+      "section": "domestic",
+      "hero": "20250927_01.jpg",
+      "title": {
+        "zh-tw": "福和會2025民防論壇"
+      }
+    },
+    {
+      "dir": "20250921",
+      "date": "2025-09-21",
+      "section": "domestic",
+      "hero": "20250921_04.jpg",
+      "title": {
+        "zh-tw": "西門町悼念查理柯克"
+      }
+    },
+    {
+      "dir": "20250816",
+      "date": "2025-08-16",
+      "section": "domestic",
+      "hero": "20250816_01.jpg",
+      "title": {
+        "zh-tw": "福和會左右大論壇 第一場"
+      }
+    },
+    {
+      "dir": "20250807",
+      "date": "2025-08-07",
+      "section": "domestic",
+      "title": {
+        "zh-tw": "福和會航太參訪"
+      }
+    },
+    {
+      "dir": "20250426",
+      "date": "2025-04-26",
+      "section": "domestic",
+      "hero": "20250426_01.jpg",
+      "title": {
+        "zh-tw": "福和會2025民防聯合演訓",
+        "ja": "福和会「2025年民間防衛合同訓練」を開催",
+        "en": "FRA 2025 Civil Defense Joint Exercise"
+      }
+    },
+    {
+      "dir": "20250106",
+      "date": "2025-01-06",
+      "section": "international",
+      "hero": "20250106_09.jpg",
+      "title": {
+        "zh-tw": "福和會「邁向世界永久和平：美台的共同使命」論壇",
+        "ja": "「恒久的な世界平和に向けて：米国と台湾の共通の使命」フォーラム",
+        "en": "“Towards Permanent World Peace: The Shared Mission of the US and Taiwan”forum"
+      }
+    },
+    {
+      "dir": "20241221",
+      "date": "2024-12-21",
+      "section": "domestic",
+      "hero": "20241221_01.jpg",
+      "title": {
+        "zh-tw": "福和會2024食品安全論壇"
+      }
+    },
+    {
+      "dir": "20240907",
+      "date": "2024-09-07",
+      "section": "domestic",
+      "hero": "20240907_11.jpg",
+      "title": {
+        "zh-tw": "福和會2024能源暨零碳論壇"
+      }
+    },
+    {
+      "dir": "20240712",
+      "date": "2024-07-12",
+      "section": "international",
+      "hero": "20240712_03.jpg",
+      "title": {
+        "zh-tw": "福和會協辦並參與日本戰略研究論壇第四屆「台灣海峽危機政策模擬」兵棋推演",
+        "ja": "福和会は、日本戦略研究フォーラムの第4回「台湾海峡危機政策シミュレーション」軍事演習を共催・参加",
+        "en": "FRA Co-Hosts and Participates in the Japan Forum for Strategic Studies' 4th \"Taiwan Strait Crisis Policy Simulation\" Wargame"
+      }
+    },
+    {
+      "dir": "20240606",
+      "date": "2024-06-06",
+      "section": "domestic",
+      "hero": "20240606_11.jpg",
+      "title": {
+        "zh-tw": "福和會中台灣冠軍產業參訪"
+      }
+    },
+    {
+      "dir": "20240521",
+      "date": "2024-05-21",
+      "section": "domestic",
+      "hero": "20240521_06.jpg",
+      "title": {
+        "zh-tw": "福和會「寸步不讓」龐培歐演講暨新書座談",
+        "ja": "福和会、「一歩も引かない」ポンペオ前米国務長官 基調講演・著書フォーラムを主催",
+        "en": "FRA Hosts \"Never Give an Inch\" Keynote and Book Forum by Former US Secretary of State Mike Pompeo"
+      }
+    },
+    {
+      "dir": "20240413",
+      "date": "2024-04-13",
+      "section": "domestic",
+      "hero": "20240415_03.jpg",
+      "title": {
+        "zh-tw": "美國台灣關係法45週年福和會論壇──邁向台美關係新里程碑"
+      }
+    },
+    {
+      "dir": "20240201",
+      "date": "2024-02-01",
+      "section": "domestic",
+      "hero": "20240201_02.jpg",
+      "title": {
+        "zh-tw": "捍衛台灣戰士推廣計畫座談會‧學者組"
+      }
+    },
+    {
+      "dir": "20231028",
+      "date": "2023-10-28",
+      "section": "domestic",
+      "hero": "20231028_10.jpg",
+      "title": {
+        "zh-tw": "福和會2023全民國防論壇"
+      }
+    },
+    {
+      "dir": "20230824",
+      "date": "2023-08-24",
+      "section": "international",
+      "title": {
+        "zh-tw": "福和會2023訪日",
+        "ja": "2023年における福和会訪日団",
+        "en": "FRA Conducts 2023 Visit to Japan"
+      }
+    },
+    {
+      "dir": "20230810",
+      "date": "2023-08-10",
+      "section": "domestic",
+      "hero": "20230810_01.jpg",
+      "title": {
+        "zh-tw": "福和會生醫無人機參訪"
+      }
+    },
+    {
+      "dir": "20230801",
+      "date": "2023-08-01",
+      "section": "domestic",
+      "hero": "20230803_01.jpg",
+      "title": {
+        "zh-tw": "林逸民理事長新書發表會"
+      }
+    },
+    {
+      "dir": "20230701",
+      "date": "2023-07-01",
+      "section": "domestic",
+      "hero": "20230701_04.jpg",
+      "title": {
+        "zh-tw": "福和會2023國安論壇"
+      }
+    },
+    {
+      "dir": "20230408",
+      "date": "2023-04-08",
+      "section": "domestic",
+      "hero": "20230408_26.jpg",
+      "title": {
+        "zh-tw": "福和會2023勞動力國是論壇"
+      }
+    },
+    {
+      "dir": "20221225",
+      "date": "2022-12-25",
+      "section": "domestic",
+      "hero": "20221225POSTER.png",
+      "title": {
+        "zh-tw": "福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會"
+      }
+    },
+    {
+      "dir": "20221022",
+      "date": "2022-10-22",
+      "section": "domestic",
+      "hero": "20221022_02.jpg",
+      "title": {
+        "zh-tw": "福和會2022勞動力國是論壇"
+      }
+    },
+    {
+      "dir": "20220820",
+      "date": "2022-08-20",
+      "section": "domestic",
+      "hero": "20220820_09.jpg",
+      "title": {
+        "zh-tw": "福和會參與共同主辦「台灣摯友日本前首相安倍晉三慈善追思音樂會」"
+      }
+    },
+    {
+      "dir": "20220302",
+      "date": "2022-03-02",
+      "section": "domestic",
+      "hero": "20220303_07.jpg",
+      "title": {
+        "zh-tw": "福和會歡迎美國前國務卿龐培歐訪台",
+        "ja": "福和会は台湾を訪問する元米国務長官ポンペオを歓迎しました",
+        "en": "FRA Welcomed Former US Secretary of State Pompeo Visiting Taiwan"
+      }
+    },
+    {
+      "dir": "20220127",
+      "date": "2022-01-27",
+      "section": "international",
+      "hero": "20220127_2.jpg",
+      "title": {
+        "zh-tw": "日本疫情復燃，福和會承辦捐贈日本100台血氧計",
+        "ja": "福和会は100パルスオキシメータを日本に寄贈しました",
+        "en": "FRA donated 100 Pulse Oximeters to Japan"
+      }
+    },
+    {
+      "dir": "20220115",
+      "date": "2022-01-15",
+      "section": "domestic",
+      "hero": "20220115_1.jpg",
+      "title": {
+        "zh-tw": "福和會2022青年國安論壇",
+        "ja": "福和会2022年青年国家安全フォーラム",
+        "en": "FRA 2022 Youth National Security Confluence"
+      }
+    },
+    {
+      "dir": "20210625",
+      "date": "2021-06-25",
+      "section": "international",
+      "hero": "20210625_01.jpg",
+      "title": {
+        "zh-tw": "福和會捐贈日本40萬片口罩回報日本贈台灣疫苗",
+        "ja": "台湾からマスク40万枚の恩返し　日本のワクチン無償提供に感謝",
+        "en": "FRA donated 400,000 masks to Japan in return of Japan's vaccines"
+      }
+    },
+    {
+      "dir": "20210613",
+      "date": "2021-06-13",
+      "section": "international",
+      "hero": "20210613_03.jpg",
+      "title": {
+        "zh-tw": "福和會參與在產經新聞登報感謝日本贈台灣疫苗",
+        "ja": "台湾の企業や組織は、台湾にワクチンを届けてくれた産経新聞について日本に感謝しました",
+        "en": "Taiwanese Companies and Organizationss Thanked Japan on Sankei Shimbun for Delivering Vaccines to Taiwan"
+      }
+    },
+    {
+      "dir": "20210425",
+      "date": "2021-04-25",
+      "section": "domestic",
+      "hero": "20210425_02.jpg",
+      "title": {
+        "zh-tw": "福和會2021健保國是論壇",
+        "ja": "福和会2021健康保険国政フォーラム",
+        "en": "FRA 2021 Healthcare National Confluence"
+      }
+    },
+    {
+      "dir": "20210327",
+      "date": "2021-03-27",
+      "section": "domestic",
+      "hero": "20210327_01.jpg",
+      "title": {
+        "zh-tw": "福和會台南文化巡禮二日遊",
+        "ja": "福和会台南文化ツアー",
+        "en": "FRA Tainan Cultural Tour"
+      }
+    },
+    {
+      "dir": "20210219",
+      "date": "2021-02-19",
+      "section": "international",
+      "hero": "20210219_01.jpg",
+      "title": {
+        "zh-tw": "「救救無尾熊，澳洲紅酒喝起來」聲援澳洲活動",
+        "ja": "コアラのお手入れ─オーストラリアの自然保護の味",
+        "en": "Caring for Koalas─A Taste of Australia for Conservation"
+      }
+    },
+    {
+      "dir": "20210208",
+      "date": "2021-02-08",
+      "section": "international",
+      "hero": "20210208.jpg",
+      "title": {
+        "zh-tw": "福和會捐贈北海道20萬片口罩支持日本抗疫",
+        "ja": "日本の防疫を支援するために北海道から20万枚のマスクを寄贈",
+        "en": "FRA helped Hokkaido in pandemic with 200 thousands pieces of medical face masks"
+      }
+    },
+    {
+      "dir": "20210105",
+      "date": "2021-01-05",
+      "section": "domestic",
+      "hero": "20210105_01.jpg",
+      "title": {
+        "zh-tw": "「潔車自愛．擦亮台灣」彰化起跑",
+        "ja": "「あなたの車をきれいにし、私たちの台湾を磨く」彰化市で始まりました",
+        "en": "\"Clean Your Car, Polish Our Taiwan\" Started in Changhua City"
+      }
+    },
+    {
+      "dir": "20201219",
+      "date": "2020-12-19",
+      "section": "domestic",
+      "hero": "20201229_1.jpg",
+      "title": {
+        "zh-tw": "福和會2020年度慶祝晚會",
+        "ja": "福和会2020セレブレーションパーティー",
+        "en": "FRA 2020 Celebration Party"
+      }
+    },
+    {
+      "dir": "20201121",
+      "date": "2020-11-21",
+      "section": "domestic",
+      "hero": "20201121_1.jpg",
+      "title": {
+        "zh-tw": "福和會參訪台灣晉陞太空科技公司",
+        "ja": "福和会訪問台湾晉陞太空科技",
+        "en": "FRA visited Taiwan Innovative Space Inc."
+      }
+    },
+    {
+      "dir": "20201029",
+      "date": "2020-10-29",
+      "section": "domestic",
+      "hero": "20201029_1.jpg",
+      "title": {
+        "zh-tw": "福和會追思倡議發起人李席舟長老",
+        "ja": "福和会創設者、李席舟長老を偲んで",
+        "en": "Elder Robert Lee, the founder of the FRA Memorial Initiative"
+      }
+    },
+    {
+      "dir": "20201003",
+      "date": "2020-10-03",
+      "section": "domestic",
+      "hero": "20201003_6.jpg",
+      "title": {
+        "zh-tw": "福和會2020健保國是論壇",
+        "ja": "福和会2020健康保険全国大会",
+        "en": "FRA 2020 Healthcare National Confluence"
+      }
+    },
+    {
+      "dir": "20200813",
+      "date": "2020-08-13",
+      "section": "domestic",
+      "hero": "20200813_2.jpg",
+      "title": {
+        "zh-tw": "福和會追悼李前總統登輝先生",
+        "ja": "福和会は台湾の元大統領である李登輝博士を悼みました",
+        "en": "FRA mourned Dr. Lee Teng-hui, former President of Taiwan"
+      }
+    },
+    {
+      "dir": "20200711",
+      "date": "2020-07-11",
+      "section": "domestic",
+      "hero": "20200711_01.jpg",
+      "title": {
+        "zh-tw": "福和會中彰產業參訪一日遊",
+        "ja": "福和会中台湾産業訪問日帰りツアー",
+        "en": "FRA Central Taiwan Industry Visiting Day Tour"
+      }
+    },
+    {
+      "dir": "20200428",
+      "date": "2020-04-28",
+      "section": "international",
+      "hero": "20190428_1.jpg",
+      "title": {
+        "zh-tw": "福和會捐贈防護衣及防護面罩助日本防疫",
+        "ja": "福和会が防疫服と防護マスクを寄贈し、日本の防疫に貢献",
+        "en": "FRA helped Japan fight COVID-19"
+      }
+    },
+    {
+      "dir": "20191214",
+      "date": "2019-12-14",
+      "section": "international",
+      "hero": "20191214_SB.jpg",
+      "title": {
+        "zh-tw": "福和會「強化日本與台灣策略夥伴關係」國際論壇",
+        "ja": "福和会「日本と台湾の戦略的パートナーシップの強化」国際フォーラム",
+        "en": "\"Strengthening Strategic Partnership between Japan and Taiwan\" International Forum"
+      }
+    },
+    {
+      "dir": "20191027-2",
+      "date": "2019-10-27",
+      "section": "domestic",
+      "hero": "20191027n_1.jpg",
+      "title": {
+        "zh-tw": "福和會慶祝晚宴",
+        "ja": "福和会お祝いディナー",
+        "en": "FRA celebration banquet"
+      }
+    },
+    {
+      "dir": "20191027",
+      "date": "2019-10-27",
+      "section": "domestic",
+      "hero": "20191027d_0.jpg",
+      "title": {
+        "zh-tw": "福和會10月憲政研討會",
+        "ja": "福和会「憲法セミナー」",
+        "en": "FRA Constiutional Forum"
+      }
+    },
+    {
+      "dir": "20190831",
+      "date": "2019-08-31",
+      "section": "international",
+      "hero": "JCAPC2019_01.jpg",
+      "title": {
+        "zh-tw": "日本保守政治行動大會J-CPAC 2019",
+        "ja": "J-CPAC 2019",
+        "en": "J-CPAC 2019"
+      }
+    },
+    {
+      "dir": "20190822",
+      "date": "2019-08-22",
+      "section": "domestic",
+      "hero": "G&GLOGO.jpg",
+      "title": {
+        "zh-tw": "怪怪貿易有限公司參訪",
+        "ja": "G&G ARMAMENT商社を訪問",
+        "en": "Visiting G&G Armament"
+      }
+    },
+    {
+      "dir": "20190317",
+      "date": "2019-03-17",
+      "section": "domestic",
+      "hero": "20190317_1.jpg",
+      "title": {
+        "zh-tw": "「迷失的台灣財經政策」座談會",
+        "ja": "「失われた台湾の金融政策」フォーラム",
+        "en": "\"Straying Taiwan : Faulty Economic and Financial Policies\" Forum"
+      }
+    },
+    {
+      "dir": "20190227",
+      "date": "2019-02-27",
+      "section": "international",
+      "hero": "CPAC2019_14.jpg",
+      "title": {
+        "zh-tw": "美國保守政治行動大會CPAC 2019",
+        "ja": "CPAC 2019",
+        "en": "CPAC 2019"
+      }
+    },
+    {
+      "dir": "20181210",
+      "date": "2018-12-10",
+      "section": "domestic",
+      "hero": "20181210_1.jpg",
+      "title": {
+        "zh-tw": "福和會宣布成立記者會",
+        "ja": "福和会が設立を発表",
+        "en": "FRA Declaration Press Conference"
+      }
+    }
+  ],
+  "day": {
+    "date": "2026-01-10",
+    "items": [
+      {
+        "area": "印太",
+        "region": "日本",
+        "text": "李在明將訪日求見高市早苗。",
+        "href": "https://www.reuters.com/world/asia-pacific/south-koreas-president-lee-visit-japan-summit-with-pm-takaichi-2026-01-09/"
+      },
+      {
+        "area": "印太",
+        "region": "日本",
+        "text": "11月家戶消費年增2.9%。",
+        "href": "https://www.reuters.com/world/asia-pacific/japan-november-household-spending-unexpectedly-rises-up-29-yearyear-2026-01-08/"
+      },
+      {
+        "area": "印太",
+        "region": "南韓",
+        "text": "為追求大摩升級，將開放外匯市場。",
+        "href": "https://www.reuters.com/world/asia-pacific/south-korea-open-fx-market-around-clock-bid-msci-upgrade-2026-01-09/"
+      },
+      {
+        "area": "印太",
+        "region": "巴基斯坦",
+        "text": "預計簽約軍售15億美元給蘇丹。",
+        "href": "https://www.reuters.com/business/aerospace-defense/pakistan-nears-15-billion-deal-supply-weapons-jets-sudan-sources-say-2026-01-09/"
+      },
+      {
+        "area": "印太",
+        "region": "澳洲",
+        "text": "維多利亞州野火3人失蹤。",
+        "href": "https://www.reuters.com/sustainability/climate-energy/three-people-missing-bushfires-destroy-homes-australias-southeast-2026-01-09/"
+      },
+      {
+        "area": "印太",
+        "region": "泰國",
+        "text": "美國提供4500萬美元協助落實泰柬和議。",
+        "href": "https://www.reuters.com/world/china/us-provide-45-million-help-implement-cambodian-thai-accords-2026-01-09/"
+      },
+      {
+        "area": "歐俄",
+        "region": "歐盟",
+        "text": "法國投下反對票，但支持國仍輕易過半數通過推動談判25年的南方共同市場自由貿易協定。",
+        "href": "https://www.reuters.com/world/americas/eu-countries-expected-clear-signing-record-mercosur-trade-deal-2026-01-09/"
+      },
+      {
+        "area": "歐俄",
+        "region": "英國",
+        "text": "Goretti 冰風暴使6萬戶停電，法國有38萬戶停電。",
+        "href": "https://www.reuters.com/business/environment/widespread-power-cuts-travel-disrupted-storm-goretti-hammers-northern-europe-2026-01-09/"
+      },
+      {
+        "area": "歐俄",
+        "region": "法國",
+        "text": "馬克宏表示將順應抗爭農民民意，於歐盟投票反對南方共同市場自由貿易協定。",
+        "href": "https://www.reuters.com/world/protesting-french-farmers-bring-tractors-paris-2026-01-08/"
+      },
+      {
+        "area": "歐俄",
+        "region": "烏克蘭",
+        "text": "俄國無人機攻擊敖德薩2外籍船隻。",
+        "href": "https://www.reuters.com/world/americas/russian-drone-strikes-hit-two-foreign-vessels-odesa-region-kyiv-says-2026-01-09/"
+      },
+      {
+        "area": "歐俄",
+        "region": "西班牙",
+        "text": "逮捕34黑斧國際黑幫。",
+        "href": "https://www.reuters.com/world/spain-arrests-dozens-suspected-black-axe-crime-ring-members-2026-01-09/"
+      },
+      {
+        "area": "歐俄",
+        "region": "瑞典",
+        "text": "右派政府積極管控，2025申請庇護人數大減30%至1985年以來新低。",
+        "href": "https://www.reuters.com/world/asylum-applications-drop-40-year-low-sweden-government-says-2026-01-09/"
+      },
+      {
+        "area": "歐俄",
+        "region": "丹麥",
+        "text": "川普考慮直接補貼格陵蘭居民買收人心，每人可給1萬或10萬美元。",
+        "href": "https://www.reuters.com/world/europe/trump-administration-mulls-payments-sway-greenlanders-join-us-2026-01-08/"
+      },
+      {
+        "area": "歐俄",
+        "region": "阿爾巴尼亞",
+        "text": "大雨大雪洪水1死。",
+        "href": "https://www.reuters.com/business/environment/one-dead-floods-albania-rain-snow-grip-balkans-2026-01-08/"
+      },
+      {
+        "area": "美洲",
+        "region": "美國",
+        "text": "美國退出毫無用處的66個國際組織，其中含31聯合國組織、35聯合國以外組織。",
+        "href": "https://www.reuters.com/world/asia-pacific/us-quits-global-organisation-dedicated-preventing-violent-extremism-2026-01-09/",
+        "focus": true
+      },
+      {
+        "area": "美洲",
+        "region": "美國",
+        "text": "聯邦通訊委員會核准太空探索增加佈署7500衛星。",
+        "href": "https://www.reuters.com/business/media-telecom/fcc-approves-spacex-plan-deploy-additional-7500-starlink-satellites-2026-01-09/"
+      },
+      {
+        "area": "美洲",
+        "region": "美國",
+        "text": "2025第三季美國家戶財富達181.6兆美元，較前一季增加6兆美元，其中股票曾5.5兆，房地產增3000億。",
+        "href": "https://www.reuters.com/world/us/us-household-wealth-hit-record-third-quarter-2025-fed-data-shows-2026-01-09/"
+      },
+      {
+        "area": "美洲",
+        "region": "美國",
+        "text": "財長貝森特邀請澳洲、印度餐與G7會談討論關鍵礦產。",
+        "href": "https://www.reuters.com/world/china/bessent-says-australia-india-invited-g7-meeting-critical-minerals-2026-01-10/"
+      },
+      {
+        "area": "美洲",
+        "region": "加拿大",
+        "text": "12月淨增加8200工作，失業率升至6.8%主因找工作者增加。",
+        "href": "https://www.reuters.com/business/world-at-work/canada-gains-net-8200-jobs-december-jobless-rate-rises-68-2026-01-09/"
+      },
+      {
+        "area": "美洲",
+        "region": "墨西哥",
+        "text": "川普威脅地面軍事行動後，總統 Claudia Sheinbaum命外交部長加強與美國協調。",
+        "href": "https://www.reuters.com/world/americas/mexicos-sheinbaum-urges-closer-us-coordination-after-trump-threatens-land-2026-01-09/",
+        "focus": true
+      },
+      {
+        "area": "美洲",
+        "region": "巴西",
+        "text": "2025通膨4.26%。",
+        "href": "https://www.reuters.com/world/americas/brazils-annual-inflation-ends-2025-within-target-range-rate-cuts-seen-ahead-2026-01-09/"
+      },
+      {
+        "area": "美洲",
+        "region": "阿根廷",
+        "text": "已經償還美國貨幣交換貸款。",
+        "href": "https://www.reuters.com/world/americas/argentina-has-repaid-us-currency-swap-deal-2026-01-09/"
+      },
+      {
+        "area": "美洲",
+        "region": "委內瑞拉",
+        "text": "美國於加勒比海扣押走私委內瑞拉石油的Olina油輪。",
+        "href": "https://www.reuters.com/business/energy/us-process-seizing-olina-tanker-caribbean-us-official-says-2026-01-09/",
+        "focus": true
+      },
+      {
+        "area": "美洲",
+        "region": "委內瑞拉",
+        "text": "2反對黨領袖獲釋。",
+        "href": "https://www.reuters.com/world/americas/venezuela-opposition-members-freed-prisoner-release-2026-01-09/"
+      },
+      {
+        "area": "美洲",
+        "region": "委內瑞拉",
+        "text": "因委國合作，川普取消原訂的第二波攻擊。",
+        "href": "https://www.reuters.com/world/americas/trump-cancels-second-wave-attacks-venezuela-after-cooperation-2026-01-09/"
+      },
+      {
+        "area": "亞非",
+        "region": "伊朗",
+        "text": "杜拜到伊朗17航班取消。",
+        "href": "https://www.reuters.com/world/middle-east/nearly-20-flights-between-dubai-iranian-cities-canceled-dubai-airports-website-2026-01-09/"
+      },
+      {
+        "area": "亞非",
+        "region": "敘利亞",
+        "text": "歐盟將給予6.2億歐元戰後重建援助。",
+        "href": "https://www.reuters.com/world/middle-east/eu-grants-syria-722-million-recovery-humanitarian-aid-von-der-leyen-says-2026-01-09/"
+      },
+      {
+        "area": "亞非",
+        "region": "敘利亞",
+        "text": "國防部宣布阿勒坡周圍3社區停火。",
+        "href": "https://www.reuters.com/world/middle-east/syrian-army-orders-evacuations-heavy-fighting-grips-aleppos-kurdish-areas-2026-01-08/"
+      },
+      {
+        "area": "亞非",
+        "region": "黎巴嫩",
+        "text": "以色列攻擊真主黨目標。",
+        "href": "https://www.reuters.com/world/middle-east/israeli-military-says-it-is-attacking-hezbollah-targets-several-areas-lebanon-2026-01-09/"
+      },
+      {
+        "area": "亞非",
+        "region": "葉門",
+        "text": "沙國支持的政府軍大體收復南方軍奪下地區，南方獨立勢力分裂，領袖逃往阿布達比，其他高層前往利雅德談判。",
+        "href": "https://www.reuters.com/world/middle-east/yemens-southern-separatists-have-disbanded-delegate-talks-saudia-arabia-says-2026-01-09/",
+        "focus": true
+      }
+    ]
+  },
+  "dailyCount": 2088,
+  "opinions": {
+    "zh-tw": {
+      "items": [
+        {
+          "title": "【福和觀點】當韓國瑜都成了正常人，才看見誰在拖垮國會",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1765284",
+          "image": "20260804.jpg",
+          "date": "2026-08-04"
+        },
+        {
+          "title": "【福和觀點】不在其位不謀其政，前朝官員何必事後諸葛？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1764391",
+          "image": "20260728.jpg",
+          "date": "2026-07-28"
+        },
+        {
+          "title": "【福和觀點】體育協會不改革，再多人才也進不了世界盃",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1763420",
+          "image": "20260721.jpg",
+          "date": "2026-07-21"
+        },
+        {
+          "title": "【福和觀點】柯文哲知錯，藍白合走到盡頭，民眾黨該重新選擇",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1762511",
+          "image": "20260714.jpg",
+          "date": "2026-07-14"
+        },
+        {
+          "title": "【福和觀點】越喊團結越顯分裂，民族團結法的黑色幽默",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1761632",
+          "image": "20260707.jpg",
+          "date": "2026-07-07"
+        },
+        {
+          "title": "【福和觀點】堅守台灣，親美反共，才有未來",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1760763",
+          "image": "20260630.jpg",
+          "date": "2026-06-30"
+        },
+        {
+          "title": "【福和觀點】小國都能踢進世界盃，台灣各運動協會還要找藉口？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1759866",
+          "image": "20260623.jpg",
+          "date": "2026-06-23"
+        },
+        {
+          "title": "【福和觀點】日華懇變身台灣友好連盟，台灣自己何時正名？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1758986",
+          "image": "20260616.jpg",
+          "date": "2026-06-16"
+        },
+        {
+          "title": "【福和觀點】如果台灣是台灣，紀年為何不改為西元？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1758048",
+          "image": "20260609.jpg",
+          "date": "2026-06-09"
+        },
+        {
+          "title": "【福和觀點】馬辦鬧劇源於親共──懷念知中反共的故友范疇",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1757158",
+          "image": "20260602.jpg",
+          "date": "2026-06-02"
+        },
+        {
+          "title": "【福和觀點】賴總統兩周年談話／擁有自衛的決心，台灣才有和平的資格",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1756247",
+          "image": "20260526.jpg",
+          "date": "2026-05-26"
+        },
+        {
+          "title": "【福和觀點】川習會後／務實的獨立不是高喊，而是默默變強",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1755322",
+          "image": "20260519.jpg",
+          "date": "2026-05-19"
+        },
+        {
+          "title": "【福和觀點】與那國島防共飛彈已就位，藍白卻要台灣人躺平",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1754448",
+          "image": "20260512.jpg",
+          "date": "2026-05-12"
+        },
+        {
+          "title": "【福和觀點】機智突破，賴總統出訪彰顯台灣主權獨立",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1753530",
+          "image": "20260505.jpg",
+          "date": "2026-05-05"
+        },
+        {
+          "title": "【福和觀點】中共一句話，拆穿國民黨的中華民國信仰",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1752642",
+          "image": "20260428.jpg",
+          "date": "2026-04-28"
+        },
+        {
+          "title": "【福和觀點】「雷」厲風行通過台海，國際航道不許惡霸染指",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1751745",
+          "image": "20260421.jpg",
+          "date": "2026-04-21"
+        },
+        {
+          "title": "【福和觀點】打破台灣孤軍迷思，第一島鏈眾志成城",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1750781",
+          "image": "20260415.jpg",
+          "date": "2026-04-15"
+        },
+        {
+          "title": "【福和觀點】總統為生存考量所有可能選項，才是台灣心",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1749938",
+          "image": "20260407.jpg",
+          "date": "2026-04-07"
+        },
+        {
+          "title": "【福和觀點】國民黨別再有奶就是娘，更別認賊作父",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1749012",
+          "image": "20260331.jpg",
+          "date": "2026-03-31"
+        },
+        {
+          "title": "【福和觀點】伊朗戰爭凸顯能源多元化的重要性",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1748063",
+          "image": "20260324.jpg",
+          "date": "2026-03-24"
+        },
+        {
+          "title": "【福和觀點】伊朗戰爭，凸顯中國是「空心大老倌」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1747153",
+          "image": "20260317.jpg",
+          "date": "2026-03-17"
+        },
+        {
+          "title": "【福和觀點】伊朗遇難將亡，盟友中國只剩鍵盤助陣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1746237",
+          "image": "20260310.jpg",
+          "date": "2026-03-10"
+        },
+        {
+          "title": "【福和觀點】斬首成為戰略語言，習近平野心灰飛煙滅",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1745352",
+          "image": "20260303.jpg",
+          "date": "2026-03-03"
+        },
+        {
+          "title": "【福和觀點】華盛頓時刻與當代台灣人的歷史使命",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1744387",
+          "image": "20260224.jpg",
+          "date": "2026-02-24"
+        },
+        {
+          "title": "【福和觀點】為所應為，堅守國家利益／高市必獲選民高票回應",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1743347",
+          "image": "20260210.jpg",
+          "date": "2026-02-10"
+        },
+        {
+          "title": "【福和觀點】是親人還是韭菜？鄭麗文該讀讀中共的卸磨殺驢史",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1742418",
+          "image": "20260203.jpg",
+          "date": "2026-02-03"
+        },
+        {
+          "title": "【福和觀點】危害台灣安全，就是動搖世界安全",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1741552",
+          "image": "20260127.jpg",
+          "date": "2026-01-27"
+        },
+        {
+          "title": "【福和觀點】不是談判失敗是反對失靈，在野黨別酸了",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1740639",
+          "image": "20260120.jpg",
+          "date": "2026-01-20"
+        },
+        {
+          "title": "【福和觀點】專制極權骨牌接連倒下，國民黨應迷途知返",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1739674",
+          "image": "20260113.jpg",
+          "date": "2026-01-13"
+        },
+        {
+          "title": "【福和觀點】世界劇變中，祈求台灣這塊土地上人們同心邁進",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1738837",
+          "image": "20260106.jpg",
+          "date": "2026-01-06"
+        },
+        {
+          "title": "【福和觀點】向友邦索馬利蘭看齊，無懼紙老虎威脅",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1737835",
+          "image": "20251230.jpg",
+          "date": "2025-12-30"
+        },
+        {
+          "title": "【福和觀點】拒絕雞毛當令箭危言聳聽的假專家",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1736941",
+          "image": "20251224.jpg",
+          "date": "2025-12-24"
+        },
+        {
+          "title": "【福和觀點】川普國家安全戰略，台灣是世界重中之重",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1736083",
+          "image": "20251217.jpg",
+          "date": "2025-12-17"
+        },
+        {
+          "title": "【福和觀點】美日台同一戰線，中國黔驢技窮",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1735209",
+          "image": "20251210.jpg",
+          "date": "2025-12-10"
+        },
+        {
+          "title": "【福和觀點】勿陷烏克蘭困局，要如以色列般突圍",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1734277",
+          "image": "20251203.jpg",
+          "date": "2025-12-03"
+        },
+        {
+          "title": "【福和觀點】台灣是美國與日本的重中之重",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1733425",
+          "image": "20251126.jpg",
+          "date": "2025-11-26"
+        },
+        {
+          "title": "【福和觀點】缺乏病識感還罵別人生病／韓國瑜搞不清楚，有病的是自己與中國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1732567",
+          "image": "20251119.jpg",
+          "date": "2025-11-19"
+        },
+        {
+          "title": "【福和觀點】鄭麗文毫不遮掩崇拜匪諜，國民黨已遭篡奪",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1731596",
+          "image": "20251112.jpg",
+          "date": "2025-11-12"
+        },
+        {
+          "title": "【福和觀點】對抗中國滲透，明察秋毫也要見輿薪",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1730789",
+          "image": "20251105.jpg",
+          "date": "2025-11-05"
+        },
+        {
+          "title": "【福和觀點】政客唱和中國軍武，國防部須硬起來",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1729921",
+          "image": "20251031.jpg",
+          "date": "2025-10-31"
+        },
+        {
+          "title": "【福和觀點】紀念查理柯克，反共是全球共識",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1729875",
+          "image": "20251021.jpg",
+          "date": "2025-10-21"
+        },
+        {
+          "title": "【福和觀點】中國無信又無膽，美國挺台是必然",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1727967",
+          "image": "20251016.jpg",
+          "date": "2025-10-16"
+        },
+        {
+          "title": "【福和觀點】挺高市即挺安倍，賴清德總統一以貫之",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1727098",
+          "image": "20251007.jpg",
+          "date": "2025-10-07"
+        },
+        {
+          "title": "【福和觀點】花蓮救災亂象，證明罷免傅崐萁是先知",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1726202",
+          "image": "20251001.jpg",
+          "date": "2025-10-01"
+        },
+        {
+          "title": "【福和觀點】台灣主權只屬於台灣人、獨立是常識",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/breakingnews/5189168",
+          "image": "20250924.jpg",
+          "date": "2025-09-24"
+        },
+        {
+          "title": "【福和觀點】台灣人的本色，紀念王義郎董事長",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1724399",
+          "image": "20250917.jpg",
+          "date": "2025-09-17"
+        },
+        {
+          "title": "【福和觀點】此漢非彼漢，此台非彼中／釐清二七五八，以台灣之名加入聯合國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1723478",
+          "image": "20250910.jpg",
+          "date": "2025-09-10"
+        },
+        {
+          "title": "【福和觀點】捍衛獨立自由，蘊孕波蘭之光",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1722520",
+          "image": "20250903.jpg",
+          "date": "2025-09-03"
+        },
+        {
+          "title": "【福和觀點】捍衛自由的決心與努力不會白費",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1721586",
+          "image": "20250827.jpg",
+          "date": "2025-08-27"
+        },
+        {
+          "title": "【福和觀點】參考川普成功經驗，加速常識治國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1720686",
+          "image": "20250820.jpg",
+          "date": "2025-08-20"
+        },
+        {
+          "title": "【福和觀點】兩個80年來首度，台日緊密相繫",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1719787",
+          "image": "20250812.jpg",
+          "date": "2025-08-12"
+        },
+        {
+          "title": "【福和觀點】不同環境時空挑戰，台灣幸都有適格舵手",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1718882",
+          "image": "20250805.jpg",
+          "date": "2025-08-05"
+        },
+        {
+          "title": "【福和觀點】這次沒撼動舊民意，823再接再厲",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1718012",
+          "image": "20250729.jpg",
+          "date": "2025-07-29"
+        },
+        {
+          "title": "【福和觀點】日韓對美中境遇的警惕／大罷免要行動，同意票投下去就對了",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1717042",
+          "image": "20250722.jpg",
+          "date": "2025-07-22"
+        },
+        {
+          "title": "【福和觀點】不當小藍拒染紅，民眾黨應投罷免票",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1716145",
+          "image": "20250715.jpg",
+          "date": "2025-07-15"
+        },
+        {
+          "title": "【福和觀點】海馬士連成軍，展現台灣自衛信心",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1715255",
+          "image": "20250708.jpg",
+          "date": "2025-07-08"
+        },
+        {
+          "title": "【福和觀點】呼應美國《不歧視台灣法案》，大罷免向全球宣示站隊美國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1714157",
+          "image": "20250701.jpg",
+          "date": "2025-07-01"
+        },
+        {
+          "title": "【福和觀點】以色列朝野一致對外 罷免無視台灣存亡的在野黨！",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1713083",
+          "image": "20250624.jpg",
+          "date": "2025-06-24"
+        },
+        {
+          "title": "【福和觀點】追求卓越，從母校談漢醫情、台灣心",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1711937",
+          "image": "20250617.jpg",
+          "date": "2025-06-17"
+        },
+        {
+          "title": "【福和觀點】李在明「親中」怎麼辦？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1710834",
+          "image": "20250610.jpg",
+          "date": "2025-06-10"
+        },
+        {
+          "title": "【福和觀點】美國阿根廷退出世衛，台灣為世界醫療奉獻新契機",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1709773",
+          "image": "20250603.jpg",
+          "date": "2025-06-03"
+        },
+        {
+          "title": "【福和觀點】美議員仗義正名，台灣何時除周處？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1708654",
+          "image": "20250527.jpg",
+          "date": "2025-05-27"
+        },
+        {
+          "title": "【福和觀點】總統就職滿周年/賴清德穩定領導風範",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1707648",
+          "image": "ITN20240514.jpg",
+          "date": "2024-05-14"
+        },
+        {
+          "title": "【福和觀點】大罷免運動的國際戰略意義，台灣公民的反共決心讓台灣更安全",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1706428",
+          "image": "20250318.jpg",
+          "date": "2025-03-18"
+        },
+        {
+          "title": "【福和觀點】民防演訓未雨綢繆，備戰才能擁有和平",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1705229",
+          "image": "20250506.jpg",
+          "date": "2025-05-06"
+        },
+        {
+          "title": "【福和觀點】朱立倫含血噴人，全黨渾然不知民主？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1704118",
+          "image": "20250429.jpg",
+          "date": "2025-04-29"
+        },
+        {
+          "title": "【福和觀點】挺教育部長勇於任事，積極識讀中國威脅",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1702980",
+          "image": "20250422.jpg",
+          "date": "2025-04-22"
+        },
+        {
+          "title": "【福和觀點】貿易戰敵我分明，大罷免向全球表態",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1701723",
+          "image": "20250318.jpg",
+          "date": "2025-03-18"
+        },
+        {
+          "title": "【福和觀點】賴清德應對川普得體，五項策略對症下藥",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1700556",
+          "image": "20250408.jpg",
+          "date": "2025-04-08"
+        },
+        {
+          "title": "【福和觀點】緬甸強震／泰國審計大樓粉碎式震垮啟示",
+          "kind": "external",
+          "href": "https://www.businesstoday.com.tw/article/category/183027/post/202504020008/?utm_source=businesstoday&utm_medium=search&utm_campaign=article",
+          "image": "20250402.jpg",
+          "date": "2025-04-02"
+        },
+        {
+          "title": "【福和觀點】言論自由不能危害國家安全與認同",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1699540",
+          "image": "20250401.jpg",
+          "date": "2025-04-01"
+        },
+        {
+          "title": "【福和觀點】史懷哲紀念郵票展現台灣情世界心",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1698291",
+          "image": "20250325.jpg",
+          "date": "2025-03-25"
+        },
+        {
+          "title": "【福和觀點】台積電變「世界的台積電」焉知非福？",
+          "kind": "external",
+          "href": "https://www.businesstoday.com.tw/article/category/183015/post/202503180016/?utm_source=businesstoday&utm_medium=search&utm_campaign=article",
+          "image": "20250319.jpg",
+          "date": "2025-03-19"
+        },
+        {
+          "title": "【福和觀點】揮向內外敵對勢力的組合拳，賴清德總統展現領袖信心與勇氣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1697102",
+          "image": "20250318.jpg",
+          "date": "2025-03-18"
+        },
+        {
+          "title": "【福和觀點】台積電促成「台灣有事，就是美國有事」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1695826",
+          "image": "20250311.jpg",
+          "date": "2025-03-11"
+        },
+        {
+          "title": "【福和觀點】切莫疑神疑鬼，自立自強才是真理",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1694625",
+          "image": "20250304.jpg",
+          "date": "2025-03-04"
+        },
+        {
+          "title": "【福和觀點】從李登輝、安倍晉三到賴清德的一脈相承",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1693517",
+          "image": "20250225.jpg",
+          "date": "2025-02-25"
+        },
+        {
+          "title": "【福和觀點】美國務院官網，印證賴總統「棋手論」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1692315",
+          "image": "20250218.jpg",
+          "date": "2025-02-18"
+        },
+        {
+          "title": "【福和觀點】川普全球大戰略，台灣是核心",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1691106",
+          "image": "20250211.jpg",
+          "date": "2025-02-11"
+        },
+        {
+          "title": "【福和觀點】川普為美國掙黃金時代，台灣恭逢其盛",
+          "kind": "external",
+          "href": "https://ec.ltn.com.tw/article/breakingnews/4940436",
+          "image": "20250204.jpg",
+          "date": "2025-02-04"
+        },
+        {
+          "title": "【福和觀點】斷手砍腳式凍刪預算，請在野黨停止胡鬧！",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1688424",
+          "image": "20250121.jpg",
+          "date": "2025-01-21"
+        },
+        {
+          "title": "【福和觀點】期待台灣有正當的右派",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1687181",
+          "image": "20250114.jpg",
+          "date": "2025-01-14"
+        },
+        {
+          "title": "【福和觀點】龐皮歐指點明路，台灣人自信捍衛主權",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1686009",
+          "image": "20250107.jpg",
+          "date": "2025-01-07"
+        },
+        {
+          "title": "【福和觀點】欲令台灣「淪陷」，國民黨應開除翁曉玲",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1684910",
+          "image": "20241231.jpg",
+          "date": "2024-12-31"
+        },
+        {
+          "title": "【福和觀點】在野黨無理亂政，只會自取滅亡",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1683726",
+          "image": "20241224.jpg",
+          "date": "2024-12-24"
+        },
+        {
+          "title": "【福和觀點】就職典禮 川普邀習／國民黨得意 習近平戒懼",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1682529",
+          "image": "20241015.jpg",
+          "date": "2024-10-15"
+        },
+        {
+          "title": "【福和觀點】川普駐中國大使人選，給習近平當頭棒喝",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1681338",
+          "image": "20241112.jpg",
+          "date": "2024-11-12"
+        },
+        {
+          "title": "【福和觀點】事實勝於雄辯，美國力挺賴清德總統",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1680143",
+          "image": "ITN20240528.jpg",
+          "date": "2024-05-28"
+        },
+        {
+          "title": "【福和觀點】少數執政任重道遠，勿拖累賴總統",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1678989",
+          "image": "20241126.jpg",
+          "date": "2024-11-26"
+        },
+        {
+          "title": "【福和觀點】魯比歐反共挺台，呂禮詩敵我不分",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1677785",
+          "image": "20241119.jpg",
+          "date": "2024-11-19"
+        },
+        {
+          "title": "【福和觀點】不必對川普政府人事窮緊張",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1676642",
+          "image": "20241112.jpg",
+          "date": "2024-11-12"
+        },
+        {
+          "title": "【福和觀點】嚴肅面對氣候變遷的挑戰",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1675439",
+          "image": "20241105.jpg",
+          "date": "2024-11-05"
+        },
+        {
+          "title": "【福和觀點】日本選舉紛亂，民意顯現友台",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1674281",
+          "image": "20241029.jpg",
+          "date": "2024-10-29"
+        },
+        {
+          "title": "【福和觀點】卓榮泰敢政治承擔，在野立委只敢耍賴?",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1673101",
+          "image": "20241022.jpg",
+          "date": "2024-10-22"
+        },
+        {
+          "title": "【福和觀點】信任賴總統，分進合擊是追求獨立最快之路",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1671938",
+          "image": "20241015.jpg",
+          "date": "2024-10-15"
+        },
+        {
+          "title": "【福和觀點】巧妙詮釋祖國，同步教育下一代",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1670806",
+          "image": "20241008.jpg",
+          "date": "2024-10-08"
+        },
+        {
+          "title": "【福和觀點】石破茂力推「亞洲版北約」以應對「台灣有事」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1669706",
+          "image": "20241001.jpg",
+          "date": "2024-10-01"
+        },
+        {
+          "title": "【福和觀點】義大利也挺台，台灣也應大聲挺自己",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1668522",
+          "image": "20240924.jpg",
+          "date": "2024-09-24"
+        },
+        {
+          "title": "【福和觀點】辜負荷蘭挺台灣／藍白兩立委 一當逃兵一失憶",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1667393",
+          "image": "20240917.jpg",
+          "date": "2024-09-17"
+        },
+        {
+          "title": "【福和觀點】賴清德總統戳破中俄戰略矛盾",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1666209",
+          "image": "20240910.jpg",
+          "date": "2024-09-10"
+        },
+        {
+          "title": "【福和觀點】不只是環保理念，減碳已是現實的經濟問題",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1665009",
+          "image": "20240903.jpg",
+          "date": "2024-09-03"
+        },
+        {
+          "title": "【福和觀點】澳洲帶頭闡明台灣中國一邊一國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1663847",
+          "image": "20240827.jpg",
+          "date": "2024-08-27"
+        },
+        {
+          "title": "【福和觀點】戰火燒進俄國本土，以小擊大，烏克蘭的啟示",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1662644",
+          "image": "20240820.jpg",
+          "date": "2024-08-20"
+        },
+        {
+          "title": "【福和觀點】孟加拉一夕變天，給習近平的警訊",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1661447",
+          "image": "20240813.jpg",
+          "date": "2024-08-13"
+        },
+        {
+          "title": "【福和觀點】台灣應見賢思齊以色列的「雖遠必誅」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1660263",
+          "image": "20240806.jpg",
+          "date": "2024-08-06"
+        },
+        {
+          "title": "【福和觀點】台灣正名參賽奧運，有這麼困難嗎？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1659052",
+          "image": "20240702.jpg",
+          "date": "2024-07-02"
+        },
+        {
+          "title": "【福和觀點】台灣主權獨立，歐美不變的共識",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1657956",
+          "image": "20240723.jpg",
+          "date": "2024-07-23"
+        },
+        {
+          "title": "【福和觀點】台海是國際通道，切忌鎖入「兩岸」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1656787",
+          "image": "20240716.jpg",
+          "date": "2024-07-16"
+        },
+        {
+          "title": "【福和觀點】經貿外交突破，為郭智輝按讚",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1655515",
+          "image": "20240709.jpg",
+          "date": "2024-07-09"
+        },
+        {
+          "title": "【福和觀點】該是以台灣之名參加奧運的時候了",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1654292",
+          "image": "20240702.jpg",
+          "date": "2024-07-02"
+        },
+        {
+          "title": "【福和觀點】科技日新月異，能源議題須理性分析",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1653197",
+          "image": "20240625.jpg",
+          "date": "2024-06-25"
+        },
+        {
+          "title": "【福和觀點】國眾兩黨別再「超越憲法」為所欲為",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1651887",
+          "image": "20240618.jpg",
+          "date": "2024-06-18"
+        },
+        {
+          "title": "【福和觀點】美國肯定賴總統戰略，親中人士別再活在過去",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1650863",
+          "image": "20240612.jpg",
+          "date": "2024-06-12"
+        },
+        {
+          "title": "【福和觀點】美國無可懷疑，中國才值得懷疑",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1648263",
+          "image": "ITN20240528.jpg",
+          "date": "2024-05-28"
+        },
+        {
+          "title": "【福和觀點】率領台灣邁向偉大國家",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1647078",
+          "image": "ITN20240521.jpg",
+          "date": "2024-05-21"
+        },
+        {
+          "title": "【福和觀點】賴清德總統剛柔並濟，引領台灣進入新時代",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1645826",
+          "image": "ITN20240514.jpg",
+          "date": "2024-05-14"
+        },
+        {
+          "title": "【福和觀點】紀念曾聖光，找回台灣人靈魂",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1644628",
+          "image": "ITN20240507.jpg",
+          "date": "2024-05-07"
+        },
+        {
+          "title": "【福和觀點】台灣，絕不允許國民黨鎖在中國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1643410",
+          "image": "ITN20240430.jpg",
+          "date": "2024-04-30"
+        },
+        {
+          "title": "【福和觀點】年金改革不應淪為黨同伐異戰場",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1642197",
+          "image": "ITN20240423.jpg",
+          "date": "2024-04-23"
+        },
+        {
+          "title": "【福和觀點】讓世界主要國家都有《台灣關係法》",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1641008",
+          "image": "ITN20240416.jpg",
+          "date": "2024-04-16"
+        },
+        {
+          "title": "【福和觀點】台灣關係法四十五週年省思與前瞻",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1639799",
+          "image": "ITN20240409.jpg",
+          "date": "2024-04-09"
+        },
+        {
+          "title": "【福和觀點】國民黨應督促支持台灣醫療而非扯後腿",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1638698",
+          "image": "ITN20240402.jpg",
+          "date": "2024-04-02"
+        },
+        {
+          "title": "【福和觀點】香港淪為國安法禁臠，兩個世界截然不同",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1637508",
+          "image": "ITN20240326.jpg",
+          "date": "2024-03-26"
+        },
+        {
+          "title": "【福和觀點】南海問題，誠實是最好的政策",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1636306",
+          "image": "ITN20240321.jpg",
+          "date": "2024-03-21"
+        },
+        {
+          "title": "【福和觀點】給國、眾兩黨上一堂政治課",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1635103",
+          "image": "ITN20240312.jpg",
+          "date": "2024-03-12"
+        },
+        {
+          "title": "【福和觀點】台灣應海納百川，唯獨敵國除外",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1633893",
+          "image": "ITN20240305.jpg",
+          "date": "2024-03-05"
+        },
+        {
+          "title": "【福和觀點】大敵當前，恢復軍審制度刻不容緩",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1632692",
+          "image": "ITN20240227.jpg",
+          "date": "2024-02-27"
+        },
+        {
+          "title": "【福和觀點】 新國會新會期新希望：團結為台灣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1631467",
+          "image": "ITN20240220.jpg",
+          "date": "2024-02-20"
+        },
+        {
+          "title": "【福和會論壇】中國必將利用「朝小野大」政局 加劇對台認知作戰",
+          "kind": "external",
+          "href": "https://vigormedia.tw/%E3%80%90%E7%A6%8F%E5%92%8C%E6%9C%83%E8%AB%96%E5%A3%87%E3%80%91%E4%B8%AD%E5%9C%8B%E5%BF%85%E5%B0%87%E5%88%A9%E7%94%A8%E3%80%8C%E6%9C%9D%E5%B0%8F%E9%87%8E%E5%A4%A7%E3%80%8D%E6%94%BF%E5%B1%80-%E5%8A%A0/",
+          "image": "FraPoint.jpg"
+        },
+        {
+          "title": "【福和會論壇】戰爭是一團迷霧",
+          "kind": "external",
+          "href": "https://vigormedia.tw/%E3%80%90%E7%A6%8F%E5%92%8C%E6%9C%83%E8%AB%96%E5%A3%87%E3%80%91%E6%88%B0%E7%88%AD%E6%98%AF%E4%B8%80%E5%9C%98%E8%BF%B7%E9%9C%A7/",
+          "image": "FraPoint.jpg"
+        },
+        {
+          "title": "【福和會論壇】重新建構台灣愛國聖戰軍",
+          "kind": "external",
+          "href": "https://vigormedia.tw/%E3%80%90%E7%A6%8F%E5%92%8C%E6%9C%83%E8%AB%96%E5%A3%87%E3%80%91%E9%87%8D%E6%96%B0%E5%BB%BA%E6%A7%8B%E5%8F%B0%E7%81%A3%E6%84%9B%E5%9C%8B%E8%81%96%E6%88%B0%E8%BB%8D/",
+          "image": "FraPoint.jpg"
+        },
+        {
+          "title": "【福和會論壇】沒有煙硝的戰爭",
+          "kind": "external",
+          "href": "https://vigormedia.tw/%E3%80%90%E7%A6%8F%E5%92%8C%E6%9C%83%E8%AB%96%E5%A3%87%E3%80%91%E6%B2%92%E6%9C%89%E7%85%99%E7%A1%9D%E7%9A%84%E6%88%B0%E7%88%AD/",
+          "image": "FraPoint.jpg"
+        },
+        {
+          "title": "【福和會論壇】修改法令讓民間開辦包含軍事學校在內的國防政治大學",
+          "kind": "external",
+          "href": "https://vigormedia.tw/%E3%80%90%E7%A6%8F%E5%92%8C%E6%9C%83%E8%AB%96%E5%A3%87%E3%80%91%E4%BF%AE%E6%94%B9%E6%B3%95%E4%BB%A4%E8%AE%93%E6%B0%91%E9%96%93%E9%96%8B%E8%BE%A6%E5%8C%85%E5%90%AB%E8%BB%8D%E4%BA%8B%E5%AD%B8%E6%A0%A1/",
+          "image": "FraPoint.jpg"
+        },
+        {
+          "title": "【福和會論壇】忠誠與專業──提振軍人光榮感的兩大元素",
+          "kind": "external",
+          "href": "https://vigormedia.tw/%E3%80%90%E7%A6%8F%E5%92%8C%E6%9C%83%E8%AB%96%E5%A3%87%E3%80%91%E5%BF%A0%E8%AA%A0%E8%88%87%E5%B0%88%E6%A5%AD%E2%94%80%E2%94%80%E6%8F%90%E6%8C%AF%E8%BB%8D%E4%BA%BA%E5%85%89%E6%A6%AE%E6%84%9F%E7%9A%84/",
+          "image": "FraPoint.jpg"
+        },
+        {
+          "title": "【福和會論壇】台灣的軍隊出了甚麼問題?",
+          "kind": "external",
+          "href": "https://vigormedia.tw/%E3%80%90%E7%A6%8F%E5%92%8C%E6%9C%83%E8%AB%96%E5%A3%87%E3%80%91%E5%8F%B0%E7%81%A3%E7%9A%84%E8%BB%8D%E9%9A%8A%E5%87%BA%E4%BA%86%E7%94%9A%E9%BA%BC%E5%95%8F%E9%A1%8C/",
+          "image": "FraPoint.jpg"
+        },
+        {
+          "title": "【福和觀點】 為了國家向前進，該是全民團結的時刻",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1629916"
+        },
+        {
+          "title": "【福和觀點】 患難見真情與大難扯後腿",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1628694"
+        },
+        {
+          "title": "【福和觀點】 中國操弄諾魯無用，美國強調台灣不屬中國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1627472"
+        },
+        {
+          "title": "【福和觀點】 選後全民齊心與新任總統一同推動台灣向前",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1626225"
+        },
+        {
+          "title": "【福和觀點】 選對的人，讓台灣走上對的路",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1625001"
+        },
+        {
+          "title": "【福和觀點】 給蔡英文總統八年執政一個喝采",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1623804"
+        },
+        {
+          "title": "【福和觀點】 侯趙想讓中國放心？別再自欺欺人",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1622625"
+        },
+        {
+          "title": "【福和觀點】 美國2024國防授權法力挺台灣防衛",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1621437"
+        },
+        {
+          "title": "【福和觀點】 中國陷經濟金融危機，只是紙老虎",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1620186"
+        },
+        {
+          "title": "【福和觀點】 侯友宜「反台獨」自欺欺人與自相矛盾",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1618952"
+        },
+        {
+          "title": "【福和觀點】 美日澳緊密結合菲律賓，確保台灣安全",
+          "kind": "broken"
+        },
+        {
+          "title": "【福和觀點】 從接見歐巴馬到求見拜登，習近平前倨後恭",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1616499"
+        },
+        {
+          "title": "【福和觀點】 推動「日本版台灣關係法」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1616044"
+        },
+        {
+          "title": "【福和觀點】 英國日本連線，台灣固若金湯",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1615244"
+        },
+        {
+          "title": "【福和觀點】 悼念知中而堅定反共的跨界思考家范疇",
+          "kind": "external",
+          "href": "https://news.ltn.com.tw/news/politics/breakingnews/4484486"
+        },
+        {
+          "title": "【福和觀點】 麥克強生任美國眾議院議長，友台價值更上一層樓",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1612787"
+        },
+        {
+          "title": "【福和觀點】 拜登一0六0億美元大手筆，包括克制中國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1611527"
+        },
+        {
+          "title": "【福和觀點】 以色列誤信經濟和平的幻象",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1610282"
+        },
+        {
+          "title": "【福和觀點】 站到俄中伊朗北韓「世界邊緣人」陣營會致命",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1607908"
+        },
+        {
+          "title": "【福和觀點】 台灣國家日引發馬英九精神錯亂",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1609122"
+        },
+        {
+          "title": "【福和觀點】 無情大火吞噬英雄，政務官責無旁貸",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1606721"
+        },
+        {
+          "title": "【福和觀點】 日韓內閣同時改組，美日韓抗中緊密連線",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1605496"
+        },
+        {
+          "title": "【福和觀點】 英國議會明確表明—台灣已是獨立國家",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1603041"
+        },
+        {
+          "title": "【福和觀點】 台日友愛，應更進一步加強戰略合作關係",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1601807"
+        },
+        {
+          "title": "【福和觀點】 台灣的「獨立路徑」在於人民的自覺與自決",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1600723"
+        },
+        {
+          "title": "【福和觀點】 「下架民進黨」對台灣有何好處？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1596897"
+        },
+        {
+          "title": "【福和觀點】 德國公布「中國戰略」宣示抗中挺台",
+          "kind": "external",
+          "href": "https://news.ltn.com.tw/news/world/breakingnews/4364820"
+        },
+        {
+          "title": "【福和觀點】 台灣有事，就是世界有事",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1591872"
+        },
+        {
+          "title": "【福和觀點】 布林肯的發言，不應遭斷章取義",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1590627"
+        },
+        {
+          "title": "【福和觀點】 中國內外交迫，向美放軟姿態",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1589430"
+        },
+        {
+          "title": "【福和觀點】 不想戰爭，就要投給中國最不喜歡的參選人",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1588176"
+        },
+        {
+          "title": "【福和觀點】 台美廿一世紀貿易倡議，是重中之重",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1586884"
+        },
+        {
+          "title": "【福和觀點】 單一選區選舉，需海納百川",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1585629"
+        },
+        {
+          "title": "【福和觀點】 侯友宜杯水論，正是中國國民黨DNA",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1584364"
+        },
+        {
+          "title": "【福和觀點】 有所不可攻，捍衛和平的唯一途徑",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1583232"
+        },
+        {
+          "title": "【福和觀點】 南韓大聲說出 台灣問題是全球的問題",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1580584"
+        },
+        {
+          "title": "【福和觀點】 龍應台重新讀讀自己過去的文章！",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1579299"
+        },
+        {
+          "title": "【福和觀點】 引進外籍人才 是本國人才的解放──從洗衣機到外傭的反思",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1578051"
+        },
+        {
+          "title": "【福和觀點】 重新思考勞動政策，維繫台灣生產力命脈",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1576896"
+        },
+        {
+          "title": "【福和觀點】 濫用卸任總統身分，馬英九應為內亂外患罪負全責",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1575684"
+        },
+        {
+          "title": "【福和觀點】 鍾逸人鬥士諄諄教誨：台灣人不是中國人",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1574497"
+        },
+        {
+          "title": "【福和觀點】 與獨夫無對話可言 國民黨切莫一廂情願",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1573214"
+        },
+        {
+          "title": "【福和觀點】 看經典賽團結國人，該是台灣正名時候",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1571966"
+        },
+        {
+          "title": "【福和觀點】 表達抗共鋼鐵決心，乃和平唯一出路",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1570689"
+        },
+        {
+          "title": "【福和觀點】 國際因素糧食安全問題，全國應同心面對",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1569500"
+        },
+        {
+          "title": "【福和觀點】 維持主權獨立現狀，是台灣最大公約數",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1568232"
+        },
+        {
+          "title": "【福和觀點】 切莫再來推銷國王的新衣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1566917"
+        },
+        {
+          "title": "【福和觀點】 和平與安全只會來自決心備戰，而非屈膝投降",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1565669"
+        },
+        {
+          "title": "【福和觀點】 新閣人事證明黨政團結，共同守護台灣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1564427"
+        },
+        {
+          "title": "【福和觀點】 賴清德主席時代，展現「太陽」新氣象",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1563108"
+        },
+        {
+          "title": "【福和觀點】 吳怡農證明本土價值仍受選民肯定",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1561875"
+        },
+        {
+          "title": "【福和觀點】 兵役恢復一年有備而來，接軌國防改革",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1560601"
+        },
+        {
+          "title": "【福和觀點】 拜登簽署《國防授權法案》宣示抗共挺台戰略清晰",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1559322"
+        },
+        {
+          "title": "【福和觀點】 全力備戰是唯一避免戰爭的最好辦法",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1558014"
+        },
+        {
+          "title": "【福和觀點】 世界盃缺席，台灣應從根基做起",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1556684"
+        },
+        {
+          "title": "【福和觀點】 美法總統首度聯合聲明保台，具劃時代意義",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1555379"
+        },
+        {
+          "title": "【福和觀點】 烏魯木齊惡火恐成為現代版「保路運動」",
+          "kind": "external",
+          "href": "https://news.ltn.com.tw/news/world/breakingnews/4138828"
+        },
+        {
+          "title": "【福和觀點】 與國際接軌，別再用尷尬的民國紀年",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1552845"
+        },
+        {
+          "title": "【福和觀點】 紀念真正對台灣醫療發展有貢獻者，才是醫師節真義",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1551546"
+        },
+        {
+          "title": "【福和觀點】 面對狂人習近平，台灣有以待之 (下篇)",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1550267"
+        },
+        {
+          "title": "【福和觀點】 面對狂人習近平，台灣有以待之 (上篇)",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1548929"
+        },
+        {
+          "title": "【福和觀點】 台灣中國一邊一國，兩岸互不隸屬",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1547622"
+        },
+        {
+          "title": "【福和觀點】 延長兵役回到有效長度是當務之急",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1546327"
+        },
+        {
+          "title": "【福和觀點】 台灣人應有真正的台灣國慶",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1545029"
+        },
+        {
+          "title": "【福和觀點】 未雨綢繆，加速引進國際人才",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1543699"
+        },
+        {
+          "title": "【福和觀點】 用台灣之名，走進國際組織",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1542375"
+        },
+        {
+          "title": "【福和觀點】 台灣政策法案給台灣人自決的啟示",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1541085"
+        },
+        {
+          "title": "【福和觀點】 提升全民國防意識，解除槍枝恐懼症",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1539775"
+        },
+        {
+          "title": "【福和觀點】 有錢出錢有力出力，共建全民國防",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1538462"
+        },
+        {
+          "title": "【福和觀點】 媒體應盡第四權責任，不是帶頭捕風捉影",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/breakingnews/4037171"
+        },
+        {
+          "title": "【福和觀點】 在台灣落地生根，就是台灣人",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1537183"
+        },
+        {
+          "title": "【福和觀點】 夏立言作怪，源自「中華民國」空殼",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1535872"
+        },
+        {
+          "title": "【福和觀點】 國際有志一同，中國日暮途窮",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1534541"
+        },
+        {
+          "title": "【福和觀點】 中國越蠢動，包圍網越收緊",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1533282"
+        },
+        {
+          "title": "【福和觀點】 給曹興誠一個喝采",
+          "kind": "external",
+          "href": "https://news.ltn.com.tw/news/politics/breakingnews/4016338"
+        },
+        {
+          "title": "【福和觀點】 裴洛西揭穿了中國「國王的新衣」",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1532013"
+        },
+        {
+          "title": "【福和觀點】 美日大幅提升國防預算，台灣也應展現自衛決心",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1529365"
+        },
+        {
+          "title": "【福和觀點】 李登輝、安倍遺志由台灣人發揚光大",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1528029"
+        },
+        {
+          "title": "【福和觀點】 震驚不捨之餘，為安倍延續台日情誼",
+          "kind": "external",
+          "href": "https://ec.ltn.com.tw/article/breakingnews/3986332"
+        },
+        {
+          "title": "【福和觀點】 悼安倍",
+          "kind": "external",
+          "href": "https://news.ltn.com.tw/news/world/breakingnews/3988119"
+        },
+        {
+          "title": "【福和觀點】 岸田文雄力挺台灣，蔡總統安心邁開大步",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1526708"
+        },
+        {
+          "title": "【福和觀點】 加入CPTPP尚未成功，台灣需先改變貿易心態",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1525397"
+        },
+        {
+          "title": "【福和觀點】 電視台切勿不自覺成為中國傳聲筒",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1524080"
+        },
+        {
+          "title": "【福和觀點】 向前看，防疫不要還在打上一場仗",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1522794"
+        },
+        {
+          "title": "【福和觀點】 美國雖不讓台灣孤軍奮戰，台灣自己要能戰",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1521491"
+        },
+        {
+          "title": "【福和觀點】 從台灣關係法看美國早已認定台灣是台灣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1520210"
+        },
+        {
+          "title": "【福和觀點】 統促會恐怖攻擊只會更堅定台灣認同",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1518932"
+        },
+        {
+          "title": "【福和觀點】 美國國務院鼓勵台灣勇敢表達心願",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1517749"
+        },
+        {
+          "title": "【福和觀點】 美國參眾兩院力挺「台灣」加入世衛大會",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1516452"
+        },
+        {
+          "title": "【福和觀點】 防疫最後關頭，讓機長帶領大家安穩降落",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1515134"
+        },
+        {
+          "title": "【福和觀點】 日本《外交青書》力挺台灣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1513777"
+        },
+        {
+          "title": "【福和觀點】 美國力挺台灣，莫再跟中華勾勾纏",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1512451"
+        },
+        {
+          "title": "【福和觀點】 烏克蘭贏得快速入歐，警惕惡霸國家",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1511116"
+        },
+        {
+          "title": "【福和觀點】 勿拿偏鄉醫療需求，作為開巧門藉口",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1509811"
+        },
+        {
+          "title": "【福和觀點】 烏克蘭一帶一路全毀，曝露中國背信忘義嘴臉",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1508484"
+        },
+        {
+          "title": "【福和觀點】 美國力挺台灣，無懼中國超譯拜習通話",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1507168"
+        },
+        {
+          "title": "【福和觀點】 歐美嚴厲制裁俄國，讓中國膽戰心驚",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1505851"
+        },
+        {
+          "title": "【福和觀點】 落實龐皮歐所言，讓台灣成為獨立主權國家",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1504511"
+        },
+        {
+          "title": "【福和觀點】 烏克蘭危機下，台灣堅若磐石",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1503182"
+        },
+        {
+          "title": "【福和觀點】 烏克蘭老太太給台灣的啟示",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1501915"
+        },
+        {
+          "title": "【福和觀點】 對中國而言，我們都是台獨",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1500578"
+        },
+        {
+          "title": "【福和觀點】 台灣 是台灣人的台灣",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1499299"
+        },
+        {
+          "title": "【福和觀點】 恢復徵兵，展現台灣自我防衛意志",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1497688"
+        },
+        {
+          "title": "【福和觀點】 以台灣之名走遍全世界",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1496382"
+        },
+        {
+          "title": "【福和觀點】 國民黨六大皆敗，該醒醒了",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1495176"
+        },
+        {
+          "title": "【福和觀點】 堅韌台灣，新年新氣象",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1493836"
+        },
+        {
+          "title": "【福和觀點】 通過民主考驗，台灣仍需努力",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1491255"
+        },
+        {
+          "title": "【福和觀點】 四投不同意，台灣更有活力",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1489953"
+        },
+        {
+          "title": "【福和觀點】 無知者盲目反對燃氣發電，恕難同意",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1488687"
+        },
+        {
+          "title": "【福和觀點】 國民黨派人赴美，別再自欺欺人",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/breakingnews/3752199"
+        },
+        {
+          "title": "【福和觀點】 莫讓萊豬斷送台灣貿易命脈",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1487409"
+        },
+        {
+          "title": "【福和觀點】 美國豬肉貿易重要性 看美越實例",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1486119"
+        },
+        {
+          "title": "【福和觀點】 敦厚台灣人不會說堅實摯友食物有毒",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1484841"
+        },
+        {
+          "title": "【福和觀點】 勿因藻礁傷害台灣和人民福祉",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1483536"
+        },
+        {
+          "title": "【福和觀點】 用公投讓核四幽靈徹底安息吧！",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1482206"
+        },
+        {
+          "title": "【福和觀點】 備戰才是和平的唯一辦法",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1480820"
+        },
+        {
+          "title": "【福和觀點】 堅定備戰是避免戰爭的最佳辦法",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1479436"
+        },
+        {
+          "title": "【福和觀點】 自討無趣又惹人生厭的軍機擾台",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1478069"
+        },
+        {
+          "title": "【福和觀點】 抗中挺台的日本岸田內閣 正式就位",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1476749"
+        },
+        {
+          "title": "【福和觀點】 加入CPTPP 台灣勿再自誤",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1475357"
+        },
+        {
+          "title": "【福和觀點】 自由民主人權 台灣最大的價值所在",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1474028"
+        },
+        {
+          "title": "【福和觀點】 先禮後兵的拜習通話",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1472679"
+        },
+        {
+          "title": "【福和觀點】 為吳釗燮的台灣專文 按個讚",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1471310"
+        },
+        {
+          "title": "【福和觀點】 賀錦麗星越行 串聯抗衡中國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1469944"
+        },
+        {
+          "title": "【福和觀點】 理解國民黨的痛 但台灣要讓自己更強大",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1468597"
+        },
+        {
+          "title": "【福和觀點】 蔡總統 莫忘自己所言",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1467254"
+        },
+        {
+          "title": "【福和觀點】 民進黨 勿忘台灣人民託付任務",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1465803"
+        },
+        {
+          "title": "【福和觀點】 一中一台 已成美日核心價值",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1464530"
+        },
+        {
+          "title": "【福和觀點】 日本認證 台灣東奧正名正確",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1463142"
+        },
+        {
+          "title": "【福和觀點】 自助而後天助 台灣必先靠自己",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1461739"
+        },
+        {
+          "title": "【福和觀點】 國際觀不足 盤點邱義仁的昨是今非",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1460360"
+        },
+        {
+          "title": "【福和觀點】 陸委會片面「一中」 易肇誤解",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1458951"
+        },
+        {
+          "title": "【福和觀點】 立陶宛能，台灣不能嗎？",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1457580"
+        },
+        {
+          "title": "【福和觀點】 民主與獨裁 台灣可別站錯邊",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1456218"
+        },
+        {
+          "title": "【福和觀點】 美日力挺 台灣要為自己正名",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1454837"
+        },
+        {
+          "title": "【福和觀點】 真愛台灣 患難見真情",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1453472"
+        },
+        {
+          "title": "【福和觀點】 台灣是國家，台灣人當自強",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1452122"
+        },
+        {
+          "title": "【福和觀點】 停止政治口水，及早規劃疫苗施打",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1450771"
+        },
+        {
+          "title": "【福和觀點】防疫 執政者應堅持公義並確實執行",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1449412"
+        },
+        {
+          "title": "【福和觀點】小英總統一小步，台灣人民一大步",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1448077"
+        },
+        {
+          "title": "【福和觀點】是以台灣之名行走國際之時了",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1446746"
+        },
+        {
+          "title": "【福和觀點】美日澳歐表態台灣應勇於成為正常國家",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1445384"
+        },
+        {
+          "title": "【福和觀點】國際形勢大不同前朝官員請閉嘴",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1444050"
+        },
+        {
+          "title": "【福和觀點】台語即將滅絕搶救要趁早",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1442736"
+        },
+        {
+          "title": "【福和觀點】九二從來無共識井水河水兩不犯",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1441411"
+        },
+        {
+          "title": "【福和觀點】從古堡殘牆看台灣從不屬於中國",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1440123"
+        },
+        {
+          "title": "【福和觀點】楊潔篪成林則徐恐引中美戰爭",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1438779"
+        },
+        {
+          "title": "【福和觀點】台灣享有人助也要自助",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1437323"
+        },
+        {
+          "title": "【福和觀點】擺脫一個中國台灣應積極回應",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1435825"
+        },
+        {
+          "title": "【福和觀點】環保法利賽人",
+          "kind": "local",
+          "href": "20210309"
+        },
+        {
+          "title": "【福和觀點】愛中國疫苗馬趙請先打",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1432836"
+        },
+        {
+          "title": "【福和觀點】半導體兵家必爭台灣放手一搏",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1434325"
+        },
+        {
+          "title": "【福和觀點】緬甸政變點醒台灣民主可貴",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1429491"
+        },
+        {
+          "title": "【福和觀點】拜登承諾堅如磐石台灣應自信以對",
+          "kind": "external",
+          "href": "https://talk.ltn.com.tw/article/paper/1428001"
+        },
+        {
+          "title": "【福和會聲明】美國國策不因政權交接有根本變動，斷章取義見縫插針只是貽笑大方",
+          "kind": "local",
+          "href": "20210121"
+        },
+        {
+          "title": "【福和觀點】美國國務院取消美台交往限制，不會是曇花一現",
+          "kind": "local",
+          "href": "20210114"
+        },
+        {
+          "title": "【福和會聲明】美國重大法案連續挺台抗中，台灣應堅定立場勿再觀望搖擺",
+          "kind": "local",
+          "href": "20210106"
+        },
+        {
+          "title": "【福和會聲明】美國國會支持駐美代表處正名，台灣應團結呼應美國友人善意",
+          "kind": "local",
+          "href": "20201229"
+        },
+        {
+          "title": "【福和觀點】逞口舌之快無法得>民心，政院應誠心向人民說明昨非今是",
+          "kind": "local",
+          "href": "20201207"
+        },
+        {
+          "title": "【福和會聲明】台灣不是中國的一部分，不應又退回「中華民國」空殼",
+          "kind": "local",
+          "href": "20201117"
+        },
+        {
+          "title": "【福和觀點】變動時代更不能自斷外貿與盟友，執政者應謙卑坦然面對昨非今是",
+          "kind": "local",
+          "href": "20201110"
+        },
+        {
+          "title": "【福和會聲明】違背承諾強行偷渡「自費醫材極端值」執政信用將蕩然無存",
+          "kind": "external",
+          "href": "https://www.peoplenews.tw/news/6e4fb1fa-3f69-4e5c-8905-c81db5da284c"
+        },
+        {
+          "title": "【福和會聲明】「我是台灣人」成為自由民主平等人權代表台灣可乘勝追擊",
+          "kind": "external",
+          "href": "https://www.peoplenews.tw/news/6544702d-e424-40f7-80d6-c754305ceb98"
+        },
+        {
+          "title": "【福和觀點】 支持美豬政策回歸科學理性與國際貿易原則",
+          "kind": "external",
+          "href": "https://www.peoplenews.tw/news/24e0eb76-19a6-4bce-813b-465c81d6e44c"
+        },
+        {
+          "title": "【福和會摘譯】民主黨籍喬治亞州眾議員維儂瓊斯談為何支持川普總統",
+          "kind": "external",
+          "href": "https://www.peoplenews.tw/news/da37b2b7-642d-409d-ad26-77efb5d55f1e"
+        },
+        {
+          "title": "福和會及台灣各界團體《致「喜馬拉雅監督機構」公開函》",
+          "kind": "pdf",
+          "href": "OpenLetterCH.pdf"
+        },
+        {
+          "title": "【福和觀點】CNN八月中民調川普為何能急速逼近追至僅差4%？",
+          "kind": "external",
+          "href": "https://www.peoplenews.tw/news/366f410e-4fb2-4f74-afad-40dd4d68d96b"
+        },
+        {
+          "title": "美國總統川普2020年5月29日宣布退出WHO記者會中英對照全文",
+          "kind": "pdf",
+          "href": "Trump20202529.pdf"
+        },
+        {
+          "title": "福和會聲明：讓健保的歸健保，市場的歸市場",
+          "kind": "pdf",
+          "href": "HealthCare.pdf"
+        },
+        {
+          "title": "福和會摘譯《國會山報》投書：拜登用空話同情黑人選民，川普卻做出真正改變",
+          "kind": "pdf",
+          "href": "TheHills0604.pdf"
+        },
+        {
+          "title": "福和會主張：台灣以商立國，應推動企業精神治國",
+          "kind": "pdf",
+          "href": "EnterpSpirit.pdf"
+        },
+        {
+          "title": "川普宣言退出WHO台灣如何於單邊主義「連橫」時代掌握機會",
+          "kind": "pdf",
+          "href": "FRAonTrumpQuitWHO.pdf"
+        },
+        {
+          "title": "福和會「迷失的財經政策」座談會全文",
+          "kind": "pdf",
+          "href": "20190317.pdf"
+        }
+      ]
+    },
+    "ja": {
+      "items": [
+        {
+          "title": "台湾、いま「ワシントンの瞬間」",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2026/02/26/2003852890",
+          "image": "20260224.jpg",
+          "date": "2026-02-24"
+        },
+        {
+          "title": "国民党は幻想を捨てよ",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2026/02/05/2003851785",
+          "image": "20260203.jpg",
+          "date": "2026-02-03"
+        },
+        {
+          "title": "パラグアイで示された台湾外交の要諦――超党派協力こそ最大の防衛",
+          "kind": "external",
+          "href": "https://thediplomat.com/2026/01/why-bipartisanship-is-taiwans-best-defense-in-paraguay-and-beyond",
+          "image": "20260131.jpg",
+          "date": "2026-01-31"
+        },
+        {
+          "title": "国民党は対中姿勢を正すべきだ",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2026/01/14/2003850554",
+          "image": "20260113.jpg",
+          "date": "2026-01-13"
+        },
+        {
+          "title": "顧氏、防衛問題で明確な立場を示さなければならない",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/10/30/2003846326",
+          "image": "20251031.jpg",
+          "date": "2025-10-31"
+        },
+        {
+          "title": "自由を守る努力は無駄ではない(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/08/28/2003842791",
+          "image": "20250827.jpg",
+          "date": "2025-08-27"
+        },
+        {
+          "title": "国民党のリコールは民衆党にとって好機(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/07/16/2003840353",
+          "image": "20250715.jpg",
+          "date": "2025-07-15"
+        },
+        {
+          "title": "台湾の繁栄にはリコールが必要(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/06/25/2003839192",
+          "image": "20250624.jpg",
+          "date": "2025-06-24"
+        },
+        {
+          "title": "避難袋ブームが映し出す台湾の戦争備え(英語)",
+          "kind": "external",
+          "href": "https://thediplomat.com/2025/06/what-the-go-bag-craze-reveals-about-taiwans-war-readiness/",
+          "image": "20250630.jpg",
+          "date": "2025-06-30"
+        },
+        {
+          "title": "台湾の軍事改革は肝心な部分で失敗している(英語)",
+          "kind": "external",
+          "href": "https://www.defensenews.com/opinion/2025/06/13/taiwans-military-reform-is-failing-where-it-matters-most/",
+          "image": "ITN20240227.jpg",
+          "date": "2024-02-27"
+        },
+        {
+          "title": "大規模なリコール運動は国民の意志の表明(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/05/14/2003836833",
+          "image": "20250318.jpg",
+          "date": "2025-03-18"
+        },
+        {
+          "title": "中国共産党が資金提供している台湾人に影響を与えようとする旅行団体の内幕(英語)",
+          "kind": "external",
+          "href": "https://thediplomat.com/2025/03/inside-the-ccp-funded-travel-groups-looking-to-influence-taiwanese/",
+          "image": "20250324.jpg",
+          "date": "2025-03-24"
+        },
+        {
+          "title": "教育イニシアチブは支援に値する(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/04/23/2003835648",
+          "image": "20250422.jpg",
+          "date": "2025-04-22"
+        },
+        {
+          "title": "TSMCへの投資は正しい動きか(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/03/12/2003833269",
+          "image": "20250311.jpg",
+          "date": "2025-03-11"
+        },
+        {
+          "title": "米国、大統領の発言を認める(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/02/21/2003832228",
+          "image": "20250218.jpg",
+          "date": "2025-02-18"
+        },
+        {
+          "title": "リコールは国家防衛に不可欠である(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/02/13/2003831787",
+          "image": "20250211.jpg",
+          "date": "2025-02-11"
+        },
+        {
+          "title": "中国の内部闘争：外国の侵略につながる可能性のある暴力の増大(英語)",
+          "kind": "external",
+          "href": "https://thediplomat.com/2025/01/chinas-internal-struggles-the-rising-violence-that-could-lead-to-foreign-aggression/",
+          "image": "20241224.jpg",
+          "date": "2024-12-24"
+        },
+        {
+          "title": "マイク・ポンペオ氏の訪問は警鐘(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/01/08/2003829825",
+          "image": "20250107.jpg",
+          "date": "2025-01-07"
+        },
+        {
+          "title": "国民党が国家を危機に陥れる(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/12/25/2003829060",
+          "image": "20241224.jpg",
+          "date": "2024-12-24"
+        },
+        {
+          "title": "沖縄の難問：地域安全保障の再考(英語)",
+          "kind": "external",
+          "href": "https://thediplomat.com/2024/12/the-okinawa-conundrum-rethinking-regional-security/",
+          "image": "20241205.jpg",
+          "date": "2024-12-05"
+        },
+        {
+          "title": "蔡英文から賴清德(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/05/19/2003818061",
+          "image": "ITN20240514.jpg",
+          "date": "2024-05-14"
+        },
+        {
+          "title": "年金改革について現実的に考える(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/05/08/2003817523",
+          "image": "ITN20240423.jpg",
+          "date": "2024-04-23"
+        },
+        {
+          "title": "明確化の時代における台湾関係法(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/04/20/2003816673",
+          "image": "ITN20240416.jpg",
+          "date": "2024-04-16"
+        },
+        {
+          "title": "軍事裁判を復活させるべき時(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/03/04/2003814407",
+          "image": "ITN20240227.jpg",
+          "date": "2024-02-27"
+        },
+        {
+          "title": "民進党は頼氏の野望を実現するためにパートナーを必要としている(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/02/07/2003813184",
+          "image": "Lai2024.jpg"
+        },
+        {
+          "title": "台北と東京は共に団結するべき(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/11/23/2003809569",
+          "image": "2022JPblue.jpg"
+        },
+        {
+          "title": "台湾への支持、国際社会で高まる(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/11/15/2003809180",
+          "image": "Japan_UK22.jpg"
+        },
+        {
+          "title": "民進党、選挙でリスクを取る構え(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/06/01/2003800783",
+          "image": "LaiAlliance.jpg"
+        },
+        {
+          "title": "「和平交渉」は宥和への道(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/03/24/2003796628",
+          "image": "KMTchina.jpg"
+        },
+        {
+          "title": "卵不足、協力が求められる(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/03/06/2003795551",
+          "image": "Eggs.jpg"
+        },
+        {
+          "title": "呉氏は民進党の進むべき道を示す(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/01/13/2003792497",
+          "image": "WuEnoch.jpg"
+        },
+        {
+          "title": "否定的な声がサッカーの発展を妨げているが、活動次第で力になり得る(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/12/17/2003790859",
+          "image": "FIFA2022.jpg"
+        },
+        {
+          "title": "医師の日の日付を変更する必要があります(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/11/22/2003789373",
+          "image": "Manson.jpg"
+        },
+        {
+          "title": "建国記念日は台湾に合わせて変更すべき(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/10/19/2003787308",
+          "image": "TaChiBaNa.jpg"
+        },
+        {
+          "title": "外国人労働力を増やす必要がある(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/10/07/2003786605",
+          "image": "ForeignLabor.jpg"
+        },
+        {
+          "title": "国連は台湾ではなく蒋介石政権を排除した(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/09/29/2003786096",
+          "image": "UNTaiwan.jpg"
+        },
+        {
+          "title": "台湾を支援する米国の「拒止戦略」(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/09/27/2003785977",
+          "image": "TaiwanPolicyAct2022.jpg"
+        },
+        {
+          "title": "台湾の銃に対する不合理な恐怖を払拭する(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/09/14/2003785270",
+          "image": "SwissRifle.jpg"
+        },
+        {
+          "title": "中国はさらに孤立しつつある(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/08/17/2003783655",
+          "image": "KoreaTHAAD.jpg"
+        },
+        {
+          "title": "ペロシ氏は台湾を強調することに成功した(英語)",
+          "kind": "external",
+          "href": "https://taipeitimes.com/News/editorials/archives/2022/08/03/2003782874",
+          "image": "Tai_Pelosi.jpg"
+        },
+        {
+          "title": "李氏と安倍氏の仕事は完了しなければならない(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/07/14/2003781719",
+          "image": "LeeAbe.jpg"
+        },
+        {
+          "title": "台湾の世界貿易へのアプローチの変化(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/07/04/2003781087",
+          "image": "AusWine.jpg"
+        },
+        {
+          "title": "中国はリトアニアに対する認識を誤っている(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/01/23/2003771891",
+          "image": "LithuaniaT.jpg"
+        },
+        {
+          "title": "飼料添加物の禁止は貿易制裁のようなもの(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/11/28/2003768631",
+          "image": "US_pig.jpg"
+        },
+        {
+          "title": "台湾のCPTPP申請にとって日本は鍵(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/10/03/2003765416",
+          "image": "CPTPP.png"
+        },
+        {
+          "title": "国際舞台で扉を開く勢いが高まっている(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/09/13/2003764268",
+          "image": "20210909.jpg",
+          "date": "2021-09-09"
+        },
+        {
+          "title": "台湾は中国ではなくEUと米国と歩調を合わせるべきだ(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/06/27/2003759863",
+          "image": "EU_Flag.jpg"
+        },
+        {
+          "title": "真の友人は常に支えの手を差し伸べる(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/06/13/2003759068",
+          "image": "C17_USA.jpg"
+        },
+        {
+          "title": "ワクチン接種プログラムの準備(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/05/29/2003758223",
+          "image": "Vaccine.jpg"
+        },
+        {
+          "title": "防疫対応の失策を受け、民進党は信頼回復が急務(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/05/23/2003757877",
+          "image": "20210518TPEstreet.jpg",
+          "date": "2021-05-18"
+        },
+        {
+          "title": "国民党は対台湾関係を巡る米国の方針転換を認識すべきだ(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/04/27/2003756406",
+          "image": "Armitage.jpg"
+        },
+        {
+          "title": "馬氏と趙氏は実験台として貢献できる(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/03/03/2003753131",
+          "image": "Vaccine.jpg"
+        },
+        {
+          "title": "ミャンマーのクーデターが示す民主主義を巡る闘い(英語)",
+          "kind": "external",
+          "href": "https://taipeitimes.com/News/editorials/archives/2021/02/05/2003751796",
+          "image": "ASSuuKyi_.jpg"
+        },
+        {
+          "title": "米国のオフィス名称変更には支援が必要(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2020/12/31/2003749669",
+          "image": "TPUS02.jpg"
+        },
+        {
+          "title": "民進党は豚肉問題に終止符を打つべきだ(英語)",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2020/12/23/2003749212",
+          "image": "us_rib.jpg"
+        },
+        {
+          "title": "「ヒマラヤ監督機構」宛て公開書簡》(英語)",
+          "kind": "pdf",
+          "href": "OpenLetterCH.pdf",
+          "image": "BannonGuo.jpg"
+        },
+        {
+          "title": "トランプ米大統領2020年5月29日「ＷＨＯとの関係を終わらせる」講演，中国語-英語コントラスト",
+          "kind": "pdf",
+          "href": "Trump20202529.pdf",
+          "image": "202000529_1.jpg"
+        },
+        {
+          "title": "トランプ氏のWHO離脱宣言＿単独主義「連横」の時代に台湾はいかに機会をつかむか(中国語)",
+          "kind": "pdf",
+          "href": "FRAonTrumpQuitWHO.pdf",
+          "image": "NTUH.jpg"
+        },
+        {
+          "title": "福和会の「失われた財政政策」に関するシンポジウムの全文(中国語)",
+          "kind": "pdf",
+          "href": "20190317.pdf",
+          "image": "20190317_0.jpg",
+          "date": "2019-03-17"
+        }
+      ]
+    },
+    "en": {
+      "items": [
+        {
+          "title": "Taiwan’s ‘Washington moment’",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2026/02/26/2003852890",
+          "image": "20260224.jpg",
+          "date": "2026-02-24"
+        },
+        {
+          "title": "KMT should abandon delusions",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2026/02/05/2003851785",
+          "image": "20260203.jpg",
+          "date": "2026-02-03"
+        },
+        {
+          "title": "Why Bipartisanship Is Taiwan’s Best Defense in Paraguay (and Beyond)",
+          "kind": "external",
+          "href": "https://thediplomat.com/2026/01/why-bipartisanship-is-taiwans-best-defense-in-paraguay-and-beyond",
+          "image": "20260131.jpg",
+          "date": "2026-01-31"
+        },
+        {
+          "title": "KMT must correct stance on China",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2026/01/14/2003850554",
+          "image": "20260113.jpg",
+          "date": "2026-01-13"
+        },
+        {
+          "title": "Koo must take a stand on defense",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/10/30/2003846326",
+          "image": "20251031.jpg",
+          "date": "2025-10-31"
+        },
+        {
+          "title": "Efforts to defend our freedom not in vain",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/08/28/2003842791",
+          "image": "20250827.jpg",
+          "date": "2025-08-27"
+        },
+        {
+          "title": "KMT recalls create an opportunity for the TPP",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/07/16/2003840353",
+          "image": "20250715.jpg",
+          "date": "2025-07-15"
+        },
+        {
+          "title": "Recalls are needed for prosperous Taiwan",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/06/25/2003839192",
+          "image": "20250624.jpg",
+          "date": "2025-06-24"
+        },
+        {
+          "title": "What the Go-Bag Craze Reveals About Taiwan’s War Readiness",
+          "kind": "external",
+          "href": "https://thediplomat.com/2025/06/what-the-go-bag-craze-reveals-about-taiwans-war-readiness/",
+          "image": "20250630.jpg",
+          "date": "2025-06-30"
+        },
+        {
+          "title": "Taiwan’s military reform is failing where it matters most",
+          "kind": "external",
+          "href": "https://www.defensenews.com/opinion/2025/06/13/taiwans-military-reform-is-failing-where-it-matters-most/",
+          "image": "ITN20240227.jpg",
+          "date": "2024-02-27"
+        },
+        {
+          "title": "Mass recall movement a show of public will",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/05/14/2003836833",
+          "image": "20250318.jpg",
+          "date": "2025-03-18"
+        },
+        {
+          "title": "Inside the CCP-Funded Travel Groups Looking to Influence Taiwanese",
+          "kind": "external",
+          "href": "https://thediplomat.com/2025/03/inside-the-ccp-funded-travel-groups-looking-to-influence-taiwanese/",
+          "image": "20250324.jpg",
+          "date": "2025-03-24"
+        },
+        {
+          "title": "Education initiative deserves support",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/04/23/2003835648",
+          "image": "20250422.jpg",
+          "date": "2025-04-22"
+        },
+        {
+          "title": "TSMC investment the right move",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/03/12/2003833269",
+          "image": "20250311.jpg",
+          "date": "2025-03-11"
+        },
+        {
+          "title": "US confirms president’s discourse",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/02/21/2003832228",
+          "image": "20250218.jpg",
+          "date": "2025-02-18"
+        },
+        {
+          "title": "Recalls are crucial for defense of the nation",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/02/13/2003831787",
+          "image": "20250211.jpg",
+          "date": "2025-02-11"
+        },
+        {
+          "title": "China’s Internal Struggles: The Rising Violence That Could Lead to Foreign Aggression",
+          "kind": "external",
+          "href": "https://thediplomat.com/2025/01/chinas-internal-struggles-the-rising-violence-that-could-lead-to-foreign-aggression/",
+          "image": "20241224.jpg",
+          "date": "2024-12-24"
+        },
+        {
+          "title": "Mike Pompeo visit a wake-up call",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2025/01/08/2003829825",
+          "image": "20250107.jpg",
+          "date": "2025-01-07"
+        },
+        {
+          "title": "KMT bringing nation to brink",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/12/25/2003829060",
+          "image": "20241224.jpg",
+          "date": "2024-12-24"
+        },
+        {
+          "title": "The Okinawa Conundrum: Rethinking Regional Security",
+          "kind": "external",
+          "href": "https://thediplomat.com/2024/12/the-okinawa-conundrum-rethinking-regional-security/",
+          "image": "20241205.jpg",
+          "date": "2024-12-05"
+        },
+        {
+          "title": "From Tsai Ing-wen to William Lai",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/05/19/2003818061",
+          "image": "ITN20240514.jpg",
+          "date": "2024-05-14"
+        },
+        {
+          "title": "Be realistic about pension reforms",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/05/08/2003817523",
+          "image": "ITN20240423.jpg",
+          "date": "2024-04-23"
+        },
+        {
+          "title": "The Taiwan Relations Act in era of clarity",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/04/20/2003816673",
+          "image": "ITN20240416.jpg",
+          "date": "2024-04-16"
+        },
+        {
+          "title": "Time to reinstate military trials",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/03/04/2003814407",
+          "image": "ITN20240227.jpg",
+          "date": "2024-02-27"
+        },
+        {
+          "title": "DPP needs partners to fulfill Lai’s ambitions",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2024/02/07/2003813184",
+          "image": "Lai2024.jpg"
+        },
+        {
+          "title": "Taipei, Tokyo should stand together",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/11/23/2003809569",
+          "image": "2022JPblue.jpg"
+        },
+        {
+          "title": "Support for Taiwan rising on world stage",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/11/15/2003809180",
+          "image": "Japan_UK22.jpg"
+        },
+        {
+          "title": "DPP ready to take risks in elections",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/06/01/2003800783",
+          "image": "LaiAlliance.jpg"
+        },
+        {
+          "title": "‘Peace talk’ a road to appeasement",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/03/24/2003796628",
+          "image": "KMTchina.jpg"
+        },
+        {
+          "title": "Egg shortage calls for cooperation",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/03/06/2003795551",
+          "image": "Eggs.jpg"
+        },
+        {
+          "title": "Wu shows a path forward for DPP",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2023/01/13/2003792497",
+          "image": "WuEnoch.jpg"
+        },
+        {
+          "title": "Naysayers hold soccer back, but it could help",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/12/17/2003790859",
+          "image": "FIFA2022.jpg"
+        },
+        {
+          "title": "Doctors’ Day date must be changed",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/11/22/2003789373",
+          "image": "Manson.jpg"
+        },
+        {
+          "title": "National day should change to fit Taiwan",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/10/19/2003787308",
+          "image": "TaChiBaNa.jpg"
+        },
+        {
+          "title": "Foreign work force needs to be increased",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/10/07/2003786605",
+          "image": "ForeignLabor.jpg"
+        },
+        {
+          "title": "UN kicked out Chiang government, not Taiwan",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/09/29/2003786096",
+          "image": "UNTaiwan.jpg"
+        },
+        {
+          "title": "US ‘denial strategy’ to help Taiwan",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/09/27/2003785977",
+          "image": "TaiwanPolicyAct2022.jpg"
+        },
+        {
+          "title": "Repelling Taiwan’s irrational fear of guns",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/09/14/2003785270",
+          "image": "SwissRifle.jpg"
+        },
+        {
+          "title": "China is becoming even more isolated",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/08/17/2003783655",
+          "image": "KoreaTHAAD.jpg"
+        },
+        {
+          "title": "Pelosi has succeeded in highlighting Taiwan",
+          "kind": "external",
+          "href": "https://taipeitimes.com/News/editorials/archives/2022/08/03/2003782874",
+          "image": "Tai_Pelosi.jpg"
+        },
+        {
+          "title": "Pelosi has succeeded in highlighting Taiwan",
+          "kind": "external",
+          "href": "https://taipeitimes.com/News/editorials/archives/2022/08/03/2003782874",
+          "image": "Tai_Pelosi.jpg"
+        },
+        {
+          "title": "Lee and Abe’s work must becompleted",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/07/14/2003781719",
+          "image": "LeeAbe.jpg"
+        },
+        {
+          "title": "Changing Taiwan’s approach to global trade",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/07/04/2003781087",
+          "image": "AusWine.jpg"
+        },
+        {
+          "title": "China has erred in its reading of Lithuania",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2022/01/23/2003771891",
+          "image": "LithuaniaT.jpg"
+        },
+        {
+          "title": "Ban on feed additive is like a trade sanction",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/11/28/2003768631",
+          "image": "US_pig.jpg"
+        },
+        {
+          "title": "Japan key to Taiwan’s CPTPP bid",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/10/03/2003765416",
+          "image": "CPTPP.png"
+        },
+        {
+          "title": "Momentum for opening doors on the global stage",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/09/13/2003764268",
+          "image": "20210909.jpg",
+          "date": "2021-09-09"
+        },
+        {
+          "title": "Taiwan has to side with EU and US, not China",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/06/27/2003759863",
+          "image": "EU_Flag.jpg"
+        },
+        {
+          "title": "True friends always offer support",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/06/13/2003759068",
+          "image": "C17_USA.jpg"
+        },
+        {
+          "title": "Vaccination program preparations",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/05/29/2003758223",
+          "image": "Vaccine.jpg"
+        },
+        {
+          "title": "DPP needs to regain trust after virus flubs",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/05/23/2003757877",
+          "image": "20210518TPEstreet.jpg",
+          "date": "2021-05-18"
+        },
+        {
+          "title": "KMT needs to recognize US’ shift on Taiwan ties",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/04/27/2003756406",
+          "image": "Armitage.jpg"
+        },
+        {
+          "title": "Ma, Jaw can help as guinea pigs",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2021/03/03/2003753131",
+          "image": "Vaccine.jpg"
+        },
+        {
+          "title": "Myanmar coup shows struggle for democracy",
+          "kind": "external",
+          "href": "https://taipeitimes.com/News/editorials/archives/2021/02/05/2003751796",
+          "image": "ASSuuKyi_.jpg"
+        },
+        {
+          "title": "US office renaming needs support",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2020/12/31/2003749669",
+          "image": "TPUS02.jpg"
+        },
+        {
+          "title": "DPP should end pork controversy",
+          "kind": "external",
+          "href": "https://www.taipeitimes.com/News/editorials/archives/2020/12/23/2003749212",
+          "image": "us_rib.jpg"
+        },
+        {
+          "title": "FRA with dozens NGOs of Taiwan:\"Open letter to Himalaya Global\"",
+          "kind": "pdf",
+          "href": "OpenLetterEN.pdf",
+          "image": "BannonGuo.jpg"
+        }
+      ]
+    }
+  },
+  "quiz": {
+    "frontMatter": {
+      "title": "你是左派還是右派？大測驗"
+    },
+    "body": "\n台灣長年來政治只分藍綠，不像歐美主要國家分左右，什麼是左，什麼是右？我是左，還是右？你有這個疑問嗎？看以下的簡單介紹就能一目了然囉！\n\n## 什麼是左膠?\n\n近年來網路上大量出現批判「左膠」的意見，許多台灣朋友看到這個源自香港的詞彙一頭霧水，「左膠」的「膠」其實來自香港髒話諧音，是對左派的相當負面形容，相當於「左蠢」。\n\n## 測驗開始\n\n### 你認為世界是現實的，還是理想的？\n\n左右派最本質上的差異，在於世界觀的不同。\n\n右派認為世界是現實的，人的力量是有限的，必須根據現實，來尋求解決問題的方式，經常需要妥協、折衝，或是無法解決只能暫時忍受。必須時時根據現實而分析所處的情況，想出身處的賽局中，最佳的策略為何，這樣務實的思考方式，是右派思維的中心，應用在國際戰略上，叫做**國際現實主義**。\n\n左派認為世界是理想的，不應該被不滿意的現實給限制，價值是不能妥協的，不良的現實是不能忍受的，一定要打破，而左派想要打破現實的方式，常常是發動理想價值的倡議，這樣理想化的世界觀，也就是左派思維的核心。\n\n> 註：**國際現實主義**的相對名詞是**國際理想主義**，不過使用這樣的翻譯名詞有時會引起一些困惑，因為**理想主義**的英文原文，又譯為**唯心主義**，其相對為**唯物主義**，唯物主義一般而言屬於左派中的共產主義論述，而歐美右派常以基督信仰精神為核心價值，認同唯心主義而反對唯物主義，所以在此不用「理想主義」的名詞以免產生混淆。採用「理想化」的非專有名詞敘述。\n\n#### 如果你在學校被霸凌，你認為......\n\n✌ 不用去練身體，那是以暴制暴；不找高年級學長，那是投靠霸權；也不跟老師告狀，那是濫用權威。\n\n而是在網路上寫文章痛斥霸凌是多麼的罪惡，遭霸凌的心路歷程多麼的委屈，訴求沒有任何人應該遭到霸凌。\n\n文章寫得很好，有萬人聲援，希望霸凌的人看到輿論會羞愧而死，再也不霸凌。\n\n**應用在國家戰略上**\n\n巴勒斯坦的主張是正義的，以色列是一群外來猶太人跑來佔了巴勒斯坦土地建國，是不正義的，巴勒斯坦進入聯合國，向國際發聲，哭訴以色列的不正義，總有一天會冤情昭雪。至於以色列每天築牆拆屋，一天消滅一點巴勒斯坦，總有一天巴勒斯坦就實際消滅了，以色列這樣鴨霸，國際一定不會袖手旁觀，以色列一定會遭到報應，什麼？連阿拉伯國家都跟以色列關係正常化，背叛了巴勒斯坦，這些見利忘義的國家，一定會後悔的。\n\n如果你這麼想，那麼，你就是......\n\n**理想化的左派**\n\n☝ 喊破喉嚨也不會有人來救，只能自立自強，因此勤練身體，有一天把霸凌的人全部撂倒，從此再也沒有人敢霸凌。\n\n或是依附強權，找來高年級學長、向老師告狀，而讓對方不敢霸凌。\n\n但也要考慮激怒對方，在落單時遭報復的可能性，所以結黨成群，增加盟友，以安然度過學生時代。\n\n**應用在國家戰略上**\n\n以色列受到周遭所有阿拉伯國家抵制包圍，原本連美國也不支持，是靠著自立自強，奮戰打贏第一次中東戰爭，才讓美國另眼相看，後續打贏六日戰爭，爭取到成為美國中東戰略中心的地位，以色列面對巴勒斯坦大起義嚴重傷害經濟，不懼阻力積極推動自由化市場，因而成為創新之國，經濟力強盛成為發展軍事、科技、情報力的籌碼，藉由這些籌碼在中東各衝突中尋求合縱連橫的機會，在沙烏地阿拉伯與伊朗互相對峙中，爭取到沙國聯盟為盟友，因此在川普時代，贏得川普承認耶路撒冷為首都，以及推動與沙國盟友關係正常化。\n\n如果你這麼想，那麼，你就是......\n\n**務實的右派**\n\n### 遇到問題，你傾向穩健的解決，還是急進的解決？\n\n左右派的世界觀不同，也就影響到對處世方式基本的思維不同。\n\n右派常被連結到「保守派」，這是由英文翻譯而來，很多人從中文翻譯的文字上理解成「守舊」，其實這邊正確的翻譯應該是「穩健」。所謂的保守，不是守舊，而是處理事情的態度以**穩健**為首要。\n\n左派名詞的來源，來自於法國大革命之後的激進派山嶽黨，在國會中喜愛一起坐在議長左方，所以稱為左派，喜歡高談闊論各種急進主張與措施，不願與他們為伍的穩健派，為了避開他們的激進喧嘩鬧事，就群集躲到議長右方，成為右派。山嶽黨造就了雅各賓專政，認為反對其主張者都是需要排除的守舊派，以至於造成恐怖統治。\n\n左派常被連結到「進步派」，進步難道不好嗎？其實這也是由英文翻譯而來，華文世界左派溢美翻譯為進步，正確的意思應是「急進」，也就是處理事情的態度是**急進**式，碰到問題傾向立刻整個打掉重練，不是先停看聽，不管會發生什麼意外狀況，這可不一定有進步的好的意思。\n\n#### 如果手機壞掉了，你會......\n\n✌ 直接往地上一砸，既然壞了就乾脆換新機啊！\n\n**應用在國家政策上**\n\n老舊政策不合時宜了，不管三七二十一，廢了再說！\n\n如果你是這樣「進步」，那麼，你就是...\n\n**急進的左派**\n\n☝ 先檢查是否根本沒電，再進一步確定自己能處理的部分都沒有問題還是故障，確定無法自己處理才送修。\n\n送修發現已經過了保固，計算發現，修復手機的費用計算起來，還不如加點錢更換手機更為划算，所以買了新手機。\n\n**應用在國家政策上**\n\n老舊政策過去會這樣制定，有其歷史因素，先從頭開始理解這個設計的思考邏輯為何，當時代改變，應對的因素已經不同，哪些需要修正，當初設計的配套措施要如何一起更正。若不能確定修改會產生什麼樣的結果，是否先做最小的更動，視結果再來做進一步的改革。\n\n如果你的思維模式是這樣「保守」，那麼，你就是...\n\n**穩健的右派**\n\n### 你認為個人要為自己負責，還是不用為自己負責？\n\n左右派根本的思想差異，在於對個人自由意志的看法不同。\n\n右派相信有個人意志，尊重個人選擇，也認為個人必須承擔自由意志選擇的後果。\n\n左派不認為個人有自由意志，或是認為意志受環境影響更大，不認為個人有選擇與選擇的能力，也不認為個人要為自己負責，而是社會要負責。\n\n#### 有人考上理想的學校，而有人落榜......\n\n✌ 考上理想的學校的，都是因為從小就養尊處優，起跑點就贏了。\n\n落榜的，都是因為父母親沒有錢，無法出錢讓孩子去補習，從小沒有住在貴族社區，身邊都是打混的學生，沒看到其他學生整天認真念書，所以自己也不想念書，一切都是環境害的。\n\n若你這樣認為，你就是...\n\n**要社會負責的左派**\n\n☝ 考上是自己辛勤努力的成果。\n\n落榜了，是因為不夠用功。\n\n若你這樣認為，你就是...\n\n**為自己負責的右派**\n\n### 你相信自由市場競爭，還是痛恨市場競爭？\n\n基於相信個人努力，也基於現實、穩健的世界觀，以及對人類歷史的仔細觀察。右派認為，每個人都在市場上貢獻心力、想辦法賺錢，最終自由市場的運作會發揮「看不見的手」的力量，讓一切最有效率化。\n\n右派相信，有競爭就會有進步，不只是因為競爭意識逼使人人更加努力，也包括競爭會把不適合的人員與組織淘汰，使得這些人員與組織資源釋放出來，而能找到更適合的應用，競爭不是只有你死我活的零和遊戲，而是對競爭失敗者也有重要意義，淘汰是必要的機制，並不是一個負面的事。\n\n左派則痛恨競爭，認為競爭的逼迫扭曲了人性，最好每個人都不需接受競爭，也不會淘汰，一個不適任的人，不可以開除，不讓他去尋找自己適任的場所，而是綁死在原地，公司其他適任的人賺錢要來補貼他。\n\n那麼公司就會缺乏競爭力，怎麼辦？這時當然要把其他太愛競爭的「無良資方」排除在外，施以重重限制，要做到這點，政府必需能有通天能耐來管制，因此，左派通常傾向會演變為大政府主義。只除了極少數的極左派是無政府主義。\n\n#### 你對市場的看法是......\n\n✌ 一切的錯誤都是來自市場，市場只會失靈，市場運作就是有錢人欺負窮人，隨時都要政府插手管制。\n\n**假設有個人生性外向，口若懸河，但坐不住辦公室，他一開始如果入錯行，跑去從事辦公室工作，該怎麼辦？**\n\n不管他多麼不適任，只要他坐在辦公室滿八小時，他就應該領跟同事一樣的薪水，否則就是歧視，他也不可以被開除，否則就是資方欺負勞方，公司還應該無條件給他種種福利，若公司會因此倒閉，就要政府介入，給這家公司補貼，或是打壓不這麼做的競爭對手。\n\n若你這樣認為，你就是...\n\n**左派‧管制市場派**\n\n☝ 相信自由市場，市場越自由越好，市場的問題，來自於不當的管制扭曲市場（目前全世界還沒有真正完全自由的市場，都有一定程度的政府管制）。\n\n**假設有個人生性外向，口若懸河，但坐不住辦公室，他一開始如果入錯行，跑去從事辦公室工作，該怎麼辦？**\n\n自由市場中，他自然會因為薪資低、無法升遷而離職，或是因為表現太差而遭開除，在自由市場更換幾個不同工作後，最終去當了業務員，成為業務明星。\n\n若你這樣認為，你就是...\n\n**右派‧自由市場派**\n\n### 你尊重傳統價值，還是認為傳統都是落伍？\n\n根據務實、穩健的價值觀，右派傾向認為，傳統價值之所以千百年來存在，必定有它的作用和意義，過去世界經過這麼大的變化，家庭的形式也改變了不少，但家庭依然是社會的最基本組成結構，這一定有其道理，在人類還沒有完全參透這個道理之前，我們應該先尊重家庭價值。\n\n為何自古以來淫亂、婚外情都是不道德的？道德教條千年來會如此規範，必然有它的根本原因。\n\n一個人的注意力與時間都是有限的，若把心思都放在淫亂上，或為了婚外邂逅而耗費許多時間，那麼本職勢必受到影響，甚至若是擔任政府要職，淫亂不自制，有可能落入情色陷阱而遭外敵控制。由於不是所有人都能理解這些風險，所以訂定一個道德準則，讓淫亂、婚外情不道德，使一般人不要去做。\n\n左派則傾向認為，過去的社會結構也都是守舊的、過時的，只是妨礙自由、造成歧視，隨時可以也應該打破。因此，雖然許多左派認為同性應該要可以結婚，但更激進的左派卻認為根本應該廢除婚姻制度，不管同性戀與異性戀都不用結婚。\n\n#### 你對傳統價值的看法是......\n\n✌ 只有你堅信的價值才是至高無上的價值，其他別的價值都沒有意義，要是傳統跟你的價值牴觸，或妨礙了你的價值，就應該立即廢棄，才是進步，不這樣做，就是守舊。\n\n**一個淫亂的人，擔任政府重要公職，可以嗎？**\n\n一個人淫不淫亂，跟能力是兩回事，如果能力夠強，淫亂有什麼關係呢？不能因為私德就否定一個人。\n\n若你這樣認為，你就是...\n\n**急進的左派**\n\n☝ 社會上的傳統美德，都是值得尊敬與參考的價值標準，會有這樣的傳統，一定有其原因與意義，除非明顯與現代社會相牴觸，不然應該先遵守與保留。\n\n**一個淫亂的人，擔任政府重要公職，可以嗎？**\n\n當然不行，他可能因為淫亂而分心，可能因不正當關係而瀆職、貪污、洩密，甚至遭外國控制。\n\n若你這樣認為，你就是...\n\n**穩健的右派**\n\n## 實例應用\n\n根據上述判斷法則，應該就能很明確的知道自己是左派還是右派，所以，你是左，還是右呢？\n\n以下再提供幾個政治實例供參考，這樣你應該就很明白自己是左派還是右派了。\n\n### 川普對中國採取強硬的政策，你認為...\n\n✌ 川普怎麼可以跟中國吵架，應該繼續加強跟中國交流，用愛感化中國。\n\n**理想化的左派**\n\n☝ 中國狡詐反覆無常，毫不尊重所簽協議的合約精神，只想鑽漏洞佔便宜，還喜愛耀武揚威，危害區域安全，這種流氓國家只有用力修理，才會乖乖遵守國際秩序。\n\n**務實的右派**\n\n### 香港抗爭人民遭中國政治迫害，台灣應不應該庇護香港政治難民...\n\n✌ 如果我們不接受香港難民，以後誰會接受我們？\n\n**理想化的左派**\n\n☝ 雖然香港人民的抗爭對台灣的國際情勢的確產生幫助，但是香港抗爭人士若不在香港抗爭，就對台灣沒有益處，若香港抗爭人士反而來台，由台灣收留，不僅沒有益處，還會產生危險，可能遭中國藉機尋釁或是藉此滲透，若大量香港人民來台，則不僅有滲透問題，還有安置問題，根據過去人類歷史上大量難民進入的前車之鑒，都會造成社會問題、社會衝突甚至社會動盪，所以，雖然如此很對不起香港人，也顯得很無情無義，但國家利益就是基於現實，沒有私人情感介入的空間。\n\n一個國家最高準則是確保自己的生存，絕對不要讓人民變成難民，一旦變成難民，別的國家也是基於現實主義考量，不會因為你曾經收容過別人的理想主義就收容你\n\n**務實的右派**\n\n### 美國發生警察壓制嫌犯時，導致嫌犯死亡的案件...\n\n✌ 有個白人警察竟然壓脖子壓死了一個黑人，這是整個警察體系都在殺黑人，要抵制警政經費！警察要全部廢掉！\n\n追根究柢有人會犯罪都是社會教壞他們，不該用警察逮捕它們，應該改成用社工來教化犯罪的人，讓他們改過向善！\n\n**急進的左派**\n\n☝ 白人警察以頸部壓制壓死了一個黑人，到底有沒有歧視？那個黑人是前科犯且相當壯碩，事發時可能有吸毒難以安全控制，明尼蘇達有嚴重索馬利亞難民社會案件問題，索馬利亞罪犯造成警察相當的傷亡，警察看到黑人會如臨大敵，種種原因造成不幸的意外，並非警察故意殺黑人。事實上警察也有很多誤殺白人的案例，而黑人最多的非自然死亡原因是被黑人罪犯殺死，遠遠不是白人警察。\n\n警察體系雖不完美，但是是維護社會安全所必要的，不可輕言廢除，應該是提升警方裝備，增加警方訓練，提高警員的安全防護與後援，這樣就不容易為了害怕自身與同仁殉職而執法過當。\n\n**穩健的右派**\n\n### 美國許多學校入學制度有種族比例，這樣公不公平...\n\n✌ 黑人從小就住在不好的社區，念不好的學校，分數當然都比白人爛，要是照學力來入學，黑人都進不了學校，那是歧視，社會沒有給黑人好的成長環境，是社會虧欠黑人，所以要照種族比例入學，齊頭式的平等，這樣才公平。\n\n**要社會負責的左派**\n\n☝ 學校應該不分族群，依照學力來決定誰能入學，不管是黑人、白人、西語裔、亞裔，只要能力相當，都能入學，努力的學生都能得到機會，這才是真正的公平。\n\n**為自己負責的右派**\n\n### 有人兇殘的殺了人，應該如何處置...\n\n✌ 有人兇殘的殺了人，那是因為他沒有受到良好的教育，家庭的冷漠扭曲了他，社會的壓力讓他崩潰，而社會沒有及早發現他的問題，沒有編織安全網，所以他才會淪落到殺人，這一切都是社會的錯，而他是無辜的，他有教化的可能性，社會如果把他殺死，社會才是殺人犯。至於明明從同樣的困難家庭背景環境出身，同樣的社會壓力下，有幾百萬人都努力的正常生活，沒有作奸犯科，當然更沒有殺人，那我不管。\n\n**要社會負責的左派**\n\n☝ 有人兇殘的殺了人，他必須為自己的罪行付出代價。\n\n**為自己負責的右派**\n\n### 勞工的休假與加班應該...\n\n✌ 勞方永遠只會被資方欺負，政府若不硬性規定，勞方永遠不用休假。什麼，有勞工自願加班？那都是被資方洗腦奴化！所以，一定要以大政府無所不管，硬性強制管理每個人怎麼休假怎麼上班！\n\n**左派‧市場管制派**\n\n☝ 勞方與資方應該有充分的選擇權，只要不危害公共安全的情況下，勞方愛加班就加班，在淡季可以補休一整個月，資方調度更有利，企業更賺錢，勞工就業有保障，勞工休假彈性，更好安排出國去玩，萬一遇上家中有意外開支，也能跟同事和老闆談好，用加班來短期增加收入彌平收支。\n\n若是勞方不需要，但資方需要加班，資方會提出優渥的條件來吸引勞方加班，若有資方以不合理非雙方同意的方式以逼迫方式要求勞方加班，在當前中小企業大多缺人的市場競爭態勢下，勞方會辭職，被其他資方挖角，這家資方會因此倒閉。\n\n從這樣簡單明瞭的市場原理可以明白，一例一休從基本設想就錯誤，實施後也的確造成大量中小企業經營出現障礙，使得就業機會減少而勞工更困苦，更是2018年執政黨地方選舉大崩盤的基本原因，這樣的錯誤政策必須廢除！\n\n**右派‧自由市場派**\n\n### 同性戀情侶想結婚，但是許多國家的法律不允許...\n\n✌ 同性戀為何不能結婚？這個民法有問題，要全部廢掉，立一個新的！\n\n**急進的左派**\n\n☝ 同性戀為何不能結婚？最初人類並沒有婚姻制度，這個制度是文明社會之後人為創造的，這種制度是怎麼產生的，為何與財產有關聯，目的是什麼？\n\n原來是人類社會為了確保下一代的養育資源能獲得保障，所以才創造了婚姻制度，婚姻制度與財產相關聯也是來自這個目標。\n\n多數同性戀沒有要結婚或並不想結婚，同性戀者中有多少人要結婚，佔人口比例多少，以美國與荷蘭經驗來說大約1%，這個議題的優先順序是否在其他攸關國家存亡的議題之前？\n\n同性戀不能結婚造成的個案問題，有沒有既有的手段可以解決？是否立專法就能處理，不需要更動整個民法的結構？\n\n**穩健的右派**\n"
+  },
+  "about": {
+    "pages": {
+      "zh-tw": {
+        "frontMatter": {
+          "title": "關於本會"
+        },
+        "body": "\n- **2018.12.10** 福和會宣布創立記者會\n- **2019.02.27~03.02** 福和會參與美國保守聯盟舉辦之CPAC 2019大會\n- **2019.03.17** 福和會「迷失的台灣財經政策」座談會\n- **2019.08.31~09.01** 福和會參加日本保守聯盟主辦之J-CPAC 2019大會，參與2節座談並發表主題演講\n- **2019.10.27** 福和會「憲政研討會」\n- **2019.12.14** 福和會「強化日本與台灣策略夥伴關係」國際論壇\n- **2020.02.10** 林逸民醫學博士接任福和會理事長\n- **2020.04.18** 福和會捐贈日本關西防疫醫療物資\n- **2020.10.03** 福和會2020健保國是論壇\n- **2020.10.29** 福和會追思發起人李席舟長老，立法院長游錫堃出席\n- **2021.02.08** 福和會捐贈北海道20萬片口罩支持日本抗疫\n- **2021.02.19** 「救救無尾熊，澳洲紅酒喝起來」聲援澳洲活動\n- **2021.04.25** 福和會2021健保國是論壇\n- **2021.06.25** 福和會參與在產經新聞登報感謝日本贈台灣疫苗\n- **2021.06.13** 福和會捐贈日本40萬片口罩回報日本贈台灣疫苗\n- **2022.01.15** 福和會2022青年國安論壇\n- **2022.01.27** 福和會承辦捐贈日本100台血氧計\n- **2022.08.20** 福和會共同主辦「台灣摯友日本前首相安倍晉三慈善追思音樂會」\n- **2022.10.22** 福和會2022勞動力國是論壇\n- **2022.12.25** 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會\n- **2023.04.08** 福和會2023勞動力國是論壇\n- **2023.07.01** 福和會2023國安論壇\n- **2023.08.01** 林逸民理事長福和會專欄集結出版《放眼看天下》\n- **2023.08.24~28** 福和會訪日會見經濟保障大臣高市早苗、京都市長門川大作、滋賀縣知事三日月大造\n- **2023.10.28** 福和會2023全民國防論壇\n- **2024.02.01~03.09** 捍衛台灣戰士推廣計畫座談會（4場）\n- **2024.04.13** 美國台灣關係法45週年福和會論壇──邁向台美關係新里程碑\n- **2024.05.21** 福和會「寸步不讓」龐培歐演講暨新書座談\n- **2024.07.12~15** 福和會協辦並參與日本戰略研究論壇第四屆「台灣海峽危機政策模擬」兵棋推演\n- **2024.09.07** 福和會2024能源暨零碳論壇\n- **2024.12.21** 福和會2024食品安全論壇\n- **2025.01.06** 福和會「邁向世界永久和平：美台的共同使命」論壇，龐培歐主講\n- **2025.03.18** 陳彥升博士接任福和會理事長，林逸民醫學博士任福和會終身榮譽理事長\n- **2025.04.26~27** 福和會2025民防聯合演訓\n- **2025.08.16** 福和會左右大論壇．第一場\n- **2025.09.21** 福和會協辦西門町悼念查理柯克\n- **2025.09.27** 福和會2025民防論壇\n- **2025.10.18** 愛、信念、勇氣──查理柯克紀念會\n- **2025.10.18** 福和會左右大論壇．第二場\n- **2026.01.17** 福和會左右大論壇．第三場\n- **2026.02.05** 「面對應對突發災難的民間韌性：台灣民防架構探討」論壇\n- **2026.04.11** 「民主之盾：第一島鏈全社會韌性合作」論壇\n- **2026.04.11~13** 福和會2026民防聯合演訓\n- **2026.04.18** 「走向文明或退回野蠻？台灣的抉擇」曹興誠講座\n- **2026.05.02** 數位平台反詐欺治理國是論壇\n"
+      },
+      "ja": {
+        "frontMatter": {
+          "title": "本会について"
+        },
+        "body": "\n- **2018.12.10** 福和会創設発表の記者会見\n- **2019.02.27~03.02** 米国保守連盟が主催する2019CPAC大会に参加\n- **2019.03.17** 座談会失われた台湾政策開催\n- **2019.08.31~09.01** 日本保守連盟主催2019J-CPAに参加、2つの座談会に参加\n- **2019.10.27** 「憲法討論会」開催\n- **2019.12.14** 国際フォーラムにて「日本と台湾の戦略的パートナーシップ強化」米国大統領顧問スティーブバノンが事前に録音されたスピーチ開催。藤井厳喜、梅原克彦、金田秀昭、その他日本の保守的なリーダーら参加\n- **2020.02.10** 林逸民医学博士福和会理事長に就任\n- **2020.04.18** 日本関西へ医療物資を寄贈\n- **2020.10.03** 福和会2020年国民保険国是フォーラム\n- **2020.10.29** 創設者である李席舟長老を追悼・立法院長・游錫堃氏が参列\n- **2021.02.08** 北海道へ20万枚のマスクを寄贈\n- **2021.02.19** コアラを救おう─オーストラリア支援キャンペーン\n- **2021.04.25** 福和会2021健康保険国是フォーラム\n- **2021.06.25** 福和会、産経新聞にて対台ワクチン感謝広告\n- **2021.06.13** 福和会、台湾から日本へマスク40万枚の寄贈\n- **2022.01.15** 福和会2022青年国家安全保障フォーラム\n- **2022.01.27** 福和会、日本へ血中酸素形100台を寄贈\n- **2022.08.20** 福和会、「台湾の友」安倍晋三慈善コンサート\n- **2022.10.22** 福和会、2022労働力フォーラム\n- **2023.04.08** 福和会、埔里紙教堂 曾聖光追悼祈祷コンサート\n- **2023.07.01** 福和会、2023國家安全フォーラム\n- **2023.08.24~28** 福和会、日本訪問、高市早苗経済安全保障担当大臣、門川大作京都市長、三日月大造滋賀県知事を訪問\n- **2023.10.28** 福和会、2023国民全体国防フォーラム\n- **2024.04.13** 米台関係法45周年福和会フォーラム\n- **2024.05.21** 「決して一歩も譲らない」マイク・ポンペオ氏講演会\n- **2024.07.12~15** 福和会、日本戦略研究フォーラム政策 第4回 台湾海峡危機政策シミュレーション参加、流動化する世界構造と日本の防衛を共催した\n- **2024.09.07** 福和会、2024エネルギーとゼロカーボンフォーラム\n- **2024.12.21** 福和会、2024食糧安全保障フォーラム\n- **2025.01.06** 福和会「恒久的な世界平和に向けて：米国と台湾の共通の使命」マイク・ポンペオ氏の講演とフォーラム\n- **2025.04.26~27** 福和会、2025年民間防衛合同訓練\n- **2025.10.18** 愛、信念、勇気──チャーリー・カーク追悼会\n"
+      },
+      "en": {
+        "frontMatter": {
+          "title": "About"
+        },
+        "body": "\n- **2018.12.10** FRA Declaration Press Conference\n- **2019.02.27~03.02** FRA members participated in ACU's CPAC 2019\n- **2019.03.17** \"Straying Taiwan : Faulty Economic and Financial Policies\" Forum\n- **2019.08.31~09.01** FRA joined J-CPAC 2019 held by JCU, gave a keynote speech, and participated in 2 sessions of Forums\n- **2019.10.27** FRA Constiutional Forum and FRA celebration banquet\n- **2019.12.14** FRA hosted \"Strengthening Strategic Partnership between Japan and Taiwan\" forum, with Japanese speakers: Professor Gemki Fujii, Professor Katsuhiko Umehara, Admiral Hideaki Kaneda(ret.). Steve Bannon, adviser of US President Trump, gave a pre-recoded vedio speech\n- **2020.02.10** Dr. Tommy Lin as President of FRA\n- **2020.04.18** FRA helped Japan fight COVID-19 by sending medical equipments\n- **2020.07.11** FRA mourned Dr. Lee Teng-hui, former President of Taiwan\n- **2020.10.03** FRA 2020 Healthcare National Confluence\n- **2021.02.08** FRA helped Hokkaido in pandemic with 200 thousands pieces of medical face masks\n- **2021.02.19** \"Caring for Koalas: A Taste of Australia for Conservation\" Cocktail party\n- **2021.04.25** FRA 2021 Healthcare National Confluence\n- **2021.06.25** FTaiwanese Companies and Organizationss Thanked Japan on Sankei Shimbun for Delivering Vaccines to Taiwan\n- **2021.06.13** FRA donated 400,000 masks to Japan in return of Japan's vaccines\n- **2022.01.15** FRA 2022 Youth National Security Confluence\n- **2022.01.27** FRA Donated 100 Oximeters to Japan\n- **2022.08.20** FRA co-hosted former prime minister of Japan Shinzo Abe Memorial concert\n- **2022.10.22** FRA 2022 Labor Force Confluence\n- **2023.04.08** FRA 2023 Labor Force Confluence\n- **2023.07.01** FRA 2023 National Security Confluence\n- **2023.08.24~28** FRA Japan Tour, visiting Minister of State for Economic Security Sanae Takaichi, mayor of Kyoto City Daisaku Kadokawa, governor of Shiga Prefecture Taizo Mikazuki\n- **2023.10.28** FRA 2023 Civil Defence Confluence\n- **2024.04.13** US Taiwan Relations Act 45th Anniversary Confluence\n- **2024.05.21** Mike Pompeo \"Never Give an Inch\" Taipei keynote speech and book launch\n- **2024.07.12~15** FRA co-organized JFSS's 4th Taiwan Strait war game\n- **2024.09.07** FRA 2024 Energy and Carbon-Zero Confluence\n- **2024.12.21** FRA 2024 Food Security Confluence\n- **2025.01.06** FRA \"Towards Permanent World Peace: The Shared Mission of the U.S. and Taiwan\" Confluence with Mike Pompeo's keynote speech\n- **2025.03.18** Dr. Jason Chen takes over as Chairman of FRA, and Dr. Tommy Y. Lin becomes the Honorary Lifetime Chairman of FRA.\n- **2025.04.26~27** FRA 2025 Civil Defense Joint Exercise\n- **2025.08.16** FRA Hosts First “Left-Right Forum.”\n- **2025.09.21** Memorial for Charlie Kirk in Ximending\n- **2025.09.27** FRA 2025 Civil Defense Forum\n- **2025.10.18** The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk – Calls Echo Across Society to Defend Freedom and Faith\n- **2025.10.18** FRA Hosts Second “Left-Right Forum.”\n- **2026.01.07** FRA Hosts Third “Left-Right Forum.”\n"
+      }
+    },
+    "people": [
+      {
+        "dir": "01",
+        "person": {
+          "order": 1
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "陳彥升",
+              "role": "理事長"
+            },
+            "body": "\n- 台灣晉陞太空創辦人、董事長暨執行長\n- 國際太空聯盟太空推進技術委員\n- 美國航空航天學會固體火箭、混合火箭技術委員\n- 前國家太空中心探空火箭計劃主持人\n- 前清大動機系、交大機械系兼任教授\n- 前台灣人公共事務會副會長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "陳彥升",
+              "role": "会長"
+            },
+            "body": "\n- 台湾晉陞太空科技創立者・会長兼代表取締役社長\n- 国際宇宙航行連盟推進技術委員\n- 米国航空宇宙学会固体ロケット及びハイブリッドロケット技術委員\n- 台湾国家宇宙センター サウンディングロケット計画元主任研究員\n- 台湾国立清華大学動力機械工学科国及び国立交通大学機械工学科元兼任教授\n- 元 台湾人公共事務会 副会長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Jason Chen",
+              "role": "Chairman of the Board Dr."
+            },
+            "body": "\n- Founder, Chairperson, and CEO of Taiwan Innovative Space Inc. (TiSPACE)\n- Member of the Space Propulsion Committee at the International Astronautical Federation\n- Member of the Solid Rockets and Hybrid Rockets Technical Committees at the American Institute of Aeronautics and Astronautics\n- Former Principal Investigator of the Sounding Rocket Program at Taiwan Space Agency (TASA)\n- Former Vice President of the Formosan Association for Public Affairs\n"
+          }
+        }
+      },
+      {
+        "dir": "02",
+        "person": {
+          "order": 2
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "林逸民",
+              "role": "終身榮譽理事長‧常務理事"
+            },
+            "body": "\n- 總統府國策顧問\n- 羅東五福眼科院長\n- 美國眼、外科學院院士\n- 台北醫學大學兼任臨床教授\n- 前美國德州大學臨床教授\n- 前馬偕醫學院董事長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "林逸民",
+              "role": "終身名誉会長・常務理事"
+            },
+            "body": "\n- 台湾総統府国策顧問\n- 台湾羅東五福眼科病院長\n- 米国眼科、外科学会院士\n- 台湾台北医科大学の非常勤臨床教授\n- 元 米国テキサス大学臨床教授\n- 元 台湾マーカイ医科大学 会長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Tommy Y. Lin",
+              "role": "Honorary Lifetime Chairman · Executive Director"
+            },
+            "body": "\n- Presidential Office National Policy Advisor of Taiwan\n- Director of Lo-Tung Wu Fu Eye Clinic\n- Fellow American College of Surgeons and Ophthalmology\n- Clinical Professor of Taipei Medical University\n- Former Clinical Professor of Ophthal. The University of Taxas\n- Former Chairman of the board of directors Mackay Medical College\n"
+          }
+        }
+      },
+      {
+        "dir": "03",
+        "person": {
+          "order": 3,
+          "died": "2020-09-14"
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "李席舟",
+              "role": "發起人"
+            },
+            "body": "\n- 行政院政務顧問\n- 前僑務委員\n- 外貿協會前美國政府採購顧問\n- 美南台福教會長老\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "李席舟",
+              "role": "イニシエータ"
+            },
+            "body": "\n- 台湾行政院政務顧問\n- 元 台湾僑務委員会委員\n- 元 台湾対外貿易発展協会対米国政府調達顧問\n- 米国南部台福教会長老\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Robert Lee",
+              "role": "Initiator"
+            },
+            "body": "\n- Consultant of Executive Yuan of Taiwan\n- Former Consultant of Taiwan External Trade Development Council\n- Former Member of Overseas Community Affairs Council, Taiwan\n"
+          }
+        }
+      },
+      {
+        "dir": "04",
+        "person": {
+          "order": 4,
+          "died": "2025-09-14"
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "王義郎",
+              "role": "榮譽常務理事"
+            },
+            "body": "\n- 香菇王集團創辦人暨董事長\n- 第一名店創辦人暨董事長\n- 台灣好德公益文化協會創辦人\n- 前永興航空總經理\n"
+          }
+        }
+      },
+      {
+        "dir": "05",
+        "person": {
+          "order": 5
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "李建畿",
+              "role": "副理事長"
+            },
+            "body": "\n- 尚機股份有限公司總經理\n- 台南市水資源保育聯盟理事長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "李建畿",
+              "role": "副会長"
+            },
+            "body": "\n- 尚機股份有限公司 CEO\n- 台湾台南市水資源保育連盟 会長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Charles Lee",
+              "role": "Vice Chairman"
+            },
+            "body": "\n- General manager of Chemex Industrial Co., Ltd.\n- President of Tainan Water Protection Union\n"
+          }
+        }
+      },
+      {
+        "dir": "06",
+        "person": {
+          "order": 6
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "黃國欽",
+              "role": "副理事長"
+            },
+            "body": "\n- 閎新耳鼻喉科皮膚科聯合診所院長\n- 醫師公會全國聯合會副秘書長\n- 前台北北區扶輪社社長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "黃國欽",
+              "role": "副会長"
+            },
+            "body": "\n- 閎新耳鼻喉科・皮膚科連合診所 院長\n- 台湾医師会全国連合会 副事務総長\n- 元 台北北区ロータリークラブ 会長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Kuo-Chin Huang",
+              "role": "Vice Chairman Dr."
+            },
+            "body": "\n- Director of Hongxin Otolaryngology and Dermatology Joint Clinic\n- Deputy Secretary-General of the Taiwan Medical Association\n- Former President of the Rotary Club of Taipei North\n"
+          }
+        }
+      },
+      {
+        "dir": "07",
+        "person": {
+          "order": 7
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "陳永興",
+              "role": "常務理事"
+            },
+            "body": "\n- 第二屆國民大會代表\n- 第三屆立法委員\n- 前羅東聖母醫院院長\n- 門諾社福基金會董事長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "陳永興",
+              "role": "常務理事"
+            },
+            "body": "\n- 台湾第2期国民大会代表\n- 台湾第3期立法委員（国会議員）\n- 元 台湾羅東聖母病院 院長\n- 門諾社会福祉基金会 会長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Maysing Yang",
+              "role": "Excutive Director"
+            },
+            "body": "\n- Former Ambassador-at-Large of Taiwan\n- Former Deputy Director of Overseas Community Affairs Council ,Taiwan\n"
+          }
+        }
+      },
+      {
+        "dir": "08",
+        "person": {
+          "order": 8
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "楊黃美幸",
+              "role": "常務理事"
+            },
+            "body": "\n- 前無任所大使\n- 前僑務委員會副委員長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "楊黃美幸",
+              "role": "常務理事"
+            },
+            "body": "\n- 元 台湾無任所大使\n- 元 台湾僑務委員会 副主任委員\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Yung-hsing Chen",
+              "role": "Excutive Director Dr."
+            },
+            "body": "\n- Former Member of the Legislative Yuan of Taiwan\n- Former Member of National Assembly of Taiwan\n- Former President of Camillian Saint Mary’s Hospital Luodong Chairman of Mennonite Social Welfare Foundation\n"
+          }
+        }
+      },
+      {
+        "dir": "09",
+        "person": {
+          "order": 9
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "謝國煌",
+              "role": "常務理事"
+            },
+            "body": "\n- 台灣大學高分子科學與工程研究所創所所長\n- 台灣大學高分子科學與工程研究所名譽教授\n- 台灣大學化學工程系教授\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "謝國煌",
+              "role": "常務理事"
+            },
+            "body": "\n- 国立台湾大学 高分子科学與工程研究所 初代所長\n- 国立台湾大学 高分子科学與工程研究所 名誉教授\n- 国立台湾大学 化学工学科 教授\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Kuo-Huang Hsieh",
+              "role": "Excutive Director Prof."
+            },
+            "body": "\n- Founding Director of Institute of Polymer Science and Engineering, National Taiwan University\n- Emeritus Professor of Institute of Polymer Science and Engineering (IPSE), National Taiwan University\n- Professor of Department of Chemical Engineering, National Taiwan University\n"
+          }
+        }
+      },
+      {
+        "dir": "10",
+        "person": {
+          "order": 10
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "侯敏慧",
+              "role": "副秘書長‧理事"
+            },
+            "body": "\n- 加州托倫斯華美達酒店合夥人\n- 台灣人公共事務會永久會員\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "侯敏慧",
+              "role": "副事務総長・理事"
+            },
+            "body": "\n- 米国カリフォルニア州トーランス市 ラマダホテル パートナー\n- 台湾人公共事務会永久会員\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Mindi Liao",
+              "role": "Vice Secretary-General‧Director"
+            },
+            "body": "\n- Co-owner of Ramada, Torrance, California\n- Member of Formosan Association for Public Affairs\n"
+          }
+        }
+      },
+      {
+        "dir": "11",
+        "person": {
+          "order": 11
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "何美鄉",
+              "role": "理事"
+            },
+            "body": "\n- 中研院生醫所兼任研究員\n- 前中研院生醫所研究員\n- 前國光生技研發長兼專案總經理\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "何美鄉",
+              "role": "理事"
+            },
+            "body": "\n- 台湾中央研究院 生物医学科学研究所 兼任研究員\n- 元 台湾中央研究院 生物医学科学研究所 研究員\n- 元 台湾国光生物科技株式会社 研究開発長 兼 プロジェクト統括社長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Michelle Ho",
+              "role": "Director Dr."
+            },
+            "body": "\n- Adjunct Research Fellow at the Institute of Biomedical Sciences, Academia Sinica\n- Former Research Fellow at the Institute of Biomedical Sciences, Academia Sinica\n- Former Dean for Research & Development and Project General Manager at Adimmune Corporation\n"
+          }
+        }
+      },
+      {
+        "dir": "12",
+        "person": {
+          "order": 12
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "田永彥",
+              "role": "理事"
+            },
+            "body": "\n- 前行政院東部聯合服務中心副執行長\n- 前台東縣政府擔任農業局長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "田永彥",
+              "role": "理事"
+            },
+            "body": "\n- 元 台湾行政院 東部聯合服務センター 副CEO\n- 元 台湾台東県政府 農業局 局長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Yung-Yen Tien",
+              "role": "Director"
+            },
+            "body": "\n- Former Deputy Executive Director of the Eastern Taiwan Joint Services Center, Executive Yuan\n- Former Director of the Agriculture Department, Taitung County Government\n"
+          }
+        }
+      },
+      {
+        "dir": "13",
+        "person": {
+          "order": 13
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "楊明超",
+              "role": "理事"
+            },
+            "body": "\n- 國發基金「中東歐投資基金」台杉投資代管共同主持人\n- 益網公司創辦人\n- 前研華科技首席新創事業企劃師\n- 前美國航太總署資深網路企劃師\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "楊明超",
+              "role": "理事"
+            },
+            "body": "\n- EtherWAN Systems, Inc.創立者\n- 元 台湾 国家発展基金「中東欧投資基金」台杉投資代行運用 共同責任者\n- 元 研華科技新規事業統括チーフプランナー\n- 元 米国航空宇宙局上級ネットワークプランナー\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Mitch Yang",
+              "role": "Director"
+            },
+            "body": "\n- Co-Manager of the Central and Eastern Europe Investment Fund, managed by Taiwania Capital on behalf of the National Development Fund\n- Founder of EtherWAN Systems, Inc\n- Former Chief Planner for New Ventures at Advantech\n- Former Senior Network Planner at NASA\n"
+          }
+        }
+      },
+      {
+        "dir": "14",
+        "person": {
+          "order": 14
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "李啟誠",
+              "role": "理事"
+            },
+            "body": "\n- 花蓮慈濟醫院幹細胞與精準醫療研發中心暨國際醫學中心主任\n- 血液及骨髓移植學會理事長\n- 前血液及骨髓移植學會秘書長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "李啟誠",
+              "role": "理事"
+            },
+            "body": "\n- 台湾花蓮慈済病院 幹細胞・精密医療研究開発センター および 国際医療センター 所長\n- 台湾血液及び骨髄移植学植学会 会長\n- 元 台湾血液及び骨髄移植学会 事務総長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Chi-Cheng Li",
+              "role": "Director Dr."
+            },
+            "body": "\n- Director of the Center of Stem Cells and Precision Medicine, and Director of the International Medical Center at Hualien Tzu Chi Hospital\n- President of the Taiwan Society of Blood and Marrow Transplantation\n- Former Secretary-General of the Taiwan Society of Blood and Marrow Transplantatio\n"
+          }
+        }
+      },
+      {
+        "dir": "15",
+        "person": {
+          "order": 15
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "李妍慧",
+              "role": "理事"
+            },
+            "body": "\n- 台灣新政協會理事長\n- 前民主進步黨發言人\n- 新竹市議會第六、七、八、九、十屆議員、議會黨團總召\n- 前中華大學董事長\n- 幸福竹塹新聞報創辦人\n- 新竹市昌禾教育基金會執行長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "李妍慧",
+              "role": "理事"
+            },
+            "body": "\n- 台湾新政協会 会長\n- 第6、7、8、9、10代新竹市議会議員\n- 元 台湾中華大学理事長\n- 元 台湾民主進歩党報道官\n- 台湾新竹市 昌禾教育財団 CEO\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Yen Hui Lee",
+              "role": "Director"
+            },
+            "body": "\n- President of Taiwan New Politics Association\n- Former Spokesperson of the Democratic Progressive Party (DPP)\n- Councilor of the Hsinchu City Council for the 6th, 7th, 8th, 9th, and 10th terms; Chief Convener of the DPP Caucus in the Council\n- Former President of Chung Hua University\n- Founder of the \"Happy Zhuzhan News\"\n- CEO of Chang He Educational Foundation\n"
+          }
+        }
+      },
+      {
+        "dir": "16",
+        "person": {
+          "order": 16
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "吳進生",
+              "role": "理事"
+            },
+            "body": "\n- 《動腦雜誌》創辦人暨發行人\n- 動腦傳播股份有限公司董事長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "呉進生",
+              "role": "理事"
+            },
+            "body": "\n- 『動腦雑誌（Brain Magazine）』創立者・発行者\n- 動腦傳播株式会社 会長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Brain Wu",
+              "role": "Director"
+            },
+            "body": "\n- Founder and President of Brain Magazine\n- Chairman of Brain Communications Co., Ltd.\n"
+          }
+        }
+      },
+      {
+        "dir": "17",
+        "person": {
+          "order": 17
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "詹晉鑒",
+              "role": "理事"
+            },
+            "body": "\n- 協恆國際法律事務所合夥律師\n- 台北市文山區萬興里里長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "詹晉鑒",
+              "role": "理事"
+            },
+            "body": "\n- 協恆国際法律事務所 パートナー弁護士\n- 元 台湾台北市文山区 萬興里 町長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Chin-chien Chan",
+              "role": "Director"
+            },
+            "body": "\n- Co-founder and Partner of Hsieh Heng Attroneys at Law\n- Chief of Wang Xing Li, Wenshan District, Taipei City\n"
+          }
+        }
+      },
+      {
+        "dir": "18",
+        "person": {
+          "order": 18
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "史書華",
+              "role": "理事"
+            },
+            "body": "\n- 環球牙醫診所院長\n- 史書華牙科診所執行長\n- 史傳奇娛樂董事長\n- 全國牙醫聯合會公關委員\n- 新北市牙醫師公會理事\n- 新北市牙醫師公會研究發展會主委\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "史書華",
+              "role": "理事"
+            },
+            "body": "\n- ユニバーサルデンタルクリニック 所長\n- イーサンストレンジ歯科医院 CEO\n- イーサンストレンジエンターテインメント 会長\n- 台湾全国歯科医連盟広報委員\n- 台湾新北市歯科医師会 理事\n- 台湾新北市歯科医師会 研究開発委員会 委員長\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Ethan Strange",
+              "role": "Director Dr."
+            },
+            "body": "\n- President of Universal Dental Center\n- CEO of Ethan Strange Dental\n- Chairperson of Ethan Strange Entertainment Co., Ltd.\n- Councilor of Public Relations Council of Taiwan Dental Association\n- Director of New Taipei City Dental Association\n- Chairperson of Research and Development Council of New Taipei City Dental Association\n"
+          }
+        }
+      },
+      {
+        "dir": "19",
+        "person": {
+          "order": 19
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "葉鴻欽",
+              "role": "理事"
+            },
+            "body": "\n- 福禾投資股份有限公司執行長\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "葉鴻欽",
+              "role": "理事"
+            },
+            "body": "\n- 福禾投資株式会社 CEO\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Gene Yeh",
+              "role": "Director Dr."
+            },
+            "body": "\n- CEO of Formosa Grain Capital Company, Taiwan\n"
+          }
+        }
+      },
+      {
+        "dir": "20",
+        "person": {
+          "order": 20,
+          "image": "Board_Huang.jpg"
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "黃海富",
+              "role": "常務監事"
+            },
+            "body": "\n- 銘豐節能系統有限公司負責人\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "黃海富",
+              "role": "監事主席"
+            },
+            "body": "\n- 銘豊省エネシステム有限会社 代表取締役\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Rick Huang",
+              "role": "Chairman of the Board of Supervisors"
+            },
+            "body": "\n- President of 3ttt Energy Saving System Company\n"
+          }
+        }
+      },
+      {
+        "dir": "21",
+        "person": {
+          "order": 21
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "劉玉皙",
+              "role": "監事"
+            },
+            "body": "\n- 世新大學傳播管理學系副教授\n- 總統府全社會防衛韌性委員會委員\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "劉玉皙",
+              "role": "監事"
+            },
+            "body": "\n- 台湾世新大学 コミュニケーションマネジメント学科 准教授\n- 台湾総統府 全社会防衛レジリエンス委員会 委員\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Yu-His Liu",
+              "role": "Supervisor"
+            },
+            "body": "\n\n"
+          }
+        }
+      },
+      {
+        "dir": "22",
+        "person": {
+          "order": 22
+        },
+        "text": {
+          "zh-tw": {
+            "frontMatter": {
+              "name": "何頤",
+              "role": "監事"
+            },
+            "body": "\n- 雷射光電工程師 與 機器學習工程師\n"
+          },
+          "ja": {
+            "frontMatter": {
+              "name": "何頤",
+              "role": "監事"
+            },
+            "body": "\n- レーザーフォトニクスエンジニアおよび機械学習エンジニア 主要なイベント 福和会創設発表の記者会見\n- 米国保守連盟が主催する2019CPAC大会に参加\n- 座談会\n- 失われた台湾政策開催\n- 日本保守連盟主催2019J-CPAに参加\n- 2つの座談会に参加\n- 「憲法討論会」開催\n- 国際フォーラムにて「日本と台湾の戦略的パートナーシップ強化」米国大統領顧問スティーブバノンが事前に録音されたスピーチ開催。藤井厳喜、梅原克彦、金田秀昭、その他日本の保守的なリーダーら参加\n- 林逸民医学博士福和会理事長に就任\n- 日本関西へ医療物資を寄贈\n- 福和会2020年国民保険国是フォーラム\n- 創設者である李席舟長老を追悼・立法院長・游錫堃氏が参列\n- 北海道へ20万枚のマスクを寄贈\n- コアラを救おう─オーストラリア支援キャンペーン\n- 福和会2021健康保険国是フォーラム\n- 福和会、産経新聞にて対台ワクチン感謝広告\n- 福和会、台湾から日本へマスク40万枚の寄贈\n- 福和会2022青年国家安全保障フォーラム\n- 福和会、日本へ血中酸素形100台を寄贈\n- 福和会、「台湾の友」安倍晋三慈善コンサート\n- 福和会、2022労働力フォーラム\n- 福和会、埔里紙教堂 曾聖光追悼祈祷コンサート\n- 福和会、2023國家安全フォーラム\n- 福和会、日本訪問、高市早苗経済安全保障担当大臣、門川大作京都市長、三日月大造滋賀県知事を訪問\n- 福和会、2023国民全体国防フォーラム\n- 米台関係法45周年福和会フォーラム\n- 「決して一歩も譲らない」マイク・ポンペオ氏講演会\n- 福和会、日本戦略研究フォーラム政策 第4回 台湾海峡危機政策シミュレーション参加\n- 流動化する世界構造と日本の防衛を共催した\n- 福和会、2024エネルギーとゼロカーボンフォーラム\n- 福和会、2024食糧安全保障フォーラム\n- 福和会「恒久的な世界平和に向けて：米国と台湾の共通の使命」マイク・ポンペオ氏の講演とフォーラム\n- 福和会、2025年民間防衛合同訓練\n- 愛、信念、勇気──チャーリー・カーク追悼会\n- 2018.12.10\n- 2019.2.27\n- ~03.02\n- 2019.3.17\n- 2019.8.31\n- ~09.01\n- 2019.10.27\n- 2019.12.14\n- 2020.2.10\n- 2020.4.18\n- 2020.10.03\n- 2020.10.29\n- 2021.2.8\n- 2021.2.19\n- 2021.4.25\n- 2021.6.13\n- 2021.6.25\n- 2022.1.15\n- 2022.1.27\n- 2022.8.20\n- 2022.10.22\n- 2023.4.8\n- 2023.7.1\n- 2023.8.24~28\n- 2023.10.28\n- 2024.4.13\n- 2024.5.21\n- 2024.7.12~15\n- 2024.9.7\n- 2024.12.21\n- 2025.1.6\n- 2025.4.26~27\n- 2025.10.18\n- Events 2018.12.10\n- 福和会創設発表の記者会見\n- 2019.02.27~03.02\n- 米国保守連盟が主催する2019CPAC大会に参加\n- 2019.03.17\n- 座談会失われた台湾政策開催\n- 2019.08.31~09.01\n- 日本保守連盟主催2019J-CPAに参加,2つの座談会に参加\n- 2019.10.27\n- 「憲法討論会」開催\n- 2019.12.14\n- 国際フォーラムにて「日本と台湾の戦略的パートナーシップ強化」米国大統領顧問スティーブバノンが事前に録音されたスピーチ開催。藤井厳喜、梅原克彦、金田秀昭、その他日本の保守的なリーダーら参加\n- 2020.4.18\n- 日本関西へ医療物資を寄贈\n- 2020.10.03\n- 福和会2020年国民保険国是フォーラム\n- 2021.02.08\n- 北海道へ20万枚のマスクを寄贈\n- 2021.04.25\n- 福和会2021健康保険国是フォーラム\n- 2021.06.25\n- 福和会、産経新聞にて対台ワクチン感謝広告\n- 2021.06.13\n- 福和会、台湾から日本へマスク40万枚の寄贈\n- 2022.01.15\n- 福和会2022青年国家安全保障フォーラム\n- 2022.01.27\n- 福和会、日本へ血中酸素形100台を寄贈\n- 2022.08.20\n- 福和会、「台湾の友」安倍晋三慈善コンサート\n- 2022.10.22\n- 福和会、2022労働力フォーラム\n- 2023.04.08\n- 福和会、2023労働力フォーラム\n- 2023.07.01\n- 福和会、2023國家安全フォーラム\n- 2023.08.24~28\n- 福和会、日本訪問、高市早苗経済安全保障担当大臣、門川大作京都市長、三日月大造滋賀県知事を訪問\n- 2023.10.28\n- 福和会、2023国民全体国防フォーラム\n- 2024.4.13\n- 米台関係法45周年福和会フォーラム\n- 2024.5.21\n- 「決して一歩も譲らない」マイク・ポンペオ氏講演会\n- 2024.7.12~15\n- 福和会、日本戦略研究フォーラム政策 第4回 台湾海峡危機政策シミュレーション参加,流動化する世界構造と日本の防衛を共催した\n- 2024.9.7\n- 福和会、2024エネルギーとゼロカーボンフォーラム\n- 2024.12.21\n- 福和会、2024食糧安全保障フォーラム\n- 2025.1.6\n- 福和会「恒久的な世界平和に向けて：米国と台湾の共通の使命」マイク・ポンペオ氏の講演とフォーラム\n- 2025.4.26~27\n- 福和会、2025年民間防衛合同訓練\n- 2025.9.27\n- 福和会、2025年民間防衛フォーラム\n- 2025.10.18\n- 愛、信念、勇気──チャーリー・カーク追悼会\n- 福和会 電話番号：+886-2-2716-6180\n- メール：fratwn2018@gmail.com\n- アドレス：台北市南京東路セクション4 346号3階\n- 寄付口座：台湾企業銀行南京東路支店 050-0902\n- 090-12-095195\n"
+          },
+          "en": {
+            "frontMatter": {
+              "name": "Yi Ho",
+              "role": "Supervisor"
+            },
+            "body": "\n- Laser photonic engineer & machine learning engineer Events FRA Declaration Press Conference\n- FRA members participated in ACU's CPAC 2019\n- \"Straying Taiwan : Faulty Economic and Financial Policies\" Forum\n- FRA joined J-CPAC 2019 held by JCU,gave a keynote speech, and participated in 2 sessions of Forums\n- FRA Constiutional Forum and FRA celebration banquet\n- Dr. Tommy Lin as President of FRA\n- FRA helped Japan fight COVID-19 by sending medical equipments\n- FRA mourned Dr. Lee Teng-hui, former President of Taiwan\n- FRA 2020 Healthcare National Confluence\n- FRA helped Hokkaido in pandemic with 200 thousands pieces of medical face masks\n- \"Caring for Koalas: A Taste of Australia for Conservation\"Cocktail party\n- FRA 2021 Healthcare National Confluence\n- FTaiwanese Companies and Organizationss Thanked Japan on Sankei Shimbun for Delivering Vaccines to Taiwan\n- FRA donated 400,000 masks to Japan in return of Japan's vaccines\n- FRA 2022 Youth National Security Confluence\n- FRA Donated 100 Oximeters to Japan\n- FRA co-hosted former prime minister of Japan Shinzo Abe Memorial concert\n- FRA 2022 Labor Force Confluence\n- FRA 2023 Labor Force Confluence\n- FRA 2023 National Security Confluence\n- FRA 2023 Civil Defence Confluence\n- US Taiwan Relations Act 45th Anniversary Confluence\n- Mike Pompeo \"Never Give an Inch\" Taipei keynote speech and book launch\n- FRA co-organized JFSS's 4th Taiwan Strait war game\n- FRA 2024 Energy and Carbon-Zero Confluence\n- FRA 2024 Food Security Confluence\n- FRA \"Towards Permanent World Peace: The Shared Mission of the U.S. and Taiwan\" Confluence with Mike Pompeo's keynote speech\n- Dr. Jason Chen takes over as Chairman of FRA, and Dr. Tommy Y. Lin becomes the Honorary Lifetime Chairman of FRA.\n- FRA 2025 Civil Defense Joint Exercise\n- FRA Hosts First“Left-Right Forum.”\n- Memorial for Charlie Kirk in Ximending\n- FRA 2025 Civil Defense Forum\n- The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk– Calls Echo Across Society to Defend Freedom and Faith\n- FRA Hosts Second “Left-Right Forum.”\n- FRA Hosts Third“Left-Right Forum.”\n- 2018.12.10\n- 2019.02.27\n- ~03.02\n- 2019.03.17\n- 2019.08.31\n- ~09.01\n- 2019.10.27\n- 2019.12.14\n- 2020.2.10\n- 2020.4.18\n- 2020.7.11\n- 2020.10.03\n- 2021.2.8\n- 2021.2.19\n- 2021.4.25\n- 2021.6.13\n- 2021.6.25\n- 2022.1.15\n- 2022.1.27\n- 2022.8.20\n- 2022.10.22\n- 2023.4.8\n- 2023.7.1\n- 2023.8.24~28\n- 2023.10.28\n- 2024.4.13\n- 2024.5.21\n- 2024.7.12~15\n- 2024.9.7\n- 2024.12.21\n- 2025.1.6\n- 2025.3.18\n- 2025.4.26~27\n- 2025.8.16\n- 2025.9.21\n- 2025.9.27\n- 2025.10.18\n- 2025.10.18\n- 2026.1.7\n- Events 2018.12.10\n- FRA Declaration Press Conference\n- 2019.02.27~03.02\n- FRA members participated in ACU's CPAC 2019\n- 2019.03.17\n- \"Straying Taiwan : Faulty Economic and Financial Policies\" Forum\n- 2019.08.31~09.01\n- FRA joined J-CPAC 2019 held by JCU,gave a keynote speech, and participated in 2 sessions of Forums\n- 2019.10.27\n- FRA Constiutional Forum and FRA celebration banquet\n- 2019.12.14\n- 2020.2.10\n- Dr. Tommy Lin as President of FRA\n- 2020.4.18\n- FRA helped Japan fight COVID-19 by sending medical equipments\n- 2020.10.03\n- FRA 2020 Healthcare National Confluence\n- 2021.02.08\n- FRA helped Hokkaido in pandemic with 200 thousands pieces of medical face masks\n- 2021.04.25\n- FRA 2021 Healthcare National Confluence\n- 2021.06.25\n- FTaiwanese Companies and Organizationss Thanked Japan on Sankei Shimbun for Delivering Vaccines to Taiwan\n- 2021.06.13\n- FRA donated 400,000 masks to Japan in return of Japan's vaccines\n- 2022.01.15\n- FRA 2022 Youth National Security Confluence\n- 2022.01.27\n- FRA Donated 100 Oximeters to Japan\n- 2022.08.20\n- FRA co-hosted former prime minister of Japan Shinzo Abe Memorial concert\n- 2022.10.22\n- FRA 2022 Labor Force Confluence\n- 2023.04.08\n- FRA 2023 Labor Force Confluence\n- 2023.07.01\n- FRA 2023 National Security Confluence\n- 2023.08.24~28\n- 2023.10.28\n- FRA 2023 Civil Defence Confluence\n- 2024.4.13\n- US Taiwan Relations Act 45th Anniversary Confluence\n- 2024.5.21\n- Mike Pompeo \"Never Give an Inch\" Taipei keynote speech and book launch\n- 2024.7.12~15\n- FRA co-organized JFSS's 4th Taiwan Strait war game\n- 2024.9.7\n- FRA 2024 Energy and Carbon-Zero Confluence\n- 2024.12.21\n- RA 2024 Food Security Confluence\n- 2025.1.6\n- FRA \"Towards Permanent World Peace: The Shared Mission of the U.S. and Taiwan\" Confluence with Mike Pompeo's keynote speech\n- 2025.3.18\n- Dr. Jason Chen takes over as Chairman of FRA, and Dr. Tommy Y. Lin becomes the Honorary Lifetime Chairman of FRA.\n- 2025.4.26~27\n- FRA 2025 Civil Defense Joint Exercise\n- 2025.8.16\n- FRA Hosts First“Left-Right Forum.”\n- 2025.9.21\n- Memorial for Charlie Kirk in Ximending\n- 2025.9.27\n- FRA 2025 Civil Defense Forum\n- 2025.10.18\n- The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk– Calls Echo Across Society to Defend Freedom and Faith\n- 2025.10.18\n- FRA Hosts Second “Left-Right Forum.”\n- 2026.1.7\n- FRA Hosts Third“Left-Right Forum.”\n- 福和會 Formosa Republican Association Tel：+886-2-2716-6180\n- e-mail：fratwn2018@gmail.com\n- Address：\n- 3F, No. 346, Sec 3, Nanjing E. Rd., Songshan Dist.\n- Taipei City 105, Taiwan\n- Account：\n- Taiwan Business Bank Nan King East Road Branch\n- 050-0902 090-12-095195\n"
+          }
+        }
+      }
+    ]
+  }
+}
