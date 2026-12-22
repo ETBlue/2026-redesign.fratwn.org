@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="福和會 FRA Taiwan">
+  <title>福和會 FRA Taiwan</title>
+  <defs><clipPath id="c"><circle cx="24" cy="24" r="21.5"/></clipPath></defs>
+  <circle cx="24" cy="24" r="23" fill="#0b2c3d" stroke="#86cfc5" stroke-opacity=".55" stroke-width="1.2"/>
+  <g clip-path="url(#c)" fill="none" stroke="#86cfc5" stroke-linecap="round">
+    <path d="M13 52C14 35 19 25 50 7" stroke-width="3.2"/>
+    <path d="M19.5 52C20.5 37 25.5 29 52 14.5" stroke-width="2.1" stroke-opacity=".72"/>
+    <path d="M26 52C27 39 32 33 54 22.5" stroke-width="1.4" stroke-opacity=".45"/>
+  </g>
+  <circle cx="13" cy="15.5" r="6" fill="none" stroke="#f2be2e" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="13" cy="15.5" r="2.8" fill="#f2be2e"/>
+</svg>
