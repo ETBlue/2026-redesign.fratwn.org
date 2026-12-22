@@ -2,11 +2,11 @@
 // src/components/EventCard.astro
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import ExternalIcon from './ExternalIcon.astro';
 import TranslationNotice from './TranslationNotice.astro';
 import { formatEventDateRange, type Locale } from '../lib/locale';
 import { eventPath } from '../lib/slugs';
-import { COVERAGE_LABEL } from '../lib/events';
+import { COVERAGE_LABEL, dateBlock, summaryText } from '../lib/events';
+import { guestsForEvent, GUEST_LINE_LABEL } from '../lib/at-the-table';
 import type { ProseState } from '../lib/translation';
 import type { EventData } from '../content/schema';
 
@@ -18,8 +18,10 @@ interface Props {
   state: ProseState;
   lang: string;
   heroImage: ImageMetadata;
+  /** h2 on a listing page, where the page's h1 is the section; h3 on the home page. */
+  as?: 'h2' | 'h3';
 }
-const { locale, slug, data, prose, state, lang, heroImage } = Astro.props;
+const { locale, slug, data, prose, state, lang, heroImage, as: Tag = 'h3' } = Astro.props;
 // `slug` is the directory name, the event's identity. The URL is built from
 // the date and the reviewed English slug (decision 22) by eventPath(), which
 // is the only place that shape is written down.
@@ -31,41 +33,55 @@ const PHOTOS: Record<Locale, (n: number) => string> = {
   ja: (n) => `写真 ${n} 枚`,
   en: (n) => (n === 1 ? '1 photo' : `${n} photos`),
 };
-const MORE: Record<Locale, string> = { 'zh-tw': '更多…', ja: '詳細…', en: 'more…' };
+const MORE: Record<Locale, string> = { 'zh-tw': '閱讀全文', ja: '続きを読む', en: 'Read more' };
 const isFallback = state === 'fallback';
+const block = dateBlock(data.date, data.dateEnd);
+const guests = guestsForEvent(slug);
+const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
 <article class="card">
-  <a href={href} class="card-thumb" tabindex="-1" aria-hidden="true">
-    <Image src={heroImage} alt="" width={336} height={224} loading="lazy" />
-  </a>
+  {/* The date leads the row, large, the way an agenda prints it. The full,
+      locale-formatted date is in the meta line under the title. */}
+  <p class="card-date" aria-hidden="true">
+    <span class="card-date-day">{block.day}</span>
+    <span class="card-date-year">{block.year}</span>
+  </p>
 
   <div class="card-body">
-    <p class="card-meta">
-      {formatEventDateRange(data.date, data.dateEnd, locale)} · {PHOTOS[locale](data.gallery.length)}
-    </p>
-
-    <h3 class="card-title">
+    <Tag class="card-title">
       <a href={href} lang={isFallback ? lang : undefined}>{prose.title}</a>
-    </h3>
+    </Tag>
+    <p class="card-meta">
+      {/* The date is printed large beside the title; here it is only for
+          screen readers, which skip the large one. */}
+      <time class="sr-only" datetime={data.date}>{formatEventDateRange(data.date, data.dateEnd, locale)}</time>
+      <span class="card-photos">{PHOTOS[locale](data.gallery.length)}</span>
+    </p>
 
     <TranslationNotice state={state} locale={locale} href={getRelativeLocaleUrl('zh-tw', path)} />
 
     {prose.summary && (
       <p class="card-summary" lang={isFallback ? lang : undefined}>
-        {prose.summary}
+        {summaryText(prose.summary)}
         <a href={href} class="card-more">{MORE[locale]}</a>
+      </p>
+    )}
+
+    {guests.length > 0 && (
+      <p class="card-guests">
+        <span class="card-guests-label">{GUEST_LINE_LABEL[guests[0].kind][locale]}</span>
+        <span class="card-guests-names" lang={zh}>{guests.map((g) => g.name).join('、')}</span>
       </p>
     )}
 
     {data.links.length > 0 && (
       <p class="card-links">
-        <span class="card-links-label">{COVERAGE_LABEL[locale]}</span>
-        {data.links.map((l) => (
-          <a href={l.url} target="_blank" rel="noopener noreferrer">
-            {l.source}<ExternalIcon />
-          </a>
-        ))}
+        <a href={`${href}#coverage`}>{COVERAGE_LABEL[locale]} <span class="count">{data.links.length}</span></a>
       </p>
     )}
   </div>
+
+  <a href={href} class="card-thumb" tabindex="-1" aria-hidden="true">
+    <Image src={heroImage} alt="" width={480} height={320} loading="lazy" />
+  </a>
 </article>

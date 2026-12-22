@@ -3,12 +3,17 @@
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { formatEventDateRange, type Locale } from '../lib/locale';
+import { guestsForEvent, GUEST_LINE_LABEL } from '../lib/at-the-table';
+import { summaryText } from '../lib/events';
 
 interface Props {
   // `path` is the site-relative path from eventPath() in src/lib/slugs.ts, not
   // a slug: the caller builds it there so no component spells out an event URL.
   locale: Locale; path: string; title: string; date: string; dateEnd?: string;
-  photoCount: number; image: ImageMetadata; lang?: string; as?: 'h1' | 'h2';
+  photoCount: number; image: ImageMetadata; lang?: string; as?: 'h1' | 'h2' | 'h3';
+  /** The event's directory name, for its guest line. */
+  event?: string;
+  summary?: string;
 }
 // `as` defaults to h2 because two of the three callers are listing pages, where
 // the section name is the page's h1 and the lead event must rank under it. That
@@ -17,9 +22,11 @@ interface Props {
 // quietly give such a page two. Only the home page overrides it — it has no
 // section name, so the lead event is what the page is about.
 const {
-  locale, path, title, date, dateEnd, photoCount, image, lang, as: Tag = 'h2',
+  locale, path, title, date, dateEnd, photoCount, image, lang, as: Tag = 'h2', event, summary,
 } = Astro.props;
 const href = getRelativeLocaleUrl(locale, path);
+const guests = event ? guestsForEvent(event) : [];
+const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
 const PHOTOS: Record<Locale, (n: number) => string> = {
   'zh-tw': (n) => `${n} 張照片`,
   ja: (n) => `写真 ${n} 枚`,
@@ -27,11 +34,21 @@ const PHOTOS: Record<Locale, (n: number) => string> = {
 };
 ---
 <section class="hero">
-  <a href={href} tabindex="-1" aria-hidden="true">
-    <Image src={image} alt="" width={1600} height={720} loading="eager" />
+  <a class="hero-image" href={href} tabindex="-1" aria-hidden="true">
+    <Image src={image} alt="" width={1600} height={1000} loading="eager" />
   </a>
   <div class="hero-caption">
-    <p class="hero-meta">{formatEventDateRange(date, dateEnd, locale)} · {PHOTOS[locale](photoCount)}</p>
+    <p class="hero-meta">
+      <time datetime={date}>{formatEventDateRange(date, dateEnd, locale)}</time>
+      <span>{PHOTOS[locale](photoCount)}</span>
+    </p>
     <Tag class="hero-title"><a href={href} lang={lang}>{title}</a></Tag>
+    {summary && <p class="hero-summary" lang={lang}>{summaryText(summary)}</p>}
+    {guests.length > 0 && (
+      <p class="card-guests">
+        <span class="card-guests-label">{GUEST_LINE_LABEL[guests[0].kind][locale]}</span>
+        <span class="card-guests-names" lang={zh}>{guests.map((g) => g.name).join('、')}</span>
+      </p>
+    )}
   </div>
 </section>

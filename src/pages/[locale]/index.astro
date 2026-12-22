@@ -1,32 +1,92 @@
 ---
 // src/pages/[locale]/index.astro
+//
+// The home page. It says who 福和會 is and what it does before it lists
+// anything, so a first-time visitor does not have to guess from a photo:
+//
+//   1. The table — the name (the page's one h1), the slogan, the bridge line
+//      that states the mission, the first line of the 關於本會 timeline, links
+//      to 關於本會 and 保守價值; beside it the round table of the roster.
+//   2. 本會工作 — the four kinds of work, each with the organisation's own
+//      words where a page has them, a count from the content, and a link.
+//   3. 最新活動 — the newest event as the hero, then three cards.
+//   3b. 台美日交流 — work with partners in Taiwan, the US and Japan, three
+//      columns filled from the events' `alliance` field (src/lib/alliance.ts).
+//   4. 座上賓 — guests named in event reports (src/lib/at-the-table.ts).
+//   5. 十分鐘知天下 and 保守觀點 — the newest few of each, side by side.
+//
+// Every sentence comes from src/content/ or src/lib/slogan.ts. The only new
+// words are the short labels in src/lib/home.ts. Where a page has no text in
+// this locale, resolveProse() falls back to the zh-tw page, as every other
+// page does, and the text carries `lang` so a browser can offer to translate.
 import { getCollection } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import EventCard from '../../components/EventCard.astro';
+import OpinionList from '../../components/OpinionList.astro';
+import HomeTable from '../../components/HomeTable.astro';
+import HomeGuests from '../../components/HomeGuests.astro';
+import HomeAlliance from '../../components/HomeAlliance.astro';
 import { sortNewestFirst } from '../../lib/events';
 import { resolveProse } from '../../lib/translation';
-import { LOCALES, type Locale } from '../../lib/locale';
+import { LOCALES, formatEventDate, htmlLang, type Locale } from '../../lib/locale';
 import { loadImage } from '../../lib/images';
 import { eventPath } from '../../lib/slugs';
+import { SLOGANS } from '../../lib/slogan';
+import { SITE_NAV } from '../../lib/site-nav';
+import { VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../../lib/values-tabs';
+import { dayPath } from '../../lib/daily-news';
+import {
+  HOME_HEADING, EVENTS_LABEL, SEE_ALL, EVENT_COUNT, DAY_COUNT, OPINION_COUNT,
+  firstParagraph, firstTimelineEntry, newestDates, dateSpan, dayHeadline,
+  firstSentence, GUEST_FACT, QUOTE_SOURCE, QUOTE_ORIGINAL, heroValuePoints,
+} from '../../lib/home';
+import HomeSupport from '../../components/HomeSupport.astro';
+import { guestsByPlace, PLACE_LABEL } from '../../lib/at-the-table';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
 }
 
 const { locale } = Astro.params as { locale: Locale };
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
+const navLabel = (href: string) => SITE_NAV[locale].find((n) => n.href === href)!.label;
+// `lang` for text that is not in the page's own language, else nothing.
+const langOf = (lang: string) => (lang === htmlLang(locale) ? undefined : lang);
 
+// --- Pages: the organisation's own words, with the usual zh-tw fallback. ---
+const pages = await getCollection('pages');
+const pageIds = new Set(pages.map((p) => p.id));
+const pageById = new Map(pages.map((p) => [p.id, p]));
+const pageText = <T,>(id: string, pick: (body?: string) => T | undefined) => {
+  const r = resolveProse(id, locale, pageIds, (e) => pageById.get(e)?.data.translation);
+  const value = pick(pageById.get(r.entryId)?.body);
+  return value === undefined ? undefined : { value, lang: langOf(r.lang) };
+};
+const founding = pageText('about', firstTimelineEntry);
+const dailyNewsIntro = pageText('daily-news', firstParagraph);
+const quizIntro = pageText('left-or-right', (b) => firstSentence(firstParagraph(b)));
+// The six value points of the 保守價值 page, in the NPO's own words: the
+// values themselves, quoted, with the source link (heroValuePoints).
+const heroPoints = heroValuePoints(locale);
+const guestGroups = guestsByPlace();
+const guestFact = GUEST_FACT[locale](guestGroups.map((g) => PLACE_LABEL[g.place][locale]));
+
+const slogan = SLOGANS[locale];
+
+// --- Events ---
 const allEvents = await getCollection('events');
 const prose = await getCollection('eventProse');
 const proseIds = new Set(prose.map((p) => p.id));
 const proseById = new Map(prose.map((p) => [p.id, p]));
 const translationOf = (id: string) => proseById.get(id)?.data.translation;
+const eventSpan = dateSpan(allEvents.map((e) => e.data.date));
 
-// The home page mixes both sections together, newest first, regardless of
-// which section they belong to — unlike [section]/index.astro, which only
-// ever shows one section's events.
-const recent = sortNewestFirst(allEvents.map((e) => ({ slug: e.id, data: e.data }))).slice(0, 6);
-
+// Both sections together, newest first — unlike [section]/index.astro, which
+// only ever shows one section's events. One hero and three cards: the home page
+// has other things to say now, and the section pages hold the rest.
+const recent = sortNewestFirst(allEvents.map((e) => ({ slug: e.id, data: e.data }))).slice(0, 4);
 const cards = await Promise.all(
   recent.map(async (e) => {
     const r = resolveProse(e.slug, locale, proseIds, translationOf);
@@ -35,30 +95,177 @@ const cards = await Promise.all(
   }),
 );
 const lead = cards[0];
+
+// --- 十分鐘知天下 ---
+// The archive and the day pages are Traditional Chinese only, in all three
+// locales (see DailyNewsArchive.astro), so the headline lines carry zh-Hant.
+const days = await getCollection('dailyNewsDays');
+const dayById = new Map(days.map((d) => [d.id, d]));
+const newestDays = newestDates(days.map((d) => d.id), 4).map((date) => ({
+  date,
+  headline: dayHeadline(dayById.get(date)!.data.items),
+}));
+const zhLang = langOf(htmlLang('zh-tw'));
+
+// --- 保守觀點 ---
+const opinions = (await getCollection('opinions')).find((e) => e.id === locale)!;
+
+interface WorkItem {
+  title: string;
+  text?: { value: string; lang?: string };
+  fact?: string;
+  links: { href: string; label: string }[];
+}
+const work: WorkItem[] = [
+  {
+    title: EVENTS_LABEL[locale],
+    fact: eventSpan && EVENT_COUNT[locale](eventSpan.count, eventSpan.from, eventSpan.to),
+    links: ['domestic/', 'international/'].map((href) => ({ href: url(href), label: navLabel(href) })),
+  },
+  {
+    title: VALUES_TAB_LABEL.dailyNews[locale],
+    text: dailyNewsIntro,
+    fact: DAY_COUNT[locale](days.length),
+    links: [{ href: url(VALUES_TAB_PATH.dailyNews), label: VALUES_TAB_LABEL.dailyNews[locale] }],
+  },
+  {
+    title: VALUES_TAB_LABEL.values[locale],
+    fact: OPINION_COUNT[locale](opinions.data.items.length),
+    links: [{ href: url(VALUES_TAB_PATH.values), label: VALUES_TAB_LABEL.values[locale] }],
+  },
+  {
+    title: VALUES_TAB_LABEL.leftOrRight[locale],
+    text: quizIntro,
+    links: [{ href: url(VALUES_TAB_PATH.leftOrRight), label: VALUES_TAB_LABEL.leftOrRight[locale] }],
+  },
+];
 ---
 <BaseLayout locale={locale} title="福和會" path="">
-  {/* as="h1" — the only call site that overrides Hero's h2 default. This page
-      has no section name above the lead event, so the lead event is what the
-      page is about and the outline should open there. The slogan used to hold
-      this h1; it now lives on conservative-values/, where it is the subject
-      rather than an introduction (src/pages/[locale]/[page].astro). */}
-  {lead && (
-    <Hero
-      as="h1"
-      locale={locale} path={eventPath({ id: lead.slug, ...lead.data })} title={lead.prose.title}
-      date={lead.data.date} dateEnd={lead.data.dateEnd}
-      photoCount={lead.data.gallery.length} image={lead.heroImage}
-      lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}
-    />
-  )}
+  {/* 1. The table. The organisation says who it is on the left; on the
+      right, the table itself, its top a globe with Taiwan at the centre. On a phone the
+      table comes between the name and the rest (CSS order); in the markup it
+      stays last, as it is a picture with one link. */}
+  <section class="home-intro" aria-labelledby="home-name">
+    <div class="home-intro-inner">
+      <div class="home-intro-head">
+        <h1 class="home-name" id="home-name">{slogan.name ?? '福和會'}</h1>
+        {/* The slogan's words, from src/lib/slogan.ts. A <p>, not a heading: the
+            h1 above is the page's subject, and this is what the organisation says. */}
+        <p class="slogan-headline">
+          <strong>{slogan.headline.emphasis}</strong>{slogan.headline.separator}<span
+            class="slogan-rest">{slogan.headline.rest}</span>
+        </p>
+        {slogan.values && (
+          <ul class="slogan-values" role="list">
+            {slogan.values.map((v) => <li>{v}</li>)}
+          </ul>
+        )}
+      </div>
+      <div class="home-intro-body">
+        <div class="home-mission">
+          {slogan.bridge.map((line) => <p>{line}</p>)}
+        </div>
+        <figure class="home-quote">
+          <blockquote lang={heroPoints.lang}>
+            <ul class="home-points" role="list">
+              {heroPoints.points.map((point) => (
+                <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
+              ))}
+            </ul>
+          </blockquote>
+          <figcaption>
+            {heroPoints.lang && <span class="home-quote-original">{QUOTE_ORIGINAL[locale]}</span>}
+            <a href={url(VALUES_TAB_PATH.values)}>{QUOTE_SOURCE[locale]}</a>
+          </figcaption>
+        </figure>
+        <p class="home-guest-fact"><a href="#guests">{guestFact}</a></p>
+        {founding && (
+          <p class="home-founding">
+            <span class="home-founding-date">{founding.value.date}</span>
+            <span lang={founding.lang}>{founding.value.text}</span>
+          </p>
+        )}
+        <p class="home-links">
+          <a href={url('about/')}>{navLabel('about/')}</a>
+          <a href={url(VALUES_TAB_PATH.values)}>{VALUES_SECTION_LABEL[locale]}</a>
+        </p>
+      </div>
+      <HomeTable locale={locale} />
+    </div>
+  </section>
 
-  <div class="listing">
-    {cards.slice(1).map((c) => (
-      <EventCard
-        locale={locale} slug={c.slug} data={c.data}
-        prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
-        heroImage={c.heroImage}
+  {/* 2. What the table works on. */}
+  <section class="home-work" aria-labelledby="home-work">
+    <h2 class="block-title" id="home-work">{HOME_HEADING.work[locale]}</h2>
+    <ul class="home-work-list" role="list">
+      {work.map((w) => (
+        <li class="home-work-item">
+          <h3 class="home-work-title">{w.title}</h3>
+          {w.text && <p class="home-work-text" lang={w.text.lang}>{w.text.value}</p>}
+          {w.fact && <p class="home-work-fact">{w.fact}</p>}
+          <p class="home-work-links">
+            {w.links.map((l) => <a href={l.href}>{l.label}</a>)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* 3. The newest meetings. */}
+  <section class="home-events" aria-labelledby="home-events">
+    <h2 class="block-title" id="home-events">{HOME_HEADING.events[locale]}</h2>
+    {lead && (
+      <Hero
+        as="h3"
+        locale={locale} path={eventPath({ id: lead.slug, ...lead.data })} title={lead.prose.title}
+        date={lead.data.date} dateEnd={lead.data.dateEnd}
+        photoCount={lead.data.gallery.length} image={lead.heroImage}
+        lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}
+        event={lead.slug} summary={lead.prose.summary}
       />
-    ))}
+    )}
+    <div class="listing">
+      {cards.slice(1).map((c) => (
+        <EventCard
+          locale={locale} slug={c.slug} data={c.data}
+          prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
+          heroImage={c.heroImage}
+        />
+      ))}
+    </div>
+  </section>
+
+  {/* 3b. The partners at the table: Taiwan, the United States, Japan. The
+      columns fill themselves from the events (src/lib/alliance.ts). */}
+  <HomeAlliance locale={locale} />
+
+  {/* 4. Who has sat at the table. */}
+  <HomeGuests locale={locale} />
+
+  {/* 4b. How to support the table: the footer's own account and contacts. */}
+  <HomeSupport locale={locale} />
+
+  {/* 5. What the table reads and writes. */}
+  <div class="home-latest">
+    <section class="home-latest-col" aria-labelledby="home-daily">
+      <h2 class="block-title" id="home-daily">{VALUES_TAB_LABEL.dailyNews[locale]}</h2>
+      <ol class="home-days" role="list">
+        {newestDays.map((d) => (
+          <li class="home-day">
+            <a href={url(dayPath(d.date))}>
+              <span class="home-day-date">{formatEventDate(d.date, locale)}</span>
+              {d.headline && <span class="home-day-text" lang={zhLang}>{d.headline}</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="home-see-all"><a href={url(VALUES_TAB_PATH.dailyNews)}>{SEE_ALL[locale]}</a></p>
+    </section>
+
+    <section class="home-latest-col" aria-labelledby="home-opinions">
+      <h2 class="block-title" id="home-opinions">{VALUES_TAB_LABEL.values[locale]}</h2>
+      <OpinionList locale={locale} limit={4} />
+      <p class="home-see-all"><a href={url(VALUES_TAB_PATH.values)}>{SEE_ALL[locale]}</a></p>
+    </section>
   </div>
 </BaseLayout>

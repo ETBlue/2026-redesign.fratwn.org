@@ -1,0 +1,133 @@
+---
+// src/components/RoundTable.astro
+//
+// The round table: one seat for each person on the roster
+// (src/content/people), in roster order, around the registered FRA logo. It is the
+// head of the roster page. The home hero has its own picture (HomeTable).
+//
+// The seats are a real ordered list of links, so a screen reader and a
+// keyboard get the people, not a picture. The ring, the table top and the seat
+// dots are one SVG with aria-hidden. On a wide screen each name is placed on
+// the ring with CSS (rotate, move out, rotate back); below 900px the same list
+// drops under the ring as columns, because 22 names will not fit around a
+// circle the width of a phone.
+//
+// Names and roles come from each person's own prose, with the usual zh-tw
+// fallback and `lang` on a fallback name.
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import logo from '../images/logo/FRAlogo.png';
+import { logoSize } from '../lib/brand';
+import { resolveProse } from '../lib/translation';
+import { TAB_LABEL } from '../lib/about-tabs';
+import { seatAngles, personAnchor, nameLang, LATE_LABEL } from '../lib/round-table';
+import type { Locale } from '../lib/locale';
+
+interface Props {
+  locale: Locale;
+  /** `home` links each seat to the roster page; `roster` to the card below. */
+  variant: 'roster';
+}
+const { locale, variant } = Astro.props;
+
+const people = (await getCollection('people')).sort((a, b) => a.data.order - b.data.order);
+const prose = await getCollection('peopleProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+const translationOf = (id: string) => proseById.get(id)?.data.translation;
+
+// The registered logo, unchanged. The file is larger than the shown size, so it stays sharp.
+const logoFile = await getImage({ src: logo, width: 240, format: 'png' });
+const LOGO_SHOWN = logoSize(96);
+
+const angles = seatAngles(people.length);
+const seats = people.map((person, i) => {
+  const r = resolveProse(person.id, locale, proseIds, translationOf);
+  const entry = proseById.get(r.entryId)!;
+  return {
+    id: person.id,
+    name: entry.data.name,
+    role: entry.data.role,
+    lang: r.state === 'fallback' ? r.lang : undefined,
+    nameLang: nameLang(entry.data.name, locale) ?? (r.state === 'fallback' ? r.lang : undefined),
+    died: Boolean(person.data.died),
+    angle: angles[i],
+  };
+});
+
+const seatHref = (id: string) =>
+  `#${personAnchor(id)}`;
+
+const label = TAB_LABEL.roster[locale];
+const SEATS: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `${n} 個座位`,
+  ja: (n) => `${n} 席`,
+  en: (n) => `${n} seats`,
+};
+
+// SVG geometry, in a 600 × 600 box. Seat dots sit on R_SEAT; the names, placed
+// with CSS, sit further out.
+const C = 300;
+const R_TABLE = 176;
+const R_SEAT = 206;
+const dot = (deg: number) => {
+  const rad = (deg * Math.PI) / 180;
+  return { x: +(C + R_SEAT * Math.cos(rad)).toFixed(2), y: +(C + R_SEAT * Math.sin(rad)).toFixed(2) };
+};
+---
+<div class:list={['round-table', `round-table-${variant}`]}>
+  <div class="rt-stage">
+    <svg class="rt-ring" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+      <defs>
+        {/* The lacquer table top, lit from the top left like the globe, and
+            the pewter seat. base.css fills .rt-top and .rt-seat with them. */}
+        <radialGradient id="rt-lacquer" cx="38%" cy="32%" r="72%">
+          <stop offset="0" style="stop-color: var(--sv-lacquer-0)" />
+          <stop offset=".45" style="stop-color: var(--sv-lacquer-1)" />
+          <stop offset=".85" style="stop-color: var(--sv-lacquer-2)" />
+          <stop offset="1" style="stop-color: var(--sv-lacquer-3)" />
+        </radialGradient>
+        <radialGradient id="rt-pewter" cx="34%" cy="30%" r="75%">
+          <stop offset="0" style="stop-color: var(--sv-pewter-0)" />
+          <stop offset=".4" style="stop-color: var(--sv-pewter-1)" />
+          <stop offset="1" style="stop-color: var(--sv-pewter-2)" />
+        </radialGradient>
+      </defs>
+      <circle class="rt-top" cx={C} cy={C} r={R_TABLE} />
+      <circle class="rt-inlay" cx={C} cy={C} r={R_TABLE - 22} />
+      <circle class="rt-orbit" cx={C} cy={C} r={R_SEAT} />
+      {seats.map((s, i) => {
+        const p = dot(s.angle);
+        return (
+          <circle
+            class:list={['rt-seat', { 'rt-seat-empty': s.died }]}
+            cx={p.x} cy={p.y} r="6.5" style={`--i:${i}`}
+          />
+        );
+      })}
+    </svg>
+    <div class="rt-centre">
+      {/* The registered logo, unchanged, on a light round plate: the dark
+          edge of its globe would be lost on the lacquer. */}
+      <span class="logo-plate rt-logo">
+        <img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} />
+      </span>
+      <p class="rt-centre-label">{label}</p>
+      <p class="rt-centre-count">{SEATS[locale](seats.length)}</p>
+    </div>
+    <ol class="rt-seats" role="list" aria-label={label}>
+      {seats.map((s, i) => (
+        <li
+          class:list={['rt-name', { 'rt-name-empty': s.died }]}
+          style={`--a:${s.angle}deg; --i:${i}`}
+        >
+          <a href={seatHref(s.id)}>
+            <span class="rt-person" lang={s.nameLang}>{s.name}</span>
+            {s.died && <span class="rt-late">{LATE_LABEL[locale]}</span>}
+            <span class="rt-role" lang={s.lang}>{s.role}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>

@@ -44,3 +44,40 @@ describe('groupByYear', () => {
     expect(groupByYear([])).toEqual([]);
   });
 });
+
+import { dateBlock } from '../src/lib/events';
+
+describe('dateBlock', () => {
+  it('prints one day as month.day and the year', () => {
+    expect(dateBlock('2026-04-11')).toEqual({ day: '04.11', year: '2026' });
+  });
+  it('prints a range inside one month with the end day only', () => {
+    expect(dateBlock('2025-04-26', '2025-04-27')).toEqual({ day: '04.26–27', year: '2025' });
+  });
+  it('prints a range across months with the end month', () => {
+    expect(dateBlock('2019-08-31', '2019-09-01')).toEqual({ day: '08.31–09.01', year: '2019' });
+  });
+  it('prints a range across years with both years', () => {
+    expect(dateBlock('2024-12-30', '2025-01-02')).toEqual({ day: '12.30–01.02', year: '2024–2025' });
+  });
+  it('treats an end equal to the start as one day', () => {
+    expect(dateBlock('2026-01-17', '2026-01-17')).toEqual({ day: '01.17', year: '2026' });
+  });
+});
+
+import { summaryText } from '../src/lib/events';
+
+describe('summaryText', () => {
+  it('adds an ellipsis to a summary cut mid-sentence', () => {
+    expect(summaryText('福和會於4月26、27兩日，於竹山')).toBe('福和會於4月26、27兩日，於竹山…');
+  });
+  it('leaves a summary that ends a sentence alone', () => {
+    expect(summaryText('共同見證台灣民間力量。')).toBe('共同見證台灣民間力量。');
+    expect(summaryText('It ended.')).toBe('It ended.');
+    expect(summaryText('「民主之盾」')).toBe('「民主之盾」');
+  });
+  it('trims, and leaves an empty summary empty', () => {
+    expect(summaryText('  abc  ')).toBe('abc…');
+    expect(summaryText('')).toBe('');
+  });
+});

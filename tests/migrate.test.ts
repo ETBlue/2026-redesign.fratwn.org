@@ -224,6 +224,22 @@ describe('parseEvents', () => {
     expect(events[0].gallery).toEqual(['20260502_01.jpg', '20260502_02.jpg']);
   });
 
+  it('keeps a press link out of the prose, so its label is not printed twice', () => {
+    expect(events[0].body).not.toContain('自由時報');
+  });
+
+  it('keeps a <p><a>label</a></p> press link out of the prose too', () => {
+    const [e] = parseEvents(
+      `<div id="20260503"><p class="title">t</p><article><b>2026年05月03日<br></b>` +
+        `<p>正文。</p><p><a href="https://example.com/b">中央社報導</a></p>` +
+        `<p>見 <a href="https://example.com/c">此處</a> 說明。</p></article>` +
+        `<img src="images/20260503_01.jpg"/></div>`,
+      'domestic',
+    );
+    expect(e.body).toBe('正文。\n\n見 此處 說明。');
+    expect(e.links.map((l) => l.source)).toEqual(['中央社報導', '此處']);
+  });
+
   it('extracts external links with their label as source', () => {
     expect(events[0].links).toEqual([{ url: 'https://example.com/a', source: '自由時報' }]);
   });

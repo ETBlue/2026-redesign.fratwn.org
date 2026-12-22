@@ -14,11 +14,8 @@ import type { Locale } from '../lib/locale';
 interface Props { locale: Locale; images: ImageMetadata[] }
 const { locale, images } = Astro.props;
 
-const LABEL: Record<Locale, (n: number) => string> = {
-  'zh-tw': (n) => `活動照片,共 ${n} 張`,
-  ja: (n) => `イベント写真 全 ${n} 枚`,
-  en: (n) => `Event photographs, ${n} in total`,
-};
+const HEADING: Record<Locale, string> = { 'zh-tw': '活動照片', ja: '活動写真', en: 'Photos' };
+
 
 const ITEM_LABEL: Record<Locale, (i: number, n: number) => string> = {
   'zh-tw': (i, n) => `照片 ${i} / ${n},檢視大圖`,
@@ -26,10 +23,13 @@ const ITEM_LABEL: Record<Locale, (i: number, n: number) => string> = {
   en: (i, n) => `Photo ${i} of ${n}, view full size`,
 };
 ---
-<section class="gallery" aria-label={LABEL[locale](images.length)}>
+<section class="gallery-block" id="photos" aria-labelledby="photos-heading">
+  <h2 class="block-title gallery-title" id="photos-heading">{HEADING[locale]} <span class="count">{images.length}</span></h2>
+  <div class="gallery">
   {images.map((img, i) => (
     <a href={img.src} class="gallery-item" aria-label={ITEM_LABEL[locale](i + 1, images.length)}>
       <Image src={img} alt="" loading="lazy" width={640} height={427} />
     </a>
   ))}
+  </div>
 </section>

@@ -1,0 +1,148 @@
+---
+// src/components/HomeTable.astro
+//
+// The round table in the home hero, as a picture only. It is an illustration,
+// not a logo: it never carries the letters FRA and never stands where a logo
+// stands (the logo is the registered one, src/lib/brand.ts). The table top is
+// a globe (src/lib/globe.ts) laid flat and seen at an angle: the
+// meridians and the dashed Tropic of Cancer inlaid in the pine lacquer, and
+// Taiwan, 澎湖, 綠島 and 蘭嶼 in pewter at the centre.
+// Around it, a ring of places, each the site's own seat mark (a small pewter
+// sphere), smaller at the back and larger at the front.
+//
+// It does not read the people data. The seat count is fixed (HOME_SEATS), so
+// the home page never changes when the members change. The picture is
+// aria-hidden; one plain link under it leads to the roster.
+//
+// The drawing is kept quiet on purpose: one soft gradient per surface, thin
+// inlay lines, shadows that touch what casts them.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { TAB_LABEL, TAB_PATH } from '../lib/about-tabs';
+import { seatAngles, HOME_SEATS } from '../lib/round-table';
+import { globeParts } from '../lib/globe';
+import type { Locale } from '../lib/locale';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+// An 800 × 520 box. The table top is an ellipse centred on (CX, CY).
+const CX = 400;
+const CY = 238;
+const RX = 262;
+const RY = 184;
+const EDGE = 14;
+// The ring of seats, in the plane of the table top.
+const SX = 326;
+const SY = SX * (RY / RX);
+
+const f = (n: number) => +n.toFixed(1);
+const seats = seatAngles(HOME_SEATS).map((deg, i) => {
+  const rad = (deg * Math.PI) / 180;
+  const sin = Math.sin(rad);
+  const depth = (sin + 1) / 2; // 0 at the back, 1 at the front
+  const r = 6.5 + 5.5 * depth;
+  const x = CX + SX * Math.cos(rad);
+  const y = CY + SY * sin;
+  return { i, front: sin > 0, cx: f(x), cy: f(y - r * 0.8), r: f(r), sy: f(y + r * 0.2), srx: f(r * 1.15), sry: f(r * 0.32) };
+});
+const back = seats.filter((s) => !s.front);
+const front = seats.filter((s) => s.front);
+// The ring itself, as two arcs: the back half goes behind the table.
+const arc = (sweep: 0 | 1) => `M${CX - SX} ${f(CY)}A${SX} ${f(SY)} 0 0 ${sweep} ${CX + SX} ${f(CY)}`;
+const FLOOR = CY + EDGE;
+
+// The globe on the table top: a 100 × 100 box, radius 47,
+// scaled to radius GR, then squashed to the table's ellipse, so it lies flat
+// in the same perspective. Strokes do not scale, so the lines stay thin.
+const GR = RX - 22;
+const squash = `translate(0 ${f(CY)}) scale(1 ${(RY / RX).toFixed(4)}) translate(0 ${-CY})`;
+const toTable = `translate(${CX} ${f(CY)}) scale(${(GR / 47).toFixed(4)}) translate(-50 -50)`;
+const globe = globeParts();
+---
+<div class="home-table">
+  <div class="home-table-art" aria-hidden="true">
+    <svg class="ht-scene" viewBox="0 0 800 520" focusable="false">
+      <defs>
+        <linearGradient id="ht-top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color: var(--sv-top-0)" />
+          <stop offset=".6" style="stop-color: var(--sv-top-1)" />
+          <stop offset="1" style="stop-color: var(--sv-top-2)" />
+        </linearGradient>
+        <linearGradient id="ht-side" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style="stop-color: var(--sv-side-0)" />
+          <stop offset=".35" style="stop-color: var(--sv-side-1)" />
+          <stop offset="1" style="stop-color: var(--sv-side-2)" />
+        </linearGradient>
+        <linearGradient id="ht-island" x1="0" y1="0" x2=".4" y2="1">
+          <stop offset="0" style="stop-color: var(--sv-land-0)" />
+          <stop offset=".55" style="stop-color: var(--sv-land-1)" />
+          <stop offset="1" style="stop-color: var(--sv-land-2)" />
+        </linearGradient>
+        <radialGradient id="ht-sphere" cx="34%" cy="30%" r="75%">
+          <stop offset="0" style="stop-color: var(--sv-sphere-0)" />
+          <stop offset=".42" style="stop-color: var(--sv-sphere-1)" />
+          <stop offset="1" style="stop-color: var(--sv-sphere-2)" />
+        </radialGradient>
+        <clipPath id="ht-clip"><ellipse cx={CX} cy={CY} rx={RX - 3} ry={RY - 3} /></clipPath>
+        <filter id="ht-blur" x="-20%" y="-40%" width="140%" height="180%">
+          <feGaussianBlur stdDeviation="10" />
+        </filter>
+        <filter id="ht-blur-s" x="-30%" y="-60%" width="160%" height="220%">
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
+      </defs>
+
+      {/* The floor: shadows that touch the table. */}
+      <ellipse class="ht-floor" cx={CX} cy={FLOOR + 14} rx={RX + 14} ry={RY + 10} filter="url(#ht-blur)" />
+      <ellipse class="ht-foot-shadow" cx={CX} cy={FLOOR + 3} rx={RX + 2} ry={RY + 2} filter="url(#ht-blur-s)" />
+
+      {/* The back half of the ring and its seats. */}
+      <path class="ht-orbit" d={arc(1)} />
+      {back.map((s) => (
+        <g class="ht-seat-g" style={`--i:${s.i}`}>
+          <ellipse class="ht-seat-shadow" cx={s.cx} cy={s.sy} rx={s.srx} ry={s.sry} />
+          <circle class="rt-seat" cx={s.cx} cy={s.cy} r={s.r} />
+        </g>
+      ))}
+
+      {/* The table: edge, top, rim. */}
+      <path d={`M${CX - RX} ${CY}V${CY + EDGE}A${RX} ${RY} 0 0 0 ${CX + RX} ${CY + EDGE}V${CY}Z`} fill="url(#ht-side)" />
+      <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="url(#ht-top)" />
+      <ellipse class="ht-rim" cx={CX} cy={CY} rx={RX - 0.5} ry={RY - 0.5} />
+
+      {/* The globe inlaid in the top: its rim, the meridians, the tropic and the islands. */}
+      <g clip-path="url(#ht-clip)">
+        <g transform={squash}>
+          <g transform={toTable}>
+            <defs><clipPath id="ht-land"><g transform={globe.islandTransform}><path d={globe.main} />{globe.small.map((d) => <path d={d} />)}</g></clipPath></defs>
+            <circle class="ht-globe-rim" cx="50" cy="50" r="47" vector-effect="non-scaling-stroke" />
+            <g class="ht-grid">
+              {globe.meridians.map((d) => <path d={d} vector-effect="non-scaling-stroke" />)}
+            </g>
+            <path class="ht-tropic" d={globe.tropic} vector-effect="non-scaling-stroke" />
+            <g transform={globe.islandTransform}>
+              {/* A gap in the lacquer around the main island, then the land. */}
+              <path d={globe.main} class="ht-island-gap" vector-effect="non-scaling-stroke" />
+              <path d={globe.main} fill="url(#ht-island)" />
+              {globe.small.map((d) => <path d={d} fill="url(#ht-island)" />)}
+            </g>
+            <path class="ht-tropic ht-tropic-land" d={globe.tropic} clip-path="url(#ht-land)" vector-effect="non-scaling-stroke" />
+          </g>
+        </g>
+      </g>
+      <path class="ht-lip" d={`M${CX - RX + 1} ${CY}A${RX - 1} ${RY - 1} 0 0 1 ${CX + RX - 1} ${CY}`} />
+
+      {/* The front half of the ring and its seats. */}
+      <path class="ht-orbit" d={arc(0)} />
+      {front.map((s) => (
+        <g class="ht-seat-g" style={`--i:${s.i}`}>
+          <ellipse class="ht-seat-shadow" cx={s.cx} cy={s.sy} rx={s.srx} ry={s.sry} />
+          <circle class="rt-seat" cx={s.cx} cy={s.cy} r={s.r} />
+        </g>
+      ))}
+    </svg>
+  </div>
+  <p class="rt-more home-table-link">
+    <a href={getRelativeLocaleUrl(locale, TAB_PATH.roster)}>{TAB_LABEL.roster[locale]}</a>
+  </p>
+</div>

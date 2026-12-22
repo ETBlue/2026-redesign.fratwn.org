@@ -445,12 +445,13 @@ describe.skipIf(!existsSync('dist'))('the built site (requires a prior `npm run 
    * layout, a Markdown file or a component — none of which the old
    * src/content + src/lib scan looked at.
    */
+  // It reads every text file in dist/ (thousands), which can take over the default 5 s on a slow run.
   it('names www.fratwn.org in no file at all', async () => {
     const result = (await builtOutputLinks())!;
     expect(result.files, 'dist/ holds no text files — did the build run?')
       .toBeGreaterThan(1000);
     expect(result.found).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe(REPORT_PATH, () => {

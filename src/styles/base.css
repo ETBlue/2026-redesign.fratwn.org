@@ -1,748 +1,997 @@
-/* src/styles/base.css */
+/* src/styles/base.css
+   圓桌 / The Round Table. The design is described in docs/design/roundtable.md.
+
+   Three ideas run through the whole file:
+
+   1. The seat. A small pewter sphere, lit like the FRA globe, marks a
+      person, the current tab, the current section and each line of the
+      timeline. It is the round table in its smallest form.
+   2. The table. A dark lacquer, the ink navy at the edge of the globe: the
+      table in the home hero, the 座上賓 band and the footer. Everything else
+      is porcelain paper with a fine grain, and photos lie on it as prints
+      with a soft shadow.
+   3. Two voices. A light sans for headings and names (the site speaking), a
+      serif only for long reading (the reports, the articles). */
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--paper) var(--grain);
   color: var(--ink);
-  font-family: var(--serif);
-  line-height: 1.75;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--accent); }
+/* TW Mandarin inside a ja or en page takes the TW faces (tokens.css sets
+   the variables). Stated before every component rule, so a component that
+   sets its own family (a serif block) still wins, with the TW serif. */
+[lang|="zh"] { font-family: var(--sans); }
 
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.nowrap { white-space: nowrap; }
+
+a { color: var(--accent); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
 img { max-width: 100%; height: auto; }
 
-.skip-link {
-  position: absolute;
-  left: -9999px;
-}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.home-guests :focus-visible, .site-footer :focus-visible { outline-color: var(--rim); }
+
+.skip-link { position: absolute; left: -9999px; }
 .skip-link:focus {
-  left: var(--gutter);
-  top: var(--gutter);
-  background: var(--paper);
-  padding: 8px 14px;
-  z-index: 10;
+  left: var(--gutter); top: 10px; z-index: 20;
+  background: var(--ink); color: var(--paper); padding: 8px 14px; text-decoration: none;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* Responsive visibility. Both forms of the two disclosure controls ship in the
-   markup; display:none (not visually-hidden) keeps the inactive copy out of the
-   accessibility tree so it is never announced twice. */
+/* Both forms of the two disclosure controls ship in the markup. display:none
+   keeps the inactive copy out of the accessibility tree. */
 .wide-only { display: none; }
-@media (min-width: 720px) {
+@media (min-width: 900px) {
   .wide-only { display: revert; }
   .narrow-only { display: none; }
 }
 
-/* The site header is one row at every width: logo left, the section links (wide)
-   or the ☰ disclosure (narrow) after it, language switcher pushed to the far
-   right, one hairline rule under the whole bar. Mobile-first, so the narrow
-   shape is the base and the 720px query swaps in the wide one. */
-.site-header {
-  /* Named because the current-section marker below has to reach past it to land
-     on the bar's own rule, and the two values differ per breakpoint. Set it in
-     one place and the marker follows; hard-code 11/12px twice and they drift. */
-  --bar-pad-b: 11px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: var(--bar-pad-b) var(--gutter);
-  border-bottom: 1px solid var(--rule-strong);
-  font-size: 12px;
-}
-/* flex, not the default inline box, so the image's baseline descender does not
-   make the logo's box taller than the logo. */
-.site-header .brand { display: flex; flex: none; }
-
-/* The disclosure and the language switcher are the right-hand group; the auto
-   margin on the first of them is what opens the gap after the logo. */
-.site-header .narrow-only { position: relative; margin-left: auto; }
-.site-header .narrow-only > summary {
-  list-style: none; cursor: pointer; font-size: 16px; opacity: .6;
-}
-/* The trap: as an in-flow flex child this panel would grow inside the bar and
-   push it to two rows when open. Out of flow, the row is identical open and
-   shut. Anchored right so it opens inward and cannot run off a 320px screen.
-   Same construct as .year-select / .year-select-panel below. */
-.site-header .narrow-only > nav {
-  position: absolute; z-index: 5; top: calc(100% + 11px); right: 0;
-  display: flex; flex-direction: column; min-width: 8em; max-width: 60vw;
-  background: var(--paper); border: 1px solid var(--rule-strong);
-  font-size: 13px;
-}
-.site-header .narrow-only > nav a {
-  padding: 8px 14px; text-decoration: none; color: inherit; opacity: .75;
-  border-bottom: 1px solid var(--rule-hair);
-}
-.site-header .narrow-only > nav a:last-child { border-bottom: 0; }
-
-/* The section you are currently in, in both copies of the nav: full-strength
-   ink against the others' .75, plus a 2px accent rule. The rule is drawn two
-   different ways, because the two copies of the nav sit in two different places.
-
-   The wide row's is drawn *at* the bar's own hairline — the tab reads as
-   attached to the rule the way .year-nav's and .tab-strip's do, instead of
-   floating under the label. See the wide-only block in the 720px query below
-   for the mechanism and the arithmetic.
-
-   The narrow copy keeps text-decoration, and that is not an oversight: the
-   <details> panel is absolutely positioned *below* the bar, so "at the bar's
-   rule" has no meaning inside it, and its items already spend border-bottom on
-   their row separators. This selector is deliberately narrowed to that panel so
-   the wide row can be styled independently. */
-.site-header .narrow-only > nav a[aria-current="page"] {
-  opacity: 1;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+/* ------------------------------------------------------------------ wrap */
+/* Every block that holds page content lines up on one left edge: the wrap's
+   width, less the gutter on each side. */
+.site-header-inner, .site-footer-inner, .breadcrumb, .slogan,
+.values-hero, .listing-head, .listing, .event,
+.gallery, .article-figures, .call-to-action, .roster, .opinions, .publications,
+.daily-archive, .day, .home-intro-inner, .home-work, .home-events, .home-alliance,
+.home-guests-inner, .home-latest {
+  width: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
-.site-header .lang { flex: none; font-size: 11px; opacity: .6; white-space: nowrap; }
-.site-header .lang a { text-decoration: none; }
-
-@media (min-width: 720px) {
-  .site-header { gap: 18px; --bar-pad-b: 12px; letter-spacing: .14em; }
-  /* `revert` would give this <nav> display:block. The four links are inline and
-     the markup has no whitespace between them, so they would run together as
-     one word — the row and its gap have to be stated, not inherited.
-
-     align-self:stretch is what makes the current-section rule placeable. The bar
-     is align-items:center against a 26px logo, so a centred nav's box bottom
-     sits (26 - lineHeight)/2 above the content box — a fractional number that
-     moves with the font's line height, and no constant reach can be written
-     against it. Stretched, the nav's box bottom *is* the content box bottom, so
-     the drop to the bar's rule is exactly --bar-pad-b + 1px. The bar does not
-     get taller: the 26px logo still sets the row's height, and the nav's own
-     21px line box is shorter than that either way.
-
-     align-content:stretch is that height's second step and is stated rather
-     than left to the initial value, because the whole construct depends on it:
-     the nav stretches to 26px, the flex *line* stretches to the nav, and only
-     then do the links stretch to the line. It is what `normal` already computes
-     to here, but a reader tracing where the links get their height should not
-     have to know that, and if the line did not stretch the band would sit a few
-     pixels high with nothing to say so. */
-  .site-header .wide-only { display: flex; flex-wrap: wrap; gap: 2px 18px; min-width: 0;
-    align-self: stretch; align-content: stretch; }
-  /* Full-height flex children of the stretched nav, each centring its own text,
-     so the labels stay on the logo's centre line exactly where centring the nav
-     used to put them. position:relative is the anchor for ::after below. */
-  .site-header .wide-only a { text-decoration: none; color: inherit; white-space: nowrap;
-    opacity: .75; position: relative; display: flex; align-items: center; }
-  .site-header .wide-only a[aria-current="page"] { opacity: 1; }
-  /* The rule is an out-of-flow ::after, not a border. A border would grow the
-     link box, and on a centred row against a fixed-height logo that either
-     lifts the labels off the logo's centre line or makes the whole bar a pixel
-     taller. Out of flow it costs nothing: a marked and an unmarked link have
-     byte-identical boxes, so the bar cannot jump as you move between sections —
-     only the band appears. It also stays clear of the disclosure panel's
-     border-bottom row separators.
-
-     Geometry. .wide-only only exists at >=720px, so --bar-pad-b is 12px here
-     and the reach is a single constant, not a per-breakpoint one. The link's
-     padding box bottom is the header's content box bottom (align-self:stretch,
-     no padding or border on the link), so the header's 1px rule spans 12-13px
-     below it. bottom:-13px + height:2px puts the band at 11-13px: the hairline
-     covered exactly, plus 1px above it. That is the same relationship
-     .year-nav gets from 9px padding + 2px border against its own 10px padding.
-
-     The one hazard left is wrapping — flex-wrap:wrap, and a first-row link's
-     band would be drawn across a second row. Measured at 720px, the tightest
-     width this row is ever laid out at: the widest of the three locales (ja,
-     314px) plus the 26px logo, two 18px gaps and the 124px language switcher
-     comes to 500px against 680px of content width, 36% of slack, and every
-     wider viewport has more. The 720px query is itself the floor; no extra one
-     is needed.
-
-     font-weight: 600 is still not borrowed from .tab-strip and .year-nav.
-     These four labels sit left to right at 12px with .14em of tracking, so
-     bolding one widens it and shifts every label after it — the bar would
-     visibly jump between sections. Nothing above changes that; the marker is
-     colour only. */
-  .site-header .wide-only a[aria-current="page"]::after {
-    content: ''; position: absolute; left: 0; right: 0;
-    bottom: calc(-1 * (var(--bar-pad-b) + 1px));
-    height: 2px; background: var(--accent);
-  }
-  .site-header .lang { margin-left: auto; }
+/* A strip with a rule under it takes margins, not padding, so the rule ends
+   where the content ends. */
+.tab-strip, .year-nav, .year-select {
+  margin-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
+  padding-inline: 0;
 }
 
-.card { display: flex; gap: 18px; align-items: flex-start;
-        padding: 18px 0; border-bottom: 1px solid var(--rule-hair); }
-.card-thumb { flex: none; }
-.card-thumb img { width: 168px; height: 112px; object-fit: cover; display: block; }
-.card-body { min-width: 0; }
-.card-meta { font-size: 11px; letter-spacing: .16em; opacity: .6; margin: 0 0 5px; }
-.card-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.45; }
-.card-title a { color: inherit; text-decoration: none;
-                border-bottom: 1px solid rgba(140, 47, 36, .4); }
-.card-summary { margin: 7px 0 0; font-size: 13px; opacity: .72; }
-.card-more { white-space: nowrap; margin-left: 4px; text-decoration: none; }
-.card-links { margin-top: 9px; font-size: 11.5px; line-height: 2.1; }
-.card-links-label { opacity: .5; margin-right: 8px; }
-.card-links a { margin-right: 11px; text-decoration: none;
-                border-bottom: 1px solid rgba(140, 47, 36, .3); }
-.ext-icon { margin-left: 3px; opacity: .5; vertical-align: 1px; }
-.notice { font-size: 11.5px; line-height: 1.6; margin: 8px 0 0;
-          padding: 6px 10px; border-left: 2px solid var(--notice-border);
-          background: var(--notice-bg); }
+/* ---------------------------------------------------------------- header */
+.site-header { position: relative; z-index: 2; background: rgba(var(--sheet-rgb), .92); border-bottom: 1px solid var(--rule);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 6px 18px -14px rgba(var(--shade-rgb), .5); }
+.site-header-inner { display: flex; align-items: center; gap: 12px; min-height: 68px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; flex: none; }
+.brand-mark {
+  display: grid; place-items: center; flex: none;
+  width: 42px; height: 42px;
+}
+/* The registered logo, as it is: no frame, no shadow, no filter. */
+.brand-mark img { width: 40px; height: auto; display: block; }
+/* On a dark band the logo sits on a light round plate, because the dark edge
+   of its globe would be lost there. The logo itself is not changed. */
+.logo-plate { display: grid; place-items: center; flex: none; width: var(--plate, 44px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--sheet); box-shadow: 0 0 0 1px rgba(var(--rim-rgb), .55), 0 0 0 4px rgba(var(--rim-rgb), .12), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+.logo-plate img { width: 72%; height: auto; display: block; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-name { font-size: 18px; font-weight: 500; letter-spacing: .14em; }
+.brand-sub { font-size: 11.5px; color: var(--ink-2); letter-spacing: .04em; }
 
-@media (max-width: 719px) {
-  .card { flex-direction: column; gap: 12px; }
-  .card-thumb img { width: 100%; height: 180px; }
+.site-nav { gap: 30px; margin-left: auto; align-self: stretch; }
+@media (min-width: 900px) { .site-nav.wide-only { display: flex; } }
+.site-nav a {
+  position: relative; display: flex; align-items: center;
+  color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap;
+}
+.site-nav a:hover { color: var(--accent); }
+/* The current section takes a seat: a pewter sphere on the bar's own rule. */
+.site-nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
+.site-nav a[aria-current="page"]::after {
+  content: ''; position: absolute; left: 50%; bottom: -5px;
+  width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
+  background: var(--seat); box-shadow: 0 0 0 3px var(--sheet);
 }
 
-/* The hero of one 保守價值 page, above the tab strip. Since decision 31 it holds
-   that page's own h1 and that page's own opening prose; it is not one shared
-   block any more. See src/components/ValuesHero.astro.
+/* Language: three plain words, the current one held in a soft pill. The
+   middle dots between them are markup for old browsers; the gap replaces them. */
+.lang { display: flex; align-items: center; gap: 2px; margin-left: auto; font-size: 13px; flex: none; }
+.lang > span[aria-hidden] { display: none; }
+.lang a, .lang [aria-current] { padding: 4px 9px; border-radius: 999px; line-height: 1.4; }
+.lang a { color: var(--ink-2); text-decoration: none; }
+.lang a:hover { color: var(--accent); background: var(--linen); }
+.lang [aria-current] { background: var(--linen); color: var(--ink); font-weight: 500; }
+@media (min-width: 900px) { .lang { margin-left: 8px; padding-left: 18px; border-left: 1px solid var(--rule); } }
 
-   It carries the gutter and the 42em measure itself, because unlike the rest of
-   the page's blocks it sits outside .event.
+.site-menu { flex: none; }
+.site-menu > summary {
+  list-style: none; cursor: pointer; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--rule);
+}
+.site-menu > summary::-webkit-details-marker { display: none; }
+.menu-bars, .menu-bars::before, .menu-bars::after {
+  display: block; width: 16px; height: 1.5px; background: var(--ink); position: relative;
+}
+.menu-bars::before, .menu-bars::after { content: ''; position: absolute; left: 0; }
+.menu-bars::before { top: -5px; }
+.menu-bars::after { top: 5px; }
+.site-menu[open] > summary { background: var(--linen); }
+.site-menu > nav {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 10;
+  display: flex; flex-direction: column;
+  background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding: 6px var(--gutter) 14px; box-shadow: 0 16px 28px -12px rgba(var(--shade-rgb), .3);
+}
+.site-menu > nav a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--rule-hair);
+  color: var(--ink); text-decoration: none; font-size: 17px;
+}
+.site-menu > nav a::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
+.site-menu > nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
+.site-menu > nav a[aria-current="page"]::before { background: var(--seat); }
+@media (max-width: 899px) {
+  .lang a, .lang [aria-current] { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; background: none; }
+  .lang [aria-current] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .site-menu > summary { width: 44px; height: 44px; }
+}
+.site-menu[open] .menu-bars { background: transparent; }
+.site-menu[open] .menu-bars::before { top: 0; transform: rotate(45deg); }
+.site-menu[open] .menu-bars::after { top: 0; transform: rotate(-45deg); }
+@media (max-width: 479px) {
+  .brand-sub { display: none; }
+  .brand-mark { width: 36px; height: 36px; }
+  .brand-mark img { width: 34px; }
+  .brand-name { font-size: 17px; letter-spacing: .1em; }
+  .lang { font-size: 12px; }
+  .lang a, .lang [aria-current] { padding: 4px 7px; }
+}
 
-   No background and no box. It is the page's opening lines, not a banner, and
-   the strip's own hairline 20px below is the only rule this area needs. */
-.values-hero { padding: 18px var(--gutter) 0; max-width: 42em; }
-/* The hero's own 18px is the space above the title, so .page-title's top margin
-   would double it. Its 4px below stays: the bullets, the quotation, the prose
-   and the banner all set their own top margin, and 4px is what .day-date leaves
-   under a title. */
-.values-hero .page-title { margin-top: 0; }
-/* The 十分鐘知天下 banner, under that page's h1. It was an image in the Markdown
-   until decision 31 and took `img`'s max-width; it is a real width now, so the
-   picture fills the measure at every viewport instead of stopping at its own
-   1000-odd pixels on a wide screen. */
-.values-banner { display: block; width: 100%; height: auto; margin: 14px 0 0; }
-/* The six bullets. Ink at reduced opacity, like .slogan-bridge: the claim in
-   accent above them is what the eye should land on first. The marker is a
-   hairline dash rather than a disc, which is what the rest of the site does
-   with a short list of statements. */
-.values-points { list-style: none; margin: 14px 0 0; padding: 0;
-  font-size: 13.5px; line-height: 1.8; opacity: .82; }
-.values-points li { padding-left: 1.1em; text-indent: -1.1em; }
-.values-points li::before { content: "—"; margin-right: .5em; opacity: .45; }
-.values-points strong { font-weight: 600; opacity: 1; }
-
-/* The English slot, where the other two locales have .values-points: the Barry
-   Goldwater quotation. legacy/ConserveEN.html carries it where the Chinese page
-   carries its six statements, and there is no English list to carry instead.
-
-   The same 14px top margin and the same quiet ink as the bullets, so the three
-   locales' heroes weigh the same. It is set in italic and indented by the same
-   1.1em the bullets reserve for their dash, which is what marks it as quoted
-   without a quotation mark that would then have to be language-specific.
-
-   The rule down the left is the only border in the hero. It is what the eye
-   reads as "someone else's words" at a glance. */
-.values-quote { margin: 14px 0 0; padding: 0 0 0 1.1em;
-  border-left: 1px solid var(--rule-hair);
-  font-size: 13.5px; line-height: 1.8; opacity: .82; }
-.values-quote blockquote { margin: 0; }
-.values-quote p { margin: 0; font-style: italic; }
-.values-quote figcaption { margin-top: 6px; font-size: 12.5px; opacity: .85; }
-.values-quote a { color: inherit; text-decoration: none;
-  border-bottom: 1px solid rgba(140, 47, 36, .3); }
-.values-quote a:hover { border-bottom-color: var(--accent); }
-
-/* The slogan. Set as text, from src/lib/slogan.ts.
-
-   It sits on the three 關於本會 tabs, between the breadcrumb and the tab strip,
-   and nowhere else (owner decision 32, 2026-09-25). That is where the legacy
-   site had it: images/FRAslogan{,JP,EN}.svg opens About.html, AboutJP.html and
-   AboutEN.html, above 大事紀.
-
-   It carries the gutter and the 42em measure itself, because it sits directly in
-   <main> rather than inside a block that supplies them. It sat inside
-   .values-hero from decision 30 until now, which is why it used to need neither.
-
-   **19px, not 22px and not 26px.** Three numbers have been right at different
-   times, so the reasoning matters:
-
-   - 22px is what it had on the home page, held against a 23px .hero-title, and
-     again for one day as the h1 of conservative-values/.
-   - 19px is what decision 30 gave it, because a 26px page title sat near it and
-     two headings that close would have read as competing.
-   - A 26px page title sits near it again. Each 關於本會 tab prints its own —
-     大事紀, 福和會成員, 出版品 — just under the strip, so the size goes back to
-     19px. The slogan introduces the section; the title names the page.
-
-   The English half is why the two halves are sized apart rather than set alike:
-   `rest` is 62 characters in English where Chinese has four.
-
-   `text-wrap: pretty`, not `balance`. Japanese is why. The headline is 24
-   characters and at 360px the plain wrap left the last ん alone on line two;
-   CJK text may break between any two characters, so an orphan like that is a
-   matter of one character's width. `balance` was tried and is worse here: it
-   evens the two lines by breaking inside 時代, a word, where `pretty` only pulls
-   the tail back to ませ|ん. A browser with neither wraps the way it always did. */
-.slogan { padding: 18px var(--gutter) 0; max-width: 42em; }
-.slogan-headline { margin: 0; font-size: 19px; line-height: 1.45;
-  font-weight: 600; color: var(--accent); text-wrap: pretty; }
-/* The secondary half: smaller and in ink, which is what keeps English legible —
-   its `rest` is a 62-character sentence where Chinese has four characters. */
-.slogan-rest { font-size: .74em; font-weight: 400; color: var(--ink); opacity: .78; }
-/* Four short words on one row. The gap is in em and the row is allowed to wrap
-   as a whole, so the narrowest phone gets even pairs rather than an overflow;
-   at this size all four fit on one line well below 320px. */
-.slogan-values { list-style: none; margin: 11px 0 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 2px 1.7em;
-  font-size: 12.5px; line-height: 1.6; letter-spacing: .2em; opacity: .6; }
-.slogan-bridge { margin-top: 12px; padding-top: 10px;
-  border-top: 1px solid var(--rule-hair); }
-.slogan-bridge p { margin: 0; font-size: 13px; line-height: 1.7; opacity: .72; }
-/* The organisation's own name, opening the bridge block. FRAslogan.svg sets
-   福和會 to the left of the teal bridge panel, level with it; one column puts it
-   first instead. All three locales have a name — the Chinese from the artwork,
-   the other two from the footer by owner decision. See src/lib/slogan.ts.
-
-   Label size, tracked like every other 11px accent on this site, because it is a
-   signature on the claim and not a further claim. 4px under it, because English
-   follows with two bridge lines rather than one and the name needs to read as a
-   heading over the pair rather than as a third line of it. */
-.slogan-name { margin-bottom: 4px; font-size: 11px; letter-spacing: .22em;
-  color: var(--accent); opacity: .8; }
-
-.hero { position: relative; }
-.hero img { width: 100%; height: 230px; object-fit: cover; display: block; }
-.hero-caption { position: absolute; inset: auto 0 0 0; padding: 26px 22px 18px;
-  background: linear-gradient(to top, rgba(12,14,18,.88), rgba(12,14,18,0)); color: #f7f5f0; }
-.hero-meta { font-size: 11px; letter-spacing: .2em; opacity: .75; margin: 0 0 7px; }
-.hero-title { margin: 0; font-size: 23px; font-weight: 600; line-height: 1.4;
-  max-width: var(--measure); }
-.hero-title a { color: inherit; text-decoration: none;
-  border-bottom: 1px solid rgba(247,245,240,.45); }
-
-/* The trail under the header, on every page below the top level.
-
-   It ships on more than six thousand pages, so the markup is an <ol> of links
-   and nothing else: the › between items is this ::before, not an element per
-   step, and there is no icon anywhere in it.
-
-   Quiet on purpose. At 11px and .6 opacity it sits under the header's own
-   hairline without competing with the page's h1 or with the tab strip that
-   follows it on half of these pages.
-
-   flex-wrap is what keeps a long event title from pushing the page sideways at
-   360px; the trail simply runs onto a second line. */
-.breadcrumb { padding: 10px var(--gutter) 0; font-size: 11px; letter-spacing: .06em; }
-.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: baseline;
-  gap: 0 7px; list-style: none; margin: 0; padding: 0; line-height: 1.7; }
-.breadcrumb li { opacity: .6; }
-.breadcrumb li[aria-current="page"] { opacity: .85; }
-.breadcrumb li + li::before { content: "\203A"; margin-right: 7px; opacity: .55; }
+/* ------------------------------------------------------------ breadcrumb */
+.breadcrumb { padding-top: 16px; font-size: 13px; color: var(--ink-2); }
+.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px;
+  list-style: none; margin: 0; padding: 0; line-height: 1.7; }
+.breadcrumb li + li::before { content: "\203A"; margin-right: 8px; color: var(--rule); }
+.breadcrumb li[aria-current="page"] { color: var(--ink); }
 .breadcrumb a { color: inherit; text-decoration: none; }
-.breadcrumb a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.breadcrumb a:hover { color: var(--accent); text-decoration: underline; }
 
-/* The small tracked accent heading, in one place.
+/* --------------------------------------------------------------- shared */
+/* The heading of a block on the home page: light, large, with a seat in front. */
+.block-title {
+  display: flex; align-items: center; gap: 14px;
+  margin: 0 0 32px; font-size: clamp(28px, 3.2vw, 42px); font-weight: 200;
+  line-height: 1.25; letter-spacing: .06em;
+}
+.block-title::before {
+  content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--seat); box-shadow: 0 2px 3px rgba(var(--shade-rgb), .25);
+}
+.block-lede { margin: 0; max-width: 40em; color: var(--ink-2); font-size: 15.5px; }
 
-   This is `.section-label`, the pattern the redesign was approved with. Six
-   more headings had grown their own copy of the same four declarations —
-   11px, .22em of tracking, the accent, weight 400 — one per section that
-   needed one. They all looked the same, which was the intent, but nothing made
-   them stay that way: a change to one was a change to one.
+.section-label, .daily-heading, .day-area-heading, .event-links-label, .cta-kicker {
+  font-size: 13px; font-weight: 500; letter-spacing: .06em; color: var(--metal);
+}
+.aside-heading {
+  margin: 0 0 12px; padding-top: 14px; border-top: 2px solid var(--ink);
+  font-size: 15px; font-weight: 500; letter-spacing: .04em;
+}
+.aside-heading .count { font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.aside-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.count { font-size: .82em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
-   The four declarations are stated once here for all of them. What genuinely
-   differs stays with each class below: the margins, which depend on whether
-   the heading sits in a container that already supplies the gutter, and the
-   hairline under a day page's region heading. Nothing about how any of them
-   renders changes.
-
-   Two of the six left this list on 2026-09-22: .roster-heading and
-   .publications-heading were the names of their pages, not labels over a block
-   inside one, and a page's name is now set the size of a page's name. See
-   .page-title.
-
-   A third left on 2026-09-23: .opinions-heading. 保守觀點 is the name of that
-   page now, so the page's h1 says it and the list needs no heading of its own
-   (decision 30). .values-hero-name joined the list the same day, and left it
-   again on 2026-09-25: the 保守價值 hero prints the section's name as that page's
-   h1 now, so there is no 11px label left above it (decisions 31 and 32). */
-.section-label,
-.daily-heading,
-.day-area-heading,
-.event-links-label,
-.cta-kicker {
-  font-size: 11px; letter-spacing: .22em; color: var(--accent); font-weight: 400;
+/* The page's own title, on every page that is not an event. */
+.page-title {
+  margin: 40px 0 16px; font-size: clamp(36px, 5.2vw, 68px); font-weight: 200;
+  line-height: 1.15; letter-spacing: .05em;
 }
 
-/* A section listing's or a year archive's own name, above the year row. It
-   carries the gutter itself, so it sits outside any container.
+.notice {
+  margin: 12px 0 0; padding: 8px 12px; font-size: 13px; line-height: 1.6;
+  border-left: 2px solid var(--notice-border); background: var(--notice-bg);
+}
+.ext-icon { margin-left: 3px; font-size: .85em; color: var(--ink-2); }
 
-   Not used above a tab strip. 關於本會 used to print its name here and 保守價值
-   did not, so the same construct looked like two (decision 29), and neither does
-   it now: each 保守價值 page prints its own name above the strip as an h1, at
-   .page-title size, inside the hero (decision 31). */
-.section-label { margin: 20px var(--gutter) 12px; }
+/* ----------------------------------------------------------- home: table */
+/* The room: porcelain under a lamp. The light falls on the table on the
+   right and fades to a slightly darker floor; a fine grain lies over all. */
+.home-intro {
+  position: relative; overflow: hidden; color: var(--ink);
+  background:
+    radial-gradient(ellipse 55% 75% at 74% 42%, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--floor-1) 0%, var(--floor-2) 100%);
+  border-bottom: 1px solid var(--rule);
+}
+.home-intro::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: var(--grain); opacity: .8; mix-blend-mode: multiply;
+}
+.home-intro-inner {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  grid-template-areas: "head" "art" "body";
+  padding-top: 40px; padding-bottom: 48px;
+}
+.home-intro-head { grid-area: head; }
+.home-intro-body { grid-area: body; }
+.home-table { grid-area: art; }
+@media (min-width: 1024px) {
+  .home-intro-inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "head art" "body art";
+    grid-template-rows: auto 1fr; column-gap: 32px;
+    padding-top: 72px; padding-bottom: 80px;
+  }
+  .home-table { align-self: center; margin-right: calc(-1 * var(--gutter)); }
+  .home-table-art { width: calc(100% + 48px); max-width: 880px; margin-left: -24px; }
+  .home-table-link { margin-top: -8px; }
+}
+.home-name {
+  margin: 0 0 20px; color: var(--ink);
+  font-size: clamp(60px, 8.6vw, 124px); font-weight: 200; line-height: 1; letter-spacing: .14em;
+  margin-left: -.06em;
+}
+.home-intro .slogan-headline { margin: 0; font-size: clamp(22px, 2.3vw, 30px); line-height: 1.45; font-weight: 400; color: var(--ink); }
+.slogan-headline:lang(ja) { word-break: auto-phrase; text-wrap: balance; }
+.home-intro .slogan-headline strong { font-weight: 500; color: var(--ink); }
+.home-intro .slogan-rest { color: var(--ink-2); font-weight: 300; }
+.home-intro:lang(en) .slogan-rest { display: block; margin-top: 6px; font-size: .62em; line-height: 1.6; }
+.home-intro .slogan-values { color: var(--metal); }
+.home-intro .slogan-values li::before { background: var(--seat); width: 5px; height: 5px; }
+.home-mission { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.home-mission p { margin: 0; font-size: 16px; line-height: 1.8; color: var(--ink); }
+.home-quote { margin: 20px 0 0; padding-left: 18px; border-left: 2px solid var(--metal); }
+.home-quote blockquote { margin: 0; }
+.home-points { list-style: none; margin: 0; padding: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.75; color: var(--ink); }
+.home-points li { padding: 1px 0; }
+.home-points strong { font-weight: 600; }
+.home-quote p { margin: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.9; color: var(--ink); }
+.home-quote figcaption { margin-top: 6px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.home-quote figcaption a { color: var(--ink-2); }
+.home-quote-original { color: var(--ink-2); letter-spacing: .02em; }
+.home-guest-fact { margin: 18px 0 0; font-size: 15px; }
+.home-guest-fact a { color: var(--accent); }
+.home-founding { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
+.home-founding-date { margin-right: .8em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.home-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.home-links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px;
+  border: 1px solid var(--ink-2); color: var(--ink); text-decoration: none; font-size: 15px;
+}
+.home-links a:first-child {
+  color: #fff; font-weight: 500; border-color: var(--table);
+  background: linear-gradient(180deg, var(--table-2), var(--table));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 8px 18px -8px rgba(var(--shade-rgb), .6);
+}
+.home-links a:hover { text-decoration: underline; }
 
-/* The page's own title, where the page is not an `.event` and so has no
-   `.event h1` to take it. Same 26px at 600 as `.event h1` and `.day-date`: one
-   size for a page title, whatever kind of page it is.
+/* The table picture: one SVG, 800 × 520. The table top is a globe (an illustration, not the logo)
+   laid flat (HomeTable.astro). */
+.home-table { display: grid; justify-items: center; }
+.home-table-art { position: relative; width: min(100%, 780px); aspect-ratio: 800 / 520; margin: 0; }
+.ht-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ht-globe-rim { fill: none; stroke: var(--inlay); stroke-opacity: .5; stroke-width: 1.2; }
+.ht-grid path { fill: none; stroke: var(--mark-grid); stroke-opacity: .5; stroke-width: 1; }
+.ht-tropic { fill: none; stroke: var(--mark-tropic); stroke-opacity: .9; stroke-width: 1.8; stroke-dasharray: 7 5; }
+.ht-tropic-land { stroke: var(--table); stroke-opacity: .8; }
+.ht-island-gap { fill: none; stroke: var(--lacquer-gap); stroke-width: 2.4; stroke-linejoin: round; }
+.ht-floor { fill: var(--table); opacity: .16; }
+.ht-foot-shadow { fill: var(--table-edge); opacity: .4; }
+.ht-orbit { fill: none; stroke: var(--metal); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 2 6; }
+.ht-lip { fill: none; stroke: #fff; stroke-opacity: .22; stroke-width: 1.2; }
+.ht-rim { fill: none; stroke: var(--inlay); stroke-opacity: .25; stroke-width: 1; }
+.ht-seat-shadow { fill: var(--table); opacity: .18; }
+.ht-scene .rt-seat { fill: url(#ht-sphere); }
+.home-table-link { margin: 8px 0 0; }
+.rt-more { margin: 20px 0 0; text-align: center; }
+.rt-more a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+  border: 1px solid var(--ink-2); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 15px;
+  background: rgba(var(--sheet-rgb), .7);
+}
+.rt-more a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  .ht-seat-g { animation: seat-in .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(150ms + var(--i) * 45ms); }
+}
 
-   It sits inside the section it names — `.roster`, `.publications`, and since
-   decision 31 the 保守價值 hero — which already supplies the gutter, so only the
-   vertical margin is set here, and it matches `.day-date`'s. */
-.page-title { margin: 18px 0 4px; font-size: 26px; line-height: 1.4;
-  font-weight: 600; }
+/* ------------------------------------------------------------ round table */
+/* The roster's table, seen from above: the same lacquer and pewter, with
+   the names around it. The stage is a square while the names sit on the
+   ring, and a column (ring then name list) when the space is too narrow for
+   that. The switch is a container query. */
+.round-table { container-type: inline-size; }
+.rt-stage { display: grid; justify-items: center; }
+.rt-ring, .rt-centre { grid-area: 1 / 1; }
+.rt-ring { width: min(100%, 320px); height: auto; overflow: visible; filter: drop-shadow(0 18px 22px rgba(var(--shade-rgb), .28)); }
+.rt-centre { position: relative; z-index: 1; place-self: center; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.rt-logo { --plate: 76px; margin-bottom: 8px; }
+.rt-centre-label { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .06em; color: #fff; }
+.rt-centre-count { margin: 0; font-size: 12px; color: var(--rim-2); }
 
-/* The wide year row. YearNav.astro always ships it as `.year-nav.wide-only`,
-   next to the narrow `.year-select` dropdown, and .wide-only above is what hides
-   one of the two.
+.rt-top { fill: url(#rt-lacquer); }
+.rt-inlay { fill: none; stroke: var(--inlay); stroke-opacity: .45; stroke-width: 1; }
+.rt-orbit { fill: none; stroke: var(--metal); stroke-opacity: .5; stroke-width: 1; stroke-dasharray: 2 6; }
+.rt-seat { fill: url(#rt-pewter); }
+.rt-seat-empty { fill: var(--paper); stroke: var(--metal); stroke-width: 1.5; }
 
-   The `display` is declared in the 720px query, not here, and that is the whole
-   point of this shape. `.wide-only` and `.year-nav` are both a single class, so
-   the later one in this file wins — and that used to be this rule. The row was
-   drawn at every width: at 360px a section listing measured 405px of content in
-   a 360px viewport, the page scrolled sideways, and the year dropdown sat right
-   under the overflowing row. The daily-news archive was worse at 437px.
+/* Narrow: the names as columns of place cards, under the ring. */
+.rt-seats {
+  grid-area: 2 / 1; justify-self: stretch;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px;
+  list-style: none; margin: 28px 0 0; padding: 0;
+}
+@container (min-width: 480px) { .rt-seats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rt-name { border-top: 1px solid var(--rule-hair); }
+.rt-name a { display: block; padding: 7px 0 8px; color: var(--ink); text-decoration: none; }
+.rt-name a:hover { color: var(--accent); }
+.rt-name a:hover .rt-person { text-decoration: underline; }
+.rt-person { display: block; font-size: 15.5px; font-weight: 500; letter-spacing: .04em; }
+.rt-role { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.rt-name-empty .rt-person { color: var(--ink-2); font-weight: 400; }
+.rt-late { display: block; font-size: 11.5px; line-height: 1.3; color: var(--ink-2); letter-spacing: .04em; }
 
-   Stated with both classes inside the query, the rule outranks .wide-only in
-   both directions: below 720px nothing overrides `display: none`, and above it
-   `.year-nav.wide-only` (two classes) beats the `display: revert` that would
-   otherwise make this <nav> a block and undo the flex row. */
-.year-nav { gap: 20px; align-items: baseline; font-size: 13px;
-  border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
-@media (min-width: 720px) { .year-nav.wide-only { display: flex; } }
-.year-nav a { text-decoration: none; color: inherit; opacity: .75; white-space: nowrap; }
-.year-nav a[aria-current="page"] { opacity: 1; font-weight: 600;
-  border-bottom: 2px solid var(--accent); padding-bottom: 9px; margin-bottom: -11px; }
-.count { font-size: 11px; opacity: .6; }
+/* Wide: names on the ring. Each <li> is a point at the table's centre,
+   turned to its seat's angle, moved out, and turned back so the name reads
+   level. The role stays in the link for screen readers but is not drawn. */
+@container (min-width: 500px) {
+  .rt-stage { --S: min(100cqi, 660px); position: relative; width: var(--S); height: var(--S); margin-inline: auto; display: block; }
+  .rt-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rt-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--S) * .4); }
+  .rt-logo { --plate: calc(var(--S) * .17); margin-bottom: 12px; }
+  .rt-centre-label { font-size: 15px; }
+  .rt-centre-count { font-size: 13px; }
+  .rt-seats { position: absolute; inset: 0; margin: 0; display: block; }
+  .rt-name {
+    position: absolute; left: 50%; top: 50%; width: 0; height: 0; border: 0;
+    transform: rotate(var(--a)) translateX(calc(var(--S) * .44)) rotate(calc(-1 * var(--a)));
+  }
+  .rt-name a {
+    position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+    width: max-content; max-width: 7.5em; padding: 2px 4px; text-align: center; line-height: 1.3;
+  }
+  .rt-person { font-size: clamp(13px, 2.4cqi, 15px); }
+  :lang(en) .rt-person { font-size: clamp(12px, 2.1cqi, 13px); font-weight: 400; letter-spacing: 0; }
+  :lang(en) .rt-name a { max-width: 5.4em; }
+  .rt-role {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rt-seat { transform-box: fill-box; transform-origin: center; animation: seat-in .6s cubic-bezier(.2, .7, .2, 1) both;
+    animation-delay: calc(120ms + var(--i) * 40ms); }
+  .ht-seat-g .rt-seat { animation: none; }
+  .rt-name a { animation: name-in .6s ease both; animation-delay: calc(260ms + var(--i) * 40ms); }
+}
+@keyframes seat-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes name-in { from { opacity: 0; } to { opacity: 1; } }
 
+.round-table-roster { margin: 8px 0 48px; }
+
+/* ------------------------------------------------------------ home: work */
+.home-work { padding-top: 72px; padding-bottom: 24px; }
+.home-work-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 40px;
+}
+@media (min-width: 720px) { .home-work-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .home-work-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.home-work-item { padding: 18px 0 28px; border-top: 2px solid var(--table); }
+.home-work-title { margin: 0 0 10px; font-size: 22px; font-weight: 400; line-height: 1.4; letter-spacing: .04em; }
+.home-work-text { margin: 0 0 10px; font-size: 14.5px; line-height: 1.75; color: var(--ink-2);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.home-work-fact { margin: 0 0 12px; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.home-work-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: 14.5px; }
+
+/* ---------------------------------------------------------- home: events */
+.home-events { padding-top: 56px; padding-bottom: 32px; }
+.home-events .listing { padding-inline: 0; }
+
+/* ------------------------------------------------------- home: alliance */
+/* Three places at the table: Taiwan, the United States, Japan. The line on
+   top of each column is the table's edge, and the seat sits on it. On a
+   phone the columns stack, each with its own edge and seat. */
+.home-alliance { padding-top: 40px; padding-bottom: 72px; }
+.home-alliance .block-title { margin-bottom: 14px; }
+.ally-note { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.ally-cols { list-style: none; margin: 44px 0 0; padding: 0; display: grid; gap: 56px 0; }
+.ally-col { position: relative; min-width: 0; padding-top: 30px; border-top: 2px solid var(--table); }
+.ally-col::before {
+  content: ''; position: absolute; left: 0; top: -10px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--seat); box-shadow: 0 0 0 5px var(--paper), 0 3px 4px 4px rgba(var(--shade-rgb), .18);
+}
+@media (min-width: 900px) {
+  .ally-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* One edge runs under all three seats. Every column keeps the same gap on
+     its right, so the three are equally wide. */
+  .ally-col { padding-right: 40px; }
+}
+@media (min-width: 1080px) { .ally-col { padding-right: 56px; } }
+.ally-name { margin: 0; font-size: clamp(40px, 4.6vw, 60px); font-weight: 200; line-height: 1.15; letter-spacing: .08em; }
+:lang(en) .ally-name { font-size: clamp(34px, 3.4vw, 44px); letter-spacing: -.01em; line-height: 1.3; }
+.ally-head { margin: 10px 0 0; font-size: 16px; font-weight: 500; line-height: 1.6; color: var(--ink); }
+.ally-count { margin: 4px 0 0; font-size: 13.5px; color: var(--metal); font-variant-numeric: tabular-nums; }
+.ally-list { list-style: none; margin: 26px 0 0; padding: 0; }
+.ally-item { padding: 16px 0 18px; border-top: 1px solid var(--rule); }
+.ally-item-lead { padding-top: 0; border-top: 0; }
+.ally-photo { display: block; margin-bottom: 16px; }
+.ally-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px;
+  background: var(--linen); box-shadow: var(--shadow-print); }
+.ally-when { margin: 0; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.ally-title { margin: 4px 0 0; font-size: 17px; font-weight: 500; line-height: 1.55; }
+.ally-item-lead .ally-title { font-size: 19px; }
+.ally-title a { color: var(--ink); text-decoration: none; }
+.ally-title a:hover { color: var(--accent); text-decoration: underline; }
+
+/* The lead event: the photo and the words side by side, not a caption laid
+   over the photo. */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 48px; margin-bottom: 8px; }
+@media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
+.hero-image { display: block; }
+.hero-image img, .card-thumb img, .gallery img, .event-cover img { background: var(--linen); }
+.hero-image img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; box-shadow: var(--shadow-print); }
+@media (min-width: 900px) { .hero-image { transform: translateY(-4px); } }
+.hero-caption { padding-bottom: 4px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; font-size: 14px; color: var(--accent); font-weight: 500; }
+.hero-meta span { color: var(--ink-2); font-weight: 400; }
+.hero-title { margin: 0; font-size: clamp(26px, 3vw, 40px); font-weight: 300; line-height: 1.3; letter-spacing: .02em; }
+.hero-title a { color: var(--ink); text-decoration: none; }
+.hero-title a:hover { color: var(--accent); }
+.hero-summary { margin: 14px 0 0; font-family: var(--serif); font-size: 16px; line-height: 1.85; color: var(--ink-2); }
+
+/* -------------------------------------------------------- listing rows */
+/* An event in a list is an agenda row: the date large on the left, the
+   title and who was there in the middle, the photo on the right. */
+.listing { padding-bottom: 40px; }
+.card {
+  display: grid; gap: 4px 32px; padding: 28px 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "thumb" "date" "body";
+  border-top: 1px solid var(--rule);
+}
+.card:first-child { border-top: 2px solid var(--table); }
+@media (min-width: 720px) {
+  .card { grid-template-columns: 9.5em minmax(0, 1fr) 220px; grid-template-areas: "date body thumb"; }
+}
+@media (min-width: 1080px) { .card { grid-template-columns: 11em minmax(0, 1fr) 280px; gap: 4px 48px; } }
+.card-date { grid-area: date; margin: 0; display: flex; align-items: baseline; gap: 10px; }
+@media (min-width: 720px) { .card-date { display: block; } }
+.card-date-day { display: block; font-size: 28px; font-weight: 200; line-height: 1.15; letter-spacing: .02em;
+  font-variant-numeric: tabular-nums; color: var(--ink); }
+@media (min-width: 1080px) { .card-date-day { font-size: 36px; } }
+.card-date-year { display: block; font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.card-body { grid-area: body; min-width: 0; }
+.card-thumb { grid-area: thumb; display: block; margin-bottom: 12px; }
+@media (min-width: 720px) { .card-thumb { margin-bottom: 0; } }
+.card-thumb img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; box-shadow: var(--shadow-print); }
+.card-title { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.45; }
+.card-title a { color: var(--ink); text-decoration: none; }
+.card-title a:hover { color: var(--accent); text-decoration: underline; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.card-summary { margin: 10px 0 0; font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
+.card-more { margin-left: 4px; white-space: nowrap; }
+.card-guests { margin: 12px 0 0; font-size: 14px; line-height: 1.6; display: flex; gap: 10px; align-items: baseline; }
+.card-guests-label { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--metal); font-weight: 500; font-size: 13px; }
+.card-guests-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--seat); }
+.card-links { margin: 10px 0 0; font-size: 13.5px; }
+.card-links a { text-decoration: none; }
+.card-links a:hover { text-decoration: underline; }
+
+/* --------------------------------------------------------- home: guests */
+/* The guests sit at the table: this band is the lacquer of the table top,
+   lit from the top left, with the same grain. */
+.home-guests {
+  position: relative; margin-top: 24px; padding: 80px 0 88px; color: var(--rim);
+  background:
+    radial-gradient(ellipse 70% 90% at 22% 0%, rgba(var(--glow-rgb), .3) 0, rgba(var(--glow-rgb), 0) 70%),
+    linear-gradient(180deg, var(--table) 0%, var(--lacquer-guests-end) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .5), 0 -1px 0 rgba(var(--shade-rgb), .15);
+}
+.home-guests::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--grain); opacity: .5; mix-blend-mode: screen; }
+.home-guests-inner { position: relative; z-index: 1; }
+.home-guests .block-title { color: #fff; }
+.home-guests .block-lede { color: var(--rim); }
+.home-guests .count { color: var(--rim); }
+.home-guests-inner { display: block; }
+.home-guests-head { margin-bottom: 40px; }
+.home-guests-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 48px; align-items: start; }
+@media (min-width: 720px) {
+  .home-guests-groups { grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "us jp" "kr eu" "ph eu" "tw tw"; }
+  .guest-group-tw .guest-list { columns: 2; column-gap: 48px; }
+}
+@media (min-width: 1080px) {
+  .home-guests-groups { grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "us jp tw tw" "kr eu tw tw" "ph eu tw tw"; grid-template-rows: auto auto 1fr; }
+}
+@media (min-width: 720px) {
+  .guest-group-us { grid-area: us; } .guest-group-jp { grid-area: jp; } .guest-group-kr { grid-area: kr; }
+  .guest-group-ph { grid-area: ph; } .guest-group-eu { grid-area: eu; } .guest-group-tw { grid-area: tw; }
+}
+.guest { break-inside: avoid; }
+.guest-group-title .count { font-weight: 400; margin-left: 4px; }
+.guest-abroad { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rim-2); }
+.guest-abroad-title { color: #fff; }
+.guest-abroad-title { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: .06em; }
+.guest-abroad-lede { margin: 4px 0 14px; font-size: 14px; color: var(--rim-2); }
+.guest-abroad-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 40px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.guest-abroad-list li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid rgba(var(--rim-rgb), .18); }
+.guest-abroad-list a { font-size: 16px; font-weight: 500; color: #fff; text-decoration: underline; text-decoration-color: rgba(var(--rim-rgb), .4); }
+.guest-abroad-list a:hover { text-decoration-color: currentColor; }
+.guest-group-title {
+  margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--ink);
+  font-size: 16px; font-weight: 500; letter-spacing: .06em;
+}
+.guest-list { list-style: none; margin: 0; padding: 0; }
+.guest {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--rule);
+}
+.guest > :not(.guest-seat) { grid-column: 2; }
+.guest-seat { grid-row: 1; width: 10px; height: 10px; margin-top: .55em; border-radius: 50%; background: var(--seat); }
+.guest-name { font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--ink); letter-spacing: .03em; }
+a.guest-name { text-decoration: underline; text-decoration-color: var(--rule); }
+a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; }
+.guest-latin { font-size: 13px; color: var(--ink-2); }
+.guest-role { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.guest-date { margin-top: 2px; font-size: 12.5px; color: var(--metal); font-variant-numeric: tabular-nums; }
+/* On the lacquer band. */
+.home-guests .guest-group-title { color: #fff; border-bottom-color: var(--rim-2); }
+.home-guests .guest { border-bottom-color: rgba(var(--rim-rgb), .18); }
+.home-guests .guest-name { color: #fff; }
+.home-guests a.guest-name { text-decoration-color: rgba(var(--rim-rgb), .4); }
+.home-guests a.guest-name:hover { color: #fff; text-decoration-color: currentColor; }
+.home-guests :is(.guest-latin, .guest-role) { color: var(--rim-2); }
+.home-guests .guest-date { color: var(--rim); }
+.home-guests .guest-seat { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+
+/* -------------------------------------------------- home: news + opinion */
+.home-latest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px 64px; padding-top: 72px; padding-bottom: 24px; }
+@media (min-width: 960px) { .home-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home-latest .opinions { padding-inline: 0; }
+.home-days { list-style: none; margin: 0; padding: 0; }
+.home-day { border-top: 1px solid var(--rule); }
+.home-day:first-child { border-top: 2px solid var(--table); }
+.home-day a { display: block; padding: 14px 0; color: var(--ink); text-decoration: none; }
+.home-day-date { display: block; margin-bottom: 4px; font-size: 13px; color: var(--metal); font-weight: 500; }
+.home-day-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 15.5px; line-height: 1.65; }
+.home-day a:hover .home-day-text { color: var(--accent); text-decoration: underline; }
+.home-see-all { margin: 16px 0 0; font-size: 14.5px; }
+
+/* --------------------------------------------------------- listing head */
+.listing-head { padding-top: 24px; padding-bottom: 20px; }
+.listing-title { margin: 28px 0 0; font-size: clamp(40px, 6.4vw, 84px); font-weight: 200; line-height: 1.05; letter-spacing: .06em; }
+.listing-year { color: var(--metal); font-variant-numeric: tabular-nums; }
+.listing-lede { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+
+/* Year row: plain years, the current one taking a seat underneath. */
+.year-nav { gap: 26px; align-items: baseline; padding-bottom: 14px; font-size: 15px; border-bottom: 1px solid var(--rule); }
+@media (min-width: 900px) { .year-nav.wide-only { display: flex; flex-wrap: wrap; } }
+.year-nav a { position: relative; color: var(--ink); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.year-nav a:hover { color: var(--accent); }
+.year-nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
+.year-nav > a[aria-current="page"]::after {
+  content: ''; position: absolute; left: 50%; bottom: -20px; width: 9px; height: 9px; margin-left: -4.5px;
+  border-radius: 50%; background: var(--seat); box-shadow: 0 0 0 3px var(--paper);
+}
 .year-more, .year-select { position: relative; }
 .year-more summary, .year-select summary { cursor: pointer; color: var(--accent); }
-.year-more-panel, .year-select-panel { position: absolute; z-index: 5; background: #fff;
-  border: 1px solid var(--rule-strong); box-shadow: 0 6px 20px rgba(0,0,0,.09);
-  display: flex; flex-direction: column; min-width: 130px; }
-.year-more-panel a, .year-select-panel a { padding: 8px 14px; text-decoration: none;
-  color: inherit; border-bottom: 1px solid var(--rule-hair); }
-
-.year-select { margin: 0 var(--gutter); }
-.year-select summary { border: 1px solid var(--rule-strong); background: #fff;
-  padding: 9px 12px; font-size: 14px; list-style: none; }
-.listing { padding: 4px var(--gutter) var(--gutter); }
-
-.event { padding: 24px var(--gutter); max-width: 42em; }
-.event-date { font-size: 11px; letter-spacing: .16em; opacity: .6; margin: 0 0 6px; }
-.event h1 { font-size: 26px; line-height: 1.4; margin: 0; font-weight: 600; }
-.event-subtitle { font-size: 15px; opacity: .8; margin: 8px 0 0; }
-.event-body { margin-top: 18px; }
-
-/* Headings inside the prose. Every one of them comes from Markdown, so until
-   now they were browser defaults: 24px, 18.7px and 16px at weight 700, in a
-   scale nothing else on this page uses.
-
-   Two things were wrong with that. The weight: the whole site sets 600 —
-   `.event h1`, `.card-title`, `.person-name`, `.cta-headline`, the current tab
-   in `.tab-strip` — and 700 is a different, heavier face. And the size: a
-   default h2 is 24px against `.event h1`'s 26px, so the page title and the
-   first heading under it were two pixels apart and read as two titles. On
-   左右大測驗 and 保守價值 that is exactly what they looked like.
-
-   The scale steps down from the 26px h1 with a clear gap each time, and stops
-   at 15px for h4 — below the 16px body text, which is what keeps an h4 (a
-   sub-question on 左右大測驗, under an h3 question) from reading as a third
-   heading of the same rank.
-
-   Margins are asymmetric on purpose: more air above a heading than below it,
-   so a heading sits with the text it introduces. Paragraph spacing in this
-   prose is the browser's 1em, so `margin-top` values are set against that. */
-.event-body h2, .event-body h3, .event-body h4 {
-  font-weight: 600; line-height: 1.45;
+.year-more-panel, .year-select-panel {
+  position: absolute; z-index: 5; min-width: 150px; display: flex; flex-direction: column;
+  background: var(--sheet); border: 1px solid var(--rule); box-shadow: 0 16px 28px -12px rgba(var(--shade-rgb), .3);
 }
-.event-body h2 { font-size: 20px; margin: 28px 0 8px; }
-.event-body h3 { font-size: 17px; margin: 22px 0 6px; }
-.event-body h4 { font-size: 15px; margin: 18px 0 4px; opacity: .85; }
-/* A heading first in the prose has the 18px of `.event-body` above it already,
-   or `.event h1`'s own gap; its own top margin would double that. */
+.year-more-panel a, .year-select-panel a { padding: 9px 14px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-hair); }
+.year-more-panel a[aria-current="page"], .year-select-panel a[aria-current="page"] { color: var(--accent); font-weight: 500; }
+.year-select { margin-bottom: 8px; }
+.year-select summary {
+  display: inline-flex; gap: 8px; align-items: baseline; list-style: none;
+  padding: 9px 16px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); font-size: 15px;
+}
+.year-select summary::after { content: '▾'; color: var(--ink-2); font-size: 12px; }
+
+/* -------------------------------------------------------- event / prose */
+/* `.event` is the frame of every prose page: an event, an article, 關於本會,
+   左右大測驗. The prose itself is serif, at a reading measure. */
+.event { padding-top: 8px; padding-bottom: 48px; }
+.event > * { max-width: 46em; }
+.event-date { margin: 32px 0 12px; font-size: 15px; font-weight: 500; color: var(--metal); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.event h1 { margin: 32px 0 0; font-size: clamp(32px, 4.6vw, 60px); font-weight: 200; line-height: 1.22; letter-spacing: .03em; }
+.event-date + h1 { margin-top: 0; }
+.event-subtitle { margin: 12px 0 0; font-size: 18px; color: var(--ink-2); }
+.event-body { margin-top: 28px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
+.event-body p { margin: 0 0 1.15em; }
+.event-body h2, .event-body h3, .event-body h4 { font-family: var(--sans); line-height: 1.45; }
+.event-body h2 { margin: 2em 0 .6em; font-size: 24px; font-weight: 400; }
+.event-body h3 { margin: 1.8em 0 .5em; font-size: 19px; font-weight: 500; }
+.event-body h4 { margin: 1.5em 0 .4em; font-size: 16px; font-weight: 500; color: var(--ink-2); }
 .event-body > :is(h2, h3, h4):first-child { margin-top: 0; }
+.event-body ol, .event-body ul { padding-left: 1.4em; }
+.event-body li { margin-bottom: .4em; }
+.event-body img { display: block; margin: 1.4em 0; }
+.event-body blockquote { margin: 1.4em 0; padding-left: 1.2em; border-left: 2px solid var(--metal); color: var(--ink-2); }
 
-/* The press links under an event. The same links the listing card prints as
-   `.card-links`, so they are printed the same way: a quiet 相關報導 label, no
-   list bullets, no browser underline, a hairline under each link and the ↗ that
-   says it leaves the site. They used to be a bare bulleted list of underlined
-   accent links with nothing saying what they were.
-
-   One link per row here rather than the card's flowing row, because an event
-   can carry 32 of them and the card at most a handful. */
-.event-links { margin-top: 24px; font-size: 13px; }
-.event-links-label { margin: 0 0 6px; }
+/* The event page proper: a wide head, the cover photo, then the report with
+   the guests and the coverage beside it. */
+.event-page > * { max-width: none; }
+.event-head { max-width: 52em; }
+.event-cover { margin-top: 32px; }
+.event-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; box-shadow: var(--shadow-print); }
+@media (min-width: 720px) { .event-cover img { aspect-ratio: 21 / 9; } }
+.event-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 8px; }
+@media (min-width: 1024px) { .event-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 72px; } }
+.event-page .event-body { max-width: 36em; margin-top: 36px; }
+.event-aside { display: flex; flex-direction: column; gap: 36px; }
+/* Who sat at the table: a place card on the page, the one raised sheet. */
+.event-aside .event-guests { padding: 4px 22px 20px; background: var(--sheet); border-radius: 3px; box-shadow: var(--shadow-card);
+  border-top: 3px solid var(--table); }
+.event-aside .event-guests .aside-heading { border-top: 0; }
+@media (min-width: 1024px) { .event-aside { margin-top: 40px; } }
+.event-aside .guest-name { font-size: 16px; }
 .event-links ul { list-style: none; margin: 0; padding: 0; }
-.event-links li { line-height: 2.1; }
-.event-links a { text-decoration: none;
-  border-bottom: 1px solid rgba(140, 47, 36, .3); }
-.event-links a:hover { border-bottom-color: var(--accent); }
-/* An article's signature line — "福和會，2021年1月21日", or an author's name on
-   the one signed piece. Right-aligned and quiet, the way the legacy page set
-   it, and inside .event's 42em column so it lines up with the prose above. */
-.article-byline { margin: 20px 0 0; font-size: 13px; opacity: .6; text-align: right; }
+.event-links li { border-bottom: 1px solid var(--rule-hair); }
+.event-links a { display: block; padding: 8px 0; font-size: 14px; line-height: 1.5; color: var(--ink); text-decoration: none; }
+.event-links a:hover { color: var(--accent); text-decoration: underline; }
+.event-photos-link { margin: 0; font-size: 14.5px; }
 
-/* An article's illustrations. Wider cells than .gallery: an article has at
-   most five and they are figures inside the argument, not a photo contact
-   sheet, so they are shown whole (object-fit: contain) rather than cropped. */
-.article-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px; padding: 0 var(--gutter) var(--gutter); max-width: 42em; }
+.gallery-block { width: 100%; max-width: var(--wrap); margin-inline: auto; padding: 24px var(--gutter) 0; }
+.gallery-block .gallery { padding-inline: 0; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; padding-bottom: 32px; }
+@media (min-width: 1024px) { .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; } }
+.gallery-item { display: block; line-height: 0; overflow: hidden; }
+.gallery img { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; display: block; }
+.gallery-item:hover img { opacity: .88; }
+
+.article-byline { margin: 24px 0 0; font-size: 14px; color: var(--ink-2); text-align: right; }
+.article-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; padding-bottom: 32px; }
 .article-figures img { width: 100%; height: auto; display: block; }
 .article-figure { margin: 0; }
-
-/* The credit under a picture this site did not make: title, holder, licence.
-   Quiet, but visible — the point of it is that a reader can check the claim,
-   so it must not be hidden from anyone. */
-.figure-credit { margin: 5px 0 0; font-size: 11px; line-height: 1.5; opacity: .65; }
+.figure-credit { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
 .figure-credit a { color: inherit; }
 
-/* The call to action above the footer: a banner for something other than the
-   article it follows. The picture and the text sit side by side from 560px and
-   stack below that. The whole block is one link, so nothing inside it is
-   underlined by default — the frame and the ↗ line carry the affordance. */
-.call-to-action { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
-.cta-link { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;
-  text-decoration: none; color: inherit;
-  border: 1px solid var(--rule-hair); padding: 16px; }
-.cta-link:hover { border-color: var(--rule-strong); }
-.cta-image { width: 100%; max-width: 220px; height: auto; display: block; flex: none;
-  margin: 0 auto; }
-.cta-text { flex: 1 1 15em; min-width: 0; }
-.cta-kicker { margin: 0; }
-.cta-headline { margin: 4px 0 0; font-size: 19px; line-height: 1.4; font-weight: 600; }
-.cta-subhead { margin: 2px 0 0; font-size: 14px; opacity: .8; }
-.cta-items { margin: 12px 0 0; padding-left: 1.4em; font-size: 13px; line-height: 1.6; }
-.cta-items li { margin-bottom: 6px; }
-.cta-item-title { display: block; font-weight: 600; }
-.cta-item-people { display: block; font-size: 12px; opacity: .7; }
-.cta-action { margin: 12px 0 0; font-size: 13px; color: var(--accent); }
-
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 8px; padding: 0 var(--gutter) var(--gutter); }
-.gallery img { width: 100%; height: 120px; object-fit: cover; display: block; }
-.gallery-item { display: block; line-height: 0; }
-
-/* A section's tab strip — 關於本會 and 保守價值 both use it: route links, the
-   current one flagged with aria-current. Above 360px this is .year-nav's exact
-   treatment, and it can be, because the container is already the same shape —
-   same 10px bottom padding, same 1px rule — so the same three numbers land the
-   accent on the hairline. See the floor query under the base rules for the
-   arithmetic and for why the floor exists at all.
-
-   One position, one rule. The strip sits directly under the site header, or
-   under the breadcrumb, or — on the three 保守價值 tabs only — under that page's
-   own hero (.values-hero, decisions 30 and 31). The 20px margin is its own, the
-   same 20px .section-label used to carry when 關於本會 printed its name above
-   the strip and 保守價值 did not.
-
-   The two sections order their pages differently, and that is the owner's
-   choice, not an oversight. In 關於本會 the page's h1 comes after the strip. On
-   the three 保守價值 pages it comes before it, inside the hero, because the hero
-   is the page introducing itself and the strip is the way on to its two
-   neighbours (decision 31). */
-.tab-strip { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
-  font-size: 13px; margin-top: 20px;
-  border-bottom: 1px solid var(--rule-strong); padding: 0 var(--gutter) 10px; }
-.tab-strip a { text-decoration: none; color: inherit; opacity: .75;
-  white-space: nowrap; border-bottom: 2px solid transparent; padding-bottom: 2px; }
-.tab-strip a[aria-current="page"] { opacity: 1; font-weight: 600;
-  border-bottom-color: var(--accent); }
-
-/* The descend, and the floor it sits behind.
-
-   Geometry, identical to .year-nav because the container is: 9px padding + 2px
-   border is 11px of reach, margin-bottom:-11px cancels it so the link's *content*
-   bottom — not its border bottom — is what the flex line measures, and the strip's
-   height is the same whichever tab is current. The container's 10px padding then
-   puts its 1px rule at 10-11px below that content bottom, and the accent band
-   spans 9-11px: the hairline covered exactly, plus 1px above it. The base rule's
-   own 2px padding and transparent border are zeroed here, because they were only
-   ever reserving space for an attached underline and would otherwise push the
-   hairline 4px further down than the reach can meet.
-
-   Why a floor rather than shipping this at every width: the negative margin only
-   lands while the strip is one row. If it wrapped, a first-row tab's band would be
-   dragged down across the second row's labels. English is the binding case —
-   "Events / Board Members / Publications" at 13px with one of the three at 600
-   measures 254px across the widest serif available to measure against, and a
-   320px viewport offers 280px of content width. It fits, but by 10%, and the
-   font here is a fallback chain ending in generic `serif`, so 10% is not a margin
-   worth betting an obvious visual break on. At 360px there is 320px of content
-   and 26% of slack, which absorbs a fallback serif a quarter wider than anything
-   measurable here. Below the floor the underline simply stays attached to its own
-   link, as it did before — a 9px difference in where the rule sits, on the
-   narrowest phones only.
-
-   row-gap goes to 12px above the floor as the second line of defence: 12px clears
-   the 11px of reach, so even a wrap nobody predicted puts a first-row band in the
-   gap instead of through a label. It costs nothing when the strip is one row,
-   which is the only case it ever is. */
-@media (min-width: 360px) {
-  .tab-strip { row-gap: 12px; }
-  .tab-strip a { padding-bottom: 0; border-bottom-width: 0; }
-  .tab-strip a[aria-current="page"] { border-bottom: 2px solid var(--accent);
-    padding-bottom: 9px; margin-bottom: -11px; }
+/* 關於本會: the milestones are a timeline, one seat per date. */
+.about-timeline .event-body { font-family: var(--sans); font-size: 16px; }
+.about-timeline .event-body ul { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 0; }
+.about-timeline .event-body li {
+  position: relative; margin: 0; padding: 0 0 20px 32px;
+  border-left: 1px solid var(--rule);
+}
+.about-timeline .event-body li:last-child { border-left-color: transparent; }
+.about-timeline .event-body li::before {
+  content: ''; position: absolute; left: -6px; top: .45em; width: 11px; height: 11px;
+  border-radius: 50%; background: var(--seat); box-shadow: 0 0 0 3px var(--paper);
+}
+.about-timeline .event-body li > strong:first-child {
+  display: block; font-weight: 500; font-size: 14px; color: var(--metal); font-variant-numeric: tabular-nums;
 }
 
-.roster { padding: 8px var(--gutter) var(--gutter); max-width: 42em;
-  display: flex; flex-direction: column; gap: 22px; }
-/* No bottom margin, unlike its siblings: .roster is a flex column, so the 22px
-   gap already separates this from the first person. */
-.person { padding-top: 18px; border-top: 1px solid var(--rule-hair); }
-.person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
-  float: left; margin: 0 12px 6px 0; }
-.person-name { margin: 0; font-size: 17px; font-weight: 600; }
-.person-dates { font-weight: 400; opacity: .6; font-size: 13px; }
-.person-role { margin: 3px 0 0; font-size: 13px; opacity: .72; }
-.person-credentials { margin: 8px 0 0; padding-left: 1.2em; font-size: 13px; opacity: .85; }
-.person-deceased .person-name { opacity: .55; }
-.person-deceased .person-role { opacity: .5; }
+/* 左右大測驗: each question opens with a seat and a rule. */
+.quiz .event-body h3 { padding-top: 18px; border-top: 2px solid var(--table); }
 
-/* No heading rule any more: the page's h1 names this list (decision 30), so the
-   section starts at its first card. */
-.opinions { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
-.opinion-list { list-style: none; margin: 0; padding: 0; }
-.opinion { display: flex; gap: 14px; align-items: flex-start;
-  padding: 12px 0; border-bottom: 1px solid var(--rule-hair); }
-/* The placeholder keeps the 173 thumbnail-less cards on the same text column as
-   the rest, so the list reads as one column and not two ragged ones. */
-.opinion-thumb { flex: none; width: 84px; height: 56px; object-fit: cover; display: block; }
-.opinion-thumb-none { border: 1px solid var(--rule-hair); }
+/* ------------------------------------------------------------ call to action */
+.call-to-action { padding-bottom: 40px; }
+.cta-link { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 46em;
+  padding: 24px; color: inherit; text-decoration: none; background: var(--sheet); border-radius: 3px; box-shadow: var(--shadow-card); }
+.cta-link:hover { outline: 1px solid var(--accent); }
+.cta-image { width: 100%; max-width: 220px; height: auto; display: block; flex: none; margin: 0 auto; }
+.cta-text { flex: 1 1 15em; min-width: 0; }
+.cta-kicker { margin: 0; }
+.cta-headline { margin: 6px 0 0; font-size: 22px; font-weight: 500; line-height: 1.4; }
+.cta-subhead { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.cta-items { margin: 14px 0 0; padding-left: 1.4em; font-size: 14px; line-height: 1.6; }
+.cta-items li { margin-bottom: 8px; }
+.cta-item-title { display: block; font-weight: 500; }
+.cta-item-people { display: block; font-size: 13px; color: var(--ink-2); }
+.cta-action { margin: 14px 0 0; font-size: 14px; color: var(--accent); text-decoration: underline; }
+
+/* ------------------------------------------------------------ tab strip */
+.tab-strip {
+  display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: center;
+  margin-top: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); font-size: 15px;
+}
+.tab-strip a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.tab-strip a::before { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+.tab-strip a:hover { color: var(--accent); }
+.tab-strip a[aria-current="page"] { color: var(--accent); font-weight: 500; }
+.tab-strip a[aria-current="page"]::before { background: var(--seat); }
+
+/* --------------------------------------------------------------- slogan */
+/* On the three 關於本會 tabs. */
+.slogan { padding-top: 28px; }
+.slogan-headline { margin: 0; max-width: 34em; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; font-weight: 400; text-wrap: pretty; }
+.slogan-headline strong { font-weight: 500; color: var(--accent); }
+.slogan-rest { color: var(--ink-2); font-weight: 300; }
+.slogan:lang(en) .slogan-rest { display: block; font-size: .7em; margin-top: 4px; }
+.slogan-values { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0;
+  font-size: 15px; letter-spacing: .16em; color: var(--ink-2); }
+.slogan-values li { display: inline-flex; align-items: center; }
+.slogan-values li + li::before { content: ''; flex: none; width: 4px; height: 4px; margin: 0 16px 0 14px; border-radius: 50%; background: var(--metal); }
+.home-intro .slogan-values { margin-top: 18px; }
+.slogan-bridge { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule-hair); max-width: 40em; }
+.slogan-bridge p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink-2); }
+.slogan-name { margin-bottom: 4px; font-size: 14px; font-weight: 500; color: var(--metal) !important; }
+
+/* ---------------------------------------------------------- values hero */
+.values-hero { padding-top: 4px; }
+.values-hero > * { max-width: 44em; }
+.values-hero .page-title { margin-top: 32px; }
+.values-banner { display: block; width: 100%; height: auto; margin: 18px 0 0; border-radius: 2px; box-shadow: var(--shadow-print); }
+.values-points { list-style: none; margin: 18px 0 0; padding: 0; font-size: 15.5px; line-height: 1.8; }
+.values-points li { position: relative; padding: 6px 0 6px 24px; border-top: 1px solid var(--rule-hair); }
+.values-points li::before { content: ''; position: absolute; left: 2px; top: 1.05em; width: 9px; height: 9px; border-radius: 50%; background: var(--seat); }
+.values-points strong { font-weight: 500; }
+.values-quote { margin: 20px 0 0; padding-left: 20px; border-left: 2px solid var(--metal); }
+.values-quote blockquote { margin: 0; }
+.values-quote p { margin: 0; font-family: var(--serif); font-size: 19px; line-height: 1.7; font-style: italic; }
+.values-quote figcaption { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.values-quote a { color: inherit; }
+.values-hero .event-body { margin-top: 20px; }
+
+/* --------------------------------------------------------------- roster */
+.roster { padding-bottom: 48px; }
+.roster-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 40px; }
+@media (min-width: 720px) { .roster-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .roster-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.person { padding: 20px 0 24px; border-top: 2px solid var(--table); scroll-margin-top: 24px; }
+.person:target { background: var(--sheet); box-shadow: 0 0 0 14px var(--sheet), 0 0 0 15px var(--rule); }
+.person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; float: right; margin: 0 0 8px 12px; box-shadow: 0 4px 10px -2px rgba(var(--shade-rgb), .35); }
+.person-name { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: .04em; line-height: 1.4; }
+.person-dates { font-weight: 400; font-size: 14px; color: var(--ink-2); letter-spacing: 0; }
+.person-role { margin: 4px 0 0; font-size: 14.5px; color: var(--metal); font-weight: 500; }
+.person-credentials { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.person-credentials ul { margin: 0; padding: 0; list-style: none; }
+.person-credentials li { padding: 3px 0; border-top: 1px solid var(--rule-hair); }
+.person-credentials p { margin: 0 0 .5em; }
+.person-deceased .person-name { color: var(--ink-2); }
+/* The hollow seat means one thing on this site: a member who has died. */
+.person-deceased .person-name::before {
+  content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 10px; vertical-align: .2em;
+  border-radius: 50%; border: 1.5px solid var(--metal);
+}
+
+/* ------------------------------------------------------------- opinions */
+.opinions { padding-top: 8px; padding-bottom: 40px; }
+.opinion-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 48px; }
+@media (min-width: 900px) {
+  .opinion-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-latest .opinion-list { grid-template-columns: minmax(0, 1fr); }
+}
+.opinion { display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--rule); }
+.home-latest .opinion:first-child { border-top: 2px solid var(--table); }
+.opinion-thumb { flex: none; width: 96px; height: 64px; object-fit: cover; display: block; border-radius: 2px; box-shadow: 0 1px 1px rgba(var(--shade-rgb), .1), 0 6px 14px -8px rgba(var(--shade-rgb), .4); }
+.opinion-thumb { background: var(--linen); }
+.opinion-more { margin-top: 8px; border-top: 1px solid var(--rule); }
+.opinion-more > summary {
+  display: inline-flex; align-items: center; gap: 10px; margin: 18px 0 8px; padding: 10px 20px;
+  border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); cursor: pointer; list-style: none; font-size: 15px;
+}
+.opinion-more > summary::-webkit-details-marker { display: none; }
+.opinion-more > summary::after { content: '▾'; font-size: 16px; line-height: 1; }
+.opinion-more[open] > summary::after { content: '▴'; }
 .opinion-body { min-width: 0; }
-.opinion-title { margin: 0; font-size: 14.5px; line-height: 1.55; }
-.opinion-title a { text-decoration: none;
-  border-bottom: 1px solid rgba(140, 47, 36, .3); }
-/* The one card with no recoverable URL: present, but visibly not a link. */
-.opinion-title > span { opacity: .72; }
-.opinion-date { margin: 3px 0 0; font-size: 11px; letter-spacing: .16em; opacity: .55; }
+.opinion-title { margin: 0; font-size: 15.5px; line-height: 1.6; }
+.opinion-title a { color: var(--ink); text-decoration: none; }
+.opinion-title a:hover { color: var(--accent); text-decoration: underline; }
+.opinion-title > span { color: var(--ink-2); }
+.opinion-date { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 719px) { .opinion-thumb { width: 72px; height: 48px; } }
 
-/* The About page's 出版品. Sixteen short labels, so they wrap into columns the
-   way the legacy page's row of buttons did, rather than making sixteen lines. */
-.publications { padding: 8px var(--gutter) var(--gutter); max-width: 42em; }
-.publications-note { margin: 0 0 12px; font-size: 13px; opacity: .7; max-width: var(--measure); }
-.publication-list { list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 2px 14px; }
-.publication-list a { font-size: 13px; line-height: 1.9; text-decoration: none;
-  border-bottom: 1px solid transparent; }
-.publication-list a:hover { border-bottom-color: rgba(140, 47, 36, .3); }
+/* --------------------------------------------------------- publications */
+.publications { padding-bottom: 48px; }
+.publications-note { margin: 0 0 20px; font-size: 15px; color: var(--ink-2); max-width: 40em; }
+.publication-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 0 32px; }
+.publication-list li { border-top: 1px solid var(--rule); }
+.publication-list a { display: block; padding: 10px 0; font-size: 15px; color: var(--ink); text-decoration: none; }
+.publication-list a:hover { color: var(--accent); text-decoration: underline; }
 
-/* The 十分鐘知天下 archive: one year's date links, so density is still the whole
-   design. The list is a grid rather than the 42em prose column the opinions
-   list uses — at one date per line even one year would be seven screens long.
+/* ---------------------------------------------------- 十分鐘知天下 archive */
+.daily-archive { padding-bottom: 48px; }
+.daily-heading { margin: 28px 0 6px; }
+.daily-note { margin: 16px 0 18px; font-size: 14.5px; color: var(--ink-2); max-width: 40em; }
+.daily-archive .year-nav, .daily-archive .year-select { margin-inline: 0; }
+.daily-list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: 0 20px; }
+.daily-list li { border-top: 1px solid var(--rule-hair); }
+.daily-list a, .daily-missing { display: block; padding: 7px 0; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.daily-list a { color: var(--ink); text-decoration: none; }
+.daily-list a:hover { color: var(--accent); text-decoration: underline; }
+.daily-missing { color: var(--ink-2); cursor: help; text-decoration: line-through; }
 
-   The seven per-year sections and their headings are gone: a year is a page
-   now, and its own h1 names it. */
-.daily-archive { padding: 8px var(--gutter) var(--gutter); }
-.daily-heading { margin: 24px 0 4px; }
-.daily-note { margin: 0 0 14px; font-size: 13px; opacity: .7; max-width: var(--measure); }
-/* The year nav supplies its own gutter, this section already has one. */
-.daily-archive .year-nav, .daily-archive .year-select { margin-left: 0; margin-right: 0;
-  padding-left: 0; padding-right: 0; }
-.daily-list { list-style: none; margin: 18px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr)); gap: 2px 14px; }
-.daily-list a { font-size: 13px; line-height: 1.9; text-decoration: none;
-  white-space: nowrap; border-bottom: 1px solid transparent; }
-.daily-list a:hover { border-bottom-color: rgba(140, 47, 36, .3); }
-/* 2025-10-29: listed on the old index, but the old site never served a page for
-   it. Printed, and visibly not a link — the same treatment the one opinion card
-   with no recoverable URL gets. */
-.daily-missing { font-size: 13px; line-height: 1.9; white-space: nowrap;
-  opacity: .4; cursor: help; }
-
-/* One day of 十分鐘知天下. Grouped by world region, the country on each row, a
-   highlight marked in place — never a separate 焦點 block that repeats the same
-   sentences (decision 20). */
-.day { padding: 8px var(--gutter) var(--gutter); max-width: 46em; }
-/* The page title, and it is set like every other page title on the site: 26px
-   at 600, the same as `.event h1`. It used to be 22px, which made the one page
-   type reached from a tab strip look a size smaller than 保守價值, 左右大測驗
-   and the 十分鐘知天下 index it sits beside. */
-.day-date { margin: 18px 0 4px; font-size: 26px; line-height: 1.4;
-  font-weight: 600; letter-spacing: .01em; }
-.day-area { padding-top: 16px; }
-.day-area-heading { margin: 0 0 6px;
-  border-bottom: 1px solid var(--rule-hair); padding-bottom: 5px; }
+/* One day. */
+.day { padding-bottom: 48px; }
+.day > * { max-width: 62rem; }
+.day-key { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+.day-date { margin: 36px 0 8px; font-size: clamp(36px, 5.2vw, 64px); font-weight: 200; line-height: 1.25; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.day-area { padding-top: 28px; }
+.day-area-heading { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--table); font-size: 15px; color: var(--ink); }
 .day-items { list-style: none; margin: 0; padding: 0; }
-/* The country sits in its own column on a wide screen, so the sentences line up
-   down the page and the eye can run the list. Below 720px it becomes a label
-   above the sentence instead — a 6em column leaves nothing for the text. */
-.day-item { display: grid; grid-template-columns: 6em 1fr; gap: 2px 12px;
-  padding: 7px 0; border-bottom: 1px solid var(--rule-hair);
-  font-size: 14.5px; line-height: 1.7; }
-.day-region { font-size: 12px; opacity: .6; letter-spacing: .04em;
-  padding-top: .35em; }
-/* An item can have an area but no country. The row still renders, with the
-   sentence starting in the text column. */
+.day-item { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 16px; padding: 10px 0;
+  border-bottom: 1px solid var(--rule-hair); font-size: 15.5px; line-height: 1.75; }
+.day-region { padding-top: .2em; font-size: 13px; color: var(--metal); font-weight: 500; }
 .day-item > .day-text { grid-column: 2; }
-/* A group where *no* item names a country. 2021-06-27 is the whole page, and
-   there are 128 such items across the archive. Without this the empty first
-   column pushed every sentence 100px to the right of the rules above and below
-   it, for nothing. The class is set per group, not per row, so a group that
-   names a country on some rows and not others keeps its column and stays
-   aligned — see DailyNewsDay.astro. */
-.day-items-plain .day-item { grid-template-columns: 1fr; }
+.day-items-plain .day-item { grid-template-columns: minmax(0, 1fr); }
 .day-items-plain .day-item > .day-text { grid-column: 1; }
-/* Ink, not accent, with the accent kept for the hairline underline — the same
-   treatment `.card-title a` gets, and for the same reason. Every sentence on a
-   day page from 2025 on carries a source link, so at `a`'s own colour the whole
-   page was red: 30 to 68 full sentences of it, with the ★ highlight mark
-   invisible inside them. The ↗ after each sentence already says it leaves the
-   site. Days before 2025 carry no links and were never affected. */
-.day-text a { color: inherit; text-decoration: none;
-  border-bottom: 1px solid rgba(140, 47, 36, .25); }
-.day-text a:hover { border-bottom-color: var(--accent); }
-/* The highlight mark. In the row, after the sentence — never a second copy of
-   the sentence somewhere else on the page. */
-.day-focus { color: var(--accent); font-size: 12px; margin-left: .4em;
-  vertical-align: .08em; }
-.is-focus .day-region { opacity: .85; }
-
-.day-nav { display: flex; align-items: baseline; gap: 12px;
-  margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule-strong);
-  font-size: 13px; }
+.day-text { font-family: var(--serif); }
+.day-text a { color: inherit; text-decoration: none; }
+.day-text a:hover { color: var(--accent); text-decoration: underline; }
+.day-focus { margin-left: .4em; color: var(--metal); font-size: 13px; }
+.is-focus .day-text { font-weight: 600; }
+.day-nav { display: flex; align-items: baseline; gap: 12px; margin-top: 36px; padding-top: 16px; border-top: 2px solid var(--table); font-size: 14.5px; }
 .day-nav-prev { flex: 1; }
 .day-nav-next { flex: 1; text-align: right; }
-.day-nav a { text-decoration: none; border-bottom: 1px solid transparent; }
-.day-nav a:hover { border-bottom-color: rgba(140, 47, 36, .3); }
-.day-nav-index { opacity: .7; }
-.day-nav-date { display: block; font-size: 11px; opacity: .55; }
-
+.day-nav a { text-decoration: none; }
+.day-nav a:hover { text-decoration: underline; }
+.day-nav-index { color: var(--ink); }
+.day-nav-date { display: block; font-size: 12.5px; color: var(--ink-2); }
 @media (max-width: 719px) {
-  .opinion-thumb { width: 64px; height: 43px; }
-  .day-item { grid-template-columns: 1fr; }
+  .day-item { grid-template-columns: minmax(0, 1fr); }
   .day-region { padding-top: 0; }
   .day-item > .day-text { grid-column: 1; }
 }
 
-/* The site footer: the organisation's name, the contact block with the donation
-   account, and the two social links. On every page, so nothing here loads a
-   font, an icon set or a script — the social links are text.
-
-   A <dl>, because every row is a label and its value. The grid puts the label
-   in a first column that is only as wide as the widest label, with the values
-   lined up after it; below 480px the columns stack, because "Account" plus a
-   bank name, a branch, a code and an account number will not share a line with
-   a label on a phone. */
-.site-footer { margin-top: 48px; padding: 22px var(--gutter) 40px;
-  border-top: 1px solid var(--rule-strong); font-size: 12px; line-height: 1.9; }
-.footer-name { margin: 0 0 10px; font-size: 13px; }
-.footer-contact { display: grid; grid-template-columns: max-content 1fr;
-  gap: 2px 14px; margin: 0; max-width: 46em; }
-.footer-contact dt { opacity: .6; white-space: nowrap; }
-.footer-contact dd { margin: 0; }
-.footer-contact a { color: inherit; text-decoration: none;
-  border-bottom: 1px solid rgba(140, 47, 36, .35); }
-.footer-contact a:hover { border-bottom-color: var(--accent); }
-/* The account holder: its own line under the bank and the number, which is how
-   a transfer form asks for the two. */
-.footer-holder { display: block; }
-.footer-social { display: flex; gap: 18px; margin: 16px 0 0; }
-.footer-social a { color: inherit; text-decoration: none; opacity: .75;
-  border-bottom: 1px solid rgba(140, 47, 36, .35); }
-.footer-social a:hover { opacity: 1; border-bottom-color: var(--accent); }
-
+/* --------------------------------------------------------------- footer */
+/* The table again: the footer closes every page on the same lacquer, lit
+   from the top left, with a thin pewter edge. */
+.site-footer { position: relative; margin-top: 80px; color: var(--rim); font-size: 14px; line-height: 1.8;
+  background: radial-gradient(ellipse 60% 120% at 18% 0%, rgba(var(--glow-rgb), .4) 0, rgba(var(--glow-rgb), 0) 70%), linear-gradient(180deg, var(--table), var(--lacquer-footer-end));
+  box-shadow: 0 -1px 0 rgba(var(--inlay-rgb), .5), 0 -14px 30px -20px rgba(var(--shade-rgb), .6); }
+.site-footer-inner {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 64px;
+  grid-template-areas: "name" "contact" "social";
+  padding-top: 48px; padding-bottom: 56px;
+}
+@media (min-width: 900px) {
+  .site-footer-inner { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-areas: "name contact" "social contact"; align-items: start; }
+}
+.footer-name { grid-area: name; margin: 0; color: var(--paper); font-size: 20px; font-weight: 300; letter-spacing: .1em;
+  display: flex; align-items: center; gap: 14px; }
+.footer-contact { grid-area: contact; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 24px; margin: 0; }
+.footer-contact dt { color: var(--rim-2); white-space: nowrap; }
+.footer-contact dd { margin: 0; color: var(--paper); }
+.footer-contact a { color: var(--paper); text-decoration-color: var(--rim-2); }
+.footer-holder { display: block; color: var(--rim); }
+.footer-social { grid-area: social; display: flex; gap: 10px; margin: 0; align-self: end; }
+.footer-social a { padding: 6px 16px; border: 1px solid var(--rim-2); border-radius: 999px; color: var(--paper); text-decoration: none; font-size: 13.5px; }
+.footer-social a:hover { border-color: var(--paper); text-decoration: underline; }
 @media (max-width: 479px) {
-  .footer-contact { grid-template-columns: 1fr; gap: 0; }
-  .footer-contact dt { margin-top: 8px; font-size: 11px; letter-spacing: .08em; }
+  .footer-contact { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .footer-contact dt { margin-top: 10px; font-size: 12.5px; }
   .footer-contact dt:first-of-type { margin-top: 0; }
+}
+
+/* ------------------------------------------------------------ English */
+/* Latin letters do not take the wide CJK tracking, and Latin body text is
+   set tighter than CJK text. */
+:lang(en) :is(.home-name, .listing-title, .page-title, .block-title, .event h1, .day-date, .brand-name, .footer-name) { letter-spacing: 0; }
+.home-name:lang(en) { letter-spacing: -.01em; line-height: 1; }
+.event-body:lang(en), .hero-summary:lang(en) { line-height: 1.7; font-size: 18px; }
+.slogan-values:lang(en) { letter-spacing: .02em; }
+
+/* --------------------------------------------------------------- support */
+.home-support { background: var(--sheet); border-bottom: 1px solid var(--rule); padding: 64px 0 72px; }
+.home-support-inner { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 48px; align-items: start; }
+@media (min-width: 900px) { .home-support-inner { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .home-support-inner .block-title { grid-row: span 2; } }
+.support-list { margin: 0; display: grid; gap: 16px 40px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .support-list { grid-template-columns: minmax(0, 1fr) auto auto; } }
+.support-account dd > span:first-child { text-wrap: pretty; }
+.support-item dt { font-size: 13px; color: var(--ink-2); }
+.support-item dd { margin: 2px 0 0; font-size: 15.5px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.support-holder { display: block; color: var(--ink-2); font-size: 14px; }
+.support-action { margin: 20px 0 0; }
+.button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border-radius: 999px;
+  color: #fff; text-decoration: none; font-size: 15px; font-weight: 500;
+  background: linear-gradient(180deg, var(--table-2), var(--table));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 8px 18px -8px rgba(var(--shade-rgb), .6);
+}
+.button:hover { text-decoration: underline; }
+
+/* Large headings: no single character left alone on the last line. */
+.event h1, .page-title, .listing-title, .hero-title, .day-date { text-wrap: balance; }
+
+/* ------------------------------------------------------------ title band */
+/* Inner pages open with one head band in the table's lacquer, the full width
+   of the window, directly under the header (or under the breadcrumb where a
+   page has one). The band ends with the page's h1 and a thin pewter inlay
+   line. Where a page puts the slogan or the tab strip above its h1 (the three
+   關於本會 tabs, the 十分鐘知天下 day pages), those join the band, so the band
+   always starts in the same place. Event pages use their cover photo instead.
+
+   Each part paints its own full-width background with ::before; the parts
+   touch, so they read as one band. */
+:is(.listing-title, .page-title, .day-date, .about-timeline h1),
+.slogan:has(+ .tab-strip), .slogan + .tab-strip, .tab-strip:has(+ .day) {
+  position: relative; isolation: isolate; color: #fff;
+}
+:is(.listing-title, .page-title, .day-date, .about-timeline h1)::before,
+.slogan:has(+ .tab-strip)::before, .slogan + .tab-strip::before, .tab-strip:has(+ .day)::before {
+  content: ''; position: absolute; inset: 0 -100vmax; z-index: -1; background: var(--table);
+}
+/* The h1 part: a soft fall of light toward the inlay line at its foot. */
+:is(.listing-title, .page-title, .day-date, .about-timeline h1)::before {
+  background: linear-gradient(180deg, var(--table) 0%, var(--lacquer-band-end) 100%);
+  box-shadow: inset 0 -7px 0 var(--lacquer-band-end), inset 0 -8px 0 rgba(var(--inlay-rgb), .45);
+}
+/* The first part of the band: a faint light on its top edge. */
+:is(.listing-title, .values-hero .page-title)::before,
+.slogan:has(+ .tab-strip)::before, .tab-strip:has(+ .day)::before {
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+
+/* Where the band starts: under the breadcrumb, or under the header. */
+.values-hero .page-title, .slogan:has(+ .tab-strip), .tab-strip:has(+ .day) { margin-top: 14px; }
+.listing-head { padding-top: 0; }
+main:not(:has(> .breadcrumb)) :is(.values-hero .page-title, .slogan:has(+ .tab-strip), .tab-strip:has(+ .day)) { margin-top: 0; }
+main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
+.listing-head .listing-title { margin-top: 0; }
+
+/* The h1 part. */
+:is(.listing-title, .page-title, .day-date, .about-timeline h1) {
+  margin-bottom: 28px; padding-block: 36px 44px;
+}
+.about-timeline h1 { font-size: clamp(36px, 5.2vw, 68px); font-weight: 200; line-height: 1.15; letter-spacing: .05em; }
+.listing-title .listing-year { color: var(--rim); }
+
+/* The 關於本會 tabs: slogan, strip and title in one band. */
+.slogan:has(+ .tab-strip) { padding-top: 30px; padding-bottom: 6px; }
+.slogan:has(+ .tab-strip) .slogan-headline strong { color: #fff; }
+.slogan:has(+ .tab-strip) :is(.slogan-rest, .slogan-values, .slogan-bridge p) { color: var(--rim); }
+.slogan:has(+ .tab-strip) .slogan-values li + li::before { background: var(--rim-2); }
+.slogan:has(+ .tab-strip) .slogan-name { color: var(--rim-2) !important; }
+.slogan:has(+ .tab-strip) .slogan-bridge { border-top-color: rgba(var(--rim-rgb), .18); }
+.slogan + .tab-strip, .tab-strip:has(+ .day) {
+  margin-top: 0; padding-top: 18px; padding-bottom: 0; border-bottom: 0;
+}
+.tab-strip:has(+ .day) { margin-top: 14px; }
+:is(.slogan + .tab-strip, .tab-strip:has(+ .day)) a { color: var(--rim); }
+:is(.slogan + .tab-strip, .tab-strip:has(+ .day)) a:hover { color: #fff; }
+:is(.slogan + .tab-strip, .tab-strip:has(+ .day)) a[aria-current="page"] { color: #fff; }
+.slogan + .tab-strip + :is(.roster, .publications, .about-timeline) { padding-top: 0; }
+.slogan + .tab-strip + :is(.roster, .publications, .about-timeline) > h1:first-child,
+.tab-strip + .day > h1:first-child { margin-top: 0; padding-top: 22px; }
+.slogan + .tab-strip + * :focus-visible, :is(.slogan, .tab-strip) :focus-visible { outline-color: var(--rim); }
+.slogan:has(+ .tab-strip) ~ * .round-table-roster, .slogan:has(+ .tab-strip) ~ * .about-timeline { margin-top: 0; }
+html { overflow-x: clip; }
+
+/* Small text links get a tap area of at least 24 px. */
+.card-more, .card-links a, .home-quote figcaption a, .home-see-all a, .home-work-links a {
+  display: inline-flex; align-items: center; min-height: 28px;
+}
+
+/* en and ja home: a longer name and slogan than zh-tw. A smaller name and a
+   tighter list keep both hero buttons inside a 1440 × 900 first screen. */
+@media (min-width: 1024px) {
+  .home-name:lang(en) { font-size: clamp(56px, 5.6vw, 80px); }
+  .home-name:lang(ja) { font-size: clamp(56px, 6.6vw, 96px); }
+  .home-intro:is(:lang(en), :lang(ja)) .home-intro-inner { padding-top: 56px; }
+  .home-intro:is(:lang(en), :lang(ja)) .home-points { line-height: 1.6; }
 }

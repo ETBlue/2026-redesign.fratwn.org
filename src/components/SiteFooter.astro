@@ -30,9 +30,18 @@
 // **No JavaScript, no web font, no icon library.** This block ships 8,647
 // times, so the two social links are plain text labels rather than logos. See
 // the plan's Task 8, step 6.
+import { getImage } from 'astro:assets';
+import logo from '../images/logo/FRAlogo.png';
+import { logoSize } from '../lib/brand';
 import type { Locale } from '../lib/locale';
+import { LABEL, PHONE, PHONE_HREF, EMAIL, ADDRESS, ACCOUNT, HOLDER } from '../lib/contact';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+// The registered logo, unchanged, on a light round plate: the dark edge of
+// its globe would be lost on the dark footer. The same file as the header's,
+// so the browser loads it once. A plain <img> keeps the footer markup small.
+const logoFile = await getImage({ src: logo, width: 120, format: 'png' });
+const LOGO_SHOWN = logoSize(30);
 
 /** The organisation, as the old footer signs it. */
 const NAME: Record<Locale, string> = {
@@ -40,50 +49,6 @@ const NAME: Record<Locale, string> = {
   ja: '福和会',
   en: 'FRA Taiwan',
 };
-
-/** Row labels, from each locale's own legacy footer. */
-const LABEL: Record<Locale, { tel: string; mail: string; address: string; account: string }> = {
-  'zh-tw': { tel: '聯絡電話', mail: '服務信箱', address: '聯絡地址', account: '捐款帳號' },
-  ja: { tel: '電話番号', mail: 'メール', address: 'アドレス', account: '寄付口座' },
-  en: { tel: 'Tel', mail: 'e-mail', address: 'Address', account: 'Account' },
-};
-
-/**
- * The phone as it is printed, per locale, and the one form `tel:` needs.
- * legacy/index.html prints the domestic form and the other two the
- * international one; the link is international in all three, because a `tel:`
- * href with a leading 0 does not dial from abroad.
- */
-const PHONE: Record<Locale, string> = {
-  'zh-tw': '(02) 2716-6180',
-  ja: '+886-2-2716-6180',
-  en: '+886-2-2716-6180',
-};
-const PHONE_HREF = '+886227166180';
-
-/** The organisation's own published address, lower-case f, as the old footer writes it. */
-const EMAIL = 'fratwn2018@gmail.com';
-
-/** The postal address. The Chinese one is the fallback; see the note above. */
-const ADDRESS_ZH = '105403 台北市南京東路三段346號3樓';
-const ADDRESS: Record<Locale, { text: string; chinese: boolean }> = {
-  'zh-tw': { text: ADDRESS_ZH, chinese: true },
-  ja: { text: ADDRESS_ZH, chinese: true },
-  en: {
-    text: '3F, No. 346, Sec 3, Nanjing E. Rd., Songshan Dist., Taipei City 105, Taiwan',
-    chinese: false,
-  },
-};
-
-/** The bank, the branch, the institution code and the account number. */
-const ACCOUNT: Record<Locale, { text: string; chinese: boolean }> = {
-  'zh-tw': { text: '台灣企銀南京東路分行 金融機構代碼 050-0902　帳號 090-12-095195', chinese: true },
-  ja: { text: '台湾企業銀行南京東路支店 050-0902 090-12-095195', chinese: false },
-  en: { text: 'Taiwan Business Bank Nan King East Road Branch 050-0902 090-12-095195', chinese: false },
-};
-
-/** Whose account it is. The registered name is Chinese in all three locales. */
-const HOLDER = '社團法人福和會';
 
 // `lang` only where the Chinese is foreign to the page's own language — the
 // same attribute the untranslated-event notice uses, so a browser offers to
@@ -106,9 +71,10 @@ const SOCIAL = [
 ];
 ---
 <footer class="site-footer">
+  <div class="site-footer-inner">
   {/* No `lang` here: every locale's name is already in that locale's own
       language — 福和会 is the Japanese form, not the Chinese one. */}
-  <p class="footer-name">{NAME[locale]}</p>
+  <p class="footer-name"><span class="logo-plate"><img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} loading="lazy" /></span>{NAME[locale]}</p>
 
   <dl class="footer-contact">
     <dt>{labels.tel}</dt>
@@ -132,4 +98,5 @@ const SOCIAL = [
       <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>
     ))}
   </p>
+  </div>
 </footer>

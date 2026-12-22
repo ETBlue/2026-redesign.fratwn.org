@@ -6,6 +6,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Gallery from '../../../components/Gallery.astro';
 import TranslationNotice from '../../../components/TranslationNotice.astro';
 import ExternalIcon from '../../../components/ExternalIcon.astro';
+import EventGuests from '../../../components/EventGuests.astro';
+import { Image } from 'astro:assets';
 import { COVERAGE_LABEL } from '../../../lib/events';
 import { formatEventDateRange, LOCALES, type Locale } from '../../../lib/locale';
 import { resolveProse } from '../../../lib/translation';
@@ -42,6 +44,17 @@ const { Content } = await render(entry);
 const gallery = await Promise.all(event.data.gallery.map(loadImage));
 
 const isFallback = resolved.state === 'fallback';
+
+const ASIDE_LABEL: Record<Locale, string> = {
+  'zh-tw': '來賓與報導',
+  ja: '来賓と報道',
+  en: 'Guests and coverage',
+};
+const PHOTOS: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `看 ${n} 張活動照片`,
+  ja: (n) => `活動写真 ${n} 枚を見る`,
+  en: (n) => (n === 1 ? 'See the photo' : `See all ${n} photos`),
+};
 const path = eventPath({ id, ...event.data });
 const chineseHref = getRelativeLocaleUrl('zh-tw', path);
 
@@ -80,46 +93,59 @@ const crumbs = eventBreadcrumb(locale, {
   section={sectionPath(section)}
   crumbs={crumbs}
 >
-  <article class="event">
-    <p class="event-date">
-      <time datetime={event.data.date}>
-        {formatEventDateRange(event.data.date, event.data.dateEnd, locale)}
-      </time>
-    </p>
-    <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>
-    {entry.data.subtitle && (
-      <p class="event-subtitle" lang={isFallback ? resolved.lang : undefined}>
-        {entry.data.subtitle}
+  <article class="event event-page">
+    <header class="event-head">
+      <p class="event-date">
+        <time datetime={event.data.date}>
+          {formatEventDateRange(event.data.date, event.data.dateEnd, locale)}
+        </time>
       </p>
-    )}
+      <h1 lang={isFallback ? resolved.lang : undefined}>{entry.data.title}</h1>
+      {entry.data.subtitle && (
+        <p class="event-subtitle" lang={isFallback ? resolved.lang : undefined}>
+          {entry.data.subtitle}
+        </p>
+      )}
+      <TranslationNotice state={resolved.state} locale={locale} href={chineseHref} />
+    </header>
 
-    <TranslationNotice state={resolved.state} locale={locale} href={chineseHref} />
-
-    <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
-      <Content />
+    <div class="event-cover">
+      <Image src={gallery[0]} alt="" width={1600} loading="eager" />
     </div>
 
-    {/* The same press links the listing card prints, printed the same way: the
-        相關報導 label from COVERAGE_LABEL, no list bullets, no browser
-        underline, and the ↗ that says the link leaves the site. Until now this
-        page showed a bare bulleted list of underlined links with nothing
-        saying what they were. */}
-    {event.data.links.length > 0 && (
-      <section class="event-links" aria-label={COVERAGE_LABEL[locale]}>
-        <h2 class="event-links-label">{COVERAGE_LABEL[locale]}</h2>
-        {/* role="list" is not redundant: WebKit drops list semantics from a
-            list-style:none list. */}
-        <ul role="list">
-          {event.data.links.map((l) => (
-            <li>
-              <a href={l.url} target="_blank" rel="noopener noreferrer">
-                {l.source}<ExternalIcon />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
+    <div class="event-layout">
+      <div class="event-body" lang={isFallback ? resolved.lang : undefined}>
+        <Content />
+      </div>
+
+      <aside class="event-aside" aria-label={ASIDE_LABEL[locale]}>
+        <EventGuests locale={locale} event={id} />
+
+        {/* The press links, printed once: the prose no longer repeats their
+            labels (see tests/event-press-labels.test.ts). The listing rows
+            link here with #coverage. */}
+        {event.data.links.length > 0 && (
+          <section class="event-links" id="coverage" aria-labelledby="coverage-heading">
+            <h2 class="aside-heading" id="coverage-heading">
+              {COVERAGE_LABEL[locale]} <span class="count">{event.data.links.length}</span>
+            </h2>
+            {/* role="list" is not redundant: WebKit drops list semantics from a
+                list-style:none list. */}
+            <ul role="list">
+              {event.data.links.map((l) => (
+                <li>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer">
+                    {l.source}<ExternalIcon />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <p class="event-photos-link"><a href="#photos">{PHOTOS[locale](gallery.length)}</a></p>
+      </aside>
+    </div>
   </article>
 
   <Gallery locale={locale} images={gallery} />

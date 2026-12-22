@@ -1,0 +1,35 @@
+---
+// src/components/EventGuests.astro
+//
+// The people an event's report names, from the curated list in
+// src/lib/at-the-table.ts: 在座來賓 for an event 福和會 held, 出訪交流 for a
+// delegation visit abroad. Nothing is printed for an event with no entry.
+// The names and roles are TW Mandarin in every locale, so on ja and en they
+// carry lang="zh-Hant".
+import {
+  guestsForEvent, roleText, EVENT_GUESTS_HEADING, EVENT_GUESTS_NOTE, type GuestKind,
+} from '../lib/at-the-table';
+import type { Locale } from '../lib/locale';
+
+interface Props { locale: Locale; event: string }
+const { locale, event } = Astro.props;
+const all = guestsForEvent(event);
+const kinds = (['guest', 'abroad'] as GuestKind[]).filter((k) => all.some((g) => g.kind === k));
+const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
+---
+{kinds.map((kind) => (
+  <section class="event-guests" aria-labelledby={`event-${kind}`}>
+    <h2 class="aside-heading" id={`event-${kind}`}>{EVENT_GUESTS_HEADING[kind][locale]}</h2>
+    <ul class="guest-list" role="list">
+      {all.filter((g) => g.kind === kind).map((g) => (
+        <li class="guest">
+          <span class="guest-seat" aria-hidden="true"></span>
+          <span class="guest-name" lang={zh}>{g.name}</span>
+          {g.latin && <span class="guest-latin" lang="en">{g.latin}</span>}
+          <span class="guest-role" lang={zh}>{roleText(g)}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="aside-note">{EVENT_GUESTS_NOTE[locale]}</p>
+  </section>
+))}

@@ -1,0 +1,41 @@
+---
+// src/components/OpinionItem.astro
+// One 保守觀點 card, for OpinionList.astro. A card with no picture gets no
+// box: the hollow and empty shapes are kept for other meanings on this site.
+import { Image } from 'astro:assets';
+import ExternalIcon from './ExternalIcon.astro';
+import { formatEventDate, type Locale } from '../lib/locale';
+import { splitTail, splitSeriesMark } from '../lib/text-tail';
+
+interface Props {
+  locale: Locale;
+  item: { title: string; href?: string; offsite: boolean; thumb?: ImageMetadata; date?: string };
+}
+const { locale, item: o } = Astro.props;
+// The series mark stays for screen readers; on screen every title would start
+// with the same six characters.
+const { mark, rest } = splitSeriesMark(o.title);
+const { head, tail } = splitTail(rest);
+---
+<li class:list={['opinion', { 'opinion-text-only': !o.thumb }]}>
+  {o.thumb && (
+    <Image class="opinion-thumb" src={o.thumb} alt="" width={168} height={112} loading="lazy" />
+  )}
+  <div class="opinion-body">
+    <p class="opinion-title">
+      {o.href ? (
+        <a
+          href={o.href}
+          target={o.offsite ? '_blank' : undefined}
+          rel={o.offsite ? 'noopener noreferrer' : undefined}
+        >
+          {mark && <span class="sr-only">{mark}</span>}{head}<span class="nowrap">{tail}{o.offsite && <ExternalIcon />}</span>
+        </a>
+      ) : (
+        // The one card whose href holds the article title instead of a URL.
+        <span>{o.title}</span>
+      )}
+    </p>
+    {o.date && <p class="opinion-date">{formatEventDate(o.date, locale)}</p>}
+  </div>
+</li>
