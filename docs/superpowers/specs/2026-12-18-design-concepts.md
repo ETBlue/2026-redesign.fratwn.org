@@ -9,7 +9,9 @@
 > people who sit down together at a round table, with guests from Taiwan and abroad.
 > The old names below are kept as history. Folder and file names do not change.
 >
-> **Note, 2026-12-20:** 觀點 was renamed to **頭版** (The Front Page). The folder `concepts/opinion/` and its file names do not change.
+> **Note, 2026-12-20:** 觀點 was renamed to **頭版** (The Front Page). The folder `docs/concepts/opinion/` and its file names do not change.
+>
+> **Note, 2026-12-22:** the folder `concepts/` moved to `docs/concepts/`. The paths in this file use the new place.
 
 ## 1. Goal
 
@@ -85,7 +87,7 @@ Each concept still serves every audience. Only the first priority changes.
   topic → the main writer and the guest writers → 十分鐘知天下 as
   the daily briefing → press contact.
 - **Who writes it (decided 2026-12-18).** The author data
-  (`concepts/data/opinion-authors.json`) shows 林逸民 wrote 317 of the 325
+  (`docs/concepts/data/opinion-authors.json`) shows 林逸民 wrote 317 of the 325
   pieces whose author was found, about one a week since 2021. 8 other writers
   have 1 piece each. So this concept presents 福和觀點 as **the NPO's column**,
   organized by topic and year, with a byline on every piece. 林逸民 is shown as
@@ -143,7 +145,7 @@ it. The 自由時報 pages do. Article 1765284, for example, has:
 - date: `2026/08/04 05:30`
 
 A script `scripts/fetch-opinion-authors.mjs` reads each link in the three
-opinion files and writes `concepts/data/opinion-authors.json`, with one record
+opinion files and writes `docs/concepts/data/opinion-authors.json`, with one record
 per link: `href`, `author`, `role`, `date`, `status`.
 
 - It keeps only these fields. It does not copy article text.
@@ -178,7 +180,7 @@ present them to the NPO as one.
 ## 7. Files
 
 ```
-concepts/
+docs/concepts/
 ├── index.html              # comparison page: v1, v2 and the 3 concepts
 ├── data/opinion-authors.json
 ├── spectrum/               # 光譜
@@ -193,8 +195,8 @@ concepts/
 - Plain HTML, CSS and a little vanilla JavaScript. No build step is required.
   A small script that copies shared parts is allowed.
 - Each concept folder stands alone, so it can be hosted on its own later.
-- Preview: `npx serve concepts` (or any static server).
-- `concepts/index.html` shows each option with screenshots, its audience, its
+- Preview: `npx serve docs/concepts` (or any static server).
+- `docs/concepts/index.html` shows each option with screenshots, its audience, its
   idea and a link. A version for the NPO comes later.
 
 ## 8. Adapting v2 for a fair comparison
@@ -202,7 +204,7 @@ concepts/
 After the three concepts are done, v2 gets the same page set, so the NPO compares
 four options on the same content.
 
-- Work on a copy in `concepts/kuroshio/`. `design-v2/` and its own git history
+- Work on a copy in `docs/concepts/kuroshio/`. `design-v2/` and its own git history
   stay untouched.
 - **Change content and pages, not design.** Keep v2's idea, layout, colors,
   fonts, motion and the wording of its existing copy. Do not "improve" its look:

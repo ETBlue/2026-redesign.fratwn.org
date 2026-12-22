@@ -1,6 +1,6 @@
 // 福和會網站內容資料（取自 fratwn.org 2026-12 版本，經重新整理）
 // 原站圖檔未壓縮（單張數 MB），先經 wsrv.nl 縮成 WebP；正式上線請改放本機 assets/img/
-// concepts/kuroshio：有本機檔的照片改用 images/ 內的 480px WebP；本機沒有的（2026-08 以後）維持原連結。
+// docs/concepts/kuroshio：有本機檔的照片改用 images/ 內的 480px WebP；本機沒有的（2026-08 以後）維持原連結。
 const LOCAL = new Set(['20260117_01', '20260205_01', '20260411_01', '2026041113_05', '20260418_01', '20260502_01', '2026101718_06', '20260912_01', '2026080809_02']);
 const IMG = (name) => `images/${name}-480.webp`; // all photos are local in this copy (see ADAPTED.md)
 

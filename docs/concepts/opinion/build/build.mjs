@@ -1,6 +1,6 @@
 // Writes the six pages of the 頭版 concept (named 觀點 until 2026-12-20) from the shared JSON.
 // Event report texts come from src/content/events/ (see data.mjs).
-//   node concepts/opinion/build/build.mjs
+//   node docs/concepts/opinion/build/build.mjs
 // The pages are plain HTML. They do not load the JSON at run time.
 import { writeFileSync, existsSync } from 'node:fs';
 import sharp from 'sharp';

@@ -1,6 +1,6 @@
-// concepts/spectrum/build.mjs
-// Writes the six 光譜 pages from concepts/data/shared.json.
-//   node concepts/spectrum/build.mjs
+// docs/concepts/spectrum/build.mjs
+// Writes the six 光譜 pages from docs/concepts/data/shared.json.
+//   node docs/concepts/spectrum/build.mjs
 // The HTML files it writes are plain and need no build step to view.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

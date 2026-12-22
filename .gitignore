@@ -6,4 +6,4 @@ dist/
 *.log
 .claude/settings.local.json
 .data/
-concepts/*/shots/
+docs/concepts/*/shots/

@@ -1,6 +1,6 @@
 # 頭版 The Front Page — design notes
 
-> **Note, 2026-12-20:** this option was renamed from 觀點 to **頭版** (The Front Page). The folder `concepts/opinion/` and the file names do not change. 「福和觀點」 is still the name of the NPO's column.
+> **Note, 2026-12-20:** this option was renamed from 觀點 to **頭版** (The Front Page). The folder `docs/concepts/opinion/` and the file names do not change. 「福和觀點」 is still the name of the NPO's column.
 
 ## Idea
 
@@ -124,8 +124,8 @@ The mark is in `build/mark.mjs`. The ruled version:
 
 ## Build
 
-`node concepts/opinion/build/build.mjs` writes the six pages from
-`concepts/data/shared.json` and `concepts/data/opinion-authors.json`, and reads
+`node docs/concepts/opinion/build/build.mjs` writes the six pages from
+`docs/concepts/data/shared.json` and `docs/concepts/data/opinion-authors.json`, and reads
 event report texts from `src/content/events/`. Alt texts
 are in `build/alts.mjs`, written after looking at each photo.
 

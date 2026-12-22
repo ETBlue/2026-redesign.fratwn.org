@@ -66,7 +66,7 @@ export function pieces(locale) {
 // ---- Events --------------------------------------------------------------
 // shared.json lists every event (date, section, hero, titles). The report text
 // of each event is read from src/content/events/<dir>/, the site's own files.
-const EV_ROOT = new URL('../../../src/content/events/', import.meta.url);
+const EV_ROOT = new URL('../../../../src/content/events/', import.meta.url);
 const read = (dir, file) => { try { return readFileSync(new URL(`${dir}/${file}`, EV_ROOT), 'utf8'); } catch { return null; } };
 const unq = (s) => s.trim().replace(/^"(.*)"$/s, '$1').replace(/\\"/g, '"');
 function md(dir, locale) {

@@ -1,15 +1,15 @@
-// concepts/tools/data.mjs
-// Collects the real content the concepts use into concepts/data/shared.json.
-//   node --experimental-strip-types concepts/tools/data.mjs
+// docs/concepts/tools/data.mjs
+// Collects the real content the concepts use into docs/concepts/data/shared.json.
+//   node --experimental-strip-types docs/concepts/tools/data.mjs
 // Text is copied as found. Nothing is rewritten.
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { SLOGANS } from '../../src/lib/slogan.ts';
-import { VALUE_POINTS, VALUE_QUOTE } from '../../src/lib/value-points.ts';
+import { SLOGANS } from '../../../src/lib/slogan.ts';
+import { VALUE_POINTS, VALUE_QUOTE } from '../../../src/lib/value-points.ts';
 
-const REPO = fileURLToPath(new URL('../../', import.meta.url));
+const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 const CONTENT = join(REPO, 'src/content');
 const LOCALES = ['zh-tw', 'ja', 'en'];
 

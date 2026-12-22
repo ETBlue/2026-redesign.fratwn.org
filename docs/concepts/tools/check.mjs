@@ -1,6 +1,6 @@
-// concepts/tools/check.mjs
+// docs/concepts/tools/check.mjs
 // Static checks for one concept.
-//   node concepts/tools/check.mjs <concept>
+//   node docs/concepts/tools/check.mjs <concept>
 // Prints one line per problem and exits 1 if there is any. Checks:
 //   1. No text file contains wsrv.nl or fratwn.org/images.
 //   2. Every page has <html lang>, exactly one <h1>, and a <title>.
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 
 const concept = process.argv[2];
-if (!concept) { console.error('usage: node concepts/tools/check.mjs <concept>'); process.exit(2); }
+if (!concept) { console.error('usage: node docs/concepts/tools/check.mjs <concept>'); process.exit(2); }
 const dir = fileURLToPath(new URL(`../${concept}/`, import.meta.url));
 const TEXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.md', '.txt']);
 const LIMIT = 1.5 * 1024 * 1024;

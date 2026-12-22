@@ -1,6 +1,6 @@
-// concepts/tools/serve.mjs
-// A tiny static server for concepts/. Used by shoot.mjs; also runnable alone:
-//   node concepts/tools/serve.mjs   → http://127.0.0.1:4410/
+// docs/concepts/tools/serve.mjs
+// A tiny static server for docs/concepts/. Used by shoot.mjs; also runnable alone:
+//   node docs/concepts/tools/serve.mjs   → http://127.0.0.1:4410/
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
