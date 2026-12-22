@@ -20,6 +20,9 @@ in these folders are kept only as a record of the study.
 
 The other folders stay as a record. They are not maintained.
 
+The document shown to 福和會 is `docs/design/2026-12-20-福和會網站設計發想.pdf`
+(29 pages, TW Mandarin).
+
 The review notes of each round and the list of questions for the NPO are
 working papers. They are not part of this record.
 
