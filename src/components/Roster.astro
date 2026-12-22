@@ -5,11 +5,10 @@
 // back to zh-tw.
 //
 // The section's heading IS the page's h1 — 福和會成員, the tab's own label — and
-// each person's name is an h3. Both levels are fixed here rather than passed
+// each person's name is an h2. Both levels are fixed here rather than passed
 // in: this component has one call site, src/pages/[locale]/about/roster.astro,
 // and a headingLevel prop would only be a way to end up with two h1s or none.
-// The h3 skips h2 on purpose; the people are a flat list under the one title,
-// not sections of it.
+// The names are h2, so the headings run in order under the one title.
 import { getCollection, render } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
@@ -18,6 +17,8 @@ import { formatEventDate, type Locale } from '../lib/locale';
 import { resolveProse } from '../lib/translation';
 import { loadImage } from '../lib/images';
 import { TAB_LABEL, TAB_PATH } from '../lib/about-tabs';
+import { personAnchor, nameLang } from '../lib/round-table';
+import RoundTable from './RoundTable.astro';
 
 interface Props {
   locale: Locale;
@@ -50,27 +51,28 @@ const DIED_LABEL: Record<Locale, string> = {
   {/* The heading doubles as the tab's label, so both read the one record. The
       words are the legacy page's — 福和會成員 / 会員 / Board Members. */}
   <h1 class="page-title">{TAB_LABEL.roster[locale]}</h1>
+  <RoundTable locale={locale} variant="roster" />
+  <div class="roster-cards">
   {roster.map(({ person, entry, resolved, Content, portrait }) => {
     const isFallback = resolved.state === 'fallback';
     const lang = isFallback ? resolved.lang : undefined;
     return (
-      <article class={person.data.died ? 'person person-deceased' : 'person'}>
+      <article id={personAnchor(person.id)} class={person.data.died ? 'person person-deceased' : 'person'}>
         {portrait && (
           <Image class="person-portrait" src={portrait} alt="" width={96} height={96} loading="lazy" />
         )}
-        <h3 class="person-name" lang={lang}>
-          {entry.data.name}
+        <h2 class="person-name" lang={lang}>
+          <span lang={lang ? undefined : nameLang(entry.data.name, locale)}>{entry.data.name}</span>
           {person.data.died && (
             <span class="person-dates">
               {' '}({DIED_LABEL[locale]} {formatEventDate(person.data.died, locale)})
             </span>
           )}
-        </h3>
+        </h2>
         <p class="person-role" lang={lang}>{entry.data.role}</p>
         <TranslationNotice
           state={resolved.state}
           locale={locale}
-          slug={person.id}
           href={getRelativeLocaleUrl('zh-tw', TAB_PATH.roster)}
         />
         <div class="person-credentials" lang={lang}>
@@ -79,4 +81,5 @@ const DIED_LABEL: Record<Locale, string> = {
       </article>
     );
   })}
+  </div>
 </section>

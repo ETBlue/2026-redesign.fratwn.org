@@ -93,10 +93,6 @@ function buildEvent({ titleEl, article, imgs, rawId }, section) {
   if (!dates) return null;
   const { date, dateEnd } = dates;
 
-  const body = [...(article?.querySelectorAll('p') ?? [])]
-    .map((p) => p.textContent.trim())
-    .filter(Boolean);
-
   // Report links: anchors inside <article>, excluding gallery anchors. Labels
   // sometimes wrap across a line break in the source markup (e.g. "新唐人電視
   // 台報導·\n之一"); collapse that to a single space so it survives as one
@@ -105,6 +101,26 @@ function buildEvent({ titleEl, article, imgs, rawId }, section) {
     .filter((a) => /^https?:/i.test(a.getAttribute('href')))
     .map((a) => ({ url: a.getAttribute('href'), source: a.textContent.replace(/\s+/g, ' ').trim() }))
     .filter((l) => l.source);
+
+  // The prose: every <p> of the article, except a <p> whose words are all inside
+  // press links. The old site gives each press link its own <p>, and copying
+  // those too printed every label twice on the event page: as plain text at the
+  // end of the story, and as links under 相關報導. The links list above already
+  // holds them.
+  const isPress = (a) => /^https?:/i.test(a?.getAttribute('href') ?? '');
+  const isOnlyLinks = (p) => {
+    // <a href><p>label</p></a>, the shape most old pages use.
+    if (isPress(p.closest('a[href]'))) return true;
+    // <p><a href>label</a></p>.
+    const anchors = [...p.querySelectorAll('a[href]')].filter(isPress);
+    if (anchors.length === 0) return false;
+    const inLinks = anchors.map((a) => a.textContent).join('').replace(/\s+/g, '');
+    return inLinks === p.textContent.replace(/\s+/g, '');
+  };
+  const body = [...(article?.querySelectorAll('p') ?? [])]
+    .filter((p) => !isOnlyLinks(p))
+    .map((p) => p.textContent.trim())
+    .filter(Boolean);
 
   // Hero: the img that is NOT class="thumbnail".
   const hero = imageName(

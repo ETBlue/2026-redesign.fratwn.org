@@ -1,9 +1,10 @@
 ---
 // src/components/SiteHeader.astro
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import LangSwitcher from './LangSwitcher.astro';
 import logo from '../images/logo/FRAlogo.png';
+import { logoSize } from '../lib/brand';
 import type { Locale } from '../lib/locale';
 import { SITE_NAV, isCurrentSection } from '../lib/site-nav';
 
@@ -11,6 +12,10 @@ interface Props { locale: Locale; path: string; section?: string }
 const { locale, path, section } = Astro.props;
 
 const items = SITE_NAV[locale];
+// The registered logo, unchanged (src/lib/brand.ts). The file is three times
+// the shown size, so it stays sharp on a phone screen.
+const logoFile = await getImage({ src: logo, width: 120, format: 'png' });
+const LOGO_SHOWN = logoSize(40);
 
 // The section you are in is flagged the way the year selector and the About tab
 // strip flag theirs — aria-current, plus a style hung off it. It is a prefix
@@ -19,29 +24,60 @@ const items = SITE_NAV[locale];
 //
 // `section` is the way out for a page whose path cannot say which section it is
 // in. An event page is the only one: its section is in event.yaml.
+const NAV_LABEL: Record<Locale, string> = { 'zh-tw': '主選單', ja: 'メインメニュー', en: 'Sections' };
+const MENU_LABEL: Record<Locale, string> = { 'zh-tw': '選單', ja: 'メニュー', en: 'Menu' };
 const current = (href: string) => (isCurrentSection(path, href, section) ? 'page' : undefined);
 ---
 <header class="site-header">
-  <a class="brand" href={getRelativeLocaleUrl(locale, '')}>
-    <Image src={logo} alt="福和會" width={26} height={26} />
-  </a>
+  <div class="site-header-inner">
+    {/* The registered logo and the name beside it as text, so the link's
+        name is 福和會 FRA Taiwan. */}
+    <a class="brand" href={getRelativeLocaleUrl(locale, '')}>
+      <span class="brand-mark">
+        <img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} />
+      </span>
+      <span class="brand-text">
+        <span class="brand-name" lang="zh-Hant">福和會</span>
+        <span class="brand-sub" lang="en">FRA Taiwan</span>
+      </span>
+    </a>
 
-  <!-- Wide: the full row. Narrow: a no-JS disclosure. Both are generated from
-       `items`, so they cannot drift from each other. -->
-  <nav class="wide-only" aria-label="Sections">
-    {items.map((i) => (
-      <a href={getRelativeLocaleUrl(locale, i.href)} aria-current={current(i.href)}>{i.label}</a>
-    ))}
-  </nav>
-
-  <details class="narrow-only">
-    <summary aria-label="Menu">☰</summary>
-    <nav aria-label="Sections">
+    <!-- Wide: the full row. Narrow: a no-JS disclosure. Both are generated from
+         `items`, so they cannot drift from each other. -->
+    <nav class="site-nav wide-only" aria-label={NAV_LABEL[locale]}>
       {items.map((i) => (
         <a href={getRelativeLocaleUrl(locale, i.href)} aria-current={current(i.href)}>{i.label}</a>
       ))}
     </nav>
-  </details>
 
-  <LangSwitcher locale={locale} path={path} />
+    <LangSwitcher locale={locale} path={path} />
+
+    <details class="narrow-only site-menu">
+      <summary aria-label={MENU_LABEL[locale]}><span class="menu-bars" aria-hidden="true"></span></summary>
+      <nav aria-label={NAV_LABEL[locale]}>
+        {items.map((i) => (
+          <a href={getRelativeLocaleUrl(locale, i.href)} aria-current={current(i.href)}>{i.label}</a>
+        ))}
+      </nav>
+    </details>
+  </div>
 </header>
+
+<script>
+  // The phone menu is a <details>, so it opens and closes with no script.
+  // This only adds what a menu is expected to do: Escape closes it and puts
+  // focus back on the menu button, and a tap outside closes it.
+  const menu = document.querySelector<HTMLDetailsElement>('.site-menu');
+  if (menu) {
+    const button = menu.querySelector('summary');
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        button?.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+  }
+</script>

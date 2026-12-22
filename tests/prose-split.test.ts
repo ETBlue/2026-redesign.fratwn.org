@@ -105,7 +105,7 @@ describe.skipIf(!existsSync(distDir))('the split 左右大測驗 page (requires 
   it('starts the main content at 測驗開始, immediately under the strip', () => {
     const { below } = halves(quizPage('zh-tw'));
     const afterStrip = below.slice(below.indexOf('</nav>') + '</nav>'.length);
-    expect(afterStrip.startsWith('<article class="event"><div class="event-body"><h2 id="測驗開始">'))
+    expect(afterStrip.startsWith('<article class="event quiz"><div class="event-body"><h2 id="測驗開始">'))
       .toBe(true);
   });
 

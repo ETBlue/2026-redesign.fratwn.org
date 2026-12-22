@@ -1,0 +1,48 @@
+// src/lib/round-table.ts
+//
+// The geometry and anchors of the round table (src/components/RoundTable.astro).
+
+/**
+ * The angle of each of `n` seats, in degrees, the way CSS and SVG measure them:
+ * 0 is three o'clock and angles grow clockwise. The first seat is at twelve
+ * o'clock (-90), so the roster's first name sits at the head of the table, and
+ * the rest follow clockwise, evenly spaced.
+ */
+export function seatAngles(n: number): number[] {
+  if (!Number.isInteger(n) || n < 0) throw new Error(`seatAngles: n must be a whole number, got ${n}`);
+  return Array.from({ length: n }, (_, i) => +(-90 + (i * 360) / n).toFixed(4));
+}
+
+/** The id of a person's card on the roster page, which a seat links to. */
+export function personAnchor(id: string): string {
+  return `person-${id}`;
+}
+
+/**
+ * The small visible label under the name of a person who has died. Their
+ * seat is drawn hollow, and the hollow circle means this and nothing else
+ * anywhere on the site.
+ */
+export const LATE_LABEL = {
+  'zh-tw': '已故',
+  ja: '故人',
+  en: 'In memory',
+} as const;
+
+/**
+ * Seats drawn around the table in the home hero. Fixed on purpose: the hero
+ * is a picture, not the member list, so it must not change with the roster.
+ */
+export const HOME_SEATS = 16;
+
+/**
+ * The `lang` a person's name needs on a page in `locale`. A name written only
+ * in Han characters is a TW Mandarin name, even in a ja file (呉進生, 何美鄉),
+ * so on a ja or en page it gets zh-Hant and the TW font. A zh-tw page is
+ * already zh-Hant, so it needs no attribute there. A Latin or kana name keeps
+ * the page's language.
+ */
+export function nameLang(name: string, locale: 'zh-tw' | 'ja' | 'en'): string | undefined {
+  if (locale === 'zh-tw') return undefined;
+  return /^[\p{Script=Han}\s·・]+$/u.test(name.trim()) ? 'zh-Hant' : undefined;
+}

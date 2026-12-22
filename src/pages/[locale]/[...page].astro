@@ -194,7 +194,7 @@ const proseLang = isFallback ? resolved.lang : undefined;
     <Fragment>
       <Slogan locale={locale} />
       <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
-      <article class="event">
+      <article class="event about-timeline">
         <h1>{heading}</h1>
         <TranslationNotice
           state={resolved.state}
@@ -231,7 +231,7 @@ const proseLang = isFallback ? resolved.lang : undefined;
 
       {isValues && <OpinionList locale={locale} />}
       {valuesTab === 'leftOrRight' && (
-        <article class="event">
+        <article class="event quiz">
           <div class="event-body" lang={proseLang} set:html={quiz!.below} />
         </article>
       )}

@@ -18,6 +18,9 @@ interface Props {
 const { locale, title, description, path, image } = Astro.props;
 const canonical = getAbsoluteLocaleUrl(locale, path);
 const alts = alternates(path);
+// A page with no photo of its own shares the registered logo on a white card
+// (src/pages/og-image.png.ts). Absolute, as og:image must be.
+const logoCard = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og-image.png`, Astro.site).href;
 ---
 <link rel="canonical" href={canonical} />
 {alts.map((a) => (
@@ -28,5 +31,5 @@ const alts = alternates(path);
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}
 <meta property="og:url" content={canonical} />
-{image && <meta property="og:image" content={image} />}
+<meta property="og:image" content={image ?? logoCard} />
 <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />

@@ -1,0 +1,83 @@
+---
+// src/components/HomeAlliance.astro
+//
+// The 台美日 section of the home page: 福和會's work with partners in Taiwan,
+// the United States and Japan, in three columns (one on a phone).
+//
+// Each column is a place at the table: a seat on the table's edge, the
+// partner's name, then the newest events done with that partner. The first
+// event of a column shows its photo as a print.
+//
+// The columns fill themselves from the `alliance` field of each event.yaml
+// (src/lib/alliance.ts). Nobody edits this file or the home page for a new
+// event. A title with no translation is shown in TW Mandarin with `lang`,
+// as everywhere else on the site.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { resolveProse } from '../lib/translation';
+import { formatEventDateRange, type Locale } from '../lib/locale';
+import { loadImage } from '../lib/images';
+import { eventPath } from '../lib/slugs';
+import {
+  ALLIANCE_HEADING, ALLIANCE_LEDE, ALLIANCE_NAME, ALLIANCE_HEAD, ALLIANCE_COUNT, ALLIANCE_FALLBACK,
+  allianceColumns,
+} from '../lib/alliance';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const events = await getCollection('events');
+const prose = await getCollection('eventProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+
+const columns = await Promise.all(
+  allianceColumns(events).map(async (col) => ({
+    ...col,
+    items: await Promise.all(
+      col.items.map(async (e, i) => {
+        const r = resolveProse(e.id, locale, proseIds, (id) => proseById.get(id)?.data.translation);
+        return {
+          id: e.id,
+          date: e.data.date,
+          dateEnd: e.data.dateEnd,
+          href: getRelativeLocaleUrl(locale, eventPath({ id: e.id, ...e.data })),
+          title: proseById.get(r.entryId)!.data.title,
+          lang: r.state === 'fallback' ? r.lang : undefined,
+          // Only the newest event of a column shows its photo.
+          photo: i === 0 ? await loadImage(e.data.hero) : undefined,
+        };
+      }),
+    ),
+  })),
+);
+const anyFallback = columns.some((c) => c.items.some((i) => i.lang));
+---
+<section class="home-alliance" aria-labelledby="home-alliance">
+  <h2 class="block-title" id="home-alliance">{ALLIANCE_HEADING[locale]}</h2>
+  <p class="block-lede">{ALLIANCE_LEDE[locale]}</p>
+  {anyFallback && <p class="ally-note">{ALLIANCE_FALLBACK[locale]}</p>}
+  <ul class="ally-cols" role="list">
+    {columns.map((col) => (
+      <li class={`ally-col ally-${col.key}`}>
+        <h3 class="ally-name">{ALLIANCE_NAME[col.key][locale]}</h3>
+        <p class="ally-head">{ALLIANCE_HEAD[col.key][locale]}</p>
+        {col.since !== undefined && <p class="ally-count">{ALLIANCE_COUNT[locale](col.count, col.since)}</p>}
+        <ol class="ally-list" role="list">
+          {col.items.map((item) => (
+            <li class={`ally-item${item.photo ? ' ally-item-lead' : ''}`}>
+              {item.photo && (
+                <a href={item.href} class="ally-photo" tabindex="-1" aria-hidden="true">
+                  <Image src={item.photo} alt="" width={560} height={373} loading="lazy" />
+                </a>
+              )}
+              <p class="ally-when"><time datetime={item.date}>{formatEventDateRange(item.date, item.dateEnd, locale)}</time></p>
+              <h4 class="ally-title"><a href={item.href} lang={item.lang}>{item.title}</a></h4>
+            </li>
+          ))}
+        </ol>
+      </li>
+    ))}
+  </ul>
+</section>

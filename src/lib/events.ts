@@ -41,3 +41,61 @@ export function groupByYear<T extends LoadedEvent>(events: readonly T[]) {
       events: sortNewestFirst(list),
     }));
 }
+
+const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+/**
+ * Is this paragraph of event prose only the label of a press link?
+ *
+ * The old site put each press link in its own `<p><a>…</a></p>` inside the
+ * event's `<article>`. The first migration copied every `<p>` into the prose,
+ * so the labels came out twice on the event page: once as plain text at the
+ * end of the story, and again as links under 相關報導. This is the test that
+ * finds those paragraphs. A paragraph counts when it equals one label, or when
+ * every line of it is a label (one old block held three labels joined by line
+ * breaks). Whitespace is collapsed first, because a label can wrap in the old
+ * markup ("新唐人電視台報導·\n之一").
+ */
+export function isPressLabel(paragraph: string, sources: readonly string[]): boolean {
+  const labels = new Set(sources.map(collapse));
+  const text = collapse(paragraph);
+  if (text === '') return false;
+  if (labels.has(text)) return true;
+  const lines = paragraph.split('\n').map(collapse).filter(Boolean);
+  return lines.length > 1 && lines.every((l) => labels.has(l));
+}
+
+/** The paragraphs of a Markdown body that are only press-link labels. */
+export function pressLabelParagraphs(body: string, sources: readonly string[]): string[] {
+  return body.split(/\n\s*\n/).filter((p) => isPressLabel(p, sources));
+}
+
+/**
+ * The date of a listing row, in two parts: the month and day, large, and the
+ * year under it. Numbers only, so it reads the same in all three locales.
+ *
+ *   ('2025-04-26', '2025-04-27') → { day: '04.26–27', year: '2025' }
+ *   ('2019-08-31', '2019-09-01') → { day: '08.31–09.01', year: '2019' }
+ *   ('2024-12-30', '2025-01-02') → { day: '12.30–01.02', year: '2024–2025' }
+ *
+ * Read from the strings, never through a Date, so no time zone can move it.
+ */
+export function dateBlock(date: string, dateEnd?: string): { day: string; year: string } {
+  const [y, m, d] = date.split('-');
+  if (!dateEnd || dateEnd === date) return { day: `${m}.${d}`, year: y };
+  const [y2, m2, d2] = dateEnd.split('-');
+  const end = y2 !== y || m2 !== m ? `${m2}.${d2}` : d2;
+  return { day: `${m}.${d}–${end}`, year: y2 !== y ? `${y}–${y2}` : y };
+}
+
+/**
+ * A summary as a listing prints it. Most summaries in the content were cut at
+ * a fixed length by the old site, often in the middle of a word. A summary
+ * that does not end with a full stop or a closing mark gets "…", so it reads
+ * as shortened rather than as a sentence that stops.
+ */
+export function summaryText(summary: string): string {
+  const text = summary.trim();
+  if (text === '' || /[。！？!?.」』）)…]$/.test(text)) return text;
+  return `${text}…`;
+}

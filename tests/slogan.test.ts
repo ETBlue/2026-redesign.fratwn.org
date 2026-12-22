@@ -232,15 +232,19 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         expect(headline(html), `${locale}/${path} slogan headline`).toBe(headlineText(locale));
       }
 
-      // Nothing of the block on the home page or in 保守價值: not the headline,
-      // and not the values row or the bridge lines either.
+      // Nothing of the block in 保守價值: not the headline, and not the values
+      // row or the bridge lines either.
+      //
+      // The home page is no longer in this list. Since 2026-12-19 the home
+      // page says who 福和會 is, and its intro quotes the
+      // slogan's words (src/pages/[locale]/index.astro). It does not render the
+      // `.slogan` block itself; the next test checks what it does render.
       //
       // Matched through the element, not as a bare substring of the page. The
       // zh-tw emphasis is 保守價值, which is also this page's nav label in
       // src/lib/site-nav.ts — and the header ships on every page, so a substring
       // test would report the slogan as present everywhere forever.
       const others = [
-        `${distDir}${locale}/index.html`,
         ...VALUES_PAGES.map((path) => `${distDir}${locale}/${path}index.html`),
       ];
       for (const file of others) {
@@ -338,25 +342,31 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * The home page had NO <h1> at all before the slogan was put there: Hero
-   * rendered the lead event as <h2>, which is right on a listing page where the
-   * section name outranks it, but wrong here, where there is no section name.
-   * With the slogan gone, Hero's `as` prop is what keeps the outline open — if
-   * that call site loses `as="h1"`, the site's most important page starts at h2
-   * again, and this is what says so.
+   * The home page opens with who 福和會 is (2026-12-19). Its one h1 is the
+   * organisation's name — SLOGANS[locale].name, the same name the 關於本會
+   * slogan and the footer use — and the slogan's headline and bridge lines
+   * follow as text, not headings. The lead event is still there, but under the
+   * 最新活動 heading, so its title is an h3 and no longer the h1.
    */
-  it('gives every home page exactly one h1, and it is the lead event title', () => {
+  it('gives every home page one h1, the name, followed by the slogan words', () => {
     for (const locale of LOCALES) {
       const html = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
       expect(html.match(/<h1[ >]/g) ?? [], `${locale} home page h1 count`).toHaveLength(1);
+      expect(textOfFirstH1(html).trim(), `${locale} h1`).toBe(SLOGANS[locale].name);
 
-      // The one h1 is the hero's, and the hero's title is the lead event's — the
-      // link it wraps proves it, since nothing else on the page is an h1 linking
-      // into events/.
-      const h1 = html.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '';
-      expect(h1, `${locale} h1 is not the hero title`).toContain('class="hero-title"');
-      expect(h1, `${locale} h1 does not link to the lead event`).toMatch(/href="[^"]*\/events\//);
-      expect(textOfFirstH1(html).trim(), `${locale} h1 is empty`).not.toBe('');
+      const headline = (html.match(/<p class="slogan-headline"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
+        .replace(/<[^>]+>/g, '');
+      expect(headline, `${locale} home slogan headline`).toBe(headlineText(locale));
+      for (const line of SLOGANS[locale].bridge) {
+        expect(html, `${locale} home bridge line`).toContain(`<p>${line}</p>`);
+      }
+      // Not the 關於本會 block itself: no `.slogan` wrapper and no name line.
+      expect(html.includes('class="slogan"'), `${locale} home renders .slogan`).toBe(false);
+      expect(html.includes('class="slogan-name"'), `${locale} home name line`).toBe(false);
+
+      // The lead event is an h3 under 最新活動 now, still linking to its page.
+      const h3 = html.match(/<h3 class="hero-title"[^>]*>[\s\S]*?<\/h3>/)?.[0] ?? '';
+      expect(h3, `${locale} hero title`).toMatch(/href="[^"]*\/events\//);
     }
   });
 

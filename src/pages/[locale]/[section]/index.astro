@@ -3,13 +3,12 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import YearNav from '../../../components/YearNav.astro';
-import Hero from '../../../components/Hero.astro';
 import EventCard from '../../../components/EventCard.astro';
 import { groupByYear } from '../../../lib/events';
+import { EVENT_COUNT, dateSpan } from '../../../lib/home';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
-import { eventPath } from '../../../lib/slugs';
 
 export async function getStaticPaths() {
   const sections = ['domestic', 'international'] as const;
@@ -42,19 +41,13 @@ const TITLES: Record<string, Record<Locale, string>> = {
   international: { 'zh-tw': '國際交流', ja: '国際交流', en: 'International Exchange' },
 };
 const heading = TITLES[section][locale];
-const lead = cards[0];
+const span = dateSpan(allEvents.map((e) => e.data.date));
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${section}/`}>
-  {lead && (
-    <Hero
-      locale={locale} path={eventPath({ id: lead.slug, ...lead.data })} title={lead.prose.title}
-      date={lead.data.date} dateEnd={lead.data.dateEnd}
-      photoCount={lead.data.gallery.length} image={lead.heroImage}
-      lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}
-    />
-  )}
-
-  <h1 class="section-label">{heading}</h1>
+  <header class="listing-head">
+    <h1 class="listing-title">{heading}</h1>
+    {span && <p class="listing-lede">{EVENT_COUNT[locale](span.count, span.from, span.to)}</p>}
+  </header>
 
   <YearNav
     locale={locale} section={section} currentKey="recent"
@@ -66,7 +59,7 @@ const lead = cards[0];
       <EventCard
         locale={locale} slug={c.slug} data={c.data}
         prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
-        heroImage={c.heroImage}
+        heroImage={c.heroImage} as="h2"
       />
     ))}
   </div>

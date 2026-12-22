@@ -1,17 +1,117 @@
-/* src/styles/tokens.css */
+/* src/styles/tokens.css
+   圓桌 / The Round Table. See docs/design/roundtable.md.
+
+   The palette is tuned to the registered FRA logo (src/images/logo/FRAlogo.png),
+   so the logo and the page look like one design. Colours sampled from the PNG
+   on 2026-12-22:
+
+   - the island: forest green, mean #347138, dark parts #1b532c (hue 137°)
+   - the globe: deep navy #032d46, mid blue #1b6890, light blue #5195c2
+
+   - Pine lacquer (--table): the island's dark green, made deeper. Same hue
+     (136°). It is the table, the 座上賓 band and the footer.
+   - Links (--accent): the island's dark green itself, #1b532c.
+   - Paper, sheet, pewter: light greys with a little of the same green.
+   - The globe's blue stays in the logo only. Mid blue and bright green are
+     left out of the page on purpose: in Taiwan they read as the colours of
+     the two big parties.
+   Every text pair is WCAG AA or better (tests/palette.test.ts). */
 :root {
-  --paper: #faf9f6;
-  --ink: #12161c;
-  --accent: #8c2f24;
-  --rule-strong: #d8d4cb;
-  --rule-hair: #e6e2d9;
-  --notice-border: #c9b458;
-  --notice-bg: rgba(201, 180, 88, 0.09);
+  --paper: #ebeee9;      /* 14.3:1 with --ink */
+  --sheet: #f8f9f6;
+  --linen: #e0e5dd;
+  --ink: #132116;
+  --ink-2: #4a5850;      /* 6.4:1 on paper */
+  --rule: #c6cec5;
+  --rule-hair: #dde2da;
 
-  --serif: 'Songti TC', 'Noto Serif TC', serif;
-  --sans: 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --table: #13341c;      /* pine lacquer: the hue of the logo's island */
+  --table-2: #22502f;
+  --table-edge: #071a0c;
+  --rim: #c6d2c9;        /* 8.8:1 on the lacquer */
+  --rim-2: #9fb29f;      /* 6.1:1 on the lacquer */
 
-  --measure: 34em;
-  --gutter: 20px;
-  --bp-wide: 720px;
+  --accent: #1b532c;     /* links: the logo's dark island green. 7.7:1 on paper */
+  --metal: #536256;      /* 5.5:1 on paper, 5.2:1 on the hero floor */
+  --accent-soft: rgba(27, 83, 44, .28);
+  --notice-border: #8c9c8e;
+  --notice-bg: rgba(27, 83, 44, .05);
+
+  --shadow-print: 0 1px 1px rgba(12, 38, 20, .10), 0 12px 28px -12px rgba(12, 38, 20, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(12, 38, 20, .08), 0 18px 40px -24px rgba(12, 38, 20, .45);
+  --seat: radial-gradient(circle at 34% 30%, #e9eee9 0, #8fa091 38%, #3f5041 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --shade-rgb: 12, 38, 20;
+  --glow-rgb: 70, 128, 84;
+  --rim-rgb: 198, 210, 201;
+  --inlay: #bccabf;
+  --inlay-rgb: 188, 202, 191;
+  --sheet-rgb: 248, 249, 246;
+  --floor-1: #f1f3ef;
+  --floor-2: #e3e8e1;
+  --lacquer-guests-end: #0b2211;
+  --lacquer-footer-end: #08170a;
+  --lacquer-band-end: #0b2211;
+  --lacquer-gap: #0b2211;
+  --mark-grid: #93ad96;        /* the meridians on the table tops */
+  --mark-tropic: #a8d4b0;      /* the Tropic of Cancer on the home table: pale mint, the one light accent */
+  --sv-top-0: #24532f;
+  --sv-top-1: #14371d;
+  --sv-top-2: #0d2714;
+  --sv-side-0: #06150a;
+  --sv-side-1: #173920;
+  --sv-side-2: #050f08;
+  --sv-land-0: #e8eee9;
+  --sv-land-1: #b4c3b4;
+  --sv-land-2: #849886;
+  --sv-sphere-0: #eef2ee;
+  --sv-sphere-1: #97a699;
+  --sv-sphere-2: #445546;
+  --sv-lacquer-0: #2e5e39;
+  --sv-lacquer-1: #183d22;
+  --sv-lacquer-2: #13341c;
+  --sv-lacquer-3: #0a1f10;
+  --sv-pewter-0: #e9eee9;
+  --sv-pewter-1: #8fa091;
+  --sv-pewter-2: #3f5041;
+
+  /* No web fonts. The system's own CJK faces: a sans for the voice of the
+     site (headings, names, navigation), a serif only for long reading. */
+  --sans: 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --serif: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'PMingLiU', serif;
+
+  --wrap: 1200px;
+  --gutter: 16px;
+  --measure: 36em;
+}
+
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+@media (min-width: 1280px) { :root { --gutter: 48px; } }
+
+/* The TW faces, kept apart so a TW Mandarin passage on a ja or en page can
+   take them back. */
+:root {
+  --tw-sans: 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --tw-serif: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'PMingLiU', serif;
+}
+
+:lang(ja) {
+  --sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', system-ui, sans-serif;
+  --serif: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', serif;
+}
+
+/* English: a Latin face first, so Latin letters are not drawn by a CJK font,
+   with the TW face behind it for any TW Mandarin word. */
+:lang(en) {
+  --sans: -apple-system, 'Helvetica Neue', 'Segoe UI', Arial, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --serif: 'Iowan Old Style', Georgia, 'Songti TC', 'PMingLiU', serif;
+}
+
+/* TW Mandarin inside a ja or en page: the attribute sets the TW faces on the
+   element that carries it, and everything inside inherits them. Set after the
+   two rules above, and by attribute, so it wins on that element only. */
+[lang|="zh"] {
+  --sans: var(--tw-sans);
+  --serif: var(--tw-serif);
 }

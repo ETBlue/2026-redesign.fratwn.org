@@ -1,0 +1,78 @@
+---
+// src/components/HomeGuests.astro
+//
+// 座上賓 on the home page: the guests who came to 福和會's own events,
+// grouped by where they came from, each linked to the event with its date.
+// Under it, smaller and labelled apart, the people met on delegation visits
+// abroad, so no host is presented as a guest. See src/lib/at-the-table.ts for
+// where the names come from and how they are checked.
+import { getCollection } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import {
+  guestsByPlace, ofKind, roleText, PLACE_LABEL, HOME_GUESTS_HEADING, HOME_GUESTS_LEDE,
+  HOME_ABROAD_HEADING, HOME_ABROAD_LEDE, type Guest,
+} from '../lib/at-the-table';
+import { eventPath } from '../lib/slugs';
+import { formatEventDate, type Locale } from '../lib/locale';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const events = new Map((await getCollection('events')).map((e) => [e.id, e.data]));
+const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
+const withLink = (guest: Guest) => {
+  const data = events.get(guest.event)!;
+  return {
+    ...guest,
+    href: getRelativeLocaleUrl(locale, eventPath({ id: guest.event, ...data })),
+    date: formatEventDate(data.date, locale),
+    iso: data.date,
+  };
+};
+const groups = guestsByPlace().map((g) => ({ ...g, guests: g.guests.map(withLink) }));
+const abroad = ofKind('abroad').map(withLink);
+---
+<section class="home-guests" id="guests" aria-labelledby="home-guests">
+<div class="home-guests-inner">
+  <div class="home-guests-head">
+    <h2 class="block-title" id="home-guests">{HOME_GUESTS_HEADING[locale]}</h2>
+    <p class="block-lede">{HOME_GUESTS_LEDE[locale]}</p>
+  </div>
+  <div class="home-guests-groups">
+    {groups.map((group) => (
+      <section class={`guest-group guest-group-${group.place}`} aria-labelledby={`guests-${group.place}`}>
+        <h3 class="guest-group-title" id={`guests-${group.place}`}>
+          {PLACE_LABEL[group.place][locale]} <span class="count">{group.guests.length}</span>
+        </h3>
+        <ul class="guest-list" role="list">
+          {group.guests.map((g) => (
+            <li class="guest">
+              <span class="guest-seat" aria-hidden="true"></span>
+              <a class="guest-name" href={g.href} lang={zh}>{g.name}</a>
+              {g.latin && <span class="guest-latin" lang="en">{g.latin}</span>}
+              <span class="guest-role" lang={zh}>{roleText(g)}</span>
+              <time class="guest-date" datetime={g.iso}>{g.date}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  {abroad.length > 0 && (
+    <section class="guest-abroad" aria-labelledby="home-abroad">
+      <h3 class="guest-abroad-title" id="home-abroad">{HOME_ABROAD_HEADING[locale]}</h3>
+      <p class="guest-abroad-lede">{HOME_ABROAD_LEDE[locale]}</p>
+      <ul class="guest-abroad-list" role="list">
+        {abroad.map((g) => (
+          <li>
+            <a href={g.href} lang={zh}>{g.name}</a>
+            <span class="guest-role" lang={zh}>{roleText(g)}</span>
+            <time class="guest-date" datetime={g.iso}>{g.date}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</div>
+</section>

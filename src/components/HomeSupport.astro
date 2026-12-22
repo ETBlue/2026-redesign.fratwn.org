@@ -1,0 +1,50 @@
+---
+// src/components/HomeSupport.astro
+//
+// 支持福和會 on the home page: the donation account and the ways to reach the
+// organisation, exactly as the footer prints them (src/lib/contact.ts). Only
+// the heading and the button label are new words. No membership levels and no
+// amounts: the site has none to show.
+import { LABEL, PHONE, PHONE_HREF, EMAIL, ACCOUNT, HOLDER } from '../lib/contact';
+import type { Locale } from '../lib/locale';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const HEADING: Record<Locale, string> = {
+  'zh-tw': '支持福和會',
+  ja: '福和会を支援する',
+  en: 'Support FRA Taiwan',
+};
+const WRITE: Record<Locale, string> = {
+  'zh-tw': '寫信給我們',
+  ja: 'メールで連絡する',
+  en: 'Write to us',
+};
+const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
+const account = ACCOUNT[locale];
+const labels = LABEL[locale];
+---
+<section class="home-support" aria-labelledby="home-support">
+  <div class="home-support-inner">
+    <h2 class="block-title" id="home-support">{HEADING[locale]}</h2>
+    <dl class="support-list">
+      <div class="support-item support-account">
+        <dt>{labels.account}</dt>
+        <dd>
+          <span lang={account.chinese ? zh : undefined}>{account.text}</span>
+          <span class="support-holder" lang={zh}>{HOLDER}</span>
+        </dd>
+      </div>
+      <div class="support-item">
+        <dt>{labels.mail}</dt>
+        <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+      </div>
+      <div class="support-item">
+        <dt>{labels.tel}</dt>
+        <dd><a href={`tel:${PHONE_HREF}`}>{PHONE[locale]}</a></dd>
+      </div>
+    </dl>
+    <p class="support-action"><a class="button" href={`mailto:${EMAIL}`}>{WRITE[locale]}</a></p>
+  </div>
+</section>
