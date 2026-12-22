@@ -1,0 +1,383 @@
+# 圓桌 / The Round Table
+
+Design option "v1" for the 福和會 (FRA Taiwan) site.
+
+## Note, 2026-12-22: the NPO's decisions
+
+The NPO looked at the five design directions and chose 圓桌 and 橋樑 (The
+Bridge). It also said that **its logo is a registered mark and cannot be
+changed**. The decision: 圓桌 is the base, and the best part of 橋樑
+(the Taiwan / US / Japan columns) moves into the 圓桌 home page.
+
+What changed on this date:
+
+| Subject | Now |
+|---|---|
+| Logo | The registered logo, `src/images/logo/FRAlogo.png`, unchanged, everywhere a logo stands: header, footer, roster ring, browser icon, phone icon, share image. See "The logo". |
+| The redesigned mark | Withdrawn and removed from the code. Its description is kept below under "History: the proposed mark" so the reasons are not lost. |
+| The globe table | Stays on the home page as an illustration only. It never stands in a logo's place and never carries the letters FRA. |
+| Colours | One palette, green, tuned to colours sampled from the logo. The navy colourway and the `FRA_PALETTE` switch are removed. See "Colour". |
+| Home page | A new section, 台美日交流, after the newest events. See "The alliance section". |
+
+Where this note and an older paragraph disagree, this note is right.
+
+## The logo
+
+- **The file.** `src/images/logo/FRAlogo.png` (628 × 645, clear background).
+  `src/lib/brand.ts` names it. The other copy, `src/images/FRAlogo.png`, has a
+  black background and is not used.
+- **The rule.** The site never redraws, recolours, crops or stretches the
+  logo. Every use is the whole file, only made smaller. No filter and no
+  shadow on the logo itself.
+- **On light surfaces** (the header) the logo stands on the sheet as it is.
+- **On dark surfaces** (the footer, the roster table) the logo sits on a
+  light round plate (`.logo-plate` in `base.css`). The edge of the logo's
+  globe is very dark navy (`#01172a`), and it would be lost on the pine
+  lacquer. The plate is the sheet colour with a thin ring, like a place
+  marker on the table.
+- **Files made from the logo** (`src/lib/brand-images.ts`, at build time):
+  `/favicon.png` (96 px, clear background), `/apple-touch-icon.png` (180 px,
+  white background) and `/og-image.png` (1200 × 630, the logo in the middle
+  of a white card). A page with its own photo (events, articles) keeps that
+  photo as its share image; every other page uses `/og-image.png`.
+- **Checks.** `tests/brand.test.ts` checks the proportions of every logo
+  image, the icon files, and that no code of the old mark is left.
+
+## The alliance section
+
+台美日交流 on the home page shows 福和會's real work with partners in Taiwan,
+the United States and Japan. The idea comes from the 橋樑 concept (the three
+columns under its bridge). Here it is drawn in the 圓桌 language: each column
+is a place at the table. The line on top is the table's edge, a seat sits on
+it, then the partner's name in the large light type of the hero. The newest
+event of each column shows its photo as a print.
+
+- **Where the items come from.** One optional line in an event's
+  `event.yaml`: `alliance: tw`, `alliance: us` or `alliance: jp`
+  (`src/content/schema.ts`). `src/lib/alliance.ts` sorts by date and shows the
+  newest 3 of each column, with a count line. For a new event, the maintainer
+  writes that one line in the new `event.yaml`. The home page is never edited.
+- **What the values mean.** `tw`: held in Taiwan with guests from several
+  partner countries. `us`: with partners from the United States. `jp`: with
+  partners in or from Japan. One event goes in one column, so no event is
+  shown twice. 18 events carry the field today (3, 6 and 9).
+- **Languages.** Titles come from the event's own text. When an event has no
+  Japanese or English text, its TW Mandarin title is shown with
+  `lang="zh-Hant"`, and one short line above the columns says so. This is
+  the rule the rest of the site uses.
+- **Place on the page.** After 最新活動 and before 座上賓: first the newest
+  events, then the work with partners, then the guests by place.
+- **Checks.** `tests/alliance.test.ts`.
+
+## The concept
+
+The design shows 福和會 as a round table: people who sit down together, with
+guests from Taiwan, the US, Japan and beyond. At a round table nobody sits at the
+head. People sit as equals and talk. So the site puts **people** first:
+
+- the directors and supervisors sit around the table;
+- the guests named in event reports are shown by where they came from;
+- each event page says who was at the table.
+
+The tone is a serious policy forum: calm, confident, well connected. It is not
+a newspaper.
+
+## Design system
+
+### Colour
+
+**Since 2026-12-22 the site has one palette, green, tuned to the registered
+logo.** Colours sampled from `FRAlogo.png`:
+
+| In the logo | Sampled colour |
+|---|---|
+| The island, mean | `#347138` (forest green, hue 123°) |
+| The island, dark parts | `#1b532c` (hue 137°) |
+| The globe, deep navy | `#032d46` |
+| The globe, mid blue | `#1b6890` |
+| The globe, light blue | `#5195c2` |
+
+The page's values (`src/styles/tokens.css`):
+
+| Name | Hex | Use | From the logo |
+|---|---|---|---|
+| Pine lacquer `--table` | `#13341c` | The table, the 座上賓 band, the footer, title bands | The island's dark green, made deeper; same hue (136°). White on it: 13.7:1 |
+| Lacquer in the light `--table-2` | `#22502f` | Gradients on dark bands | Same hue |
+| Links `--accent` | `#1b532c` | Links, current text | The island's dark green itself. 7.7:1 on paper |
+| Paper `--paper` | `#ebeee9` | Page background | A light grey with a little of the green |
+| Sheet `--sheet` | `#f8f9f6` | Header, cards, the logo plate | |
+| Ink `--ink` / `--ink-2` | `#132116` / `#4a5850` | Text. 14.3:1 and 6.4:1 on paper | |
+| Pewter `--metal` | `#536256` | Seats, small labels. 5.5:1 on paper | |
+| Rim `--rim` / `--rim-2` | `#c6d2c9` / `#9fb29f` | Text on the lacquer | |
+| Tropic `--mark-tropic` | `#a8d4b0` | The dashed line on the home table: the one light accent | |
+
+Before this date the green sat between the logo's green and the teal of the
+old website (pine `#133428`, links `#1d5541`, hue about 158°). Next to the
+real logo that green looked a little blue. Every green moved 21° towards the
+island's hue. The logo's blue is not used on the page: the blue globe is the
+logo's own, and mid blue next to green reads as party colours in Taiwan.
+`tests/palette.test.ts` checks contrast (AA or better) and that the lacquer
+keeps the island's hue within 5°.
+
+The table below gives the old navy values, kept as history. The names
+(lacquer, porcelain, pewter) still describe the roles.
+
+The first palette also came from the FRA logo.
+Round 4 used aubergine and plum; next to the blue and green globe they looked
+like a different brand.
+
+| Name | Hex | Use |
+|---|---|---|
+| Lacquer | `#0d2032` | The table, the 座上賓 band, the footer. The ink navy at the dark edge of the globe. |
+| Lacquer in the light | `#1a3a56` / `#2d5476` | The lit side of the table and of the dark bands (gradients only) |
+| Porcelain | `#eceff0` | Page background: a cool light grey, with a fine grain |
+| Sheet | `#f8f9f9` | Raised paper: the header, the place card on event pages, the support block, menus |
+| Ink | `#0f1c28` / `#4b5866` | Main and secondary text (14.9:1 and 6.3:1 on porcelain) |
+| Harbour ink | `#1d4466` | Links and current text (8.8:1 on porcelain) |
+| Pewter | `#535f6b`, sphere `#e7ecf0` to `#3f4e5e` | The one accent: seats, marks, small labels (5.7:1 on porcelain) |
+| Rim | `#c3ccd5` / `#9fadba` | Text on the lacquer (10.2:1 and 7.2:1) |
+
+Why these colours:
+
+- With the original logo, the globe's own blue and green appear only in the
+  logo and in the photos. The proposed new mark (see "Identity") has no blue
+  or green at all.
+- Mid blue and bright green are left out of the page on purpose. In Taiwan
+  they read as the colours of the two big parties. Deep lacquer navy, pewter
+  and porcelain read as an institution's colours, not a party's.
+- The accent is a metal, not a hue. It is the inlay of the table.
+
+### Depth
+
+The round-4 pages were flat. Now the page is made of materials:
+
+- **The hero table** is the roster's ring seen at an angle, drawn as a quiet
+  illustration, not a 3D render: a low lacquer table resting on the page,
+  one soft gradient per surface, a thin pewter inlay, and shadows that touch
+  what casts them. The 16 places around it are the site's seat mark (pewter
+  spheres, smaller at the back) on a dotted ring, each with a contact shadow.
+  The table top is a globe laid flat: the meridians and the dashed
+  Tropic of Cancer are inlaid in the
+  lacquer, and Taiwan is a pewter inlay at the centre (`src/lib/globe.ts`).
+  It is an illustration, not a logo.
+- **Paper grain**: one tiny SVG noise tile (`--grain` in `tokens.css`), drawn
+  by the browser. No image file.
+- **Photos lie on the page as prints**: a 2 px corner and a soft shadow
+  tinted with the lacquer (`--shadow-print`).
+- **One raised sheet per page at most**: the 在座來賓 place card on event pages,
+  the CTA block, the support block.
+- **Light**: the hero has a lamp above the table; the dark bands are lit from
+  the top left, like the globe.
+- **Title band**: on inner pages (listings, year pages, 大事紀, 成員, 出版品,
+  保守價值, 左右大測驗, day pages) the page title sits on a full-width band of
+  the lacquer, in white. Event pages use their cover photo instead.
+- **Type scale**: the name in the hero is up to 124 px at weight 200; page
+  titles up to 84 px. Body text stays 15–17 px.
+
+### Type
+
+- **Sans** (PingFang TC, Hiragino Sans for Japanese) is the voice of the site:
+  headings, names, navigation. Large headings use light weights (200–300).
+  Names use 500.
+- **Serif** (Songti TC, Hiragino Mincho for Japanese) is only for long
+  reading: event reports, articles, 十分鐘知天下 sentences.
+- No web fonts. Only the fonts the system already has. On Windows,
+  Microsoft JhengHei has no weight under 300, so large headings look a
+  little heavier there. We accept this to keep the pages light.
+
+### Grid
+
+One wrap of 1200 px with a 16 / 32 / 48 px gutter (phone / tablet / wide).
+Every block starts on the same left edge. Content is left aligned.
+
+### Key components
+
+- **The seat.** A small pewter sphere, lit from the top left like the globe
+  (`--seat`). It marks a person, the current section in the header, the
+  current tab, the current year, and each line of the timeline. It is the
+  round table in its smallest form.
+- **RoundTable** (`src/components/RoundTable.astro`). The 22 people of the
+  roster around the registered FRA logo (on a light plate), in roster order, clockwise from the top. The
+  names are a real list of links. It is used on the roster page only. When
+  the space is under 500 px wide, the roster shows the cards under the ring.
+- **HomeTable** (`src/components/HomeTable.astro`). The home hero shows the
+  table as a picture only: a lacquer table at an angle, its top a
+  globe with Taiwan at the centre, and 16 seats (`HOME_SEATS`), no names, no 已故 marks, no member
+  count. It does not read the people data,
+  so the home page never changes when the members change. It is
+  `aria-hidden`. One link under it, 福和會成員 / 会員 / Board Members, leads
+  to the roster. A test checks that the hero has no member names and no
+  number.
+- **The hollow seat means one thing.** A hollow circle marks a member who has
+  died, and nothing else on the site. It always comes with a visible word:
+  已故 / 故人 / In memory under the name on the ring, and the date of death on
+  the roster card. Tabs, the menu, the timeline and the footer use filled
+  dots or no mark.
+- **Guest list** (`src/lib/at-the-table.ts`). A hand-made list of 27 people from
+  10 events. Every entry keeps the exact words of the report it comes from.
+  `tests/at-the-table.test.ts` checks the name, role and place against those
+  words. Names and roles are shown as the report writes them, with the event
+  date. Names stay in TW Mandarin and carry `lang="zh-Hant"` on ja and en.
+- **Two kinds of entry.** 座上賓 (22 people) lists only people who came to
+  福和會's own events. People a delegation met abroad (5, among them the
+  hosts of the 2023 visit to Japan) are a separate, smaller group, 出訪交流.
+  A test fails if an entry whose report says 拜訪 or 拜會 is marked as a guest.
+- **Support block** (`HomeSupport.astro`). The donation account, email and
+  phone, read from `src/lib/contact.ts`, the same values the footer prints.
+  No membership levels or amounts: the site has none.
+- **Fonts per language.** TW Mandarin text inside a ja or en page
+  (`lang="zh-Hant"`) uses the TW faces, not the Japanese ones. English pages
+  put a Latin face first. Windows falls back to Microsoft JhengHei.
+- **Agenda row** (`EventCard.astro`). The date large on the left, the title,
+  the guest names and a coverage count in the middle, the photo on the right.
+- **Block title.** A light heading with a seat in front of it.
+
+### Motion
+
+One moment only: the seats (and, on the roster, the names) appear one by one
+around the table. It is off when the reader asks for reduced motion.
+
+## The globe on the home table
+
+`src/lib/globe.ts` draws it, and `HomeTable.astro` is its only user. The
+paragraphs below on the lines, the islands and Taiwan's outline still hold
+for this drawing. `tests/globe.test.ts` checks them: the shapes lie within
+Taiwan, 澎湖, 綠島 and 蘭嶼 (never 金門 or 馬祖), and the built picture has no
+letters, no logo image and is hidden from screen readers.
+
+## History: the proposed mark (withdrawn 2026-12-22)
+
+**Withdrawn.** The NPO's logo is a registered mark and cannot be changed, so
+this proposal is not used. `markSvg()`, `FraMark.astro`, `/fra-mark.svg`,
+`/fra-mark-dark.svg`, `/favicon.svg`, `BRAND_LOGO`, `BRAND_PALETTE` and the
+`FRA_PALETTE` switch are removed. `src/lib/identity.ts` became
+`src/lib/globe.ts` and keeps only the globe for the home table. The text
+below is the record of the proposal as it was written; file names in it are
+the old ones.
+
+This was a proposal. The NPO did not approve it. The original logo is kept.
+
+**The idea.** The original logo has three things: a globe, Taiwan, and the
+letters FRA. The new mark keeps the same three and redraws them as flat
+shapes: a navy globe seen from straight above Taiwan, thin meridians, one
+dashed line for the Tropic of Cancer, and Taiwan in light grey at the centre,
+with 澎湖, 綠島 and 蘭嶼. FRA is set beside the globe,
+not on top of the island, so the island's shape stays clear. The home table
+uses the same globe as its top, so the logo and the main picture are one idea:
+the people sit around Taiwan in the world.
+
+**The versions.** One function, `markSvg()` in `src/lib/identity.ts`, makes
+every version. No image file is drawn by hand and no font is needed (FRA is
+drawn as paths). `FraMark.astro` puts it inline; `src/pages/fra-mark.svg.ts`
+and `src/pages/favicon.svg.ts` build it as files.
+
+| Version | Use | What it is |
+|---|---|---|
+| Full mark | 40 px and up (the header is 40 px; it still reads) | navy globe, meridians, the tropic, Taiwan, 澎湖, 綠島, 蘭嶼 |
+| Primary mark | the identity sheet, print | full mark + FRA |
+| Header lockup | every page | `/fra-mark.svg` (one cached file, so each page adds under 300 bytes) + 福和會 / FRA Taiwan as text |
+| Small mark | favicon, 32 px and under | the globe and the main island only, a little larger, a thin ring |
+| One colour | the roster ring, one-ink print | the globe in one colour, the islands and the lines cut out |
+
+**The lines: meridians and the Tropic of Cancer.** The view is centred on
+Taiwan (121°E, 23.7°N), so the meridians are true. But Taiwan is drawn about
+25 times larger than the globe's scale, so no true parallel could cross the
+island in the right place. There are no parallels. The one cross line is the
+Tropic of Cancer (23.44°N), placed on the island's own scale where it really
+crosses: near 嘉義, 45% of the way up from the south tip. It is the one line
+that is true for the enlarged island. It is dashed, light over the sea and
+navy over land. We chose this over two other options (the same globe
+with no tropic, and a zoomed map with a true 1° grid); the comparison sheet
+shows all three.
+
+**The islands.** Taiwan and 澎湖 always, at their true place and size next to
+each other; 綠島 and 蘭嶼 too. No other island group is drawn. The
+shapes are in `TAIWAN` and `ISLANDS` (`src/lib/identity.ts`), all from the
+same data. `tests/identity.test.ts` turns every shape back into longitude
+and latitude and checks that it lies within Taiwan, 澎湖, 綠島 or 蘭嶼, so a
+data update cannot add Kinmen or Matsu without a failing test.
+
+**Sizes.** From 40 px up: the full mark, with the lines and all four island
+groups. (At 48 px 綠島 and 蘭嶼 are only specks, but they are in the right
+place, and they read from about 100 px.) At 32 px and under: the small mark,
+with no lines and no small islands, because they become 1 px noise.
+
+**Colours** (navy values; green: disc `#133428`, meridians `#93ad9f`,
+island `#eef3ee`, letters `#13211b`, tropic `#a8d4bf`). Navy `#0d2032` (the site's lacquer), meridians `#8fa3b6`
+(pewter), the tropic `#d8e0e7` over the sea and navy over land, island `#eef2f5` (porcelain), letters `#0f1c28` (ink). The letters
+are 14.9:1 on porcelain. Blue and green are left out on purpose: in Taiwan
+they read as the colours of the two big parties. The globe reads as a globe
+from its shape and its lines, so it needs no blue.
+
+**Taiwan's outline.** It is not drawn by hand. It comes from Natural Earth
+1:10m (public domain), via the npm package `world-atlas` 2.0.2,
+`countries-10m.json`, Taiwan's largest polygon (404 points). It is projected
+true to scale at 23.6°N and simplified with Douglas-Peucker to 110 points
+(`TAIWAN.fine`, for the table and large sizes) and 32 points (`TAIWAN.small`,
+for the favicon). The repo's other copy, `concepts/bridge/build/coast.json`,
+is 1:50m with 24 points, too coarse for a logo.
+
+**Switching back.** `BRAND_LOGO` in `src/lib/identity.ts` decides which logo
+the site shows. Set it to `'original'` to go back to `FRAlogo.png`
+everywhere (header, roster ring, no SVG favicon). The footer keeps its seat
+mark in both cases, because its markup has a 1.5 KB budget. The original
+files `src/images/logo/FRAlogo.png` and `src/images/FRAlogo.png` are not
+changed. The home table and the roster table keep the globe top only with the new
+mark; with `'original'` the roster table has no meridians, and the home
+table keeps its globe top.
+
+### Colourway: green (default) and navy (history)
+
+Since 2026-12-22 there is one palette and no switch; see "Colour" at the top.
+
+The site ships green, a colour the NPO's readers already know. Navy stays as an
+alternative behind the same switch.
+
+- **Where it comes from.** The NPO's own greens: Taiwan's forest green in the
+  original logo (about `#206030`), and the teal of today's website (`teal`
+  `#008080`, `darkcyan`, and the slogan's `#00A89C`).
+- **How it is tuned.** The hue sits between the two, and it is as deep and
+  quiet as the navy: a pine lacquer `#133428`, paper with a little green in
+  it `#ebeee9`, pewter with a green cast `#53625a`, ink `#13211b`, links
+  `#1d5541`. The one light note is the pale mint Tropic of Cancer `#a8d4bf`,
+  a calm echo of the website's aquamarine. No bright or saturated green, so
+  it does not read as a campaign colour. It stays clearly green, unlike 黑潮's
+  blue-teal sea.
+- **The switch.** `BRAND_PALETTE` in `src/lib/identity.ts` (default
+  `'green'`). With `'green'`, `<html>` gets `data-palette="green"`, which
+  turns on the second block in `tokens.css`, and the mark, `/fra-mark.svg`,
+  `/fra-mark-dark.svg` and `/favicon.svg` use `MARK_COLOURS.green`. With
+  `'navy'` the attribute is left out and the first block applies. For a
+  one-off navy build, set `FRA_PALETTE=navy` when you run `astro build`.
+- **Small marks on dark.** At 32 px and under, a dark disc would vanish on
+  the lacquer. So on a dark surface the small mark turns over: a light disc
+  with Taiwan in the lacquer colour (`surface: 'dark'` in `markSvg`). The
+  footer shows it, from one cached file, `/fra-mark-dark.svg`.
+- **Checks.** `tests/palette.test.ts` checks the main text pairs (AA or
+  better) and the mark in both palettes, and that green sets every colour
+  token that navy sets.
+
+## Page types
+
+| Page | What it does |
+|---|---|
+| Header | A raised sheet: the registered logo, the name, the four sections, the three languages in plain words. On a phone: logo, languages and a menu button. Escape or a tap outside closes the menu; Escape puts focus back on the button. |
+| Home | 1. The room: name, slogan, mission, the six value points of 保守價值 (quoted, with the source link; en quotes the TW Mandarin original), founding date, and the table in perspective with a link to the members. On a phone the table comes right after the slogan. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 台美日交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
+| Section listing and year pages | Large title on the lacquer band, a count line, the year row, then agenda rows. |
+| Event page | Date and title, a wide cover photo as a print, the report in serif. Beside it: 在座來賓 on a place card, 相關報導 (printed once), and a link to the photos. Then the gallery. |
+| 關於本會 | Slogan, tabs, then the milestones as a timeline with a seat on each date. |
+| 福和會成員 | The round table, then one card per person with role and credentials. A seat on the ring links to the person's card. |
+| 出版品 | A ruled list of the PDFs. |
+| 保守價值 | Title, the six points with seats, the text, then the opinions in two columns. |
+| 左右大測驗 | Title and intro above the tabs, then the questions, each opened by a rule. |
+| 十分鐘知天下 | The archive as a grid of dates under the year row. A day page groups news by region, with the country in a pewter column. |
+| Article | Tabs, date, title, the text in serif. |
+| Footer | The lacquer again, lit from the top left: the registered logo on a light plate, the name, contact and donation account, the two social links. |
+
+## Also fixed
+
+On event pages the media names were printed twice: as plain text at the end of
+the report and as links under 相關報導. The cause was the first migration: it
+copied every `<p>` of the old article, including the `<p>` that holds a press
+link. `scripts/migrate-legacy.mjs` now skips those, 264 copied labels were
+removed from 35 files, and `tests/event-press-labels.test.ts` keeps them out.
