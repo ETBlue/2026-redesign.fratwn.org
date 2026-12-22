@@ -1,7 +1,7 @@
 // scripts/fetch-opinion-authors.mjs
 //
 // Reads every link in src/content/opinions/{zh-tw,ja,en}.yaml, opens each source
-// page, and writes concepts/data/opinion-authors.json with one record per link:
+// page, and writes docs/concepts/data/opinion-authors.json with one record per link:
 //   { href, locales, author, role, date, status }   (+ http on an error)
 //
 // It keeps only these fields. It does not store any article text.
@@ -35,7 +35,7 @@ import { parseHTML } from 'linkedom';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LOCALES = ['zh-tw', 'ja', 'en'];
-const OUT = `${ROOT}concepts/data/opinion-authors.json`;
+const OUT = `${ROOT}docs/concepts/data/opinion-authors.json`;
 const UA = 'fratwn-concepts/1.0';
 const GAP_MS = 2000;
 

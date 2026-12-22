@@ -104,5 +104,5 @@ Ink, and its blue and green stay away from the gold.
 - Sample data marked 示意: the
   caption under the country chart, the next event card, the donate button, the bars in the
   country comparison, and the previous/next day links on the day page.
-- `build.mjs` writes the five pages from `concepts/data/shared.json`. Edit it
-  and run `node concepts/spectrum/build.mjs` rather than editing the HTML by hand.
+- `build.mjs` writes the five pages from `docs/concepts/data/shared.json`. Edit it
+  and run `node docs/concepts/spectrum/build.mjs` rather than editing the HTML by hand.

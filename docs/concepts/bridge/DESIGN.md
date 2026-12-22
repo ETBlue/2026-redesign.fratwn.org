@@ -150,8 +150,8 @@ The footer of every page shows both side by side.
 
 ## Build and weight
 
-- `node concepts/bridge/build/build.mjs` writes the six pages from
-  `concepts/data/shared.json`. Edit the script, not the HTML.
+- `node docs/concepts/bridge/build/build.mjs` writes the six pages from
+  `docs/concepts/data/shared.json`. Edit the script, not the HTML.
 - Photos load the normal way. The event page shows 12 chosen photos; the
   other 22 sit in a closed "show all" panel with `loading="lazy"`. Each
   gallery frame has the photo's main colour as its background, so a frame is
@@ -170,7 +170,7 @@ All Japanese and English lines, and the Japanese and English titles of
 | Column | Date | Item | Source file | Link |
 |---|---|---|---|---|
 | Taiwan | 2026.04.11 | 「民主之盾：第一島鏈全社會韌性合作」論壇, 台北晶華酒店, experts from the US, Japan, South Korea, the Philippines | `src/content/events/20260411/zh-tw.md`, `event.yaml` | CNA 202604110040 |
-| Taiwan | 2025.04.26–27 | 福和會2025民防聯合演訓, 竹山, observers from Japan (大橋秀夫), the Netherlands, Canada, Ukraine | `src/content/events/20250426/` (zh-tw, ja), `concepts/data/shared.json` | `event.html` |
+| Taiwan | 2025.04.26–27 | 福和會2025民防聯合演訓, 竹山, observers from Japan (大橋秀夫), the Netherlands, Canada, Ukraine | `src/content/events/20250426/` (zh-tw, ja), `docs/concepts/data/shared.json` | `event.html` |
 | Taiwan | 2019.12.14 | 「強化日本與台灣策略夥伴關係」國際論壇, co-hosted with 日本保守派聯盟, US/JP/TW speakers | `src/content/events/20191214/zh-tw.md`, `en.md`, `event.yaml` | YouTube p6qIFo0ohDc |
 | US | 2025.01.06 | 「邁向世界永久和平：美台的共同使命」論壇, Pompeo's second talk for FRA | `src/content/events/20250106/zh-tw.md`, `event.yaml` | CNA 202501060120; Focus Taiwan 202501060007 on `en.html` |
 | US | 2024.05.21 | 「寸步不讓」龐培歐演講暨新書座談, 張榮發基金會, after the inauguration | `src/content/events/20240521/zh-tw.md`, `event.yaml` | CNA 202405210155 |

@@ -1,5 +1,9 @@
 # Design concepts — implementation plan
 
+> **Note, 2026-12-22:** the folder `concepts/` moved to `docs/concepts/`. This plan is done
+> and is kept as history, so the paths and commands below still show the old place.
+> Add `docs/` in front of each `concepts/` path to use them today.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to carry out this plan task by task.
 > Steps use checkbox (`- [ ]`) syntax for tracking.

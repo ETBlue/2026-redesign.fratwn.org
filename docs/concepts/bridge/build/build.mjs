@@ -1,7 +1,7 @@
-// concepts/bridge/build/build.mjs
+// docs/concepts/bridge/build/build.mjs
 // Writes the six pages of the 橋樑 (The Bridge) concept from the real content.
-//   node concepts/bridge/build/build.mjs
-// Content comes from concepts/data/shared.json and src/content/events/. The
+//   node docs/concepts/bridge/build/build.mjs
+// Content comes from docs/concepts/data/shared.json and src/content/events/. The
 // pages do not load any data at run time: this script copies it into the HTML.
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

@@ -1,7 +1,7 @@
-// concepts/tools/shoot.mjs
+// docs/concepts/tools/shoot.mjs
 // Screenshots of every page of one concept, through headless Chrome.
-//   node concepts/tools/shoot.mjs <concept>
-// Writes into concepts/<concept>/shots/:
+//   node docs/concepts/tools/shoot.mjs <concept>
+// Writes into docs/concepts/<concept>/shots/:
 //   <page>-1440.png, <page>-390.png  full page, prefers-reduced-motion: reduce
 //   <page>-1440-fold.png             first screen (1440 × 900), normal motion, after 2.5 s
 import { spawn } from 'node:child_process';
@@ -13,7 +13,7 @@ import { startServer } from './serve.mjs';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const concept = process.argv[2];
-if (!concept) { console.error('usage: node concepts/tools/shoot.mjs <concept>'); process.exit(2); }
+if (!concept) { console.error('usage: node docs/concepts/tools/shoot.mjs <concept>'); process.exit(2); }
 const dir = fileURLToPath(new URL(`../${concept}/`, import.meta.url));
 const out = join(dir, 'shots');
 await mkdir(out, { recursive: true });

@@ -15,7 +15,7 @@ needs Python 3.12 or newer, for example `uv run --python 3.12 --no-project pytho
 | `event.html` | 福和會 2025 民防聯合演訓 (`20250426`): TW Mandarin text beside a fact box, all 34 photos with alt text (each opens a 1600 px WebP), 16 media links, the Japanese and English texts, and 4 English coverage links | `page-head`, `feature`, `views` + `daily` (fact box beside the text, as on `views.html`), `prose`, `recent` (photo grid), `docs` (link list), `stance` (two columns), `col-list` |
 | `day.html` | 十分鐘知天下 2026-01-10: all 30 items in 4 areas (印太 6, 歐俄 8, 美洲 11, 亞非 5), each with its source link and region; 焦點 items carry 黑潮's buoy-yellow dot (the `when` / `dot` mark 黑潮 uses for "now") | `page-head`, `views` + `daily` box, `col-list` |
 
-- New copy on these pages uses only facts from `concepts/data/shared.json`.
+- New copy on these pages uses only facts from `docs/concepts/data/shared.json`.
 - 黑潮 has no photo viewer. So each photo is a plain link to its 1600 px WebP file.
 - The 4 English coverage links come from `legacy/DomesticEN.html`. `shared.json` has only their titles.
 - Alt text was written by looking at each photo. It names only text that can be read in the photo (for example the projected 致詞 slides).
@@ -75,7 +75,7 @@ J-CPAC, the 2026 民防聯合演訓, the address, phone and bank account.
 
 ## Known `check.mjs` results
 
-`node concepts/tools/check.mjs kuroshio` still reports problems. None of them come from a broken link or missing alt text that we added:
+`node docs/concepts/tools/check.mjs kuroshio` still reports problems. None of them come from a broken link or missing alt text that we added:
 
 - Remote image links listed above, and the same words in a comment in `data.js` and in `docs/IA.md`.
 - `src/pages/*.html` are source parts, not pages. So the check reports no `lang` and no `<title>` for them. It also reports their `images/…` paths as missing, because the paths are correct only from the built root pages.

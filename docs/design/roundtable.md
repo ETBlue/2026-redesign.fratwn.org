@@ -314,7 +314,7 @@ from its shape and its lines, so it needs no blue.
 `countries-10m.json`, Taiwan's largest polygon (404 points). It is projected
 true to scale at 23.6°N and simplified with Douglas-Peucker to 110 points
 (`TAIWAN.fine`, for the table and large sizes) and 32 points (`TAIWAN.small`,
-for the favicon). The repo's other copy, `concepts/bridge/build/coast.json`,
+for the favicon). The repo's other copy, `docs/concepts/bridge/build/coast.json`,
 is 1:50m with 24 points, too coarse for a logo.
 
 **Switching back.** `BRAND_LOGO` in `src/lib/identity.ts` decides which logo
