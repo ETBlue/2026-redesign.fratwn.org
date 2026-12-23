@@ -408,11 +408,11 @@ h1.home-name.home-name-mark:lang(en) { --bn-w: 3px; --bn-gap: 4px; padding-inlin
    together. It is the same in every locale, so the picture has the same
    width in every locale. --side is the left part of it. --card-mid is the
    width of the two middle cards, which stand furthest out. */
-.home-intro { --sides: 254px; --side: 127px; --card: 10.2em; --card-mid: var(--card); --card-fs: 15px; --card-lh: 1.5; }
+.home-intro, .values-table { --sides: 254px; --side: 127px; --card: 10.2em; --card-mid: var(--card); --card-fs: 15px; --card-lh: 1.5; }
 /* ja and en: two lines a card; the two middle cards are narrower and may take
    three. Their left middle card is the longest, so the left side gets more room. */
-.home-intro:lang(ja) { --side: 144px; --card: 14.2em; --card-mid: 10.4em; }
-.home-intro:lang(en) { --side: 140px; --card: 14.4em; --card-mid: 10.6em; --card-fs: 14px; --card-lh: 1.4; }
+:is(.home-intro, .values-table):lang(ja) { --side: 144px; --card: 14.2em; --card-mid: 10.4em; }
+:is(.home-intro, .values-table):lang(en) { --side: 140px; --card: 14.4em; --card-mid: 10.6em; --card-fs: 14px; --card-lh: 1.4; }
 @media (min-width: 1000px) {
   .home-intro-inner {
     grid-template-columns: minmax(var(--hero-text-min), 1fr) minmax(0, 3fr); column-gap: 32px;
@@ -423,7 +423,7 @@ h1.home-name.home-name-mark:lang(en) { --bn-w: 3px; --bn-gap: 4px; padding-inlin
   .home-intro-head { align-self: end; }
   .home-stage {
     display: block; align-self: center; position: relative; container-type: inline-size; font-size: var(--card-fs);
-    --a: min(100cqw - var(--sides), 600px);
+    --a: min(100cqw - var(--sides), var(--a-max, 600px));
     --x0: calc((100cqw - var(--a) - var(--sides)) / 2 + var(--side));
     padding: 12px 0;
   }
@@ -921,10 +921,17 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .values-hero > * { max-width: 44em; }
 .values-hero .page-title { margin-top: 32px; }
 .values-banner { display: block; width: 100%; height: auto; margin: 18px 0 0; border-radius: 2px; box-shadow: var(--shadow-print); }
-.values-points { list-style: none; margin: 18px 0 0; padding: 0; font-size: 15.5px; line-height: 1.8; }
-.values-points li { position: relative; padding: 6px 0 6px 24px; border-top: 1px solid var(--rule-hair); }
-.values-points li::before { content: ''; position: absolute; left: 2px; top: 1.05em; width: 9px; height: 9px; border-radius: 50%; background: var(--seat); }
-.values-points strong { font-weight: 500; }
+/* The first tab of 保守價值: the table with the six points (ValueTable.astro,
+   the same block as in the home hero) is the page's subject. It stands
+   centred under the band, on the page's light ground, as wide as the page
+   grid; the picture is up to 660 px wide here (600 px in the home hero).
+   Under 1000 px it is the picture and a numbered list, as in the home hero. */
+.values-hero > .values-table { max-width: none; margin: 4px 0 24px; overflow-x: clip; }
+/* Phone: the picture runs to the screen's edges, as in the home hero, so its outer seats are whole. */
+@media (max-width: 719.98px) { .values-hero > .values-table { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); } }
+.values-table { --a-max: 660px; }
+@media (min-width: 720px) { .values-table .home-stage { display: block; } }
+@media (max-width: 999.98px) { .values-table .home-cards { max-width: 44em; margin-inline: auto; } }
 .values-quote { margin: 20px 0 0; padding-left: 20px; border-left: 2px solid var(--metal); }
 .values-quote blockquote { margin: 0; }
 .values-quote p { margin: 0; font-size: 19px; line-height: 1.7; font-style: italic; }

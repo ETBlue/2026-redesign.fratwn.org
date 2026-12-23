@@ -12,8 +12,9 @@
 //
 // What each hero holds:
 //
-//   values        the h1 保守價值, the six value bullets (English: the Barry
-//                 Goldwater quotation), and the 全球保守政黨與組織 paragraphs,
+//   values        the h1 保守價值, the table with the six value points
+//                 (ValueTable.astro), in English also the Barry Goldwater
+//                 quotation, and the 全球保守政黨與組織 paragraphs,
 //                 which used to sit below the strip.
 //   leftOrRight   the page's h1 你是左派還是右派？大測驗, its introduction, and
 //                 the whole 什麼是左膠? section — everything above `## 測驗開始`.
@@ -48,7 +49,8 @@ import { Image } from 'astro:assets';
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
 import { loadImage } from '../lib/images';
-import { VALUE_POINTS, VALUE_QUOTE } from '../lib/value-points';
+import ValueTable from './ValueTable.astro';
+import { VALUE_QUOTE } from '../lib/value-points';
 import type { ValuesTab } from '../lib/values-tabs';
 
 interface Props {
@@ -62,10 +64,10 @@ interface Props {
 }
 const { locale, tab, heading, headingLang } = Astro.props;
 
-// The section's own introduction: one slot whose filling depends on the
-// language. Chinese and Japanese have the six value bullets; English has the
-// Barry Goldwater quotation and no bullets. No locale has both. Decision 31
-// keeps it on the first page only.
+// The section's own introduction, on the first page only (decision 31): the
+// table with the six value points in every language, and in English also the
+// Barry Goldwater quotation, which is what the organisation's English page
+// says in that place.
 const isFirst = tab === 'values';
 
 // Every 保守價值 page prints its own h1 here (decision 32). A call site that
@@ -77,7 +79,12 @@ if (heading === undefined || heading.trim() === '') {
       `Got ${JSON.stringify(heading)}.`,
   );
 }
-const points = isFirst ? VALUE_POINTS[locale] : undefined;
+// The accessible name of the table block: the six points of 保守價值.
+const TABLE_LABEL: Record<Locale, string> = {
+  'zh-tw': '保守價值的六點主張',
+  ja: '保守的価値の6つの主張',
+  en: 'The six points of conservative values',
+};
 const quote = isFirst ? VALUE_QUOTE[locale] : undefined;
 
 // The 十分鐘知天下 banner. It was the first line of
@@ -98,15 +105,15 @@ const banner = tab === 'dailyNews' ? await loadImage('DailyNews1.jpg') : undefin
   <h1 class="page-title" lang={headingLang}>{heading}</h1>
   <slot name="notice" />
 
-  {/* English has no bullets at all — see src/lib/value-points.ts — so it gets
-      no empty <ul>. role="list" is not redundant: WebKit drops list semantics
-      from a list-style:none list. */}
-  {points && (
-    <ul class="values-points" role="list">
-      {points.map((point) => (
-        <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
-      ))}
-    </ul>
+  {/* The first tab: the table with the six value points at it, the same
+      block as in the home hero (ValueTable.astro). Here it is the page's
+      subject: centred, on the page's light ground under the band. zh-tw and
+      ja show the organisation's own wording; en shows the draft translation
+      (docs/open-questions.md, Q7). */}
+  {isFirst && (
+    <div class="values-table">
+      <ValueTable locale={locale} label={TABLE_LABEL[locale]} />
+    </div>
   )}
 
   {/* The English slot. A <figure> around the quotation and its attribution,

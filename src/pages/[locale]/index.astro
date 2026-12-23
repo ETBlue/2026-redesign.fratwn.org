@@ -25,7 +25,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import EventCard from '../../components/EventCard.astro';
 import OpinionList from '../../components/OpinionList.astro';
-import HomeTable from '../../components/HomeTable.astro';
+import ValueTable from '../../components/ValueTable.astro';
 import NameMark from '../../components/NameMark.astro';
 import HomeGuests from '../../components/HomeGuests.astro';
 import HomeAlliance from '../../components/HomeAlliance.astro';
@@ -176,24 +176,8 @@ const work: WorkItem[] = [
           {slogan.bridge.map((line) => <p>{line}</p>)}
         </div>
       </div>
-      {/* The table, and the six value points of 保守價值 at it, each on one
-          seat (HOME_CARD_SEATS). A list in the source's order, never
-          reworded. zh-tw and ja show the organisation's own wording; en
-          shows a draft translation (docs/open-questions.md, Q7).
-          From 1000 px the points stand around the table as place cards, three
-          on each side, each tied to its seat by a hairline. Under that they
-          are a numbered list after the table, and the six seats carry the
-          same numbers. */}
-      <div class="home-stage has-cards">
-        <HomeTable ties />
-        <div class="home-cards">
-          <ul class="home-points" role="list">
-            {heroPoints.points.map((point) => (
-              <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      {/* The table, and the six value points of 保守價值 at it (ValueTable.astro). */}
+      <ValueTable locale={locale} />
       {/* One primary and one secondary button. */}
       <div class="home-intro-foot">
         <p class="home-links">

@@ -12,7 +12,7 @@ what is still open.
 | Q4 | The 3.39 GB of original photos | 福和會 | **The DNS change** |
 | Q5 | The day the old site lost | nobody — for information | — |
 | Q6 | The repeated press-link labels | 福和會 | Not blocking. No deadline. |
-| Q7 | The English text of the six value points on the home page | 福和會 | Not blocking. No deadline. |
+| Q7 | The English text of the six value points on the home page and on 保守價值 | 福和會 | Not blocking. No deadline. |
 | Q8 | Dates and spellings in the 關於本會 timeline and roster; one year in 出版品 | 福和會 | Not blocking. No deadline. |
 | Q9 | The introduction text on 關於本會 | 福和會 | Not blocking. No deadline. |
 
@@ -169,12 +169,12 @@ twice. Every link works, and no content is missing.
 
 ---
 
-## Q7. The English text of the six value points on the English home page
+## Q7. The English text of the six value points on the English pages
 
-**What.** The home page shows the six value points of 保守價值 around the
-table. 福和會 wrote them in TW Mandarin and in Japanese. It wrote no English
-version. So the English home page shows a draft translation of the TW Mandarin
-lines. Nothing on the page marks it as a draft; this question is the record.
+**What.** The home page and the first tab of 保守價值 show the six value
+points of 保守價值 around the table. 福和會 wrote them in TW Mandarin and in
+Japanese. It wrote no English version. So the two English pages show a draft
+translation of the TW Mandarin lines. Nothing on the page marks it as a draft; this question is the record.
 
 **The text to review.**
 
@@ -187,13 +187,14 @@ lines. Nothing on the page marks it as a draft; this question is the record.
 | 5 | 反對激進與顛覆 | Oppose radicalism and subversion |
 | 6 | 反對共產主義極權專制 | Oppose communist totalitarian dictatorship |
 
-**Where it is.** `VALUE_POINTS_EN_DRAFT` in `src/lib/value-points.ts`. Only the
-English home page uses it. The English 保守價值 page is not changed: it keeps
-the Barry Goldwater quotation.
+**Where it is.** `VALUE_POINTS_EN_DRAFT` in `src/lib/value-points.ts`. Two
+pages use it: the English home page and the first tab of the English 保守價值
+page (`/en/conservative-values/`). That page also keeps the Barry Goldwater
+quotation, under the table.
 
 **To decide.** For each line: approve it, or give the wording 福和會 wants.
 
-**If nobody decides.** The draft stays on the English home page. When the text
+**If nobody decides.** The draft stays on the two English pages. When the text
 is approved or replaced, update `VALUE_POINTS_EN_DRAFT` and its comment.
 
 ## Q8. Dates and spellings in the 關於本會 timeline and roster

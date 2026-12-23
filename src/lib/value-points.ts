@@ -7,8 +7,9 @@
 // locale has one of the two.
 //
 // A third export, VALUE_POINTS_EN_DRAFT, is not part of that slot. It is a
-// draft English translation of the six TW Mandarin bullets, made for the home
-// page's hero only. The 保守價值 page does not use it. See its own comment.
+// draft English translation of the six TW Mandarin bullets, made for the table
+// with the six points (ValueTable.astro): the home hero and the first tab of
+// 保守價值. See its own comment.
 //
 // The six value bullets of 保守價值 — 以穩健的方式…, 尊重個人權利…, and the rest.
 //
@@ -83,15 +84,15 @@ export const VALUE_POINTS: Partial<Record<Locale, readonly ValuePoint[]>> = {
 };
 
 /**
- * The six bullets in English, for the home page's hero only.
+ * The six bullets in English, for the table with the six points
+ * (ValueTable.astro): the home hero and the first tab of 保守價值.
  *
- * This is a translation of the TW Mandarin bullets above, made for the home
- * page. It is not the organisation's own wording, and it waits for the
+ * This is a translation of the TW Mandarin bullets above. It is not the organisation's own wording, and it waits for the
  * organisation's review (docs/open-questions.md, Q7). Nothing on the page
  * marks it as a draft; this comment and that question are the record.
  *
  * It is not in VALUE_POINTS on purpose: VALUE_POINTS holds only what 福和會
- * itself wrote, and the 保守價值 page's English hero keeps the quotation.
+ * itself wrote, and the 保守價值 page's English hero keeps the quotation under the table.
  * When the organisation approves or replaces this text, decide then where it
  * belongs.
  */
