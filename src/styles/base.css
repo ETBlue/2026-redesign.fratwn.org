@@ -30,7 +30,16 @@ body {
 /* TW Mandarin inside a ja or en page takes the TW faces (tokens.css sets
    the variables). Stated before every component rule, so a component that
    sets its own family (a serif block) still wins, with the TW serif. */
-[lang|="zh"] { font-family: var(--sans); }
+[lang|="zh"] { font-family: var(--zh-face, var(--sans)); }
+
+/* Display text: the slogan, titles, headings, large numerals. --display is
+   the sans by default (tokens.css), so this rule changes nothing then. A
+   TW Mandarin passage inside display text takes the TW display face. */
+:is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .slogan-headline, .home-mission p,
+  .home-work-title, .ally-name, .ally-title, .hero-title, .card-title, .card-date-day, .cta-headline, .person-name,
+  .event-body h2, .event-body h3, .event-body h4) {
+  font-family: var(--display); --zh-face: var(--tw-display);
+}
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -764,7 +773,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .event-subtitle { margin: 12px 0 0; font-size: 18px; color: var(--ink-2); }
 .event-body { margin-top: 28px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
 .event-body p { margin: 0 0 1.15em; }
-.event-body h2, .event-body h3, .event-body h4 { font-family: var(--sans); line-height: 1.45; }
+.event-body h2, .event-body h3, .event-body h4 { font-family: var(--display); line-height: 1.45; }
 .event-body h2 { margin: 2em 0 .6em; font-size: 24px; font-weight: 400; }
 .event-body h3 { margin: 1.8em 0 .5em; font-size: 19px; font-weight: 500; }
 .event-body h4 { margin: 1.5em 0 .4em; font-size: 16px; font-weight: 500; color: var(--ink-2); }
@@ -1128,3 +1137,26 @@ html { overflow-x: clip; }
 .card-more, .card-links a, .home-see-all a, .home-work-links a {
   display: inline-flex; align-items: center; min-height: 28px;
 }
+
+/* ------------------------------------------------- the serif type trial */
+/* TEMPORARY (src/lib/type.ts). With `data-type="serif"` the display text is
+   a serif. The sans headings are very light and widely spaced; a serif
+   needs other weights and less spacing. Two weights exist: 400 and 700. */
+:root[data-type="serif"] :is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .card-date-day) {
+  font-weight: 400; letter-spacing: .02em; font-variant-numeric: lining-nums tabular-nums;
+}
+:root[data-type="serif"] :is(.home-work-title, .ally-title, .card-title, .cta-headline, .person-name, .event-body h2, .event-body h3, .event-body h4) {
+  font-weight: 700; letter-spacing: .01em;
+}
+/* The slogan keeps its two tones: the first clause heavy, the rest regular. */
+:root[data-type="serif"] .slogan-headline { font-weight: 400; letter-spacing: .02em; }
+:root[data-type="serif"] .slogan-headline strong { font-weight: 700; }
+:root[data-type="serif"] .slogan-rest { font-weight: 400; }
+:root[data-type="serif"] .home-mission p { font-weight: 400; }
+/* The six value points: the same family in every locale, and one weight. */
+:root[data-type="serif"] .home-points:lang(en) { font-family: var(--serif); }
+:root[data-type="serif"] .home-points strong { font-weight: 400; }
+/* en: Spectral is set loosely already, so no extra spacing. Its bold is wider
+   than the sans bold, so the slogan is a little smaller to keep two lines. */
+:root[data-type="serif"] :is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .slogan-headline):lang(en) { letter-spacing: 0; }
+:root[data-type="serif"] .home-intro:lang(en) { --sl-fs: clamp(30px, 2.7vw, 37px); }
