@@ -2,6 +2,90 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (ninth): the 關於本會 section
+
+The three pages of 關於本會 are built again. Every word and number on them
+is content the site already had.
+
+### One head for the three tabs
+
+- All three tabs carry the breadcrumb, the tab strip and the page title in
+  one head band, at the same height. The first tab has the short trail
+  首頁 › 關於本會 (other top-level pages have no trail).
+- The first tab is named after the section: 關於本會 / 本会について / About.
+  Tab label, `h1` and `<title>` are the same words. The list of dates is a
+  part of that page, under its own heading (大事紀 / 主要なイベント / Timeline).
+- A tab link is 44 px tall.
+
+### 關於本會: the introduction, then the timeline
+
+| Part | What it shows | Where it comes from |
+|---|---|---|
+| Name | the 魏碑體 drawing (en: the blackletter drawing) | `NameMark.astro` |
+| Mission line | serif, 22 to 28 px | `src/lib/slogan.ts` |
+| Six value points | numbered, two columns, with a link to 保守價值 | `src/lib/value-points.ts` |
+| Photograph | the founding event, with the timeline's own line for it | the event's cover picture |
+| Sheet of facts | the founding date and entry; the chairman; counts of seats, events and publications, each a link; telephone, e-mail, address | timeline, roster, event and publication data; `src/lib/contact.ts` |
+
+The timeline (`src/lib/about-timeline.ts`, `AboutOverview.astro`):
+
+- **By year, newest first.** A visitor first wants to know what the
+  organisation does now, and the introduction above the list already gives
+  the founding date. A row of year links jumps to any year. From 900 px the
+  large year numeral stays in view while its entries scroll.
+- **Each entry is tied to its event page**, where one exists: 42 of the 45
+  entries. The entry's text is the link, and the event's cover photograph
+  stands beside it. A table names the event where the date alone does not
+  settle it (two entries on one day; two entries whose dates the list and
+  the event pages give the other way round).
+- **Three entries are about the organisation itself**: the founding and
+  the two new chairmen. They are set larger, in the serif, with a table-coloured
+  mark. The two about a chairman link to the roster.
+- **One list in three languages.** The TW Mandarin list has 45 entries, en
+  37 and ja 31. An en or ja page shows all 45: its own wording where it
+  has one, the TW Mandarin wording with `lang="zh-Hant"` and a small mark
+  where not. en also has one entry of its own.
+- The marks on the line are the site's seats. Wide: date, photograph, text.
+  Narrow: date and text, the photograph at the right.
+
+### 福和會成員
+
+- The round table stays. It now fits the first screen under the head band
+  (its size follows the window's height; least 430 px, en 510 px).
+- **Groups by role**, read from each person's role in the TW Mandarin file
+  (`src/lib/roster-groups.ts`): 理事長 (2), 副理事長 (2), 常務理事 (3), 理事 (10),
+  監事 (3), 追思 (2). On the table each group has an arc between the table
+  and its seats. Under the table each group has a heading (`h2`); a
+  person's name is an `h3`.
+- **A click on a seat** opens that person's card. The card gets a frame in
+  the table's colour, and the seat and the name on the table are marked
+  (CSS `:has()` and `:target`; no script).
+- Cards: every card has a seat mark (hollow for a member who died), text at
+  15 px in the ink colour. A card shown in TW Mandarin on a ja page has a
+  small mark, not a notice box.
+- Narrow: the list of names under the table is not shown, because the
+  cards below hold the same names.
+- en: "Dr." and "Prof." stand before the name (`prefix` in the person file).
+
+### 出版品
+
+- Three groups, from each document's own first page: 章程與觀點 (2),
+  會刊 (4), 論壇文集與手冊 (10). Newest year first inside a group.
+- Each item is a cover card: the first page of the PDF, the title, the
+  year, the page count, the file size, the language. A forum paper links to
+  its event page.
+- The cover pictures and the page counts are made by
+  `npm run publications:covers` (poppler) and are in the repo, so the build
+  needs no PDF tool. A test fails when a PDF and its recorded size differ.
+- Titles are TW Mandarin on all three locales (with `lang` on en and ja);
+  group names, year, pages, size and language are in the page's language.
+
+### Open points for the organisation
+
+`docs/open-questions.md`, Q8: two dates that the list and the event pages
+give differently, spellings in the English texts, and the entries that en
+and ja do not have.
+
 ## Note, 2026-12-23 (eighth): no slogan block on the 關於本會 pages
 
 The three 關於本會 pages (大事紀, 福和會成員, 出版品) no longer open with the
@@ -994,9 +1078,7 @@ alternative behind the same switch.
 | Home | 1. The room: slogan, values, name, mission line (in this order since 2026-12-23), the table in perspective with the six value points of 保守價值 at it (en shows a draft translation), and two buttons (about, members). On a phone the table comes after the mission line. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
 | Section listing and year pages | Large title on the lacquer band, a count line, the year row, then agenda rows. |
 | Event page | Date and title, a wide cover photo as a print, the report in serif. Beside it: 在座來賓 on a place card, 相關報導 (printed once), and a link to the photos. Then the gallery. |
-| 關於本會 | Tabs, the page title, then the milestones as a timeline with a seat on each date. No slogan block (since 2026-12-23). |
-| 福和會成員 | The round table, then one card per person with role and credentials. A seat on the ring links to the person's card. |
-| 出版品 | A ruled list of the PDFs. |
+| 關於本會 | Three tabs under one head band. 關於本會: the name, the mission line, the six value points and a sheet of facts, then the timeline by year. 福和會成員: the round table, then the people in groups by role. 出版品: cover cards in three groups. See the ninth note. |
 | 保守價值 | Title, the six points with seats, the text, then the opinions in two columns. |
 | 左右大測驗 | Title and intro above the tabs, then the questions, each opened by a rule. |
 | 十分鐘知天下 | The archive as a grid of dates under the year row. A day page groups news by region, with the country in a pewter column. |
