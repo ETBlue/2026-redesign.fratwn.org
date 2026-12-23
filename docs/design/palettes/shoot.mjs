@@ -23,11 +23,8 @@ const SERVE = Number(process.env.SERVE_PORT || 4601);
 const CDP = Number(process.env.CDP_PORT || 9601);
 
 const SCHEMES = [
-  { id: 'green', label: '松綠 green' },
-  { id: 'blue', label: '海藍 blue' },
   { id: 'teal', label: '青綠 teal' },
-  { id: 'warm', label: '暖藍 warm' },
-  { id: 'warm-green', label: '暖綠 warm-green' },
+  { id: 'warm', label: '暖銅 warm' },
   { id: 'classic', label: '初版 classic' },
 ];
 // view → page, width, and the part of the page to cut out (`el`), or the first screen.
@@ -141,7 +138,7 @@ try {
   const SHEETS = [
     ['compare-home', '福和會網站配色方案：首頁', ['home', 'alliance', 'footer'], 720, 3],
     ['compare-inner', '福和會網站配色方案：活動頁、福和會成員', ['event', 'members'], 720, 3],
-    ['compare-phone', '福和會網站配色方案：手機首頁', ['home-phone'], 390, 6],
+    ['compare-phone', '福和會網站配色方案：手機首頁', ['home-phone'], 390, 3],
   ];
   for (const [name, title, rows, col, cols] of SHEETS) {
     await writeFile(join(OUT, `${name}.html`), sheet(title, rows, col, cols));

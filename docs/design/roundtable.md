@@ -2,6 +2,82 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (sixth): the organisation's teal is the primary colour
+
+### The fact
+
+福和會 has a standard teal. Two values of it are on record:
+
+| Where | Value | Hue | White text on it |
+|---|---|---|---|
+| Header of the earlier website (`darkcyan`, `legacy/fra.css`) | `#008b8b` | 180° | 4.1:1 |
+| Slogan banner (`FRAslogan.svg`) | `#00a89c`, with `#129f94` | 176° | 3.0:1 |
+
+The site's primary colour is now this teal. The schemes `green`, `blue` and
+`warm-green` are removed. Three schemes stay, and all three have the teal as
+the primary colour: `teal` (the default), `warm` and `classic`.
+
+### How the teal is used
+
+- **Where no small text depends on it, the brand values are used as they
+  are.** The table top is a gradient from `#008b8b` (back) to `#00a89c`
+  (front) in all three schemes. The lit centre of the roster table uses the
+  same two values.
+- **Where text sits on it, the teal is a little deeper.** White text on the
+  brand values is under AA, so the bands, the footer and the primary button
+  use `--table` and `--table-2`: the same hue, made deeper until white text
+  is AA. `--table-2` is at the limit (4.5:1), so the band is as near the
+  brand teal as AA allows.
+- **Secondary text on the bands is nearly white.** On a mid-tone band a grey
+  would be under AA. `--rim-2` is a very pale tint (4.5:1 or better).
+- **Links on paper** (`teal`, `warm`) are a deeper teal, 6:1 on paper.
+
+### The three schemes
+
+| | `teal` (default) | `warm` | `classic` |
+|---|---|---|---|
+| Idea | Cool and plain: the teal leads | 橋樑's ivory paper and brass | The first version's paper, ink and brick red |
+| Band `--table` / `--table-2` | `#007b78` / `#008482` (hue 179°) | `#007a71` / `#00847a` (hue 176°, the banner's) | `#007a7a` / `#008484` (hue 180°, the old header's) |
+| White on the band | 5.1:1 / 4.5:1 | 5.2:1 / 4.6:1 | 5.2:1 / 4.5:1 |
+| Paper `--paper` / sheet | `#ecf1f1` / `#f9fbfb` | `#f3efe4` / `#fbf9f3` | `#f3f1eb` / `#faf9f6` |
+| Ink | `#0e2627` | `#121c2e` | `#12161c` |
+| Links `--accent` | `#006664` | `#00635c` | `#8c2f24` (brick red) |
+| Seats | Pewter | Brass | Ink |
+| Small labels `--metal` | `#4d6264` | `#6f5318` (dark brass) | `#4a505a` (ink grey) |
+| Taiwan on the table | White | Pale brass | Paper white |
+| Tropic line | `#ffffff` | `#f8e6ae` | `#f3e6a6` |
+
+- **Brick red in `classic`.** It is the colour of links and of the focus
+  ring, and nothing else. It is never a fill, and it does not touch the teal
+  bands (links on a band are white). Gold is kept for thin lines only (the
+  inlay lines, the tropic, the notice border).
+- **The logo.** It is not changed. In the header it stands on the light
+  header bar. On a band and on the roster table it stands on its round
+  plate. The bands are now mid-tone, so the plate is lighter than before:
+  85% sheet and 15% band colour (it was 60% and 40%). It is 4:1 against the
+  band in all three.
+
+### The switch
+
+- `FRA_PALETTE=teal|warm|classic npm run build`. Nothing, an unknown value
+  or the key of a removed scheme gives `teal`, with no attribute on `<html>`.
+- `?palette=warm` (or `classic`, `teal`) previews a scheme in one browser
+  tab. An unknown key, or the key of a removed scheme (also one a tab still
+  remembers), is ignored.
+
+### Checks
+
+`tests/palette.test.ts`, for each of the three schemes: every text pair is
+AA; white on both band colours is AA, and on the lit band it is under 4.7:1
+(the band is not darker than it must be); every band and table colour is
+within 3° of the brand teal's hue and fully saturated; the table top holds
+`#008b8b` and `#00a89c` as they are; the plate, the tropic and the inlay
+lines are 3:1 or better; `legacy/fra.css` still names `darkcyan`. Also: the
+three differ in paper, ink, metal and links; brick red is in `--accent` only.
+
+Screenshots: `docs/design/palettes/` (three schemes; the files of the removed
+schemes are deleted).
+
 ## Note, 2026-12-23 (fifth): the layout of the home hero
 
 The reading order of the fourth note stays: slogan, values, name, mission
@@ -178,6 +254,8 @@ website's slogan banner. Before, the name came first.
 
 ### `warm-green`
 
+> Replaced on 2026-12-23 by the sixth note: the site now has three schemes (`teal`, `warm`, `classic`), all with the organisation's teal as the primary colour. The text below is history.
+
 The same idea as `warm` (橋樑's ivory paper and brass, blended with the logo),
 but the primary colour is the green of Taiwan in the logo, not navy.
 
@@ -194,6 +272,8 @@ is 10° warmer and lighter (`#1e4622`, not `#13341c`); the metal is brass, not
 pewter; Taiwan on the table is a brass inlay.
 
 ### `classic`
+
+> Replaced on 2026-12-23 by the sixth note: the site now has three schemes (`teal`, `warm`, `classic`), all with the organisation's teal as the primary colour. The text below is history.
 
 The colours of the first version of this site, before 圓桌 (commit `c6927cc`):
 paper `#faf9f6`, ink `#12161c`, brick red `#8c2f24`, rules `#d8d4cb` and
@@ -248,6 +328,8 @@ now named 暖藍, `warm-green` 暖綠 and `classic` 初版.
 ## Note, 2026-12-23 (later): a fourth scheme, `warm`, and the name as a wordmark
 
 ### The `warm` scheme
+
+> Replaced on 2026-12-23 by the sixth note: the site now has three schemes (`teal`, `warm`, `classic`), all with the organisation's teal as the primary colour. The text below is history.
 
 A fourth colour scheme joins green, blue and teal. It blends the colours of
 the 橋樑 (Bridge) design direction (`docs/concepts/bridge/DESIGN.md`) with
@@ -332,6 +414,8 @@ wordmark of the earlier website.
   each language, and that it is nowhere else.
 
 ## Note, 2026-12-23: three colour schemes and the preview switch
+
+> Replaced on 2026-12-23 by the sixth note: the site now has three schemes (`teal`, `warm`, `classic`), all with the organisation's teal as the primary colour. The text below is history.
 
 The site now has three colour schemes for the NPO to choose from. This
 replaces the line "One palette, green" in the note of 2026-12-22 below. The
@@ -481,8 +565,10 @@ a newspaper.
 
 ### Colour
 
-**Green is the default scheme, tuned to the registered logo. Since
-2026-12-23 there are two more, blue and teal; see the note at the top.**
+**Since 2026-12-23 the primary colour is the organisation's standard teal,
+in three schemes (`teal`, the default, `warm` and `classic`). See the sixth
+note at the top for the values in use. The tables below describe the earlier
+green scheme and are history.**
 Colours sampled from `FRAlogo.png`:
 
 | In the logo | Sampled colour |
