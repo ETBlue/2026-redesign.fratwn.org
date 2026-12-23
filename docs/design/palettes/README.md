@@ -1,7 +1,7 @@
-# 網站配色方案（四選一）
+# 網站配色方案（六選一）
 
-圓桌設計有四套配色。版面、字體、內容都相同，只有顏色不同。
-福和會的標誌（地球、台灣、FRA）是註冊商標，四套配色都原樣使用，不做任何更動。
+圓桌設計有六套配色。版面、字體、內容都相同，只有顏色不同。
+福和會的標誌（地球、台灣、FRA）是註冊商標，六套配色都原樣使用，不做任何更動。
 
 ## 怎麼在網站上預覽
 
@@ -13,11 +13,13 @@
 | 松綠 green | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=green |
 | 海藍 blue | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=blue |
 | 青綠 teal | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=teal |
-| 暖金 warm | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=warm |
+| 暖藍 warm | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=warm |
+| 暖綠 warm-green | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=warm-green |
+| 初版 classic | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=classic |
 
 沒有加 `?palette=` 的時候，網站顯示松綠。
 
-## 四套配色
+## 六套配色
 
 ### 松綠 green
 
@@ -59,7 +61,7 @@
 | 內文 | `#102829` |
 | 圓桌上的北回歸線 | `#a3dcd0` |
 
-### 暖金 warm
+### 暖藍 warm
 
 - **顏色來源：** 「橋樑」設計方向的顏色（象牙白 `#F7F5EE`、深藍 `#16233B`、黃銅 `#A9842F`），
   與標誌裡地球的藍色（`#032d46`、`#1b6890`）融合。
@@ -76,7 +78,41 @@
 | 黃銅小字 | `#6f5318` |
 | 圓桌上的北回歸線 | `#e3c27a` |
 
-四套配色的文字與底色對比，都符合 WCAG AA 標準。
+### 暖綠 warm-green
+
+- **顏色來源：** 與「暖藍」相同，是「橋樑」設計方向的象牙白與黃銅，加上標誌的顏色；
+  但主色改用標誌裡台灣的綠色（`#347138`、`#1b532c`），不用深藍。
+- **主要顏色：**
+
+| 用途 | 色碼 |
+|---|---|
+| 深色區塊（圓桌、標題帶、頁尾） | `#1e4622` |
+| 連結 | `#1b532c` |
+| 頁面底色 | `#f3efe4` |
+| 內文 | `#16211a` |
+| 黃銅（座位、圓桌上的線條） | `#d2b066` |
+| 黃銅小字 | `#6f5318` |
+| 圓桌上的北回歸線 | `#e3c27a` |
+
+### 初版 classic
+
+- **顏色來源：** 新網站第一個版本的顏色：紙白 `#faf9f6`、墨黑 `#12161c`、磚紅 `#8c2f24`、
+  線條 `#d8d4cb`、金色 `#c9b458`。
+  第一個版本沒有深色區塊和圓桌，所以深色區塊用墨黑，連結用磚紅，座位和線條用金色。
+- **主要顏色：**
+
+| 用途 | 色碼 |
+|---|---|
+| 深色區塊（圓桌、標題帶、頁尾） | `#1a1f27` |
+| 連結 | `#8c2f24` |
+| 頁面底色 | `#f3f1eb` |
+| 頁首、卡片底色 | `#faf9f6` |
+| 內文 | `#12161c` |
+| 金色（座位、圓桌上的線條） | `#c9b458` |
+| 金色小字 | `#6e5c1c` |
+| 圓桌上的北回歸線 | `#dccb7c` |
+
+六套配色的文字與底色對比，都符合 WCAG AA 標準。
 
 ## 對照圖
 
@@ -96,13 +132,13 @@
 
 每套配色各有六張，檔名是 `<方案>-<畫面>.webp`：
 
-| 畫面 | 寬度 | green | blue | teal | warm |
-|---|---|---|---|---|---|
-| 首頁上方 | 1440 px | [green-home](green-home.webp) | [blue-home](blue-home.webp) | [teal-home](teal-home.webp) | [warm-home](warm-home.webp) |
-| 國際夥伴交流 | 1440 px | [green-alliance](green-alliance.webp) | [blue-alliance](blue-alliance.webp) | [teal-alliance](teal-alliance.webp) | [warm-alliance](warm-alliance.webp) |
-| 活動頁上方 | 1440 px | [green-event](green-event.webp) | [blue-event](blue-event.webp) | [teal-event](teal-event.webp) | [warm-event](warm-event.webp) |
-| 福和會成員頁上方 | 1440 px | [green-members](green-members.webp) | [blue-members](blue-members.webp) | [teal-members](teal-members.webp) | [warm-members](warm-members.webp) |
-| 頁尾 | 1440 px | [green-footer](green-footer.webp) | [blue-footer](blue-footer.webp) | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) |
-| 手機首頁上方 | 390 px | [green-home-phone](green-home-phone.webp) | [blue-home-phone](blue-home-phone.webp) | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) |
+| 畫面 | 寬度 | green | blue | teal | warm | warm-green | classic |
+|---|---|---|---|---|---|---|---|
+| 首頁上方 | 1440 px | [green-home](green-home.webp) | [blue-home](blue-home.webp) | [teal-home](teal-home.webp) | [warm-home](warm-home.webp) | [warm-green-home](warm-green-home.webp) | [classic-home](classic-home.webp) |
+| 國際夥伴交流 | 1440 px | [green-alliance](green-alliance.webp) | [blue-alliance](blue-alliance.webp) | [teal-alliance](teal-alliance.webp) | [warm-alliance](warm-alliance.webp) | [warm-green-alliance](warm-green-alliance.webp) | [classic-alliance](classic-alliance.webp) |
+| 活動頁上方 | 1440 px | [green-event](green-event.webp) | [blue-event](blue-event.webp) | [teal-event](teal-event.webp) | [warm-event](warm-event.webp) | [warm-green-event](warm-green-event.webp) | [classic-event](classic-event.webp) |
+| 福和會成員頁上方 | 1440 px | [green-members](green-members.webp) | [blue-members](blue-members.webp) | [teal-members](teal-members.webp) | [warm-members](warm-members.webp) | [warm-green-members](warm-green-members.webp) | [classic-members](classic-members.webp) |
+| 頁尾 | 1440 px | [green-footer](green-footer.webp) | [blue-footer](blue-footer.webp) | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) | [warm-green-footer](warm-green-footer.webp) | [classic-footer](classic-footer.webp) |
+| 手機首頁上方 | 390 px | [green-home-phone](green-home-phone.webp) | [blue-home-phone](blue-home-phone.webp) | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) | [warm-green-home-phone](warm-green-home-phone.webp) | [classic-home-phone](classic-home-phone.webp) |
 
 截圖由 `shoot.mjs` 產生：先執行 `npm run build`，再執行 `node docs/design/palettes/shoot.mjs`。

@@ -2,6 +2,77 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (third): two more schemes, and a fix for the header name
+
+### `warm-green`
+
+The same idea as `warm` (橋樑's ivory paper and brass, blended with the logo),
+but the primary colour is the green of Taiwan in the logo, not navy.
+
+| Role | Value | From |
+|---|---|---|
+| Green lacquer `--table` / `--table-2` | `#1e4622` / `#2f6535` | The island's greens, `#347138` (hue 124°) and `#1b532c` (hue 138°): hue 126°. White on it: 10.7:1 |
+| Links `--accent` | `#1b532c` | The island's dark green itself |
+| Ink `--ink` / `--ink-2` | `#16211a` / `#4a5546` | A green-black, and an olive grey |
+| Paper, sheet, linen, brass text, the seats, the tropic | as in `warm` | 橋樑 |
+| Brass light `--inlay` | `#d2b066` | A little lighter than in `warm`, to stay AA on the green (5.2:1) |
+
+How it differs from `green`: the paper is ivory, not a cool grey; the lacquer
+is 10° warmer and lighter (`#1e4622`, not `#13341c`); the metal is brass, not
+pewter; Taiwan on the table is a brass inlay.
+
+### `classic`
+
+The colours of the first version of this site, before 圓桌 (commit `c6927cc`):
+paper `#faf9f6`, ink `#12161c`, brick red `#8c2f24`, rules `#d8d4cb` and
+`#e6e2d9`, notice gold `#c9b458`. That version had no dark band, no table and
+no seat, so those roles are filled from the same family:
+
+| Role | Value | Adjustment |
+|---|---|---|
+| Sheet `--sheet` | `#faf9f6` | The first version's paper, kept for the header, the cards and the logo plate |
+| Paper `--paper` / linen | `#f3f1eb` / `#e9e6dd` | One and two steps deeper, so a raised sheet still shows |
+| Ink `--ink` / rules | `#12161c` / `#d8d4cb`, `#e6e2d9` | Kept |
+| Ink lacquer `--table` / `--table-2` | `#1a1f27` / `#2c333e` | The ink, lifted a little: the dark bands, the table top, the buttons |
+| Links `--accent` | `#8c2f24` | The brick red itself. 7.3:1 on paper. It is the only red on the page, apart from a faint brick light at the top of the dark bands |
+| Gold `--inlay`, the seats | `#c9b458` | The notice gold becomes the metal: seats, inlay lines |
+| Gold text `--metal` | `#6e5c1c` | A dark gold for small labels: AA on paper |
+| Tropic `--mark-tropic` / meridians | `#dccb7c` / `#8f8a78` | Gold, and a warm grey |
+| Taiwan on the table | `#fbfaf6` to `#a59f8e` | A paper inlay |
+
+The logo stands on the sheet in the header, and on the paper-coloured plate
+on the ink footer.
+
+Both have the same switch (`FRA_PALETTE=warm-green`, `?palette=classic`, and
+so on) and the same contrast checks, plus checks of their own in
+`tests/palette.test.ts`. The comparison sheets now show six schemes (3 × 2;
+the phone sheet six in a row), with 36 screenshots. In the README `warm` is
+now named 暖藍, `warm-green` 暖綠 and `classic` 初版.
+
+### The header name was cut off in Firefox and Safari
+
+- **What was seen.** In the header and the footer, the right part of 會 and
+  the bottom of the name were missing. Chrome showed the whole name.
+- **The cause.** The cached file held the outlines in a `<symbol>`, and the
+  page pointed to it with `<use>`. A symbol used this way makes its own
+  viewport. It starts at 0,0 and is as large as the page's view box (274 ×
+  86). But the page's view box starts at 24,7, because it is the ink box.
+  So the symbol's viewport ended 24 units before the ink's right edge and 7
+  units above its bottom edge, and Firefox and Safari clip to it.
+- **The fix.** The file now holds a plain `<g id="n">`, which makes no
+  viewport (`nameMarkFile()` in `src/lib/brand.ts`). The hero was not
+  affected: it draws the outlines in the page.
+- **Also made firm.** The shown box is the ink box plus 2 units on each side
+  (the strokes of 會 end exactly on the ink's edge). The CSS sets both the
+  height and the width from one height and the drawing's ratio, with
+  `aspect-ratio`, `flex: none`, `max-width: none` and `overflow: visible`.
+  Under 360 px the header name is 20 px high, so the menu button stays on
+  the screen. The header name is 25 px high elsewhere, the footer 28 px
+  (English 53 px), the hero 65 to 105 px.
+- **Checks.** `tests/name-mark.test.ts`: the outlines lie inside the shown
+  box with a margin, the file has no `<symbol>`, and the CSS has the fixed
+  ratio and `flex: none`.
+
 ## Note, 2026-12-23 (later): a fourth scheme, `warm`, and the name as a wordmark
 
 ### The `warm` scheme
