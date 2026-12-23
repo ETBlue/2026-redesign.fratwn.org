@@ -288,4 +288,14 @@ describe('section headings', () => {
       expect(h1.querySelector('img')).toBeNull();
     }
   });
+
+  it('the seats are flat shaded: a highlight, a base and a shade, each with a hard edge', () => {
+    const d = parseHTML(readFileSync("dist/zh-tw/index.html", "utf8")).document;
+    const stops = [...d.querySelectorAll('#ht-sphere stop')].map((x) => x.getAttribute('style')!.match(/--sv-sphere-(\d)/)![1]);
+    expect(stops).toEqual(['0', '0', '1', '1', '2']);
+    const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+    const seats = tokens.match(/--seat: [^;]*;/g)!;
+    expect(seats).toHaveLength(1);
+    for (const x of seats) expect(x).toMatch(/var\(--sv-pewter-0\) 0 78%, transparent 100%\), radial-gradient\(55% 55% at 39% 35%, var\(--sv-pewter-1\) 0 93%, var\(--sv-pewter-2\) 100%\)/);
+  });
 });
