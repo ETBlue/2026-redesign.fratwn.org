@@ -350,7 +350,7 @@ img { max-width: 100%; height: auto; }
    name is 3:1 on it. It is the same in every scheme, so it is not a scheme
    token. The primary button under it is dark, so the banner is the only
    teal block in the column. */
-.home-intro { --banner: #00a397; --bn-w: 6px; --bn-gap: 7px; }
+.home-intro { --banner: #00a397; --bn-w: 8px; --bn-gap: 5px; }
 h1.home-name.home-name-mark {
   --p: calc(var(--bn-w) + var(--bn-gap));
   /* The stripes are cut out of the block (a mask), so the hero's own ground
@@ -377,7 +377,14 @@ h1.home-name-mark .name-mark-art { --nm-h: 50px; margin-left: 0; }
 /* The English name: two lines of blackletter. It is long, so its stripes are finer. */
 h1.home-name-mark .name-mark-en { display: block; flex: 0 1 auto; min-width: 0; }
 h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: 100%; max-width: 330px; margin-left: 0; }
-h1.home-name.home-name-mark:lang(en) { --bn-w: 3px; --bn-gap: 4px; padding-inline: 24px; }
+h1.home-name.home-name-mark:lang(en) {
+  /* The English name is long, so each corner has two stripes, not four. Their
+     width is the same as in the other locales. */
+  --bn-cut: #000 0 var(--bn-gap), transparent var(--bn-gap) var(--p),
+    #000 var(--p) calc(var(--p) + var(--bn-gap)), transparent calc(var(--p) + var(--bn-gap)) calc(var(--p) * 2),
+    #000 calc(var(--p) * 2);
+  padding-inline: 24px;
+}
 .home-mission { margin-top: 16px; }
 .home-intro .home-links a:first-child { background: var(--ink); border-color: var(--ink); box-shadow: none; }
 @media (max-width: 719.98px) { h1.home-name-mark .name-mark-art { --nm-h: 58px; } }
