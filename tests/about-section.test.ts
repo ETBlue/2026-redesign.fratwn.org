@@ -179,7 +179,9 @@ describe.skipIf(!built)('關於本會: the timeline', () => {
     expect(text(d.querySelector('.band-line'))).toBe(`2018–2026 · ${ENTRY_COUNT[locale](COUNT[locale])}`);
     const years = [...d.querySelectorAll('.tl-year')].map((s) => text(s.querySelector('.tl-year-num')));
     expect(years).toEqual(['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018']);
-    expect([...d.querySelectorAll('.tl-years a')].map((a) => a.getAttribute('href'))).toEqual([...years.map((y) => `#y${y}`), '#top']);
+    expect([...d.querySelectorAll('.tl-years a')].map((a) => a.getAttribute('href'))).toEqual(years.map((y) => `#y${y}`));
+    // The row of years is the first thing under the head band.
+    expect(d.querySelector('.timeline')!.firstElementChild!.className).toBe('tl-years');
     for (const y of years) expect(d.querySelector(`#y${y}`)).not.toBeNull();
     for (const section of d.querySelectorAll('.tl-year')) {
       for (const list of section.querySelectorAll('.tl-list')) {

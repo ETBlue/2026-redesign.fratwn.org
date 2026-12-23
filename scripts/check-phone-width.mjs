@@ -126,6 +126,11 @@ try {
           const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
           // The year starts just under the row of years (or the page has ended).
           if (!atEnd && (top < bar - 2 || top > bar + 24)) out.push(a.textContent + ' lands ' + Math.round(top - bar) + ' px from the row of years');
+          // The active mark: one year, the one that was asked for (or the oldest when the page has ended).
+          await new Promise((r) => setTimeout(r, 80));
+          const marked = [...nav.querySelectorAll('a[aria-current]')].map((x) => x.textContent);
+          const want = atEnd ? links[links.length - 1].textContent : a.textContent;
+          if (marked.length !== 1 || marked[0] !== want) out.push('after a jump to ' + a.textContent + ' the active year is ' + JSON.stringify(marked) + ', not ' + want);
         }
         return { faults: out, links: links.length };
       })()`);
