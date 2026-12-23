@@ -55,6 +55,13 @@ export const LATE_LABEL = {
  * Fixed on purpose: the hero is a picture, not the member list, so it must
  * not change with the roster.
  */
+/** "22 seats": the count in the centre of the roster's table. */
+export const SEAT_COUNT: Record<'zh-tw' | 'ja' | 'en', (n: number) => string> = {
+  'zh-tw': (n) => `${n} 個座位`,
+  ja: (n) => `${n} 席`,
+  en: (n) => `${n} seats`,
+};
+
 export const HOME_SEATS = HOME_CARD_SEATS.length;
 
 /**

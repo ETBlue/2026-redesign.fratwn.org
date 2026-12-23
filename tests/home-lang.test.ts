@@ -21,7 +21,7 @@ describe.skipIf(!built)('TW Mandarin on ja and en pages', () => {
     });
     it(`${locale}: the roster names carry lang="zh-Hant" when Han-only`, () => {
       const html = page(`/${locale}/about/roster/index.html`);
-      const names = [...html.matchAll(/<h2 class="person-name"([^>]*)>\s*<span([^>]*)>([^<]+)<\/span>/g)];
+      const names = [...html.matchAll(/<h3 class="person-name"([^>]*)>\s*(?:<span class="person-prefix">[^<]*<\/span>)?<span([^>]*)>([^<]+)<\/span>/g)];
       expect(names.length).toBe(22);
       for (const [, h2, span, name] of names) {
         if (/^[\p{Script=Han}\s·・]+$/u.test(name.trim())) expect(h2 + span, name).toContain('lang="zh-Hant"');

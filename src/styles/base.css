@@ -37,9 +37,10 @@ body {
    (tokens.css). A TW Mandarin passage inside display text takes the TW
    display face. integrations/display-text.mjs repeats this list, to know
    which characters the font files must hold; a test compares the two. */
-:is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .slogan-headline, .home-mission p,
+:is(.block-title, .page-title, .listing-title, .event h1, .day-date, .slogan-headline, .home-mission p,
   .home-work-title, .ally-name, .ally-title, .hero-title, .card-title, .card-date-day, .cta-headline, .person-name,
-  .home-points, .values-quote p, .event-body h2, .event-body h3, .event-body h4) {
+  .home-points, .values-quote p, .event-body h2, .event-body h3, .event-body h4,
+  .about-mission, .about-points, .tl-year-num, .tl-lead, .pub-title, .roster-group-title) {
   font-family: var(--display); --zh-face: var(--tw-display);
 }
 
@@ -79,7 +80,7 @@ img { max-width: 100%; height: auto; }
    width, less the gutter on each side. */
 .site-header-inner, .site-footer-inner, .breadcrumb,
 .values-hero, .listing-head, .listing, .event,
-.gallery, .article-figures, .call-to-action, .roster, .opinions, .publications,
+.gallery, .article-figures, .call-to-action, .roster, .opinions, .publications, .about-overview,
 .daily-archive, .day, .home-intro-inner, .home-work, .home-events, .home-alliance,
 .home-guests-inner, .home-latest {
   width: 100%;
@@ -538,7 +539,27 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 @keyframes seat-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes name-in { from { opacity: 0; } to { opacity: 1; } }
 
-.round-table-roster { margin: 8px 0 48px; }
+.round-table-roster { margin: 8px 0 24px; }
+/* One arc for each group of roles, between the table and the seats. */
+.rt-arc { fill: none; stroke: var(--metal); stroke-opacity: .55; stroke-width: 1.5; stroke-linecap: round; }
+.rt-arc-chair { stroke: var(--table); stroke-opacity: 1; stroke-width: 2.5; }
+/* The seat and the name of the person whose card is open. */
+.rt-seat[data-seat]:not(.rt-seat-empty) { stroke: var(--table); stroke-width: calc(var(--seat-on, 0) * 3px); paint-order: stroke; }
+.rt-seat-empty[data-seat] { stroke-width: calc(1.5px + var(--seat-on, 0) * 2px); }
+.rt-name[data-seat] .rt-person { box-shadow: 0 calc(var(--seat-on, 0) * 2px) 0 var(--table); }
+/* Narrow: the cards under the table hold the same names, so the list of
+   names is not shown twice. */
+@container (max-width: 499.98px) { .round-table-roster .rt-seats { display: none; } }
+@container (min-width: 500px) {
+  /* The table fits the first screen under the head band. */
+  .round-table-roster .rt-stage { --S: min(100cqi, 660px, max(430px, 100svh - 350px)); }
+  .round-table-roster .rt-person { font-size: clamp(12.5px, calc(var(--S) * .024), 15px); }
+  .round-table-roster :lang(en) .rt-person { font-size: clamp(11px, calc(var(--S) * .0205), 13px); }
+  /* en: the names are longer, so the table keeps a larger least size and the names break in two lines. */
+  .round-table-roster:lang(en) .rt-stage { --S: min(100cqi, 660px, max(510px, 100svh - 350px)); }
+  .round-table-roster :lang(en) .rt-name a { max-width: 76px; }
+  .round-table-roster .rt-late { white-space: nowrap; }
+}
 
 /* ------------------------------------------------------------ home: work */
 .home-work { padding-top: 72px; padding-bottom: 24px; }
@@ -822,22 +843,6 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .figure-credit { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
 .figure-credit a { color: inherit; }
 
-/* 關於本會: the milestones are a timeline, one seat per date. */
-.about-timeline .event-body { font-family: var(--sans); font-size: 16px; }
-.about-timeline .event-body ul { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 0; }
-.about-timeline .event-body li {
-  position: relative; margin: 0; padding: 0 0 20px 32px;
-  border-left: 1px solid var(--rule);
-}
-.about-timeline .event-body li:last-child { border-left-color: transparent; }
-.about-timeline .event-body li::before {
-  content: ''; position: absolute; left: -6px; top: .45em; width: 11px; height: 11px;
-  border-radius: 50%; background: var(--seat); box-shadow: 0 0 0 3px var(--paper);
-}
-.about-timeline .event-body li > strong:first-child {
-  display: block; font-weight: 500; font-size: 14px; color: var(--metal); font-variant-numeric: tabular-nums;
-}
-
 /* 左右大測驗: each question opens with a seat and a rule. */
 .quiz .event-body h3 { padding-top: 18px; border-top: 2px solid var(--table); }
 
@@ -862,7 +867,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: center;
   margin-top: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); font-size: 15px;
 }
-.tab-strip a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.tab-strip a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .tab-strip a::before { content: ''; width: 9px; height: 9px; border-radius: 50%; }
 .tab-strip a:hover { color: var(--accent); }
 .tab-strip a[aria-current="page"] { color: var(--accent); font-weight: 500; }
@@ -896,26 +901,40 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .values-hero .event-body { margin-top: 20px; }
 
 /* --------------------------------------------------------------- roster */
-.roster { padding-bottom: 48px; }
+/* The table, then the people in groups by role. A click on a seat opens the
+   person's card: the card and the seat are marked (--seat-on comes from a
+   rule Roster.astro writes for each person). */
+.roster { padding-bottom: 56px; }
+.roster-group { margin-top: 44px; }
+.roster-group-title {
+  display: flex; align-items: baseline; gap: 12px; margin: 0 0 4px; padding-bottom: 10px;
+  border-bottom: 2px solid var(--table); font-size: 24px; line-height: 1.3;
+}
+.roster-group-count, .pub-count { font-size: 15px; font-weight: 400; letter-spacing: .02em; color: var(--metal); font-variant-numeric: tabular-nums; }
 .roster-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 40px; }
 @media (min-width: 720px) { .roster-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .roster-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.person { padding: 20px 0 24px; border-top: 2px solid var(--table); scroll-margin-top: 24px; }
-.person:target { background: var(--sheet); box-shadow: 0 0 0 14px var(--sheet), 0 0 0 15px var(--rule); }
-.person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; float: right; margin: 0 0 8px 12px; box-shadow: 0 4px 10px -2px rgba(var(--shade-rgb), .35); }
-.person-name { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: .04em; line-height: 1.4; }
+/* The chairman and the honorary chairman: two wide cards. */
+@media (min-width: 1080px) { .roster-group-chair .roster-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.person { position: relative; padding: 18px 0 22px 26px; border-bottom: 1px solid var(--rule-hair); scroll-margin-top: 24px; }
+.person::before {
+  content: ''; position: absolute; left: 2px; top: 27px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--seat); box-shadow: 0 1px 2px rgba(var(--shade-rgb), .3);
+}
+.person:target { background: var(--sheet); box-shadow: 0 0 0 12px var(--sheet), 0 0 0 14px var(--table); border-bottom-color: transparent; z-index: 1; }
+.person-portrait { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; float: right; margin: 2px 0 8px 12px; }
+.person-name { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: .04em; line-height: 1.4; }
+.person-prefix { font-weight: 400; }
 .person-dates { font-family: var(--sans); font-weight: 400; font-size: 14px; color: var(--ink-2); letter-spacing: 0; }
-.person-role { margin: 4px 0 0; font-size: 14.5px; color: var(--metal); font-weight: 500; }
-.person-credentials { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.person-role { margin: 2px 0 0; font-size: 14.5px; color: var(--metal); font-weight: 500; }
+.person-original, .tl-original { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--rule); border-radius: 3px; font-size: 11.5px; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.person-credentials { margin: 8px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink); }
 .person-credentials ul { margin: 0; padding: 0; list-style: none; }
-.person-credentials li { padding: 3px 0; border-top: 1px solid var(--rule-hair); }
+.person-credentials li { padding: 2px 0; }
 .person-credentials p { margin: 0 0 .5em; }
 .person-deceased .person-name { color: var(--ink-2); }
 /* The hollow seat means one thing on this site: a member who has died. */
-.person-deceased .person-name::before {
-  content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 10px; vertical-align: .2em;
-  border-radius: 50%; border: 1.5px solid var(--metal);
-}
+.person-deceased::before { background: var(--paper); border: 1.5px solid var(--metal); box-shadow: none; }
 
 /* ------------------------------------------------------------- opinions */
 .opinions { padding-top: 8px; padding-bottom: 40px; }
@@ -945,12 +964,124 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 @media (max-width: 719px) { .opinion-thumb { width: 72px; height: 48px; } }
 
 /* --------------------------------------------------------- publications */
-.publications { padding-bottom: 48px; }
-.publications-note { margin: 0 0 20px; font-size: 15px; color: var(--ink-2); max-width: 40em; }
-.publication-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 0 32px; }
-.publication-list li { border-top: 1px solid var(--rule); }
-.publication-list a { display: block; padding: 10px 0; font-size: 15px; color: var(--ink); text-decoration: none; }
-.publication-list a:hover { color: var(--accent); text-decoration: underline; }
+.publications { padding-bottom: 56px; }
+.publications-note { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); max-width: 40em; }
+.pub-group { margin-top: 44px; }
+.pub-group .block-title { margin-bottom: 24px; font-size: clamp(24px, 2.6vw, 32px); align-items: baseline; }
+.pub-group .block-title::before { align-self: center; }
+.pub-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
+@media (min-width: 720px) { .pub-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 32px; } }
+@media (min-width: 1000px) { .pub-list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pub-link { display: block; color: var(--ink); text-decoration: none; }
+/* The first page of the PDF, as a printed sheet: every cover in the same
+   3 : 4 frame, cut from the top; a wide sheet is shown whole. */
+.pub-cover {
+  display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #fff;
+  border: 1px solid var(--rule); box-shadow: 0 10px 18px -12px rgba(var(--shade-rgb), .5), 0 1px 2px rgba(var(--shade-rgb), .12);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.pub-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pub-cover-wide { display: grid; align-items: center; background: var(--sheet); }
+.pub-cover-wide img { height: auto; object-fit: contain; }
+.pub-link:hover .pub-cover { transform: translateY(-3px); box-shadow: 0 16px 22px -12px rgba(var(--shade-rgb), .55), 0 1px 2px rgba(var(--shade-rgb), .12); }
+@media (prefers-reduced-motion: reduce) { .pub-cover { transition: none; } .pub-link:hover .pub-cover { transform: none; } }
+.pub-title { display: block; margin-top: 14px; font-size: 17px; line-height: 1.4; }
+.pub-link:hover .pub-title { color: var(--accent); text-decoration: underline; }
+.pub-meta { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pub-meta-row { display: block; }
+.pub-meta-row span + span::before { content: '·'; margin: 0 8px; color: var(--metal); }
+.pub-event { margin: 4px 0 0; font-size: 13.5px; }
+.pub-event a { display: inline-flex; align-items: center; min-height: 28px; }
+
+/* --------------------------------------------------------- 關於本會: first page */
+/* Who the organisation is, then its timeline. */
+.about-overview { padding-bottom: 64px; }
+.about-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 16px; }
+@media (min-width: 900px) { .about-intro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start; } }
+.about-name { margin: 0; line-height: 1; color: var(--ink); }
+.about-name .name-mark-art { display: block; height: 64px; width: auto; }
+.about-name .name-mark-en .name-mark-art { height: auto; width: min(100%, 420px); }
+.about-mission { margin-top: 20px; font-size: clamp(22px, 2.3vw, 28px); line-height: 1.45; color: var(--ink); }
+.about-mission p { margin: 0; text-wrap: balance; }
+.about-mission:lang(ja) p { word-break: auto-phrase; }
+.about-points {
+  list-style: none; margin: 32px 0 0; padding: 24px 0 0; border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 36px; counter-reset: seat;
+  font-size: 16.5px; line-height: 1.6; color: var(--ink);
+}
+@media (min-width: 560px) { .about-points { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; } }
+.about-points li { counter-increment: seat; position: relative; padding-left: 32px; text-wrap: pretty; }
+.about-points:lang(ja) li { word-break: auto-phrase; }
+.about-points strong { font-weight: 400; }
+.about-points li::before {
+  content: counter(seat); position: absolute; left: 0; top: .2em; width: 21px; height: 21px; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid var(--metal); background: var(--sheet);
+  font-family: var(--sans); font-size: 12px; line-height: 1; color: var(--ink-2);
+}
+.about-more { margin: 20px 0 0; font-size: 15px; }
+.about-photo { margin: 36px 0 0; }
+.about-photo a { display: block; }
+.about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; box-shadow: 0 14px 24px -18px rgba(var(--shade-rgb), .6); }
+.about-photo figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.about-photo figcaption time { margin-right: 10px; font-variant-numeric: tabular-nums; color: var(--metal); font-weight: 500; }
+.about-more a, .about-fact a { display: inline-flex; align-items: center; min-height: 28px; }
+.about-more a::after { content: '→'; margin-left: 6px; }
+/* The facts: a sheet with one line for each. */
+.about-facts { margin: 0; padding: 6px 24px 10px; background: var(--sheet); border-top: 3px solid var(--table); box-shadow: 0 14px 24px -18px rgba(var(--shade-rgb), .45); }
+.about-fact { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule-hair); }
+.about-fact:first-child { border-top: 0; }
+.about-fact:lang(en) { grid-template-columns: 10.5em minmax(0, 1fr); }
+.about-fact dt { font-size: 13.5px; color: var(--ink-2); }
+.about-fact dd { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+.about-fact-lead { display: block; padding: 14px 0 16px; }
+.about-fact-lead dt { font-family: var(--display); font-size: 34px; line-height: 1.1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .01em; }
+.about-fact-lead dd { margin-top: 4px; font-size: 16px; }
+.about-fact-links { display: inline-flex; flex-wrap: wrap; gap: 0 14px; margin-left: 10px; font-size: 14px; }
+
+/* The timeline: one block for each year, the year at the left, its entries
+   on a line of seats, the event's photograph at the right. */
+.timeline { margin-top: 72px; }
+.timeline-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin-bottom: 8px; }
+.timeline-head .block-title { margin-bottom: 0; }
+.tl-years { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.tl-years a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; color: var(--ink-2); text-decoration: none; }
+.tl-years a:hover { color: var(--accent); text-decoration: underline; }
+.tl-year { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 28px; margin-top: 12px; border-top: 2px solid var(--table); scroll-margin-top: 12px; }
+.tl-year-num { margin: 0 0 12px; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--ink); align-self: start; }
+@media (min-width: 900px) {
+  .tl-year { grid-template-columns: 216px minmax(0, 1fr); }
+  .tl-year-num { position: sticky; top: 24px; margin: 0; }
+}
+.tl-list { list-style: none; margin: 0; padding: 0; }
+.tl-entry {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px;
+  padding: 0 0 22px 30px; border-left: 1px solid var(--rule); margin-left: 6px;
+}
+.tl-entry:last-child { border-left-color: transparent; padding-bottom: 8px; }
+.tl-entry::before {
+  content: ''; position: absolute; left: -6px; top: 6px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--seat); box-shadow: 0 0 0 4px var(--paper);
+}
+.tl-org::before { left: -8px; top: 4px; width: 15px; height: 15px; background: var(--table); }
+.tl-date { grid-column: 1; font-size: 14px; line-height: 1.6; font-weight: 500; color: var(--metal); font-variant-numeric: tabular-nums; }
+.tl-body { grid-column: 1; min-width: 0; }
+.tl-text { margin: 0; font-size: 16.5px; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.tl-text a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.tl-text a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.tl-lead { font-size: clamp(20px, 2vw, 24px); line-height: 1.45; }
+.tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 0; font-size: 12.5px; letter-spacing: .04em; color: var(--ink-2); }
+.tl-meta .tl-original { margin-left: 0; letter-spacing: 0; }
+.tl-pic { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: block; width: 96px; }
+.tl-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 6px 12px -8px rgba(var(--shade-rgb), .5); }
+/* Wide: date, photograph, text. Every entry's text starts on the same line
+   down the page; an entry about the organisation itself starts further left. */
+@media (min-width: 720px) {
+  .tl-entry { grid-template-columns: 6.2em 132px minmax(0, 1fr); gap: 0 24px; padding-bottom: 24px; min-height: 40px; }
+  .tl-date { font-size: 15px; line-height: 1.75; }
+  .tl-body { grid-column: 3; max-width: 34em; }
+  .tl-pic { grid-column: 2; grid-row: 1; width: 132px; }
+  .tl-org .tl-body { grid-column: 2 / -1; max-width: 30em; padding-bottom: 6px; }
+}
 
 /* ---------------------------------------------------- 十分鐘知天下 archive */
 .daily-archive { padding-bottom: 48px; }
@@ -1075,50 +1206,49 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 
    Each part paints its own full-width background with ::before; the parts
    touch, so they read as one band. */
-:is(.listing-title, .page-title, .day-date, .about-timeline h1),
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) {
+:is(.listing-title, .page-title, .day-date),
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) {
   position: relative; isolation: isolate; color: #fff;
 }
-:is(.listing-title, .page-title, .day-date, .about-timeline h1)::before,
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline))::before {
+:is(.listing-title, .page-title, .day-date)::before,
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview))::before {
   content: ''; position: absolute; inset: 0 -100vmax; z-index: -1; background: var(--table);
 }
 /* The h1 part: a soft fall of light toward the inlay line at its foot. */
-:is(.listing-title, .page-title, .day-date, .about-timeline h1)::before {
+:is(.listing-title, .page-title, .day-date)::before {
   background: linear-gradient(180deg, var(--table) 0%, var(--lacquer-band-end) 100%);
   box-shadow: inset 0 -7px 0 var(--lacquer-band-end), inset 0 -8px 0 rgba(var(--inlay-rgb), .45);
 }
 /* The first part of the band: a faint light on its top edge. */
 :is(.listing-title, .values-hero .page-title)::before,
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline))::before {
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview))::before {
   border-top: 1px solid rgba(255, 255, 255, .06);
 }
 
 /* Where the band starts: under the breadcrumb, or under the header. */
-.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) { margin-top: 14px; }
+.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) { margin-top: 14px; }
 .listing-head { padding-top: 0; }
-main:not(:has(> .breadcrumb)) :is(.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline))) { margin-top: 0; }
+main:not(:has(> .breadcrumb)) :is(.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-overview))) { margin-top: 0; }
 main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
 .listing-head .listing-title { margin-top: 0; }
 
 /* The h1 part. */
-:is(.listing-title, .page-title, .day-date, .about-timeline h1) {
+:is(.listing-title, .page-title, .day-date) {
   margin-bottom: 28px; padding-block: 36px 44px;
 }
-.about-timeline h1 { font-size: clamp(36px, 5.2vw, 68px); font-weight: 200; line-height: 1.15; letter-spacing: .05em; }
 .listing-title .listing-year { color: var(--rim); }
 
 /* The 關於本會 tabs and the day pages: strip and title in one band. */
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) {
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) {
   margin-top: 14px; padding-top: 18px; padding-bottom: 0; border-bottom: 0;
 }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) a { color: var(--rim); }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) a:hover { color: #fff; }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) a[aria-current="page"] { color: #fff; }
-.tab-strip + :is(.roster, .publications, .about-timeline) { padding-top: 0; }
-.tab-strip + :is(.roster, .publications, .about-timeline, .day) > h1:first-child { margin-top: 0; padding-top: 22px; }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) :focus-visible, .tab-strip + :is(.roster, .publications, .about-timeline) :focus-visible { outline-color: var(--rim); }
-.tab-strip:has(+ :is(.roster, .publications, .about-timeline)) ~ * .round-table-roster, .tab-strip:has(+ :is(.roster, .publications, .about-timeline)) ~ .about-timeline { margin-top: 0; }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) a { color: var(--rim); }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) a:hover { color: #fff; }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) a[aria-current="page"] { color: #fff; }
+.tab-strip + :is(.roster, .publications, .about-overview) { padding-top: 0; }
+.tab-strip + :is(.roster, .publications, .about-overview, .day) > h1:first-child { margin-top: 0; padding-top: 22px; }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) :focus-visible, .tab-strip + :is(.roster, .publications, .about-overview) :focus-visible { outline-color: var(--rim); }
+.tab-strip:has(+ .roster) ~ * .round-table-roster { margin-top: 0; }
 html { overflow-x: clip; }
 
 /* Small text links get a tap area of at least 24 px. */
@@ -1129,10 +1259,10 @@ html { overflow-x: clip; }
 /* ------------------------------------------------- display type: weights */
 /* Display text is a serif (see the top of this file). The font files hold
    two weights, 400 and 700, so display text uses only these two. */
-:is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .card-date-day) {
+:is(.block-title, .page-title, .listing-title, .event h1, .day-date, .ally-name, .hero-title, .card-date-day, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title) {
   font-weight: 400; letter-spacing: .02em; font-variant-numeric: lining-nums tabular-nums;
 }
-:is(.home-work-title, .ally-title, .card-title, .cta-headline, .person-name, .event-body h2, .event-body h3, .event-body h4) {
+:is(.home-work-title, .ally-title, .card-title, .cta-headline, .person-name, .pub-title, .event-body h2, .event-body h3, .event-body h4) {
   font-weight: 700; letter-spacing: .01em;
 }
 /* The slogan has two tones: the first clause heavy, the rest regular. */
@@ -1140,4 +1270,4 @@ html { overflow-x: clip; }
 .home-mission p { font-weight: 400; }
 .values-quote p { font-weight: 400; }
 /* en: Spectral is set loosely already, so no extra spacing. */
-:is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .slogan-headline):lang(en) { letter-spacing: 0; }
+:is(.block-title, .page-title, .listing-title, .event h1, .day-date, .ally-name, .hero-title, .slogan-headline, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title):lang(en) { letter-spacing: 0; }

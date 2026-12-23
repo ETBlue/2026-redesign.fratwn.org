@@ -12,11 +12,12 @@ import { Parser } from 'htmlparser2';
 export const DISPLAY_CLASSES = {
   'block-title': 400, 'page-title': 400, 'listing-title': 400, 'day-date': 400, 'ally-name': 400,
   'hero-title': 400, 'card-date-day': 400, 'slogan-headline': 400, 'home-points': 400,
+  'about-mission': 400, 'about-points': 400, 'tl-year-num': 400, 'tl-lead': 400, 'roster-group-title': 400, 'pub-title': 700,
   'home-work-title': 700, 'ally-title': 700, 'card-title': 700, 'cta-headline': 700, 'person-name': 700,
 };
 /** [ancestor class, tags, weight]: a tag inside an element with that class is display text. */
 export const DISPLAY_INSIDE = [
-  ['event', ['h1'], 400], ['about-timeline', ['h1'], 400], ['home-mission', ['p'], 400], ['values-quote', ['p'], 400],
+  ['event', ['h1'], 400], ['home-mission', ['p'], 400], ['values-quote', ['p'], 400],
   ['event-body', ['h2', 'h3', 'h4'], 700],
 ];
 /** Reading text inside display text: it keeps the sans. */
@@ -24,8 +25,8 @@ export const NOT_DISPLAY = ['person-dates'];
 /** Display text that is italic. */
 const ITALIC_INSIDE = 'values-quote';
 /** Inside this class <strong> keeps the weight of the text around it. */
-const NO_BOLD_INSIDE = 'home-points';
-const WATCHED = new Set([...DISPLAY_INSIDE.map((r) => r[0]), NO_BOLD_INSIDE]);
+const NO_BOLD_INSIDE = ['home-points', 'about-points'];
+const WATCHED = new Set([...DISPLAY_INSIDE.map((r) => r[0]), ...NO_BOLD_INSIDE]);
 const SKIP = new Set(['script', 'style', 'svg', 'template']);
 
 /** The font families, in the order a language tries them. Each has two weights; Latin also an italic. */
@@ -52,7 +53,7 @@ export function displayChars(html) {
         if (top.inside.has(cls) && tags.includes(tag)) { cur.weight = weight; if (cls === ITALIC_INSIDE) cur.italic = true; }
       }
       if (cur.weight) {
-        if ((tag === 'strong' || tag === 'b') && !cur.inside.has(NO_BOLD_INSIDE)) cur.weight = 700;
+        if ((tag === 'strong' || tag === 'b') && !NO_BOLD_INSIDE.some((c) => cur.inside.has(c))) cur.weight = 700;
         if (tag === 'em' || tag === 'i' || tag === 'cite') cur.italic = true;
       }
       const watched = classes.filter((c) => WATCHED.has(c));

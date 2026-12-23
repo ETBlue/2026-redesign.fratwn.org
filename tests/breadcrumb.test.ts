@@ -51,10 +51,9 @@ describe('the label a crumb gets', () => {
    * tab. A trail walks down from the home page through the sections, so the
    * section's name is the right word, and SITE_NAV is consulted first.
    */
-  it('calls about/ by its section name, not by its first tab name', () => {
+  it('calls about/ by the name the main menu gives it', () => {
     for (const locale of LOCALES) {
       expect(pathLabel('about/', locale)).toBe(SITE_NAV[locale][3].label);
-      expect(pathLabel('about/', locale)).not.toBe(TAB_LABEL.milestones[locale]);
     }
   });
 
@@ -224,7 +223,6 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   /** A top-level page is already the top; it gets no trail at all. */
   const topLevel = [
     'zh-tw/index.html',
-    'zh-tw/about/index.html',
     'zh-tw/conservative-values/index.html',
     'zh-tw/domestic/index.html',
     'zh-tw/international/index.html',
@@ -233,6 +231,13 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   it.each(topLevel)('%s has no breadcrumb', (page) => {
     expect(trail(page)).toBeNull();
+  });
+
+  // 關於本會 is the exception: all three tabs carry the trail, so the head
+  // band stands at the same height on each of them.
+  it('the first 關於本會 tab has a short trail', () => {
+    expect(trail('zh-tw/about/index.html')).toEqual(['首頁', '關於本會']);
+    expect(trail('en/about/index.html')).toEqual(['Home', 'About']);
   });
 
   /** The current page is plain text with aria-current, never a link. */

@@ -21,6 +21,7 @@
     "daily-news:fetch": "node scripts/fetch-daily-news.mjs",
     "daily-news:days": "node scripts/extract-daily-news-days.mjs",
     "publications": "node scripts/fetch-publications.mjs",
+    "publications:covers": "node scripts/make-publication-covers.mjs",
     "coverage": "node scripts/build-coverage-inventory.mjs"
   },
   "dependencies": {

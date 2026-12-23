@@ -152,11 +152,13 @@ export function eventBreadcrumb(
 /**
  * 首頁 › 關於本會 › 福和會成員.
  *
- * 大事紀 is not given one: its path is `about/` itself, the section's own
- * landing page, and a top-level page carries no breadcrumb.
+ * The first tab is `about/` itself, the section's own page, so its trail is
+ * 首頁 › 關於本會. Other top-level pages carry no breadcrumb; this one does,
+ * so the head band stands at the same height on all three tabs.
  */
 export function aboutBreadcrumb(locale: Locale, tab: AboutTab): Crumb[] {
-  return buildBreadcrumb(locale, ['about/', ABOUT_TAB_TABLE.path[tab]]);
+  const path = ABOUT_TAB_TABLE.path[tab];
+  return buildBreadcrumb(locale, path === 'about/' ? ['about/'] : ['about/', path]);
 }
 
 /**

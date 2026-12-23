@@ -1,30 +1,36 @@
 ---
 // src/components/Publications.astro
-// The 出版品 list, the third tab of 關於本會: charter, magazine issues, forum
-// booklets. It has its own route, /[locale]/about/publications/ — see
-// src/lib/about-tabs.ts.
+// The 出版品 page, the third tab of 關於本會: the organisation's printed
+// works, in three groups (charter and position paper, newsletter, forum
+// papers), newest first inside a group.
 //
-// The PDFs are in this repo, under src/assets/publications/, and served by this
-// site (decision 18). They are still documents rather than pages, so each link
-// opens in a new tab and keeps the ↗ the event cards and the opinion list use,
-// and the note above the list warns that a PDF is coming.
+// Each item shows the first page of its PDF as a cover, its year, its page
+// count, its file size and its language. The cover pictures and the page
+// counts are made by scripts/make-publication-covers.mjs and are in the repo.
+// A forum paper links to the page of its event.
 //
-// Shown in all three locales with Chinese titles, like the 十分鐘知天下 archive:
-// the legacy EN and JP About pages carry no publications section at all, so
-// there is nothing to translate *from*, and hiding the charter and the forum
-// booklets would leave the EN and JP tab empty. What the
-// other locales get instead of a translation is a `lang` attribute — the same
-// one the untranslated-event notice relies on, and the reason Chrome and Safari
-// offer to translate the block rather than a screen reader reading it aloud in
-// the wrong language.
+// The PDFs are in this repo, under src/assets/publications/, and served by
+// this site (decision 18). They are documents, not pages, so each link opens
+// in a new tab and carries the ↗ mark.
 //
-// The heading IS the page's h1 — 出版品, the tab's own label — and it is fixed
-// here rather than passed in. See Roster.astro, which has the same one call
-// site and lost the same headingLevel prop for the same reason.
+// The titles are TW Mandarin in all three locales: the earlier en and ja
+// pages have no publications section, so there is nothing to translate from.
+// On en and ja pages the titles carry `lang`, and the group, year, size and
+// language are in the page's language.
+//
+// The heading IS the page's h1 — 出版品, the tab's own label.
+import { getCollection } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
-import { PUBLICATIONS, publicationUrl } from '../lib/publications';
+import {
+  publicationGroups, publicationUrl, fileSize,
+  PUBLICATION_KIND_LABEL, PAGE_COUNT, PUBLICATION_LANGUAGE, EVENT_PAGE_LABEL,
+} from '../lib/publications';
 import { TAB_LABEL } from '../lib/about-tabs';
+import { eventPath } from '../lib/slugs';
 
 interface Props {
   locale: Locale;
@@ -37,6 +43,17 @@ const NOTE: Record<Locale, string> = {
   en: 'These are PDF documents in Taiwanese Mandarin. Each opens in a new tab.',
 };
 
+const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/publication-covers/*.jpg', { eager: true });
+const cover = (file: string): ImageMetadata => {
+  const found = covers[`../assets/publication-covers/${file.replace(/\.pdf$/, '.jpg')}`];
+  if (!found) throw new Error(`Publication "${file}" has no cover. Run \`npm run publications:covers\`.`);
+  return found.default;
+};
+
+const events = await getCollection('events');
+const eventById = new Map(events.map((e) => [e.id, e]));
+const groups = publicationGroups(new Set(eventById.keys()));
+
 // Only where the titles are foreign to the page's own language.
 const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
@@ -45,15 +62,45 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
   <h1 class="page-title">{TAB_LABEL.publications[locale]}</h1>
   <p class="publications-note">{NOTE[locale]}</p>
 
-  {/* role="list" is not redundant: WebKit drops list semantics from a
-      list-style:none list. */}
-  <ul class="publication-list" role="list" lang={lang}>
-    {PUBLICATIONS.map((p) => (
-      <li>
-        <a href={publicationUrl(p.file)} target="_blank" rel="noopener noreferrer">
-          {p.title}<ExternalIcon />
-        </a>
-      </li>
-    ))}
-  </ul>
+  {groups.map((group) => (
+    <section class="pub-group" aria-labelledby={`pub-${group.kind}`}>
+      <h2 class="block-title" id={`pub-${group.kind}`}>
+        {PUBLICATION_KIND_LABEL[group.kind][locale]}
+        <span class="pub-count">{group.items.length}</span>
+      </h2>
+      {/* role="list" is not redundant: WebKit drops list semantics from a
+          list-style:none list. */}
+      <ul class="pub-list" role="list">
+        {group.items.map((p) => {
+          const event = p.eventId ? eventById.get(p.eventId) : undefined;
+          const picture = cover(p.file);
+          return (
+            <li class="pub">
+              <a class="pub-link" href={publicationUrl(p.file)} target="_blank" rel="noopener noreferrer">
+                <span class:list={['pub-cover', { 'pub-cover-wide': picture.width > picture.height }]}>
+                  <Image src={picture} alt="" width={240} loading="lazy" />
+                </span>
+                <span class="pub-title" lang={lang}>{p.title}<ExternalIcon /></span>
+              </a>
+              <p class="pub-meta">
+                <span class="pub-meta-row">
+                  {p.year && <span>{p.year}</span>}
+                  <span>{PAGE_COUNT[locale](p.pages)}</span>
+                </span>
+                <span class="pub-meta-row">
+                  <span>PDF {fileSize(p.bytes)}</span>
+                  <span>{PUBLICATION_LANGUAGE[locale]}</span>
+                </span>
+              </p>
+              {event && (
+                <p class="pub-event">
+                  <a href={getRelativeLocaleUrl(locale, eventPath({ id: event.id, ...event.data }))}>{EVENT_PAGE_LABEL[locale]}</a>
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
 </section>

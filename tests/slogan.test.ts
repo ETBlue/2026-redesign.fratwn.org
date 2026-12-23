@@ -205,8 +205,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   /**
    * The slogan block is on no page. The home hero carries the slogan, the four
-   * values, the name and the mission line (tests/home-hero-order.test.ts), so
-   * the three 關於本會 tabs do not repeat them, and the 保守價值 pages never did.
+   * values, the name and the mission line (tests/home-hero-order.test.ts).
+   * The first 關於本會 page introduces the organisation with the name and the
+   * mission line (tests/about-section.test.ts); no other page of 關於本會 or
+   * 保守價值 carries them.
    */
   it('renders the slogan block on no page; 關於本會 and 保守價值 carry none of its words', () => {
     const headline = (html: string) =>
@@ -227,6 +229,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         const html = readFileSync(file, 'utf8');
         expect(headline(html), `${file} renders the slogan headline`).toBe('');
         expect(html.includes('class="slogan'), `${file} renders the slogan`).toBe(false);
+        if (path === 'about/') continue;
         for (const line of SLOGANS[locale].bridge) {
           expect(html.includes(line), `${file} carries a bridge line`).toBe(false);
         }

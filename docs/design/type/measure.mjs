@@ -30,12 +30,12 @@ const PAGES = [
   ['day', '/zh-tw/conservative-values/daily-news/2024-05-10/'], ['day-ja', '/ja/conservative-values/daily-news/2024-05-10/'],
   ['domestic', '/zh-tw/domestic/'], ['international-en', '/en/international/'],
   ['values', '/zh-tw/conservative-values/'], ['values-en', '/en/conservative-values/'],
-  ['members', '/zh-tw/about/roster/'], ['members-ja', '/ja/about/roster/'], ['about', '/zh-tw/about/'],
+  ['members', '/zh-tw/about/roster/'], ['members-ja', '/ja/about/roster/'], ['about', '/zh-tw/about/'], ['about-en', '/en/about/'], ['about-ja', '/ja/about/'], ['publications', '/zh-tw/about/publications/'], ['members-en', '/en/about/roster/'],
 ];
 // The display rules of src/styles/base.css.
-const DISPLAY = '.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .slogan-headline, .home-mission p, ' +
+const DISPLAY = '.block-title, .page-title, .listing-title, .event h1, .day-date, .slogan-headline, .home-mission p, ' +
   '.home-work-title, .ally-name, .ally-title, .hero-title, .card-title, .card-date-day, .cta-headline, .person-name > :not(.person-dates), .person-name:not(:has(.person-dates)), ' +
-  '.home-points, .values-quote p, .event-body h2, .event-body h3, .event-body h4';
+  '.home-points, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title, .pub-title, .values-quote p, .event-body h2, .event-body h3, .event-body h4';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
