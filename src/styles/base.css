@@ -1094,10 +1094,10 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* The five parts of the introduction. Each has a short heading in the
    display face at the left (above the text on a phone) and two or three
    sentences. A hair line parts one from the next. */
-.about-part, .about-values { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 28px; padding: 22px 0 24px; border-top: 1px solid var(--rule-hair); }
+.about-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 28px; padding: 22px 0 24px; border-top: 1px solid var(--rule-hair); }
 .about-part:first-child { padding-top: 0; border-top: 0; }
-@media (min-width: 620px) { .about-part, .about-values { grid-template-columns: 6.5em minmax(0, 1fr); } }
-@media (min-width: 620px) { :is(.about-part, .about-values):lang(en) { grid-template-columns: 8em minmax(0, 1fr); } }
+@media (min-width: 620px) { .about-part { grid-template-columns: 6.5em minmax(0, 1fr); } }
+@media (min-width: 620px) { .about-part:lang(en) { grid-template-columns: 8em minmax(0, 1fr); } }
 .about-part-h { margin: 0; font-family: var(--display); font-size: 22px; font-weight: 500; line-height: 1.5; color: var(--table); letter-spacing: .04em; }
 .about-part-h:lang(en) { font-size: 20px; letter-spacing: 0; }
 .about-part-b p { margin: 0; font-size: 16.5px; line-height: 1.8; color: var(--ink); text-wrap: pretty; }
@@ -1107,13 +1107,16 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .about-part-b .about-links { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 12px; font-size: 15px; line-height: 1.6; }
 .about-links a { display: inline-flex; align-items: center; min-height: 28px; }
 .about-links a::after { content: '→'; margin-left: 6px; }
-/* What: the slogan as the opening line, then the six points, the full width of the page. */
-.about-values { margin-top: 44px; padding: 30px 0 0; border-top: 3px solid var(--table); }
-@media (min-width: 900px) { .about-values, .about-values:lang(en) { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 8px 72px; } }
-.about-part-b .about-claim { font-family: var(--display); font-size: clamp(26px, 3vw, 36px); line-height: 1.3; color: var(--ink-2); }
+/* What is the fifth part of the list: the slogan as its opening line, then
+   the six points in one column, on the same text edge as the other parts. */
+.about-values { padding-bottom: 0; }
+/* The footer's own margin is the space under the introduction. */
+.about-overview:has(> .about-intro) { padding-bottom: 0; }
+.about-values .about-points { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+.about-part-b .about-claim { font-family: var(--display); font-size: clamp(24px, 2.6vw, 30px); line-height: 1.35; color: var(--ink-2); }
 .about-claim strong { font-weight: 700; color: var(--ink); }
 .about-claim + p { color: var(--ink-2); font-size: 15px; }
-.about-values .about-points { margin-top: 22px; }
+.about-values .about-points { margin-top: 18px; }
 .about-side .about-photo { margin-top: 0; }
 .about-side .about-facts { margin-top: 28px; }
 /* The head band of the first tab: the name is the title, the mission line
