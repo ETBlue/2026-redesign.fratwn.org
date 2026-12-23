@@ -1,10 +1,14 @@
 // src/lib/value-points.ts
-// What the 保守價值 hero says under the slogan: the six value bullets in Chinese
-// and Japanese, the Barry Goldwater quotation in English.
+// What the 保守價值 hero says under the slogan: the six value bullets in TW
+// Mandarin and Japanese, the Barry Goldwater quotation in English.
 //
 // One slot, filled with what each language actually has. VALUE_POINTS holds the
 // bullets and VALUE_QUOTE holds the quotation; no locale has both, and every
 // locale has one of the two.
+//
+// A third export, VALUE_POINTS_EN_DRAFT, is not part of that slot. It is a
+// draft English translation of the six TW Mandarin bullets, made for the home
+// page's hero only. The 保守價值 page does not use it. See its own comment.
 //
 // The six value bullets of 保守價值 — 以穩健的方式…, 尊重個人權利…, and the rest.
 //
@@ -32,9 +36,11 @@
 //          kept.
 //   en     **none at all.** legacy/ConserveEN.html has no such list — the
 //          English page carries the Barry Goldwater quotation instead, and that
-//          quotation is VALUE_QUOTE below. Writing six English bullets here
-//          would be inventing copy for the organisation, the same reason
-//          `Slogan.values` is absent in English.
+//          quotation is VALUE_QUOTE below. Writing six English bullets into
+//          VALUE_POINTS would be inventing copy for the organisation, the same
+//          reason `Slogan.values` is absent in English. The draft translation
+//          for the home page is kept apart, in VALUE_POINTS_EN_DRAFT, and is
+//          marked as a draft where it is shown.
 import type { Locale } from './locale';
 
 /**
@@ -76,6 +82,28 @@ export const VALUE_POINTS: Partial<Record<Locale, readonly ValuePoint[]>> = {
     ['共産主義による全体主義的、専制的支配に反する。'],
   ],
 };
+
+/**
+ * The six bullets in English, for the home page's hero only.
+ *
+ * This is a translation of the TW Mandarin bullets above, made for the home
+ * page. It is not the organisation's own wording, and it waits for the
+ * organisation's review (docs/open-questions.md, Q7). Where it is shown, the
+ * caption says it is a draft translation.
+ *
+ * It is not in VALUE_POINTS on purpose: VALUE_POINTS holds only what 福和會
+ * itself wrote, and the 保守價值 page's English hero keeps the quotation.
+ * When the organisation approves or replaces this text, decide then where it
+ * belongs.
+ */
+export const VALUE_POINTS_EN_DRAFT: readonly ValuePoint[] = [
+  ['Solve problems in a steady and practical way'],
+  ['Pursue progress with a sustainable, long-term mindset'],
+  ['Respect individual rights; equal opportunity for everyone'],
+  ['Defend free markets; reduce government intervention'],
+  ['Oppose radicalism and subversion'],
+  ['Oppose communist totalitarian dictatorship'],
+];
 
 /** A quotation, with the page it is quoted from. */
 export interface ValueQuote {

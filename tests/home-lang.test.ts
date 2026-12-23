@@ -33,14 +33,15 @@ describe.skipIf(!built)('TW Mandarin on ja and en pages', () => {
     expect(html).toMatch(/lang="zh-Hant"[^>]*>李啟誠</);
     expect(html).toMatch(/lang="zh-Hant"[^>]*>何美鄉</);
   });
-  it('the value points: ja quotes its own text, en shows none in the hero', () => {
+  it('the value points: ja quotes its own text, en shows a draft translation, neither shows TW Mandarin', () => {
     // ja has the NPO's own Japanese wording of the six points, so it needs no label.
     expect(page('/ja/index.html')).not.toContain('原文（台湾華語）');
     expect(page('/ja/index.html')).toContain('穏健な姿勢で、現実的に課題を解決する。');
-    // en has no wording of its own. Its hero does not show the TW Mandarin text.
-    expect(page('/en/index.html')).not.toContain('<blockquote');
+    // en has no wording of the NPO's own. Its hero shows a draft translation, marked as one.
+    expect(page('/en/index.html')).toContain('<li>Solve problems in a steady and practical way</li>');
+    expect(page('/en/index.html')).toContain('draft translation');
     expect(page('/en/index.html')).not.toContain('Original in Taiwanese Mandarin');
-    expect(page('/zh-tw/index.html')).not.toContain('home-quote-original');
+    expect(page('/en/index.html')).not.toMatch(/<blockquote lang=/);
   });
 });
 
@@ -77,14 +78,7 @@ describe.skipIf(!built)('home hero has no member list', () => {
       // The link to the members is one of the hero's two buttons.
       expect(intro).toMatch(/class="home-links">[\s\S]*?href="[^"]*\/about\/roster\/?"/);
     });
-    it(`${locale}: the guests are named by place only, with a link to 座上賓 and no number`, () => {
-      if (locale === 'en') {
-        // en: the places stand at the table as six links.
-        const places = [...intro.matchAll(/<li><a href="#guests-[a-z]+">([^<]+)<\/a><\/li>/g)].map((m) => m[1]);
-        expect(places).toHaveLength(6);
-        for (const p of places) expect(p).not.toMatch(/\d/);
-        return;
-      }
+    it(`${locale}: the guest line links to 座上賓 and has no number`, () => {
       const m = intro.match(/class="home-guest-fact"><a href="#guests">([^<]+)<\/a>/);
       expect(m).not.toBeNull();
       expect(m![1]).not.toMatch(/\d/);

@@ -11,7 +11,7 @@
 // claim about the organisation. The counts are computed from the content at
 // build time, so they cannot go stale.
 import type { Locale } from './locale';
-import { VALUE_POINTS, type ValuePoint } from './value-points';
+import { VALUE_POINTS, VALUE_POINTS_EN_DRAFT, type ValuePoint } from './value-points';
 
 /** The headings of the home page's sections. */
 // The 十分鐘知天下 and 保守觀點 sections use VALUES_TAB_LABEL, the names the
@@ -164,15 +164,17 @@ export const QUOTE_SOURCE: Record<Locale, string> = {
   en: 'From our page on conservative values',
 };
 
+/** Added to the caption when the points shown are a draft translation. */
+export const QUOTE_DRAFT_NOTE = 'draft translation';
+
 /**
- * What the home hero quotes: the six value points of the 保守價值 page, in the
- * NPO's own words (src/lib/value-points.ts). zh-tw and ja have their own
- * wording. English has none, so it gets the TW Mandarin original, with
- * `lang` to say so. The home hero shows the points only when there is no
- * `lang`: in English it shows the table alone. Quoted, never rewritten.
+ * What the home hero quotes: the six value points of the 保守價值 page
+ * (src/lib/value-points.ts). zh-tw and ja have the organisation's own
+ * wording. English has none, so it gets the draft translation, with `draft`
+ * so the caption can say so. Quoted, never rewritten.
  */
-export function heroValuePoints(locale: Locale): { points: readonly ValuePoint[]; lang?: string } {
+export function heroValuePoints(locale: Locale): { points: readonly ValuePoint[]; draft?: true } {
   const own = VALUE_POINTS[locale];
   if (own && own.length > 0) return { points: own };
-  return { points: VALUE_POINTS['zh-tw']!, lang: 'zh-Hant' };
+  return { points: VALUE_POINTS_EN_DRAFT, draft: true };
 }

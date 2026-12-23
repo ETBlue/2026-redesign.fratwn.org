@@ -7,9 +7,8 @@ import { parseHTML } from 'linkedom';
 import { SLOGANS } from '../src/lib/slogan';
 import { NAME_MARK_EN } from '../src/lib/brand';
 import { LOCALES } from '../src/lib/locale';
-import { VALUE_POINTS } from '../src/lib/value-points';
-import { QUOTE_SOURCE } from '../src/lib/home';
-import { guestsByPlace, PLACE_LABEL, HOME_GUESTS_HEADING } from '../src/lib/at-the-table';
+import { VALUE_POINTS, VALUE_POINTS_EN_DRAFT } from '../src/lib/value-points';
+import { QUOTE_SOURCE, QUOTE_DRAFT_NOTE } from '../src/lib/home';
 import { HOME_CARD_SEATS, HOME_SEATS, seatAngles } from '../src/lib/round-table';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -98,9 +97,11 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     expect(source).toHaveLength(1);
     expect(source[0].getAttribute('href')).toMatch(/\/conservative-values\/$/);
     expect(source[0].textContent).toBe(QUOTE_SOURCE[locale]);
+    expect(QUOTE_SOURCE['zh-tw']).toBe('摘自本會〈保守價值〉');
     expect([...quote.children].map((el) => el.tagName)).toEqual(['FIGCAPTION', 'BLOCKQUOTE']);
-    // The page's own language: no other-language block.
+    // The page's own language: no other-language block, and no draft note.
     expect(quote.querySelector('[lang]')).toBeNull();
+    expect(quote.querySelector('figcaption')!.textContent!.trim()).toBe(QUOTE_SOURCE[locale]);
     // The picture comes first, then the points: the same order on a phone.
     expect([...stage.children].map((el) => el.className.split(' ')[0])).toEqual(['home-table', 'home-quote']);
   });
@@ -121,30 +122,39 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     expect(side).toEqual([-1, -1, -1, 1, 1, 1]);
   });
 
-  it('en: no TW Mandarin block in the hero; the six seats hold the places the guests come from', () => {
-    const d = doc('en');
-    const hero = d.querySelector('.home-intro')!;
-    expect(hero.querySelector('.home-quote, blockquote')).toBeNull();
-    for (const point of VALUE_POINTS['zh-tw']!) expect(hero.textContent).not.toContain(plain(point));
-    // Nothing in the hero is marked as TW Mandarin except the founding line, if it has no English.
+  it('en: the six points are the draft translation, in order, and the caption says so', () => {
+    const hero = doc('en').querySelector('.home-intro')!;
+    const quote = hero.querySelector('.home-stage.has-cards figure.home-quote')!;
+    const items = [...quote.querySelectorAll('blockquote > ul.home-points > li')];
+    expect(items.map((li) => li.textContent!.trim())).toEqual([
+      'Solve problems in a steady and practical way',
+      'Pursue progress with a sustainable, long-term mindset',
+      'Respect individual rights; equal opportunity for everyone',
+      'Defend free markets; reduce government intervention',
+      'Oppose radicalism and subversion',
+      'Oppose communist totalitarian dictatorship',
+    ]);
+    expect(VALUE_POINTS_EN_DRAFT.map(plain)).toEqual(items.map((li) => li.textContent!.trim()));
+    const cap = quote.querySelector('figcaption.home-cards-cap')!;
+    const links = cap.querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toMatch(/\/conservative-values\/$/);
+    expect(links[0].textContent).toBe(QUOTE_SOURCE.en);
+    expect(cap.textContent!.replace(/\s+/g, ' ').trim()).toBe(`${QUOTE_SOURCE.en} · ${QUOTE_DRAFT_NOTE}`);
+    expect(QUOTE_DRAFT_NOTE).toBe('draft translation');
+    // No TW Mandarin block: only the founding line may be marked as TW Mandarin.
     for (const el of hero.querySelectorAll('[lang|="zh"]')) expect(el.closest('.home-founding, .home-name'), el.textContent!).not.toBeNull();
+  });
 
-    const stage = hero.querySelector('.home-stage')!;
-    expect(stage.classList.contains('has-cards')).toBe(true);
-    const places = guestsByPlace().map((g) => g.place);
-    expect(places).toHaveLength(6);
-    const links = [...stage.querySelectorAll('.home-places ul.home-points > li > a')];
-    // The site's own labels, in the order of the guests section.
-    expect(links.map((a) => a.textContent)).toEqual(places.map((p) => PLACE_LABEL[p].en));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(places.map((p) => `#guests-${p}`));
-    // Each link leads to a group that is on the page.
-    for (const p of places) expect(d.getElementById(`guests-${p}`), p).not.toBeNull();
-    const cap = stage.querySelectorAll('.home-cards-cap a');
-    expect(cap).toHaveLength(1);
-    expect(cap[0].getAttribute('href')).toBe('#guests');
-    expect(cap[0].textContent).toBe(HOME_GUESTS_HEADING.en);
-    // The places stand at the table, so the meta row does not repeat them.
-    expect(hero.querySelector('.home-guest-fact')).toBeNull();
+  it('the draft is kept apart: VALUE_POINTS has no en, and zh-tw and ja show no draft note', () => {
+    expect(VALUE_POINTS.en).toBeUndefined();
+    for (const locale of ['zh-tw', 'ja']) {
+      expect(doc(locale).querySelector('.home-intro .home-cards-draft'), locale).toBeNull();
+      expect(doc(locale).querySelector('.home-intro')!.textContent, locale).not.toContain(QUOTE_DRAFT_NOTE);
+    }
+    // The 保守價值 page's English hero keeps the quotation, not the draft.
+    const values = readFileSync(`${dist}en/conservative-values/index.html`, 'utf8');
+    expect(values).not.toContain('Oppose radicalism and subversion');
   });
 
   it('ja: the slogan is 40 px from 720 px, and breaks by phrase', () => {
@@ -175,8 +185,6 @@ describe.skipIf(!existsSync(dist))('the hero\'s links', () => {
     });
     it(`${locale}: the founding date and the guests line share one meta row`, () => {
       const meta = doc().querySelector('.home-intro-foot .home-meta')!;
-      // en shows the guests' places at the table instead (see above).
-      if (locale === 'en') return expect(meta.querySelector('.home-founding')).not.toBeNull();
       expect(meta.querySelector('.home-guest-fact a')!.getAttribute('href')).toBe('#guests');
       expect(doc().querySelectorAll('.home-intro .home-guest-fact')).toHaveLength(1);
     });
