@@ -342,8 +342,9 @@ img { max-width: 100%; height: auto; }
 .home-intro .slogan-values li::before { background: var(--seat); width: 5px; height: 5px; }
 /* The name row is the organisation's printed banner in digital form: the
    name in white 魏碑體 on the banner's teal, centred in the whole block. As
-   on the cloth, white stripes at 45 degrees fill two corners, the bottom
-   left and the top right, and run down to the right. A banner is flat
+   on the cloth, stripes at 45 degrees fill two corners, the bottom left
+   and the top right, and run down to the right. They are cut out of the
+   block, so they have the colour of the hero's ground. A banner is flat
    cloth: square corners, no shadow, no gradient that would make it look
    raised. The teal is the printed #00a89c one step darker, so the white
    name is 3:1 on it. It is the same in every scheme, so it is not a scheme
@@ -352,14 +353,25 @@ img { max-width: 100%; height: auto; }
 .home-intro { --banner: #00a397; --bn-w: 6px; --bn-gap: 7px; }
 h1.home-name.home-name-mark {
   --p: calc(var(--bn-w) + var(--bn-gap));
-  --bn-stripes: #fff 0 var(--bn-w), transparent var(--bn-w) var(--p),
-    #fff var(--p) calc(var(--p) + var(--bn-w)), transparent calc(var(--p) + var(--bn-w)) calc(var(--p) * 2),
-    #fff calc(var(--p) * 2) calc(var(--p) * 2 + var(--bn-w)), transparent calc(var(--p) * 2 + var(--bn-w)) calc(var(--p) * 3),
-    #fff calc(var(--p) * 3) calc(var(--p) * 3 + var(--bn-w)), transparent calc(var(--p) * 3 + var(--bn-w));
+  /* The stripes are cut out of the block (a mask), so the hero's own ground
+     shows through them, with its light and its grain, in every scheme. The
+     name is the only white in the banner. One mask layer for each corner;
+     the block shows where both layers are opaque. */
+  /* Each corner starts with a small teal tip, so the block keeps its four
+     corners and its edge is not broken where the stripes are cut. */
+  --bn-cut: #000 0 var(--bn-gap), transparent var(--bn-gap) var(--p),
+    #000 var(--p) calc(var(--p) + var(--bn-gap)), transparent calc(var(--p) + var(--bn-gap)) calc(var(--p) * 2),
+    #000 calc(var(--p) * 2) calc(var(--p) * 2 + var(--bn-gap)), transparent calc(var(--p) * 2 + var(--bn-gap)) calc(var(--p) * 3),
+    #000 calc(var(--p) * 3) calc(var(--p) * 3 + var(--bn-gap)), transparent calc(var(--p) * 3 + var(--bn-gap)) calc(var(--p) * 4),
+    #000 calc(var(--p) * 4);
   display: flex; align-items: center; justify-content: center;
   margin: 24px 0 0; padding: 19px 14px; min-height: 88px;
   font-size: 0; line-height: 0; letter-spacing: 0; color: #fff;
-  background: linear-gradient(45deg, var(--bn-stripes)), linear-gradient(225deg, var(--bn-stripes)), var(--banner);
+  background: var(--banner);
+  -webkit-mask-image: linear-gradient(45deg, var(--bn-cut)), linear-gradient(225deg, var(--bn-cut));
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(45deg, var(--bn-cut)), linear-gradient(225deg, var(--bn-cut));
+  mask-composite: intersect;
 }
 h1.home-name-mark .name-mark-art { --nm-h: 50px; margin-left: 0; }
 /* The English name: two lines of blackletter. It is long, so its stripes are finer. */

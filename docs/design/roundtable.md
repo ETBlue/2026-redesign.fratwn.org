@@ -2,6 +2,18 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (eighteenth): the banner's stripes are cut out
+
+The 45 degree stripes of the name row are no longer white. They are cut out
+of the teal block with a mask (two `linear-gradient` layers, one for each
+corner, `mask-composite: intersect`). The hero's own ground shows through
+them, with its light and its grain, so they match it in all three schemes.
+The name is the only white in the banner.
+
+Each corner starts with a small teal tip before the first stripe, so the
+block keeps its four corners. The count (four in each corner) and the widths
+(6 px and 7 px; en 3 px and 4 px) are as before.
+
 ## Note, 2026-12-24 (seventeenth): the table on the first tab of 保守價值
 
 The first tab of 保守價值 (`conservative-values/`) shows the table of the
