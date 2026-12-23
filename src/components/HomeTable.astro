@@ -37,7 +37,8 @@ interface Props { ties?: boolean }
 const { ties = false } = Astro.props;
 
 // An 800 × 520 box. The table top is an ellipse centred on (CX, CY). The ring
-// of seats is centred EDGE / 2 lower, on the visible table (HOME_TABLE).
+// of seats lies on the floor: it is centred EDGE lower, on the ellipse the
+// table stands on (HOME_TABLE). The table's shadow lies on the same plane.
 const { CX, CY, RX, RY, EDGE, RING_RX: SX, RING_RY: SY, RING_CY } = HOME_TABLE;
 
 // Every seat has the same radius: the picture is in parallel projection.
@@ -103,14 +104,19 @@ const globe = globeParts();
         <filter id="ht-blur" x="-20%" y="-40%" width="140%" height="180%">
           <feGaussianBlur stdDeviation="10" />
         </filter>
+        <filter id="ht-blur-m" x="-20%" y="-40%" width="140%" height="180%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
         <filter id="ht-blur-s" x="-30%" y="-60%" width="160%" height="220%">
           <feGaussianBlur stdDeviation="3" />
         </filter>
       </defs>
 
-      {/* The floor: shadows that touch the table. */}
-      <ellipse class="ht-floor" cx={CX} cy={FLOOR + 14} rx={RX + 14} ry={RY + 10} filter="url(#ht-blur)" />
-      <ellipse class="ht-foot-shadow" cx={CX} cy={FLOOR + 3} rx={RX + 2} ry={RY + 2} filter="url(#ht-blur-s)" />
+      {/* The floor: shadows that touch the table. The soft one reaches EDGE below the
+          table's bottom edge, so the clear floor inside the ring looks as wide at the
+          front as at the back, where the table top hides EDGE of it. */}
+      <ellipse class="ht-floor" cx={CX} cy={FLOOR + EDGE} rx={RX + 4} ry={RY + 2} filter="url(#ht-blur-m)" />
+      <ellipse class="ht-foot-shadow" cx={CX} cy={FLOOR + 6} rx={RX} ry={RY} filter="url(#ht-blur-s)" />
 
       {/* The back half of the ring and its seats. */}
       <path class="ht-orbit" d={arc(1)} />

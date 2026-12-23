@@ -129,13 +129,20 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     expect(depth.slice(3)).toEqual([...depth.slice(3)].sort((a, b) => a - b));
   });
 
-  it('the ring is centred on the visible table: the table top\'s centre plus half the side wall', () => {
+  it('the ring lies on the floor: it is concentric with the ellipse the table stands on', () => {
     const { CX, CY, RX, RY, EDGE, RING_RX, RING_RY, RING_CY } = HOME_TABLE;
-    expect(RING_CY).toBe(CY + EDGE / 2);
-    // The gap from the table's outline to the ring is the same above and below.
-    const above = (CY - RY) - (RING_CY - RING_RY);
-    const below = (RING_CY + RING_RY) - (CY + EDGE + RY);
-    expect(above).toBeCloseTo(below, 6);
+    expect(RING_CY).toBe(CY + EDGE);
+    // Same proportions as the table, so the two ellipses are concentric and alike.
+    expect(RING_RY / RING_RX).toBeCloseTo(RY / RX, 9);
+    // The gap from the bottom ellipse to the ring is the same at the back and at the front.
+    const bottomCy = CY + EDGE;
+    const back = (bottomCy - RY) - (RING_CY - RING_RY);
+    const front = (RING_CY + RING_RY) - (bottomCy + RY);
+    expect(back).toBeCloseTo(front, 9);
+    // Nothing is cut off: the ring and the front seats stay inside the 800 × 520 box.
+    expect(RING_CY + RING_RY + 16).toBeLessThan(520);
+    // No seat sits at the very top of the ring, so the ring's own line is the limit there.
+    expect(RING_CY - RING_RY).toBeGreaterThan(16);
     // The built picture uses these numbers: both halves of the ring, and the table top.
     const d = doc('zh-tw');
     const orbits = [...d.querySelectorAll('.home-table .ht-orbit')].map((p) => p.getAttribute('d')!);
