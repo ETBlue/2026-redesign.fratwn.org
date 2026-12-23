@@ -2,6 +2,14 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (twenty-second): the home hero's two buttons
+
+The two buttons of the home hero are 保守價值 (the primary, dark one) and
+關於本會 (the secondary one), with the main menu's labels in each locale.
+They link to the first page of each section. Before, they were 關於本會
+and 福和會成員. On the ja page the buttons have 18 px side padding, so the
+two labels stand in one row in the 268 px column.
+
 ## Note, 2026-12-24 (twenty-first): seats without outline and shadow; a flat logo plate
 
 One rule for a seat (the small globe) that sits on a line: a gap separates

@@ -487,6 +487,10 @@ h1.home-name.home-name-mark:lang(en) {
   border: 1px solid var(--ink-2); color: var(--ink); text-decoration: none; font-size: 15px;
   background: rgba(var(--sheet-rgb), .7);
 }
+/* ja: the two labels are long; with less side padding they stand in one row
+   in the 268 px column. */
+.home-links:lang(ja) { gap: 10px; }
+.home-links:lang(ja) a { padding-inline: 18px; }
 .home-links a:first-child {
   color: #fff; font-weight: 500; border-color: var(--table);
   background: linear-gradient(180deg, var(--table-2), var(--table));
