@@ -131,7 +131,7 @@ interface. Only the shadow differs.
 | The map of Taiwan shows 台灣 and 澎湖, and 綠島 and 蘭嶼 when the size allows. No other island. | | `src/lib/globe.ts` |
 | The home hero shows no member names and no counts. | | `index.astro` |
 
-It appears on the home hero and on the first tab of 保守價值.
+It appears on the home hero and on the 保守價值 page (the first tab of that section).
 
 ## 7. Navigation
 
@@ -141,7 +141,7 @@ Three levels, three active marks:
 |---|---|---|---|
 | 1 | Main menu | a 3 px bar in `--accent` on the header's bottom edge, as wide as the text. Phone: the bar at the row's left side. | `.site-nav`, `.site-menu` |
 | 2 | Submenu in the light strip, tab strips, year rows of the lists | the globe before the text, accent colour | `TabStrip.astro`, `YearNav.astro` |
-| 3 | Row of years inside 大事紀 | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `.tl-years`, `src/lib/year-row.ts` |
+| 3 | Row of years inside a page: 大事紀, 保守觀點 | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `YearRow.astro` (`.tl-years`), `src/lib/year-row.ts` |
 
 ![The three levels on 大事紀](guide/navigation-levels.webp)
 
@@ -167,6 +167,8 @@ Three levels, three active marks:
 | Home hero | Reading order: slogan, the four values, the name (banner), the mission line. Then the table. Then two buttons: 保守價值 (primary, dark) and 關於本會 (secondary), with the main menu's labels. Text column to table about 1:3. | `index.astro`, `.home-intro` |
 | Lead entry and compact rows | A list starts with one large entry (photograph beside the text, top aligned) and goes on with compact rows. Used for 最新活動, each year of 大事紀, and 會刊. | `Hero.astro` + `EventCard.astro`, `AboutTimeline.astro`, `Publications.astro` |
 | Event date and meta | One form everywhere: the large date (`05.02` and the year), then the photo count, the guests line, the coverage link. Use the shared parts; do not format a date in a page. | `EventDate.astro`, `EventMeta.astro`, `EventNotes.astro`, `photosLabel()` |
+| Long list in groups by year | The head band has the title and one line (the count). The row of years stands under it (level 3). Each year is one section: the year at the left, its items at the right. A group shows its newest items; one control opens the rest of the group. Used for 大事紀 and 保守觀點. Items with no date go to one last group (更早). | `AboutTimeline.astro`, `OpinionArchive.astro`, `src/lib/opinion-groups.ts` |
+| Closing row | A page with little content of its own ends with one row of links to the other pages of its section: the name, the line and the fact the home page already shows, the link. No new text. Used on 保守價值. | `ValuesClosing.astro`, `WorkList.astro` |
 | Cover cards | A publication shows its first page as the cover. If the first page is almost white, a text cover is drawn in its place. | `Publications.astro`, `plain` in `publication-meta.json`, `npm run publications:covers` |
 | Grid | Content is 1104 px wide at most, with the same side gutter on every page. | `--gutter` |
 

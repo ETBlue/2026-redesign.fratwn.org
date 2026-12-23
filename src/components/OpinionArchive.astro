@@ -1,0 +1,61 @@
+---
+// src/components/OpinionArchive.astro
+//
+// The 保守觀點 page: every opinion piece, in groups by year
+// (src/lib/opinion-groups.ts). The page pattern is the one 大事紀 has: the
+// head band with the title and one line, the row of years under it, then one
+// section per year. A group shows its newest GROUP_FIRST items; the rest of
+// the group, all of it, opens with one control.
+import type { Locale } from '../lib/locale';
+import { loadOpinions } from '../lib/opinion-load';
+import { VALUES_TAB_LABEL } from '../lib/values-tabs';
+import { OPINION_COUNT } from '../lib/home';
+import {
+  groupOpinions, GROUP_FIRST, EARLIER_LABEL, OPINION_YEARS_LABEL, OPINION_MORE,
+} from '../lib/opinion-groups';
+import OpinionItem from './OpinionItem.astro';
+import YearRow from './YearRow.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const items = await loadOpinions(locale);
+const groups = groupOpinions(items).map((g) => ({
+  ...g,
+  label: g.year ?? EARLIER_LABEL[locale],
+  shown: g.items.slice(0, GROUP_FIRST),
+  folded: g.items.slice(GROUP_FIRST),
+}));
+---
+<article class="about-overview about-timeline opinion-archive">
+  <header class="band-head">
+    <h1 class="page-title" id="opinions-title">{VALUES_TAB_LABEL.opinions[locale]}</h1>
+    <p class="band-line">{OPINION_COUNT[locale](items.length)}</p>
+  </header>
+
+  <section class="timeline" aria-labelledby="opinions-title">
+    <YearRow label={OPINION_YEARS_LABEL[locale]} years={groups.map((g) => ({ id: g.id, label: g.label }))} />
+    {groups.map((g) => (
+      <section class="tl-year" id={g.id} aria-labelledby={`${g.id}-h`}>
+        <h2 class:list={['tl-year-num', { 'op-year-word': !g.year }]} id={`${g.id}-h`}>
+          {g.label}<span class="op-year-count">{OPINION_COUNT[locale](g.items.length)}</span>
+        </h2>
+        <div class="tl-year-body">
+          {/* role="list" is not redundant: WebKit drops list semantics from a
+              list-style:none list. */}
+          <ol class="opinion-list" role="list">
+            {g.shown.map((o) => <OpinionItem locale={locale} item={o} />)}
+          </ol>
+          {g.folded.length > 0 && (
+            <details class="tl-more">
+              <summary><span>{OPINION_MORE[locale](g.folded.length)}</span></summary>
+              <ol class="opinion-list" role="list" start={GROUP_FIRST + 1}>
+                {g.folded.map((o) => <OpinionItem locale={locale} item={o} />)}
+              </ol>
+            </details>
+          )}
+        </div>
+      </section>
+    ))}
+  </section>
+</article>

@@ -1,111 +1,29 @@
 ---
 // src/components/OpinionList.astro
-// The 保守觀點 list for the conservative-values page: a flat, ordered,
-// reverse-chronological list of the organisation's published opinion pieces.
+// The newest 保守觀點 cards, for the home page: a flat list in the
+// organisation's own order, newest first. The whole list, in groups by year,
+// is OpinionArchive.astro on the 保守觀點 page.
 //
-// Deliberately no year tabs, unlike the event archive. 59% of these cards carry
-// no date at all — the date is only ever inferred from a YYYYMMDD in the
-// thumbnail filename — so a year filter would hide most of the list behind a
-// control that cannot see them.
-//
-// **No heading of its own.** It used to print 保守觀點 as an 11px h2 above the
-// cards. Decision 30 made 保守觀點 the page's own name and its h1, so the h2 said
-// it a second time, two blocks apart. Decision 31 then made the page's h1 保守價值
-// — the section introduces itself on its landing page — and left 保守觀點 as the
-// list's accessible name only: `aria-label`, from VALUES_TAB_LABEL, the same
-// table the tab label and the page's <title> come from. So a screen reader can
-// still jump to the region and hear what it is.
-import { getCollection } from 'astro:content';
-import { getRelativeLocaleUrl } from 'astro:i18n';
+// **No heading of its own.** The block that holds it prints the heading; the
+// list's accessible name is 保守觀點, from VALUES_TAB_LABEL.
 import type { Locale } from '../lib/locale';
-import { loadImage } from '../lib/images';
-import { publicationUrl } from '../lib/publications';
-import { articlePathById } from '../lib/articles';
+import { loadOpinions } from '../lib/opinion-load';
 import { VALUES_TAB_LABEL } from '../lib/values-tabs';
 import OpinionItem from './OpinionItem.astro';
 
 interface Props {
   locale: Locale;
   /** Show only the first `limit` cards, which are the newest. The home page uses 4. */
-  limit?: number;
+  limit: number;
 }
 const { locale, limit } = Astro.props;
 
-const entry = (await getCollection('opinions')).find((e) => e.id === locale);
-if (!entry) {
-  throw new Error(
-    `No src/content/opinions/${locale}.yaml. Run \`node scripts/extract-opinions.mjs\`.`,
-  );
-}
-
-/**
- * Where a card's `href` field points, per kind. Only `external` is already a
- * URL; the other three are keys into this repository, because decision 18 shuts
- * the old origin down and a link to it would die on launch day.
- *
- * `pdf` and `local` both throw rather than emit a dead link: publicationUrl()
- * if the file is missing from src/assets/publications/, and the check below if
- * an article id has no directory under src/content/articles/. A broken
- * reference fails the build, where it is cheap to fix.
- */
-function resolveHref(kind: string, href: string | undefined): string | undefined {
-  if (href === undefined) return undefined;
-  if (kind === 'pdf') return publicationUrl(href);
-  if (kind === 'local') {
-    const path = articlePathById(href);
-    if (!path) {
-      throw new Error(
-        `Opinion card points at article "${href}", which has no directory under ` +
-          `src/content/articles/. Run \`node scripts/migrate-articles.mjs\`.`,
-      );
-    }
-    return getRelativeLocaleUrl(locale, path);
-  }
-  // Astro does not prefix an href with the base path, so a site-relative path
-  // has to be resolved here.
-  if (kind === 'internal') return getRelativeLocaleUrl(locale, href);
-  return href;
-}
-
-const items = await Promise.all(
-  entry.data.items.slice(0, limit).map(async (o) => ({
-    ...o,
-    thumb: o.image ? await loadImage(o.image) : undefined,
-    href: resolveHref(o.kind, o.href),
-    // Off-site: new tab plus the same ↗ affordance the event cards use for
-    // their press links. `internal` and `local` are pages of this site, so they
-    // stay in the tab; `broken` is not a link at all. `pdf` is a file this site
-    // serves, but it still opens in a new tab — leaving the list to open a PDF
-    // viewer in place is the one thing a reader browsing 309 cards will not want.
-    offsite: o.kind === 'external' || o.kind === 'pdf',
-  })),
-);
-
-/** How many cards the full page shows before the disclosure. */
-const FIRST = 24;
-const shown = limit ? items : items.slice(0, FIRST);
-const rest = limit ? [] : items.slice(FIRST);
-const MORE: Record<Locale, (n: number) => string> = {
-  'zh-tw': (n) => `顯示其餘 ${n} 篇`,
-  ja: (n) => `残りの ${n} 本を表示`,
-  en: (n) => `Show the other ${n}`,
-};
+const items = await loadOpinions(locale, limit);
 ---
-<section class="opinions" aria-label={VALUES_TAB_LABEL.values[locale]}>
+<section class="opinions" aria-label={VALUES_TAB_LABEL.opinions[locale]}>
   {/* role="list" is not redundant: WebKit drops list semantics from a
-      list-style:none list. The full page shows the newest FIRST cards and
-      keeps the rest, all of them, behind one disclosure: nothing is dropped,
-      and the page is no longer 16,000 px long. */}
-  {[shown, rest].map((group, g) => group.length > 0 && (g === 0 ? (
-    <ol class="opinion-list" role="list">
-      {group.map((o) => <OpinionItem locale={locale} item={o} />)}
-    </ol>
-  ) : (
-    <details class="opinion-more">
-      <summary>{MORE[locale](group.length)}</summary>
-      <ol class="opinion-list" role="list" start={FIRST + 1}>
-        {group.map((o) => <OpinionItem locale={locale} item={o} />)}
-      </ol>
-    </details>
-  )))}
+      list-style:none list. */}
+  <ol class="opinion-list" role="list">
+    {items.map((o) => <OpinionItem locale={locale} item={o} />)}
+  </ol>
 </section>

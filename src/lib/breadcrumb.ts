@@ -194,14 +194,11 @@ export function dailyNewsBreadcrumb(
 }
 
 /**
- * 首頁 › 保守價值 › the statement's title.
+ * 首頁 › 保守價值 › 保守觀點 › the statement's title.
  *
- * An article is a leaf of the section's first tab — the 保守觀點 list that links
- * to it is on the conservative-values page — so there is no tab crumb between
- * the section and the article, and the page's tab strip marks 保守價值 for the
- * same reason. Its URL says the same thing:
- * `conservative-values/articles/{date}-{slug}/` (decision 31).
+ * An article is reached from the 保守觀點 list, so the trail leads back to
+ * that page.
  */
 export function articleBreadcrumb(locale: Locale, title: string): Crumb[] {
-  return buildBreadcrumb(locale, ['conservative-values/', { label: title }]);
+  return buildBreadcrumb(locale, ['conservative-values/', VALUES_TAB_PATH.opinions, { label: title }]);
 }

@@ -63,8 +63,8 @@ describe.each(TABLES)('the %s tab table', (_name, table) => {
 });
 
 describe('the 保守價值 tabs', () => {
-  it('lists the section itself, the quiz and the archive, in that order', () => {
-    expect(VALUES_TABS).toEqual(['values', 'leftOrRight', 'dailyNews']);
+  it('lists the values, the opinion list, the quiz and the archive, in that order', () => {
+    expect(VALUES_TABS).toEqual(['values', 'opinions', 'leftOrRight', 'dailyNews']);
   });
 
   /**
@@ -77,6 +77,7 @@ describe('the 保守價值 tabs', () => {
   it('nests every page of the section under conservative-values/', () => {
     expect(VALUES_TAB_PATH).toEqual({
       values: 'conservative-values/',
+      opinions: 'conservative-values/opinions/',
       leftOrRight: 'conservative-values/left-or-right/',
       dailyNews: 'conservative-values/daily-news/',
     });
@@ -111,23 +112,16 @@ describe('the 保守價值 tabs', () => {
   });
 
   /**
-   * The first tab is the opinion list, 保守觀點 — 福和會's own heading over that
-   * list on the legacy pages. It is deliberately NOT the section's name any
-   * more (decision 30): the header, the breadcrumb and the hero above the strip
-   * all say 保守價值, and a tab that repeated it told a reader nothing about the
-   * page it opens.
+   * 保守價值 and 保守觀點 are two pages. The first tab has the section's own
+   * name; the second has 福和會's own heading over the list on the legacy pages.
    */
-  it('labels the first tab 保守觀點, not the section name', () => {
-    expect(VALUES_TAB_LABEL.values).toEqual({
+  it('labels the first tab with the section name and the second 保守觀點', () => {
+    expect(VALUES_TAB_LABEL.values).toEqual(VALUES_SECTION_LABEL);
+    expect(VALUES_TAB_LABEL.opinions).toEqual({
       'zh-tw': '保守觀點',
       ja: '保守観点',
       en: 'FRA Points of View',
     });
-    for (const locale of LOCALES) {
-      expect(VALUES_TAB_LABEL.values[locale], `${locale} first tab`).not.toBe(
-        VALUES_SECTION_LABEL[locale],
-      );
-    }
   });
 
   /** The header still names the section, and the section label is what it uses. */
@@ -169,7 +163,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   const stripOf = (html: string) => html.match(/<nav class="tab-strip"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
-  it.each(cases)('shows all three tabs on $locale $tab', ({ locale, tab }) => {
+  it.each(cases)('shows all four tabs on $locale $tab', ({ locale, tab }) => {
     const strip = stripOf(readFileSync(pageFor(locale, tab), 'utf8'));
     expect(strip, `${locale}/${VALUES_TAB_PATH[tab]} has no tab strip`).not.toBe('');
 
@@ -195,6 +189,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(trail).toContain(`>${VALUES_SECTION_LABEL[locale]}</a>`);
   });
 
+
   /** The six points at the table, one string per <li>, with the <strong> tags removed. */
   const heroPoints = (html: string) => {
     const list = html.match(/<ul class="home-points"[\s\S]*?<\/ul>/)?.[0] ?? '';
@@ -218,9 +213,11 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    */
   it.each(cases)('gives $locale $tab one hero of its own, under the submenu', ({ locale, tab }) => {
     const html = readFileSync(pageFor(locale, tab), 'utf8');
-    expect(html.match(/class="values-hero"/g) ?? [], 'hero count').toHaveLength(1);
+    // 保守觀點 has a head band (title and one line) where the others have the hero.
+    const head = tab === 'opinions' ? 'class="band-head"' : 'class="values-hero"';
+    expect(html.split(head).length - 1, 'hero count').toBe(1);
     expect(html.indexOf('<nav class="tab-strip"'), 'the submenu is not above the hero')
-      .toBeLessThan(html.indexOf('class="values-hero"'));
+      .toBeLessThan(html.indexOf(head));
     expect(html.indexOf('<nav class="tab-strip"')).toBeGreaterThan(-1);
     expect(html, 'a tab has a breadcrumb').not.toContain('<nav class="breadcrumb"');
   });
@@ -259,7 +256,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    */
   const halves = (html: string) => {
     // The hero ends where the page's main content starts.
-    const at = html.search(/<section class="opinions"|<article class="event quiz"|<section class="daily-archive">/);
+    const at = html.search(/<nav class="values-closing"|<article class="event quiz"|<section class="daily-archive">/);
     expect(at, 'no main content').toBeGreaterThan(-1);
     return { above: html.slice(0, at), after: html.slice(at) };
   };
@@ -268,9 +265,48 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     const { above, after } = halves(readFileSync(pageFor('zh-tw', 'values'), 'utf8'));
     expect(above, 'the prose is not in the hero').toContain('全球保守政黨與組織');
     expect(after, 'the prose is repeated below the strip').not.toContain('全球保守政黨與組織');
-    // The 424-card list is the first thing under the strip.
-    expect(after.startsWith('<section class="opinions"'), 'the list does not start at the strip')
+    // The row of links to the other three pages closes the page.
+    expect(after.startsWith('<nav class="values-closing"'), 'the closing row does not follow the hero')
       .toBe(true);
+  });
+
+  /**
+   * 保守價值 holds the values only: no opinion card. It closes, in every
+   * locale, with one row of links to the other three pages of the section.
+   */
+  it.each(LOCALES)('%s: the 保守價值 page has no opinion list and closes with links to the other three pages', (locale) => {
+    const html = readFileSync(pageFor(locale, 'values'), 'utf8');
+    expect(html).not.toContain('class="opinion');
+    const closing = html.match(/<nav class="values-closing"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const hrefs = [...closing.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    expect(hrefs).toEqual((['opinions', 'leftOrRight', 'dailyNews'] as const).map(
+      (tab) => `/2026-redesign.fratwn.org/${locale}/${VALUES_TAB_PATH[tab]}`,
+    ));
+    for (const tab of ['opinions', 'leftOrRight', 'dailyNews'] as const) {
+      expect(closing).toContain(`>${VALUES_TAB_LABEL[tab][locale]}</h2>`);
+    }
+    expect(html.indexOf('<nav class="values-closing"')).toBeGreaterThan(html.indexOf('class="values-table"'));
+  });
+
+  /**
+   * 保守觀點 holds every card of the locale's list, once, in groups by year,
+   * with a row of years that has one link per group. Its tab label, its h1
+   * and its <title> are the same words.
+   */
+  it.each(LOCALES)('%s: the 保守觀點 page has the whole list in groups by year', (locale) => {
+    const html = readFileSync(pageFor(locale, 'opinions'), 'utf8');
+    const yaml = readFileSync(new URL(`../src/content/opinions/${locale}.yaml`, import.meta.url), 'utf8');
+    const count = yaml.match(/^  - title:/gm)!.length;
+    expect(html.match(/<li class="opinion[ "]/g)).toHaveLength(count);
+    const row = html.match(/<nav class="tl-years"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const links = [...row.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    const sections = [...html.matchAll(/<section class="tl-year" id="([^"]+)"/g)].map((m) => m[1]);
+    expect(links.length).toBeGreaterThan(1);
+    expect(links).toEqual(sections);
+    const label = VALUES_TAB_LABEL.opinions[locale];
+    expect(html).toContain(`<title>${label} — 福和會</title>`);
+    expect(html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1]).toBe(label);
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
   });
 
   it('puts the 十分鐘知天下 banner and its line in the hero, the archive under the strip', () => {
@@ -321,10 +357,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     const home = block(readFileSync(`${distDir}${locale}/index.html`, 'utf8'));
     expect(strip(here)).toBe(strip(home));
     expect(here).toMatch(/^<div class="home-stage has-cards" role="group" aria-label="[^"]+"/);
-    // Order: the h1, the table, then the prose or the quotation (ja has neither), then the list of 保守觀點.
+    // Order: the h1, the table, then the prose or the quotation (ja has neither), then the closing row.
     const at = html.indexOf('class="values-table"');
     expect(at).toBeGreaterThan(html.search(/<h1[ >]/));
-    expect(at).toBeLessThan(html.search(/class="event-body"|class="values-quote"|<section class="opinions"/));
+    expect(at).toBeLessThan(html.search(/class="event-body"|class="values-quote"|<nav class="values-closing"/));
     // The old plain list is gone.
     expect(html).not.toContain('class="values-points"');
   });

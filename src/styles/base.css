@@ -80,7 +80,7 @@ img { max-width: 100%; height: auto; }
    width, less the gutter on each side. */
 .site-header-inner, .site-footer-inner, .breadcrumb,
 .values-hero, .listing-head, .listing, .event,
-.gallery, .article-figures, .call-to-action, .roster, .opinions, .publications, .about-overview,
+.gallery, .article-figures, .call-to-action, .roster, .opinions, .publications, .about-overview, .values-closing,
 .daily-archive, .day, .home-intro-inner, .home-work, .home-events, .home-alliance,
 .home-guests-inner, .home-latest {
   width: 100%;
@@ -1043,6 +1043,15 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 
 /* ------------------------------------------------------------- opinions */
 .opinions { padding-top: 8px; padding-bottom: 40px; }
+/* 保守觀點 page: the list in groups by year, in the pattern of 大事紀. */
+.op-year-count { display: block; margin-top: 10px; font: 400 13.5px/1.4 var(--sans); letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tl-year-num.op-year-word { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.25; }
+.opinion-archive .opinion:first-child, .opinion-archive .opinion-list:not([start]) > .opinion:nth-child(2) { border-top: 0; padding-top: 0; }
+@media (max-width: 719.98px) { .opinion-archive .opinion-list:not([start]) > .opinion:nth-child(2) { border-top: 1px solid var(--rule); padding-top: 14px; } }
+.opinion-archive .tl-more[open] .opinion-list { border-top: 1px solid var(--rule); padding-top: 14px; }
+/* The row that closes the 保守價值 page. */
+.values-closing { margin-top: 40px; padding-bottom: 56px; }
+@media (min-width: 1080px) { .values-closing .home-work-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .opinion-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 48px; }
 @media (min-width: 900px) {
   .opinion-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1052,14 +1061,6 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .home-latest .opinion:first-child { border-top: 2px solid var(--table); }
 .opinion-thumb { flex: none; width: 96px; height: 64px; object-fit: cover; display: block; border-radius: 2px; }
 .opinion-thumb { background: var(--linen); }
-.opinion-more { margin-top: 8px; border-top: 1px solid var(--rule); }
-.opinion-more > summary {
-  display: inline-flex; align-items: center; gap: 10px; margin: 18px 0 8px; padding: 10px 20px;
-  border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); cursor: pointer; list-style: none; font-size: 15px;
-}
-.opinion-more > summary::-webkit-details-marker { display: none; }
-.opinion-more > summary::after { content: '▾'; font-size: 16px; line-height: 1; }
-.opinion-more[open] > summary::after { content: '▴'; }
 .opinion-body { min-width: 0; }
 .opinion-title { margin: 0; font-size: 15.5px; line-height: 1.6; }
 .opinion-title a { color: var(--ink); text-decoration: none; }

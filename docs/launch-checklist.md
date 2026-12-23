@@ -104,8 +104,8 @@ A short walk-through. Do it on a phone and on a computer if you can.
 4. Open 關於本會 and click its three tabs: 大事紀, 福和會成員, 出版品.
 5. On 出版品, open one PDF. It should open in a new tab and come from
    `www.fratwn.org`, not from anywhere else.
-6. Open 保守價值 and click its three tabs: 保守觀點, 左右大測驗, 十分鐘知天下. The
-   address should stay inside `/conservative-values/` on all three, for example
+6. Open 保守價值 and click its four tabs: 保守價值, 保守觀點, 左右大測驗, 十分鐘知天下. The
+   address should stay inside `/conservative-values/` on all four, for example
    `https://www.fratwn.org/zh-tw/conservative-values/left-or-right/`.
 7. On 十分鐘知天下, open one day, for example 2026年8月10日. Then use 前一天 and
    後一天 to move between days. That day's address should be

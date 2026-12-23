@@ -184,7 +184,8 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<[^>]+>/g, '');
 
   /** The three 保守價值 pages, read from the tab table so a URL move updates both. */
-  const VALUES_PAGES = Object.values(VALUES_TAB_PATH);
+  // The three pages of the section that have the hero. 保守觀點 has a head band; tests/values-tabs.test.ts checks it.
+  const VALUES_PAGES = Object.values(VALUES_TAB_PATH).filter((p) => p !== VALUES_TAB_PATH.opinions);
 
   /** The three 關於本會 tabs, read from the tab table so a URL move updates both. */
   const ABOUT_PAGES = Object.values(TAB_PATH);
@@ -327,7 +328,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         expect(strip, `${locale}/${path} has no tab strip`).toBeGreaterThan(-1);
         expect(hero, `${locale}/${path} h1 is not inside the hero`).toBeLessThan(h1);
         expect(strip, `${locale}/${path} the submenu is not above the hero`).toBeLessThan(hero);
-        const content = html.search(/<section class="opinions"|<article class="event quiz"|<section class="daily-archive">/);
+        const content = html.search(/<nav class="values-closing"|<article class="event quiz"|<section class="daily-archive">/);
         expect(h1, `${locale}/${path} h1 is not above the main content`).toBeLessThan(content);
 
         // No heading below the h1 anywhere in the hero: an h2 in the hero's
@@ -366,18 +367,15 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * The page's title in the browser tab is the name of the list it holds, not
-   * its h1 and not the front matter. Owner decision, 2026-09-24, unchanged: the
-   * h1 is 保守價值 because the page opens the section, and the browser tab says
-   * 保守觀點 because that is what is on the page.
+   * The first page of the section holds the values, and its tab label, its h1
+   * and its title in the browser tab are all the section's name.
    */
-  it('titles conservative-values/ with the name of the list it holds', () => {
+  it('titles conservative-values/ with the section name, the same words as its h1', () => {
     for (const locale of LOCALES) {
       const html = readFileSync(`${distDir}${locale}/conservative-values/index.html`, 'utf8');
       const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
       expect(title, `${locale} <title>`).toBe(`${VALUES_TAB_LABEL.values[locale]} — 福和會`);
-      expect(textOfFirstH1(html).trim(), `${locale} h1 and <title> are the same word`)
-        .not.toBe(VALUES_TAB_LABEL.values[locale]);
+      expect(textOfFirstH1(html).trim(), `${locale} h1`).toBe(VALUES_TAB_LABEL.values[locale]);
     }
   });
 

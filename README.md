@@ -179,8 +179,8 @@ into a full-card click target.
 
 ### Opinions are three independent lists, not one translated list
 
-`src/content/opinions/{zh-tw,ja,en}.yaml` holds the 保守觀點 link list shown under
-the conservative-values page. Unlike events, these are **not** translations of
+`src/content/opinions/{zh-tw,ja,en}.yaml` holds the 保守觀點 link list shown on
+the `conservative-values/opinions/` page. Unlike events, these are **not** translations of
 each other — zh-tw has 308 entries, ja 59 and en 56, pointing at largely
 different articles — so each locale is self-contained and there is no fallback
 chain.
@@ -407,7 +407,8 @@ All three locales are prefixed; `/` redirects to `/zh-tw/`.
 /zh-tw/about/timeline/                     大事紀
 /zh-tw/about/roster/                       福和會成員
 /zh-tw/about/publications/                 出版品
-/zh-tw/conservative-values/                保守觀點, and the 保守價值 landing page
+/zh-tw/conservative-values/                保守價值: the table with the six points, the text
+/zh-tw/conservative-values/opinions/       保守觀點, the list in groups by year
 /zh-tw/conservative-values/left-or-right/  左右大測驗
 /zh-tw/conservative-values/daily-news/     十分鐘知天下, newest year
 /zh-tw/conservative-values/daily-news/2024/       one year
@@ -436,7 +437,7 @@ goes through `eventUrl()`; no component builds the path itself.
 **Two sections have a tab strip**, and they share one component
 (`src/components/TabStrip.astro`) reading two tables (`src/lib/about-tabs.ts`,
 `src/lib/values-tabs.ts`). 關於本會 is 關於本會 (the introduction) / 大事紀 / 福和會成員 / 出版品; 保守價值 is
-保守觀點 / 左右大測驗 / 十分鐘知天下. The strip is ordinary navigation — links
+保守價值 / 保守觀點 / 左右大測驗 / 十分鐘知天下. The strip is ordinary navigation — links
 with `aria-current` — for the same reason the year selector is: a panel switcher
 would need JavaScript, or would leave the tabs sharing one URL, one `<title>`
 and one `<h1>`. Each tabbed page names itself once, at the page title size

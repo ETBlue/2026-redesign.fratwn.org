@@ -1,0 +1,58 @@
+---
+// src/components/YearRow.astro
+//
+// The row of years inside a page (third level): 大事紀 and 保守觀點. Each link
+// jumps to a section of the same page. The row stays at the top of the window;
+// the script marks the year that is being read. With no script the links
+// still jump.
+interface Props {
+  /** The row's accessible name. */
+  label: string;
+  /** One link per section: the section's id (it starts with `y`) and its text. */
+  years: { id: string; label: string }[];
+}
+const { label, years } = Astro.props;
+---
+<nav class="tl-years" aria-label={label}>
+  <span class="tl-years-list">{years.map((y) => <a href={`#${y.id}`} data-year={y.label}>{y.label}</a>)}</span>
+</nav>
+
+<script>
+  // The row of years works as plain links with no script. This marks the year
+  // whose entries are under the row while the page scrolls, and a clicked
+  // year at once. With no script no year is marked.
+  import { activeIndex } from '../lib/year-row';
+
+  const row = document.querySelector<HTMLElement>('.tl-years');
+  if (row) {
+    const links = [...row.querySelectorAll<HTMLAnchorElement>('a[href^="#y"]')];
+    const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
+    let current = -1;
+    const mark = (i: number) => {
+      if (i === current) return;
+      links[current]?.removeAttribute('aria-current');
+      links[i]?.setAttribute('aria-current', 'location');
+      current = i;
+    };
+    const update = () => {
+      // Stuck to the window's top, the row is above the list (the fade under it).
+      row.toggleAttribute('data-stuck', window.scrollY > 0 && row.getBoundingClientRect().top <= 0);
+      // A section counts from a few pixels under the row, where a year link lands.
+      const line = row.getBoundingClientRect().bottom + 28;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      mark(activeIndex(sections.map((s) => s.getBoundingClientRect().top), line, atEnd));
+    };
+    let waiting = false;
+    const onScroll = () => {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(() => { waiting = false; update(); });
+    };
+    links.forEach((a, i) => a.addEventListener('click', () => mark(i)));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    // A folded year that opens moves the sections under it.
+    document.querySelectorAll('details.tl-more').forEach((d) => d.addEventListener('toggle', onScroll));
+    update();
+  }
+</script>
