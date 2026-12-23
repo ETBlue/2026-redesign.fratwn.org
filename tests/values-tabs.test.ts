@@ -186,12 +186,12 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * carries the strip with 十分鐘知天下 marked. 2,087 days x 3 locales, one
    * sample each.
    */
-  it.each(LOCALES)('marks 十分鐘知天下 on a %s day page', (locale) => {
+  it.each(LOCALES)('a %s day page has the trail through 十分鐘知天下, and no submenu', (locale) => {
     const html = readFileSync(`${distDir}${locale}/${dayPath('2026-08-10')}index.html`, 'utf8');
-    const strip = stripOf(html);
-    expect(strip, 'a day page has no tab strip').not.toBe('');
-    expect(strip).toContain(`aria-current="page">${VALUES_TAB_LABEL.dailyNews[locale]}</a>`);
-    expect(strip.match(/aria-current="page"/g) ?? []).toHaveLength(1);
+    expect(stripOf(html), 'a day page has the tab strip').toBe('');
+    const trail = html.match(/<nav class="breadcrumb"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    expect(trail).toContain(`>${VALUES_TAB_LABEL.dailyNews[locale]}</a>`);
+    expect(trail).toContain(`>${VALUES_SECTION_LABEL[locale]}</a>`);
   });
 
   /** The rendered bullets, one string per <li>, with the <strong> tags removed. */
@@ -211,11 +211,13 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * one shared block; decision 31 made it one hero per page, holding that page's
    * own h1 and its own opening prose.
    */
-  it.each(cases)('gives $locale $tab one hero of its own, above the strip', ({ locale, tab }) => {
+  it.each(cases)('gives $locale $tab one hero of its own, under the submenu', ({ locale, tab }) => {
     const html = readFileSync(pageFor(locale, tab), 'utf8');
     expect(html.match(/class="values-hero"/g) ?? [], 'hero count').toHaveLength(1);
-    expect(html.indexOf('class="values-hero"'), 'the hero is below the strip')
-      .toBeLessThan(html.indexOf('<nav class="tab-strip"'));
+    expect(html.indexOf('<nav class="tab-strip"'), 'the submenu is not above the hero')
+      .toBeLessThan(html.indexOf('class="values-hero"'));
+    expect(html.indexOf('<nav class="tab-strip"')).toBeGreaterThan(-1);
+    expect(html, 'a tab has a breadcrumb').not.toContain('<nav class="breadcrumb"');
   });
 
   /**
@@ -251,10 +253,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * (decision 31). One check per page, on the halves either side of the strip.
    */
   const halves = (html: string) => {
-    const at = html.indexOf('<nav class="tab-strip"');
-    expect(at, 'no tab strip').toBeGreaterThan(-1);
-    const below = html.slice(at);
-    return { above: html.slice(0, at), after: below.slice(below.indexOf('</nav>') + 6) };
+    // The hero ends where the page's main content starts.
+    const at = html.search(/<section class="opinions"|<article class="event quiz"|<section class="daily-archive">/);
+    expect(at, 'no main content').toBeGreaterThan(-1);
+    return { above: html.slice(0, at), after: html.slice(at) };
   };
 
   it('moves the 全球保守政黨與組織 prose into the hero, above the strip', () => {
@@ -403,8 +405,9 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
       expect(html.includes(quote.text), `${page} carries the quotation`).toBe(false);
       expect(html, `${page} carries the quotation block`).not.toContain('class="values-quote"');
     }
-    // It is still inside the section, so it still carries the strip.
-    expect(stripOf(html), `${page} lost its tab strip`).not.toBe('');
+    // It is not an item of the submenu, so it carries the breadcrumb, not the strip.
+    expect(stripOf(html), `${page} has the tab strip`).toBe('');
+    expect(html, `${page} lost its breadcrumb`).toContain('<nav class="breadcrumb"');
   });
 
   /**

@@ -81,16 +81,17 @@ describe.skipIf(!existsSync(distDir))('the split 左右大測驗 page (requires 
     readFileSync(`${distDir}${locale}/${VALUES_TAB_PATH.leftOrRight}index.html`, 'utf8');
 
   const halves = (html: string) => {
-    const strip = html.indexOf('<nav class="tab-strip"');
-    expect(strip, 'no tab strip on the quiz page').toBeGreaterThan(-1);
-    return { above: html.slice(0, strip), below: html.slice(strip) };
+    // The hero ends where the page's main content starts: the quiz.
+    const start = html.indexOf('<article class="event quiz"');
+    expect(start, 'no quiz on the quiz page').toBeGreaterThan(-1);
+    return { above: html.slice(0, start), below: html.slice(start) };
   };
 
   /**
    * All three locales, because ja and en have no file of their own: they fall
    * back to left-or-right/zh-tw.md, and the cut has to work on the fallback too.
    */
-  it.each(LOCALES)('puts the opening above the strip and the quiz below it (%s)', (locale) => {
+  it.each(LOCALES)('puts the opening in the hero and the quiz below it (%s)', (locale) => {
     const { above, below } = halves(quizPage(locale));
 
     expect(above, 'the introduction is not in the hero').toContain('台灣長年來政治只分藍綠');
@@ -98,14 +99,16 @@ describe.skipIf(!existsSync(distDir))('the split 左右大測驗 page (requires 
     expect(above, '測驗開始 leaked into the hero').not.toContain('測驗開始');
 
     expect(below, 'the quiz does not start at 測驗開始').toContain('<h2 id="測驗開始">測驗開始</h2>');
-    expect(below, '什麼是左膠? is repeated below the strip').not.toContain('什麼是左膠?');
+    expect(below, '什麼是左膠? is repeated below the hero').not.toContain('什麼是左膠?');
   });
 
-  /** The first thing under the strip is the quiz, with nothing in between. */
-  it('starts the main content at 測驗開始, immediately under the strip', () => {
-    const { below } = halves(quizPage('zh-tw'));
-    const afterStrip = below.slice(below.indexOf('</nav>') + '</nav>'.length);
-    expect(afterStrip.startsWith('<article class="event quiz"><div class="event-body"><h2 id="測驗開始">'))
+  /** The first thing under the hero is the quiz, with nothing in between. */
+  it('starts the main content at 測驗開始, immediately under the hero', () => {
+    const { above, below } = halves(quizPage('zh-tw'));
+    expect(above.trimEnd().endsWith('</div>')).toBe(true);
+    // The submenu stands above the hero, in the light strip under the header.
+    expect(above.indexOf('<nav class="tab-strip"')).toBeLessThan(above.indexOf('class="values-hero"'));
+    expect(below.startsWith('<article class="event quiz"><div class="event-body"><h2 id="測驗開始">'))
       .toBe(true);
   });
 

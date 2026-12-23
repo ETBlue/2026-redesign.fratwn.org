@@ -141,6 +141,13 @@ export const TIMELINE_LABEL: Record<Locale, string> = {
   en: 'Timeline',
 };
 
+/** The number of entries, in the head band of the 大事紀 page. */
+export const ENTRY_COUNT: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `${n} 則`,
+  ja: (n) => `${n} 件`,
+  en: (n) => `${n} entries`,
+};
+
 /** The accessible name of the row of year links. */
 export const YEARS_LABEL: Record<Locale, string> = {
   'zh-tw': '年份',

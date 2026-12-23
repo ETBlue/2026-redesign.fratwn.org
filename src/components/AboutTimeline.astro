@@ -1,0 +1,86 @@
+---
+// src/components/AboutTimeline.astro
+// 大事紀, the second page of 關於本會: the organisation's timeline.
+//
+// The list is src/content/pages/about/<locale>.md, read as data
+// (src/lib/about-rows.ts and src/lib/about-timeline.ts): by year, newest
+// first, each entry linked to its event page where one exists, with that
+// event's photograph. Each year has one lead entry with a large photograph.
+// The two newest years are shown whole; an older year shows its lead entry
+// and the entries about the organisation, and the rest is in a <details>.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { Image } from 'astro:assets';
+import type { Locale } from '../lib/locale';
+import { SITE_NAV } from '../lib/site-nav';
+import { TAB_LABEL } from '../lib/about-tabs';
+import { loadTimelineRows } from '../lib/about-rows';
+import {
+  timelineYears, YEARS_LABEL, ORIGINAL_MARK, ENTRY_COUNT,
+  yearParts, OPEN_YEARS, MORE_LABEL, TOP_LABEL, ORIGINAL_NOTE,
+} from '../lib/about-timeline';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
+const navLabel = (href: string) => SITE_NAV[locale].find((i) => i.href === href)!.label;
+
+const { rows } = await loadTimelineRows(locale, url);
+const years = timelineYears(rows).map((y, i) => ({ ...y, ...yearParts(y.entries, i < OPEN_YEARS) }));
+const hasOriginal = rows.some((r) => r.lang);
+---
+<article class="about-overview about-timeline">
+  {/* The head band: the title, and one line of content (the years the list
+      covers and the number of entries). */}
+  <header class="band-head">
+    <h1 class="page-title" id="timeline-title">{TAB_LABEL.timeline[locale]}</h1>
+    <p class="band-line">{years[years.length - 1].year}–{years[0].year} · {ENTRY_COUNT[locale](rows.length)}</p>
+  </header>
+
+  <section class="timeline" aria-labelledby="timeline-title">
+    {hasOriginal && <p class="tl-note">{ORIGINAL_NOTE[locale]}</p>}
+    {/* The row of years stays at the top of the window while the list scrolls. */}
+    <nav class="tl-years" aria-label={YEARS_LABEL[locale]}>
+      <span class="tl-years-list">{years.map((y) => <a href={`#y${y.year}`}>{y.year}</a>)}</span>
+      <a class="tl-top" href="#top"><span>{TOP_LABEL[locale]}</span></a>
+    </nav>
+    {years.map((y) => {
+      const entry = (r: (typeof rows)[number]) => (
+        <li class:list={['tl-entry', { 'tl-org': r.org, 'tl-feature': r === y.lead, 'tl-has-pic': r.picture }]}>
+          <p class="tl-when">
+            <time class="tl-date" datetime={r.iso}>{r.day}</time>
+            {r.section && <span class="tl-sec">{navLabel(`${r.section}/`)}</span>}
+            {r.org === 'chair' && <span class="tl-sec">{TAB_LABEL.roster[locale]}</span>}
+            {r.lang && <span class="tl-original">{ORIGINAL_MARK[locale]}</span>}
+          </p>
+          <p class:list={['tl-text', { 'tl-lead': r.org || r === y.lead }]} lang={r.lang}>
+            {r.href ? <a href={r.href}>{r.text}</a> : r.text}
+          </p>
+          {r.picture && r.href && (
+            <a class:list={['tl-pic', { 'tl-pic-whole': r.whole }]} href={r.href} tabindex="-1" aria-hidden="true">
+              {r === y.lead
+                ? <Image src={r.picture} alt="" width={320} height={213} densities={[1, 2]} loading="lazy" />
+                : r.whole
+                  /* A poster or a logo: the whole picture, not cut. */
+                  ? <Image src={r.picture} alt="" width={r.picture.width >= r.picture.height ? 84 : Math.round(56 * r.picture.width / r.picture.height)} densities={[1, 2]} loading="lazy" />
+                  : <Image src={r.picture} alt="" width={84} height={56} densities={[1, 2]} loading="lazy" />}
+            </a>
+          )}
+        </li>
+      );
+      return (
+        <section class="tl-year" id={`y${y.year}`} aria-labelledby={`y${y.year}-h`}>
+          <h3 class="tl-year-num" id={`y${y.year}-h`}>{y.year}</h3>
+          <div class="tl-year-body">
+            <ol class="tl-list" role="list">{y.shown.map(entry)}</ol>
+            {y.folded.length > 0 && (
+              <details class="tl-more">
+                <summary><span>{MORE_LABEL[locale](y.folded.length)}</span></summary>
+                <ol class="tl-list" role="list">{y.folded.map(entry)}</ol>
+              </details>
+            )}
+          </div>
+        </section>
+      );
+    })}
+  </section>
+</article>

@@ -7,7 +7,6 @@ import TabStrip from '../../../components/TabStrip.astro';
 import Publications from '../../../components/Publications.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
-import { aboutBreadcrumb } from '../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -18,12 +17,8 @@ const { locale } = Astro.params as { locale: Locale };
 // This tab's own name is the page's h1 — see about/roster.astro.
 const heading = TAB_LABEL.publications[locale];
 ---
-<BaseLayout
-  locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.publications}
-  crumbs={aboutBreadcrumb(locale, 'publications')}
->
-  {/* The strip opens the page; the h1 is the title below it. The slogan is in
-      the home hero and is not repeated here. */}
-  <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="publications" />
+<BaseLayout locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.publications}>
+  {/* The section's submenu stands in the light strip under the header. */}
+  <TabStrip slot="subnav" locale={locale} table={ABOUT_TAB_TABLE} current="publications" />
   <Publications locale={locale} />
 </BaseLayout>

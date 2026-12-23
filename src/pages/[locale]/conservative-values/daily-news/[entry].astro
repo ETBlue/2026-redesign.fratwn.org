@@ -33,7 +33,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import DailyNewsDay from '../../../../components/DailyNewsDay.astro';
 import DailyNewsArchive from '../../../../components/DailyNewsArchive.astro';
-import TabStrip from '../../../../components/TabStrip.astro';
 import { formatEventDate, LOCALES, type Locale } from '../../../../lib/locale';
 import {
   archiveYears, dayPath, readSegment, withNeighbours, yearPath,
@@ -143,9 +142,8 @@ const crumbs =
     : dailyNewsBreadcrumb(locale, { year: entry });
 ---
 <BaseLayout locale={locale} title={title} path={path} crumbs={crumbs}>
-  {/* Both page kinds are inside 保守價值, so both carry the section's strip with
-      十分鐘知天下 marked. The strip is the way back out of 2,087 day pages. */}
-  <TabStrip locale={locale} table={VALUES_TAB_TABLE} current="dailyNews" />
+  {/* A day and a year of 十分鐘知天下 are not items of the 保守價值 submenu,
+      so they carry the breadcrumb: it is the way back out of 2,087 day pages. */}
   {props.kind === 'day' ? (
     <DailyNewsDay
       locale={locale} date={props.date} items={props.items}
@@ -153,7 +151,10 @@ const crumbs =
     />
   ) : (
     <Fragment>
-      <h1 class="section-label">{SECTION[locale]} {entry}</h1>
+      {/* The head band of a year page, as on a year of 國內活動. */}
+      <header class="listing-head">
+        <h1 class="listing-title">{SECTION[locale]} <span class="listing-year">{entry}</span></h1>
+      </header>
       <DailyNewsArchive locale={locale} year={Number(entry)} heading={false} />
     </Fragment>
   )}
