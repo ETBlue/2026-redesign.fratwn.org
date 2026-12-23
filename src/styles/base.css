@@ -113,8 +113,9 @@ img { max-width: 100%; height: auto; }
    the band instead of standing on it as a white disc. The logo itself is not
    changed. */
 .logo-plate { display: grid; place-items: center; flex: none; width: var(--plate, 44px); aspect-ratio: 1; border-radius: 50%;
-  background: var(--sheet); background: color-mix(in srgb, var(--sheet) 85%, var(--table-2));
-  box-shadow: 0 0 0 1px rgba(var(--rim-rgb), .28), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+  background: var(--sheet); background: color-mix(in srgb, var(--sheet) 85%, var(--table-2));  /* Flat, like the seats: no drop shadow and no rim line. The plate's own
+     colour is 3:1 on the band. */
+}
 .logo-plate img { width: 72%; height: auto; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .brand-name { font-size: 18px; font-weight: 500; letter-spacing: .14em; }
@@ -143,12 +144,24 @@ img { max-width: 100%; height: auto; }
   color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap;
 }
 .site-nav a:hover { color: var(--accent); }
-/* The current section takes a seat: a pewter sphere on the bar's own rule. */
+/* The current section takes a seat: a pewter sphere on the bar's own rule.
+
+   One rule for every seat that sits on a line (here, the heads of 國際夥伴
+   交流, the timeline): there is a gap between the seat and the line, and
+   the ground shows in the gap. No seat has a white outline, and no seat has
+   a shadow. On the page's ground the line itself stops before the seat
+   (border-image), so the gap is the ground, grain included, in every scheme.
+
+   This seat is across two grounds: the header above the rule, the strip or
+   the hero under it. The ring has the header's colour and is drawn only on
+   the rule and above it (clip-path); under the rule the seat stands on the
+   lower ground with no ring. */
 .site-nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
 .site-nav a[aria-current="page"]::after {
   content: ''; position: absolute; left: 50%; bottom: -5px;
   width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
   background: var(--seat); box-shadow: 0 0 0 3px var(--sheet);
+  clip-path: path('M-3 -3H12V5H-3Z M9 4.5A4.5 4.5 0 1 1 0 4.5A4.5 4.5 0 1 1 9 4.5Z');
 }
 
 /* Language: three plain words, the current one held in a soft pill. The
@@ -639,10 +652,12 @@ h1.home-name.home-name-mark:lang(en) {
 .home-alliance .block-title { margin-bottom: 14px; }
 .ally-note { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
 .ally-cols { list-style: none; margin: 44px 0 0; padding: 0; display: grid; gap: 56px 0; }
-.ally-col { position: relative; min-width: 0; padding-top: 30px; border-top: 2px solid var(--table); }
+.ally-col { position: relative; min-width: 0; padding-top: 30px; border-top: 2px solid var(--table);
+  /* The edge starts 5 px after the seat (18 px wide). */
+  border-image: linear-gradient(90deg, transparent 23px, var(--table) 23px) 1; }
 .ally-col::before {
   content: ''; position: absolute; left: 0; top: -10px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--seat); box-shadow: 0 0 0 5px var(--paper), 0 3px 4px 4px rgba(var(--shade-rgb), .18);
+  background: var(--seat);
 }
 @media (min-width: 900px) {
   .ally-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -833,7 +848,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .year-nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
 .year-nav > a[aria-current="page"]::after {
   content: ''; position: absolute; left: 50%; bottom: -20px; width: 9px; height: 9px; margin-left: -4.5px;
-  border-radius: 50%; background: var(--seat); box-shadow: 0 0 0 3px var(--paper);
+  border-radius: 50%; background: var(--seat);
 }
 .year-more, .year-select { position: relative; }
 .year-more summary, .year-select summary { cursor: pointer; color: var(--accent); }
@@ -992,7 +1007,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .person { position: relative; padding: 18px 0 22px 26px; border-bottom: 1px solid var(--rule-hair); scroll-margin-top: 24px; }
 .person::before {
   content: ''; position: absolute; left: 2px; top: 27px; width: 11px; height: 11px; border-radius: 50%;
-  background: var(--seat); box-shadow: 0 1px 2px rgba(var(--shade-rgb), .3);
+  background: var(--seat);
 }
 .person:target { background: var(--sheet); box-shadow: 0 0 0 12px var(--sheet), 0 0 0 14px var(--table); border-bottom-color: transparent; z-index: 1; }
 .person-portrait { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; float: right; margin: 2px 0 8px 12px; }
@@ -1247,11 +1262,14 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .tl-entry {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 20px;
   padding: 0 0 16px 30px; border-left: 1px solid var(--rule); margin-left: 6px;
+  /* The line stops 4 px before the seat and starts again 4 px after it. */
+  border-image: linear-gradient(180deg, var(--rule) 2px, transparent 2px 21px, var(--rule) 21px) 1;
 }
-.tl-list:last-child > .tl-entry:last-child { border-left-color: transparent; padding-bottom: 8px; }
+.tl-org, .tl-feature { border-image-source: linear-gradient(180deg, transparent 23px, var(--rule) 23px); }
+.tl-list:last-child > .tl-entry:last-child { border-image: none; border-left-color: transparent; padding-bottom: 8px; }
 .tl-entry::before {
   content: ''; position: absolute; left: -6px; top: 6px; width: 11px; height: 11px; border-radius: 50%;
-  background: var(--seat); box-shadow: 0 0 0 4px var(--paper);
+  background: var(--seat);
 }
 .tl-org::before, .tl-feature::before { left: -8px; top: 4px; width: 15px; height: 15px; }
 .tl-org::before { background: var(--table); }
