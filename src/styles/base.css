@@ -37,10 +37,11 @@ body {
    (tokens.css). A TW Mandarin passage inside display text takes the TW
    display face. integrations/display-text.mjs repeats this list, to know
    which characters the font files must hold; a test compares the two. */
-:is(.block-title, .page-title, .listing-title, .event h1, .day-date, .slogan-headline, .home-mission p,
+:is(.block-title, .page-title, .event h1, .slogan-headline, .home-mission p,
   .home-work-title, .ally-name, .ally-title, .hero-title, .card-title, .card-date-day, .cta-headline, .person-name,
   .home-points, .values-quote p, .event-body h2, .event-body h3, .event-body h4,
-  .about-mission, .about-points, .tl-year-num, .tl-lead, .pub-title, .roster-group-title) {
+  .about-mission, .about-points, .tl-year-num, .tl-lead, .pub-title, .roster-group-title,
+  .dn-lead-date, .dn-month-name, .day-area-heading) {
   font-family: var(--display); --zh-face: var(--tw-display);
 }
 
@@ -79,7 +80,7 @@ img { max-width: 100%; height: auto; }
 /* Every block that holds page content lines up on one left edge: the wrap's
    width, less the gutter on each side. */
 .site-header-inner, .site-footer-inner, .breadcrumb,
-.values-hero, .listing-head, .listing, .event,
+.values-hero, .listing-band, .listing, .event,
 .gallery, .article-figures, .call-to-action, .roster, .opinions, .publications, .about-overview, .values-closing,
 .daily-archive, .day, .home-intro-inner, .home-work, .home-events, .home-alliance,
 .home-guests-inner, .home-latest {
@@ -265,10 +266,7 @@ img { max-width: 100%; height: auto; }
 .count { font-size: .82em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
 /* The page's own title, on every page that is not an event. */
-.page-title {
-  margin: 40px 0 16px; font-size: clamp(36px, 5.2vw, 68px); font-weight: 200;
-  line-height: 1.15; letter-spacing: .05em;
-}
+.page-title { font-weight: 200; line-height: 1.15; letter-spacing: .05em; }
 
 .notice {
   margin: 12px 0 0; padding: 8px 12px; font-size: 13px; line-height: 1.6;
@@ -850,10 +848,6 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .home-see-all { margin: 16px 0 0; font-size: 14.5px; }
 
 /* --------------------------------------------------------- listing head */
-.listing-head { padding-top: 24px; padding-bottom: 20px; }
-.listing-title { margin: 28px 0 0; font-size: clamp(40px, 6.4vw, 84px); font-weight: 200; line-height: 1.05; letter-spacing: .06em; }
-.listing-year { color: var(--metal); font-variant-numeric: tabular-nums; }
-.listing-lede { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
 
 /* Year row: plain years, the current one taking a seat underneath. */
 .year-nav { gap: 26px; align-items: baseline; padding-bottom: 14px; font-size: 15px; border-bottom: 1px solid var(--rule); }
@@ -908,6 +902,13 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .event-cover { margin-top: 32px; }
 .event-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
 @media (min-width: 720px) { .event-cover img { aspect-ratio: 21 / 9; } }
+/* A narrow or portrait file: shown whole, never larger than the file. */
+.hero-image.is-framed { display: flex; align-items: center; justify-content: center; background: var(--linen); border-radius: 2px; }
+/* On an event page it stands at the left edge of the grid, under the title. */
+.event-cover.is-framed { display: block; }
+.event-cover.is-framed img { width: auto; height: auto; max-width: 100%; max-height: min(560px, 120vw); aspect-ratio: auto; object-fit: contain; border-radius: 0; }
+.hero-image.is-framed { aspect-ratio: 3 / 2; }
+.hero-image.is-framed img { width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
 .event-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 8px; }
 @media (min-width: 1024px) { .event-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 72px; } }
 .event-page .event-body { max-width: 36em; margin-top: 36px; }
@@ -984,8 +985,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 
 /* ---------------------------------------------------------- values hero */
 .values-hero { padding-top: 4px; }
-.values-hero > * { max-width: 44em; }
-.values-hero .page-title { margin-top: 32px; }
+.values-hero > :not(.band-head) { max-width: 44em; }
 .values-banner { display: block; width: 100%; height: auto; margin: 18px 0 0; border-radius: 2px; }
 /* The first tab of 保守價值: the table with the six points (ValueTable.astro,
    the same block as in the home hero) is the page's subject. It stands
@@ -1262,9 +1262,10 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 10px; pointer-events: none;
   border-image: var(--float-edge) fill 0 / 0 / 0 100vmax;
 }
-.tl-years-list { position: relative; z-index: var(--z-above); display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-left: -9px; }
+/* The first year starts at the grid's left edge. (The list's own 3 px at each side keep a focus ring whole.) */
+.tl-years-list { position: relative; z-index: var(--z-above); display: flex; gap: 0 18px; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-inline: -3px; padding-inline: 3px; }
 .tl-years-list::-webkit-scrollbar { display: none; }
-.tl-years a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.tl-years a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .tl-years a:hover { color: var(--accent); }
 /* The active year (set by the script in AboutTimeline.astro). This row is the
    third level of navigation, inside one page, so its mark is quieter than
@@ -1281,7 +1282,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* Narrow: all nine years stand in the row, each with the same share of the width. */
 @media (max-width: 599.98px) {
   .tl-years { font-size: 13px; letter-spacing: 0; }
-  .tl-years-list { flex: 1; margin-left: -4px; overflow: visible; }
+  .tl-years-list { flex: 1; gap: 0; margin-inline: 0; padding-inline: 0; overflow: visible; }
   .tl-years-list a { flex: 1 1 0; align-items: center; padding: 0; }
 }
 /* A year link lands with the section's top rule under the row's hairline (the row is 44 px high). */
@@ -1361,7 +1362,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .dn-lead { padding-top: 36px; }
 .dn-lead-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
 .dn-lead-head .section-label { flex-basis: 100%; margin: 0; }
-.dn-lead-date { margin: 0; font-family: var(--serif); font-size: clamp(30px, 3.6vw, 44px); font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.dn-lead-date { margin: 0; font-size: clamp(30px, 3.6vw, 44px); font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .dn-lead-date a { color: var(--ink); text-decoration: none; }
 .dn-lead-date a:hover { color: var(--accent); }
 .dn-lead .day-key { margin: 0; }
@@ -1375,7 +1376,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .dn-months .block-title { margin-bottom: 20px; }
 .dn-archive-year { color: var(--metal); font-variant-numeric: tabular-nums; }
 .dn-month { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 24px; padding: 10px 0; border-top: 1px solid var(--rule); }
-.dn-month-name { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 400; line-height: 40px; color: var(--ink); }
+.dn-month-name { margin: 0; font-size: 20px; font-weight: 400; line-height: 40px; color: var(--ink); }
 .dn-days { list-style: none; margin: 0 -8px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .dn-days a, .dn-missing { display: flex; align-items: center; justify-content: center; height: 44px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .dn-days a { color: var(--ink); text-decoration: none; }
@@ -1399,12 +1400,12 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 [data-globes="teal"] .area-globe-teal { display: block !important; }
 /* One day. */
 .day { padding-bottom: 48px; }
-.day > * { max-width: 62rem; }
+/* Wide: the areas stand in two columns, so the page uses the whole grid and a line stays short. */
+@media (min-width: 900px) { .day > .day-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; align-items: start; } }
 .day-key { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
-.day-date { margin: 36px 0 8px; font-size: clamp(36px, 5.2vw, 64px); font-weight: 200; line-height: 1.25; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
 .day-area { padding-top: 28px; }
 .day-area-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--table); }
-.day-area-heading { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.3; letter-spacing: .04em; color: var(--ink); }
+.day-area-heading { margin: 0; font-size: 22px; font-weight: 400; line-height: 1.3; letter-spacing: .04em; color: var(--ink); }
 .day-items { list-style: none; margin: 0; padding: 0; }
 .day-item { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 16px; padding: 10px 0;
   border-bottom: 1px solid var(--rule-hair); font-size: 15.5px; line-height: 1.75; }
@@ -1470,7 +1471,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* ------------------------------------------------------------ English */
 /* Latin letters do not take the wide CJK tracking, and Latin body text is
    set tighter than CJK text. */
-:lang(en) :is(.home-name, .listing-title, .page-title, .block-title, .event h1, .day-date, .brand-name, .footer-name) { letter-spacing: 0; }
+:lang(en) :is(.home-name, .page-title, .block-title, .event h1, .brand-name, .footer-name) { letter-spacing: 0; }
 .home-name:lang(en) { letter-spacing: -.01em; line-height: 1; }
 .event-body:lang(en), .hero-summary:lang(en) { line-height: 1.7; font-size: 18px; }
 .slogan-values:lang(en) { letter-spacing: .02em; }
@@ -1497,7 +1498,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .button:hover { background: var(--table-edge); text-decoration: underline; }
 
 /* Large headings: no single character left alone on the last line. */
-.event h1, .page-title, .listing-title, .hero-title, .day-date { text-wrap: balance; }
+.event h1, .page-title, .hero-title { text-wrap: balance; }
 
 /* ------------------------------------------------------------ title band */
 /* Inner pages open with one head band in the table's lacquer, the full width
@@ -1519,21 +1520,9 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   --band-ground: linear-gradient(180deg, var(--table) 0, var(--lacquer-band-end) calc(100% - 8px),
     var(--band-line) calc(100% - 8px), var(--band-line) calc(100% - 7px), var(--lacquer-band-end) calc(100% - 7px));
 }
-:is(.listing-title, .page-title, .day-date) { position: relative; color: #fff; }
-/* The h1 part. */
-/* (Not a title inside .band-head: that block paints the ground for it.) */
-:is(.listing-title, .page-title, .day-date):not(.band-head *) { border-image: var(--band-ground) fill 0 / 0 / 0 100vmax; }
-
-/* Where the band starts: 14 px under the light strip (the submenu or the breadcrumb). */
-.values-hero .page-title, .listing-head .listing-title, .day .day-date { margin-top: 0; }
-.listing-head, .values-hero { padding-top: 0; }
+/* Where the band starts: 14 px under the breadcrumb, directly under a submenu. */
 .breadcrumb { padding-bottom: 14px; }
-
-/* The h1 part. */
-:is(.listing-title, .page-title, .day-date) {
-  margin-bottom: 28px; padding-block: 36px 44px;
-}
-:is(.listing-title, .page-title) .listing-year { color: var(--rim); }
+.values-hero { padding-top: 0; }
 
 /* The light strip under the header. On a page that is an item of its
    section's submenu, the submenu stands here: the tabs of 關於本會 and
@@ -1555,11 +1544,13 @@ main > .year-nav:first-child > a[aria-current="page"]::after { content: none; }
 main > .year-nav:first-child > a[aria-current="page"]::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--seat); }
 :is(.roster, .publications, .about-overview) { padding-top: 0; }
 .round-table-roster { margin-top: 0; }
-/* The head of the four 關於本會 tabs: a low band with the title and one
+/* The head band of a page (PageBand.astro): a low band with the title and one
    line of real content (the mission line, the role groups, the count of
    documents). */
 .band-head { position: relative; color: #fff; margin: 0 0 32px; padding: 14px 0 32px; border-image: var(--band-ground) fill 0 / 0 / 0 100vmax; }
-.band-head .page-title { position: static; margin: 0; padding: 0; font-size: clamp(30px, 3.4vw, 42px); }
+/* The one title size of the band, on every page that has it. */
+.band-head .page-title { margin: 0; padding: 0; font-size: clamp(30px, 3.4vw, 42px); color: #fff; }
+.band-year { color: var(--rim); font-variant-numeric: tabular-nums; }
 .band-head .about-title { font-size: 0; }
 .band-line { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--rim); }
 .band-head :focus-visible { outline-color: var(--rim); }
@@ -1590,7 +1581,7 @@ html { overflow-x: clip; }
 /* ------------------------------------------------- display type: weights */
 /* Display text is a serif (see the top of this file). The font files hold
    two weights, 400 and 700, so display text uses only these two. */
-:is(.block-title, .page-title, .listing-title, .event h1, .day-date, .ally-name, .hero-title, .card-date-day, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title) {
+:is(.block-title, .page-title, .event h1, .ally-name, .hero-title, .card-date-day, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title) {
   font-weight: 400; letter-spacing: .02em; font-variant-numeric: lining-nums tabular-nums;
 }
 :is(.home-work-title, .ally-title, .card-title, .cta-headline, .person-name, .pub-title, .event-body h2, .event-body h3, .event-body h4) {
@@ -1601,4 +1592,4 @@ html { overflow-x: clip; }
 .home-mission p { font-weight: 400; }
 .values-quote p { font-weight: 400; }
 /* en: Spectral is set loosely already, so no extra spacing. */
-:is(.block-title, .page-title, .listing-title, .event h1, .day-date, .ally-name, .hero-title, .slogan-headline, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title):lang(en) { letter-spacing: 0; }
+:is(.block-title, .page-title, .event h1, .ally-name, .hero-title, .slogan-headline, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title):lang(en) { letter-spacing: 0; }

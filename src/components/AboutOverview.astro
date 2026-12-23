@@ -12,6 +12,7 @@
 //   - telephone, e-mail and address: src/lib/contact.ts (the footer's data).
 //
 // The timeline has its own page: AboutTimeline.astro.
+import PageBand from './PageBand.astro';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
@@ -74,15 +75,15 @@ const first = INTRO_PARTS.filter((p) => p !== 'what');
       drawing), is the page's title; the mission line stands under it. The
       section's label is in the h1 for a screen reader, and on the page in
       the submenu. */}
-  <header class="band-head about-band">
-    <h1 class="page-title about-title">
+  <PageBand class="about-band" titleClass="about-title">
+    <Fragment slot="title">
       <span class="sr-only">{TAB_LABEL.milestones[locale]} — </span>
       {locale === 'en' ? <NameMark kind="en" /> : <NameMark text={slogan.name ?? '福和會'} />}
-    </h1>
+    </Fragment>
     <div class="about-mission band-line">
       {slogan.bridge.map((line) => <p>{line}</p>)}
     </div>
-  </header>
+  </PageBand>
 
   <div class="about-intro">
     <div class="about-parts">

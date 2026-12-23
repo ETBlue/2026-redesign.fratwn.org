@@ -6,6 +6,7 @@
 // head band with the title and one line, the row of years under it, then one
 // section per year. A group shows its newest GROUP_FIRST items; the rest of
 // the group, all of it, opens with one control.
+import PageBand from './PageBand.astro';
 import type { Locale } from '../lib/locale';
 import { loadOpinions } from '../lib/opinion-load';
 import { VALUES_TAB_LABEL } from '../lib/values-tabs';
@@ -28,10 +29,9 @@ const groups = groupOpinions(items).map((g) => ({
 }));
 ---
 <article class="about-overview about-timeline opinion-archive">
-  <header class="band-head">
-    <h1 class="page-title" id="opinions-title">{VALUES_TAB_LABEL.opinions[locale]}</h1>
+  <PageBand title={VALUES_TAB_LABEL.opinions[locale]} id="opinions-title">
     <p class="band-line">{OPINION_COUNT[locale](items.length)}</p>
-  </header>
+  </PageBand>
 
   <section class="timeline" aria-labelledby="opinions-title">
     <YearRow label={OPINION_YEARS_LABEL[locale]} years={groups.map((g) => ({ id: g.id, label: g.label }))} />

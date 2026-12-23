@@ -55,6 +55,45 @@ export function groupByYear<T extends LoadedEvent>(events: readonly T[]) {
     }));
 }
 
+/** The width of an event page's cover, in px: the site grid. */
+export const COVER_SLOT = 1104;
+/** The width of the lead photograph of a list (the 7 of 12 columns), in px. */
+export const LIST_LEAD_SLOT = 616;
+
+/**
+ * How a lead photograph is shown.
+ *
+ *   cover    it fills its place and is cut to the place's shape
+ *   framed   it is shown whole on a quiet ground, and never larger than its
+ *            file
+ *
+ * A picture is cut and enlarged only when that does no harm: the file is at
+ * least as wide as the place, and it is a landscape picture (width at least
+ * 1.2 × height). A narrow file would be blurred; a portrait picture would
+ * lose most of itself.
+ */
+export function leadForm(file: { width: number; height: number }, slot: number): 'cover' | 'framed' {
+  return file.width >= slot && file.width >= file.height * 1.2 ? 'cover' : 'framed';
+}
+
+/** The least number of events on the first page of a section (「最新」). */
+export const RECENT_MIN = 5;
+
+/**
+ * The events on the first page of a section: the whole newest year, and when
+ * that year has fewer than `min` events, the next newest events of earlier
+ * years until there are `min`. Newest first.
+ */
+export function recentEvents<T extends LoadedEvent>(
+  groups: ReadonlyArray<{ events: T[] }>,
+  min: number = RECENT_MIN,
+): T[] {
+  const [newest, ...earlier] = groups;
+  if (!newest) return [];
+  const rest = earlier.flatMap((g) => g.events);
+  return [...newest.events, ...rest.slice(0, Math.max(0, min - newest.events.length))];
+}
+
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 /**

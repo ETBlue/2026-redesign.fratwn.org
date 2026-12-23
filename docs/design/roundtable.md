@@ -8,6 +8,22 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (thirty-third): one band, lead photographs, 「最新」
+
+- **One head band.** The band had four title sizes and three forms. Now one
+  component (`PageBand.astro`) draws it on every page that has a band, with
+  one title size. The event lists, the 保守價值 pages and a day of
+  十分鐘知天下 changed; the count of an event list moved into the band's line.
+- **Lead photographs.** A file that is narrower than its place, or a
+  portrait picture, is no longer enlarged and cut. It is shown whole, never
+  larger than the file (`leadForm`). Ten event pages changed.
+- **「最新」.** The first page of an event section fills up to five events
+  from earlier years when the newest year has fewer (`recentEvents`).
+- **Grid.** The row of years starts at the grid's left edge (its links have
+  no side padding; a gap stands between them). A day of 十分鐘知天下 uses the
+  whole grid: the areas stand in two columns.
+- **Stacking and controls.** See the rules in section 11 of the guide.
+
 ## Note, 2026-12-24 (thirty-second): 十分鐘知天下
 
 - **Area globes.** The four world areas have a globe each, from the

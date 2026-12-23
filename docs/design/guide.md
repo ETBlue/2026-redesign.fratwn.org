@@ -164,6 +164,9 @@ Three levels, three active marks:
 
 | Pattern | Rule | Where |
 |---|---|---|
+| Head band | Every page but the home page, an event and an article opens with the same band: the page's `h1` in one size (`clamp(30px, 3.4vw, 42px)`), and at most one line of content at the right (a count, a short sentence, the links to the groups). The tabs of a section, a year page and a day page all have this band. An event and an article have their title on the page's ground. | `PageBand.astro`, `.band-head`, `tests/page-band.test.ts` |
+| Lead photograph | A photograph fills its place and is cut to it only when its file is at least as wide as the place and is a landscape picture (width ≥ 1.2 × height). Any other file is shown whole and never larger than the file. Places: the cover of an event page (1104 px), the lead of a list (616 px). | `leadForm()` in `src/lib/events.ts`, `.is-framed` |
+| First page of an event section | 「最新」 shows the newest year. When that year has fewer than five events, it goes on with the next newest events of earlier years until there are five. The count beside 「最新」 is the number shown. | `recentEvents()` in `src/lib/events.ts` |
 | Home hero | Reading order: slogan, the four values, the name (banner), the mission line. Then the table. Then two buttons: 保守價值 (primary, dark) and 關於本會 (secondary), with the main menu's labels. Text column to table about 1:3. | `index.astro`, `.home-intro` |
 | Lead entry and compact rows | A list starts with one large entry (photograph beside the text, top aligned) and goes on with compact rows. Used for 最新活動, each year of 大事紀, and 會刊. | `Hero.astro` + `EventCard.astro`, `AboutTimeline.astro`, `Publications.astro` |
 | Event date and meta | One form everywhere: the large date (`05.02` and the year), then the photo count, the guests line, the coverage link. Use the shared parts; do not format a date in a page. | `EventDate.astro`, `EventMeta.astro`, `EventNotes.astro`, `photosLabel()` |
@@ -172,7 +175,7 @@ Three levels, three active marks:
 | 十分鐘知天下 | Index: head band (name, the page's sentence in short, the number of days), the row of years, the newest day with a few items of each area, then the dates of the year by month. Year page: band with the year, row of years, the dates by month. Day page: breadcrumb, the date, all items by area. | `DailyNewsArchive.astro`, `DayAreas.astro`, `DailyNewsDay.astro` |
 | Closing row | A page with little content of its own ends with one row of links to the other pages of its section: the name, the line and the fact the home page already shows, the link. No new text. Used on 保守價值. | `ValuesClosing.astro`, `WorkList.astro` |
 | Cover cards | A publication shows its first page as the cover. If the first page is almost white, a text cover is drawn in its place. | `Publications.astro`, `plain` in `publication-meta.json`, `npm run publications:covers` |
-| Grid | Content is 1104 px wide at most, with the same side gutter on every page. | `--gutter` |
+| Grid | Content is 1104 px wide at most, with the same side gutter on every page. Every block starts at the grid's left edge and its columns end at the right edge; this holds for navigation rows too (no box hangs out to the left). A short text may end before the edge. | `--gutter` |
 
 ![The lead event: the same date and meta as the rows](guide/lead-event.webp)
 
@@ -199,7 +202,7 @@ Three levels, three active marks:
 ## 12. Checklist for a new page
 
 1. Is the page an item of a submenu, or a third-level year page of such an item (a year of 十分鐘知天下)? Then pass the submenu to the slot `subnav`, with that item active. If not (an event, an article, a single day), pass `crumbs`.
-2. Head band: title and at most one content line.
+2. Head band: use `PageBand.astro`. Title and at most one content line.
 3. Headings use `.block-title` (or another class of the display list). No globe before a heading.
 4. Colours are tokens. Look at the page in all three schemes: add `?palette=warm` and `?palette=classic` to the address.
 5. New display text: add its class to both lists (section 3).

@@ -1,10 +1,11 @@
 ---
 // src/pages/[locale]/[section]/index.astro
+import PageBand from '../../../components/PageBand.astro';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import YearNav from '../../../components/YearNav.astro';
 import EventCard from '../../../components/EventCard.astro';
-import { groupByYear } from '../../../lib/events';
+import { groupByYear, recentEvents } from '../../../lib/events';
 import { EVENT_COUNT, dateSpan } from '../../../lib/home';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
@@ -26,10 +27,12 @@ const proseById = new Map(prose.map((p) => [p.id, p]));
 const translationOf = (id: string) => proseById.get(id)?.data.translation;
 
 const groups = groupByYear(allEvents.map((e) => ({ slug: e.id, data: e.data })));
-const current = groups[0];
+// The first page (「最新」): the newest year, filled up from earlier years
+// when that year has only a few events (recentEvents).
+const recent = recentEvents(groups);
 
 const cards = await Promise.all(
-  (current?.events ?? []).map(async (e) => {
+  recent.map(async (e) => {
     const r = resolveProse(e.slug, locale, proseIds, translationOf);
     const p = proseById.get(r.entryId)!;
     return { ...e, resolved: r, prose: p.data, heroImage: await loadImage(e.data.hero) };
@@ -46,13 +49,14 @@ const span = dateSpan(allEvents.map((e) => e.data.date));
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${section}/`}>
   {/* The years are this section's submenu; it stands in the light strip under the header. */}
   <YearNav
-    slot="subnav" locale={locale} section={section} currentKey="recent"
+    slot="subnav" locale={locale} section={section} currentKey="recent" recentCount={recent.length}
     years={groups.map((g) => ({ year: g.year, count: g.count }))}
   />
-  <header class="listing-head">
-    <h1 class="listing-title">{heading}</h1>
-    {span && <p class="listing-lede">{EVENT_COUNT[locale](span.count, span.from, span.to)}</p>}
-  </header>
+  <div class="listing-band">
+    <PageBand title={heading}>
+      {span && <p class="band-line">{EVENT_COUNT[locale](span.count, span.from, span.to)}</p>}
+    </PageBand>
+  </div>
 
   <div class="listing">
     {cards.map((c) => (

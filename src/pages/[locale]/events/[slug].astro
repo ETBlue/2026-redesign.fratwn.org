@@ -8,7 +8,7 @@ import TranslationNotice from '../../../components/TranslationNotice.astro';
 import ExternalIcon from '../../../components/ExternalIcon.astro';
 import EventGuests from '../../../components/EventGuests.astro';
 import { Image } from 'astro:assets';
-import { COVERAGE_LABEL } from '../../../lib/events';
+import { COVERAGE_LABEL, leadForm, COVER_SLOT } from '../../../lib/events';
 import { formatEventDateRange, LOCALES, type Locale } from '../../../lib/locale';
 import { resolveProse } from '../../../lib/translation';
 import { loadImage } from '../../../lib/images';
@@ -109,9 +109,18 @@ const crumbs = eventBreadcrumb(locale, {
       <TranslationNotice state={resolved.state} locale={locale} href={chineseHref} />
     </header>
 
-    <div class="event-cover">
-      <Image src={gallery[0]} alt="" width={1600} loading="eager" />
-    </div>
+    {/* The lead photograph, by the size of its file (leadForm): a wide
+        landscape picture fills the grid; any other is shown whole, never
+        larger than its file. */}
+    {leadForm(gallery[0], COVER_SLOT) === 'cover' ? (
+      <div class="event-cover">
+        <Image src={gallery[0]} alt="" width={1600} loading="eager" />
+      </div>
+    ) : (
+      <div class="event-cover is-framed">
+        <Image src={gallery[0]} alt="" width={Math.min(gallery[0].width, COVER_SLOT)} loading="eager" />
+      </div>
+    )}
 
     <div class="event-layout">
       <div class="event-body" lang={isFallback ? resolved.lang : undefined}>

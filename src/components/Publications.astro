@@ -20,6 +20,7 @@
 // language are in the page's language.
 //
 // The heading IS the page's h1 — 出版品, the tab's own label.
+import PageBand from './PageBand.astro';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { ImageMetadata } from 'astro';
@@ -66,11 +67,10 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
 <section class="publications">
   {/* The heading doubles as the tab's label, so both read the one record. */}
-  <header class="band-head">
-    <h1 class="page-title">{TAB_LABEL.publications[locale]}</h1>
+  <PageBand title={TAB_LABEL.publications[locale]}>
     {/* The count, and once for all sixteen: the format and the language. */}
     <p class="band-line">{DOCUMENT_COUNT[locale](PUBLICATIONS.length)}<span class="band-sep"> · </span>{NOTE[locale]}</p>
-  </header>
+  </PageBand>
 
   {/* One item. `row`: the cover at the left, the text beside it. */}
   {(() => {

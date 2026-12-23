@@ -10,6 +10,7 @@
 //
 // The content is Traditional Chinese only, so on the ja and en pages the list
 // is wrapped in lang="zh-Hant", the same treatment an untranslated event gets.
+import PageBand from './PageBand.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import DayAreas from './DayAreas.astro';
 import { formatEventDate, type Locale } from '../lib/locale';
@@ -42,7 +43,7 @@ const CHINESE_ONLY: Record<Locale, string> = {
 const dayHref = (d: string) => getRelativeLocaleUrl(locale, dayPath(d));
 ---
 <article class="day">
-  <h1 class="day-date"><time datetime={date}>{heading}</time></h1>
+  <PageBand><time slot="title" datetime={date}>{heading}</time></PageBand>
 
   {locale !== 'zh-tw' && <p class="notice">{CHINESE_ONLY[locale]}</p>}
   {items.some((i) => i.focus) && (

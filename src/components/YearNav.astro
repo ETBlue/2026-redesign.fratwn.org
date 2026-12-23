@@ -19,8 +19,10 @@ interface Props {
   section?: string;
   years: Array<{ year: number; count: number }>;
   currentKey?: string;
+  /** How many events the first page (「最新」) shows, when that is more than the newest year has. */
+  recentCount?: number;
 }
-const { locale, mode = 'pages', section, years, currentKey = '' } = Astro.props;
+const { locale, mode = 'pages', section, years, currentKey = '', recentCount } = Astro.props;
 const anchors = mode === 'anchors';
 
 const RECENT: Record<Locale, string> = { 'zh-tw': '最新', ja: '最新', en: 'Recent' };
@@ -35,6 +37,7 @@ const hrefFor = (key: string) =>
     ? `#${key}`
     : getRelativeLocaleUrl(locale, key === 'recent' ? `${section}/` : `${section}/${key}/`);
 const all = [...nav.tabs, ...nav.collapsed];
+if (recentCount !== undefined) for (const e of all) if (e.key === 'recent') e.count = recentCount;
 const current = all.find((e) => e.current);
 ---
 <!-- Wide: up to eight slots, the last being 更早 when anything is collapsed. -->

@@ -14,6 +14,7 @@
 //
 // The h1 is the only heading the hero prints itself. The slogan is not
 // here; it is in the home hero.
+import PageBand from './PageBand.astro';
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
 import ValueTable from './ValueTable.astro';
@@ -58,7 +59,7 @@ const quote = isFirst ? VALUE_QUOTE[locale] : undefined;
 <div class="values-hero">
   {/* The page's one h1. Both pages print it here; the check above makes a
       missing or empty one a build error. */}
-  <h1 class="page-title" lang={headingLang}>{heading}</h1>
+  <PageBand title={heading} lang={headingLang} />
   <slot name="notice" />
 
   {/* The first tab: the table with the six value points at it, the same

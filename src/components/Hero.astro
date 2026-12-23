@@ -4,6 +4,7 @@
 // parts as a listing row (EventCard.astro) in the same order: the date, the
 // title, the meta line, the summary, the guests and the coverage link.
 import { Image } from 'astro:assets';
+import { leadForm, LIST_LEAD_SLOT } from '../lib/events';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import EventDate from './EventDate.astro';
 import EventMeta from './EventMeta.astro';
@@ -28,13 +29,17 @@ interface Props {
   as?: 'h2' | 'h3';
 }
 const { locale, slug, data, prose, state, lang, heroImage, as: Tag = 'h3' } = Astro.props;
+// A narrow or portrait file is shown whole, never larger than itself (leadForm).
+const framed = leadForm(heroImage, LIST_LEAD_SLOT) === 'framed';
 const path = eventPath({ id: slug, ...data });
 const href = getRelativeLocaleUrl(locale, path);
 const isFallback = state === 'fallback';
 ---
 <section class="hero">
-  <a class="hero-image" href={href} tabindex="-1" aria-hidden="true">
-    <Image src={heroImage} alt="" width={1600} height={1000} loading="eager" />
+  <a class:list={['hero-image', { 'is-framed': framed }]} href={href} tabindex="-1" aria-hidden="true">
+    {framed
+      ? <Image src={heroImage} alt="" width={Math.min(heroImage.width, LIST_LEAD_SLOT * 2)} loading="eager" />
+      : <Image src={heroImage} alt="" width={1600} height={1000} loading="eager" />}
   </a>
   <div class="hero-caption">
     <EventDate date={data.date} dateEnd={data.dateEnd} />
