@@ -452,7 +452,7 @@ inside that page's own hero (`src/components/ValuesHero.astro`, decision 31):
 |---|---|
 | `conservative-values/` | the `h1` 保守價值, then the table with the six value points (`ValueTable.astro`, the same block as in the home hero; English shows the draft translation, Q7 in `docs/open-questions.md`), in English also the Barry Goldwater quotation (`src/lib/value-points.ts`), then the 全球保守政黨與組織 prose |
 | `left-or-right/` | 你是左派還是右派？大測驗, the introduction, and the 什麼是左膠? section |
-| `daily-news/` | 十分鐘知天下, the `DailyNews1.jpg` banner, and its one-line introduction |
+| `daily-news/` | 十分鐘知天下 and its one-line introduction |
 
 The legacy English page has no list of the six points; the quotation was its
 prose. So the English table shows a draft translation, and the quotation stays.

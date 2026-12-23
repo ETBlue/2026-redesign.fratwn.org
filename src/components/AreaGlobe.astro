@@ -1,0 +1,28 @@
+---
+// src/components/AreaGlobe.astro
+//
+// The globe of one world area of 十分鐘知天下 (src/lib/area-globes.ts). It
+// stands beside the area's name, so its alt text is empty. A picture, flat
+// on the page: no shadow.
+//
+// TEMPORARY: it prints both tints; the style sheet shows one of them
+// (`data-globes` on <html>, see GLOBES_PREVIEW_SCRIPT). The hidden one is
+// lazy, so a browser does not fetch it.
+import { Image } from 'astro:assets';
+import type { DailyNewsArea } from '../lib/daily-news';
+import { AREA_GLOBE } from '../lib/area-globes';
+
+interface Props {
+  area: DailyNewsArea;
+  /** The size on the page, in px. */
+  size?: number;
+}
+const { area, size = 48 } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../images/areas/*.png', { eager: true });
+const file = (suffix: string) => files[`../images/areas/${AREA_GLOBE[area]}${suffix}.png`].default;
+---
+<span class="area-globe" style={`--globe: ${size}px`}>
+  <Image class="area-globe-green" src={file('')} alt="" width={size} height={size} densities={[1, 2, 3]} loading="lazy" />
+  <Image class="area-globe-teal" src={file('-teal')} alt="" width={size} height={size} densities={[1, 2, 3]} loading="lazy" />
+</span>

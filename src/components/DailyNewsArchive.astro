@@ -1,63 +1,69 @@
 ---
 // src/components/DailyNewsArchive.astro
-// One year of the 十分鐘知天下 archive, plus the selector for the other years.
 //
-// **One year per page since Task 10b.** All 2,088 dates used to be on this one
-// component, under seven headings, with a nav that jumped to an anchor. At
-// 360px that page was about 64,000px tall, because 2,088 dates fall into one
-// narrow column. Now it works the way an event section already does: the newest
-// year at /{locale}/conservative-values/daily-news/, every earlier year at
-// /{locale}/conservative-values/daily-news/{YYYY}/, and the year selector
-// navigates rather than jumps.
+// 十分鐘知天下: the index page and the page of one year.
 //
-// Every date links to a page in this site,
-// /{locale}/conservative-values/daily-news/{date}/.
-// Nothing here points at the old origin any more.
+//   - Head band: the name (on a year page with the year), and one line: on
+//     the index the page's own sentence in short and the number of days, on a
+//     year page the number of days of that year.
+//   - The row of years, directly under the band (third level). Each year is
+//     a page; the year of the current page is marked.
+//   - The index only: the newest day. Its date, and a few items of each world
+//     area under the area's globe, with a link to the whole day.
+//   - The dates of the year, in groups by month. A date opens its day.
 //
-// One date, 2025-10-29, is listed but has no page: the old site answers it with
-// a 140-byte stub, so there was never anything to migrate. It is still printed,
-// as plain text rather than a link, because removing it would quietly change
-// what the archive claims to hold.
-//
-// The archive is Traditional Chinese only (there is no DailyNewsEN/JP.html), so
-// all three locales get the same list; what changes per locale is the date
-// format, which comes from the ISO date rather than the legacy "8月10日" label.
+// The newest year is served at the index address, as on the event lists.
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import YearNav from './YearNav.astro';
+import YearRow from './YearRow.astro';
+import DayAreas from './DayAreas.astro';
 import { formatEventDate, type Locale } from '../lib/locale';
-import { DAILY_NEWS_SECTION, archiveYears, dayPath } from '../lib/daily-news';
+import { resolveProse } from '../lib/translation';
+import { DAILY_NEWS_PATH, archiveYears, dayPath, yearPath, monthsOf, shortIntro } from '../lib/daily-news';
+import { VALUES_TAB_LABEL } from '../lib/values-tabs';
+import { YEARS_LABEL } from '../lib/about-timeline';
+import { DAY_COUNT, firstParagraph } from '../lib/home';
 
 interface Props {
   locale: Locale;
-  /** Which year to list. Left out on the archive index, which shows the newest. */
+  /** Which year to list. Left out on the index, which shows the newest. */
   year?: number;
-  /**
-   * Print the 歷年彙整 heading above the list. The index page does; a year page
-   * does not, because its own h1 already names the year, and a second heading
-   * saying "archive" under it would say nothing.
-   */
-  heading?: boolean;
 }
-const { locale, year, heading = true } = Astro.props;
+const { locale, year } = Astro.props;
+const isIndex = year === undefined;
+const url = (path: string) => getRelativeLocaleUrl(locale, path);
+const NAME = VALUES_TAB_LABEL.dailyNews[locale];
 
 const HEADING: Record<Locale, string> = {
   'zh-tw': '歷年彙整',
   ja: 'アーカイブ',
   en: 'Archive',
 };
-
-const NOTE: Record<Locale, string> = {
-  'zh-tw': '點選日期，閱讀當天的國際新聞。內容為繁體中文。',
-  ja: '日付を選ぶと、その日の国際ニュースが開きます。本文は台湾華語のみです。',
-  en: 'Pick a date to read that day. The content is in Taiwanese Mandarin only.',
+const LATEST: Record<Locale, string> = { 'zh-tw': '最新一天', ja: '最新の日', en: 'Latest day' };
+const FOCUS_KEY: Record<Locale, string> = { 'zh-tw': '焦點', ja: '焦点', en: 'Highlight' };
+const WHOLE_DAY: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `閱讀當天全部 ${n} 則`,
+  ja: (n) => `この日の全 ${n} 件を読む`,
+  en: (n) => `Read all ${n} items of this day`,
 };
-
+// The items exist in TW Mandarin only.
+const ONLY: Record<Locale, string | undefined> = {
+  'zh-tw': undefined,
+  ja: '本文は台湾華語のみです。',
+  en: 'The content is in Taiwanese Mandarin only.',
+};
 const NO_PAGE: Record<Locale, string> = {
   'zh-tw': '舊站當天沒有頁面',
   ja: '旧サイトにこの日のページはありません',
   en: 'The old site has no page for this day',
 };
+const MONTH: Record<Locale, (month: string) => string> = {
+  'zh-tw': (m) => `${Number(m.slice(5))}月`,
+  ja: (m) => `${Number(m.slice(5))}月`,
+  en: (m) => new Date(`${m}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }),
+};
+/** How many items of one area the index shows for the newest day. */
+const LEAD_ITEMS = 2;
 
 const entry = (await getCollection('dailyNews')).find((e) => e.id === 'archive');
 if (!entry) {
@@ -65,50 +71,81 @@ if (!entry) {
     'No src/content/daily-news/archive.yaml. Run `node scripts/extract-daily-news.mjs`.',
   );
 }
-
-// The YAML is written newest-first, but sorting here means the page does not
-// depend on that: ISO dates sort lexicographically, so no Date parsing.
-const items = [...entry.data.items].sort((a, b) => b.date.localeCompare(a.date));
-
-const years = archiveYears(items.map((i) => i.date));
+const dates = entry.data.items.map((i) => i.date);
+const years = archiveYears(dates);
 const shown = year ?? years[0].year;
 if (!years.some((y) => y.year === shown)) {
   throw new Error(`The archive lists no date in ${shown}`);
 }
+const months = monthsOf(dates.filter((d) => d.startsWith(`${shown}-`)));
 
-// The newest year has no page of its own — the archive index is its page — so it is
-// the selector's 最新 slot, exactly as the newest year of 國內活動 is.
-const currentKey = shown === years[0].year ? 'recent' : String(shown);
+const dayEntries = await getCollection('dailyNewsDays');
+const built = new Set(dayEntries.map((d) => d.id));
+const daysShown = months.flatMap((m) => m.days).filter((d) => built.has(d)).length;
 
-const days = items.filter((i) => i.date.startsWith(`${shown}-`));
+// The index: the page's own sentence, and the newest day.
+const pages = await getCollection('pages');
+const byId = new Map(pages.map((p) => [p.id, p]));
+const prose = resolveProse('daily-news', locale, new Set(byId.keys()), (e) => byId.get(e)?.data.translation);
+const intro = isIndex ? shortIntro(firstParagraph(byId.get(prose.entryId)?.body), NAME) : undefined;
+const introLang = prose.state === 'fallback' ? prose.lang : undefined;
 
-// Which of the listed dates actually have a page. The id of a dailyNewsDays
-// entry is the ISO date, so this is a direct lookup.
-const built = new Set((await getCollection('dailyNewsDays')).map((d) => d.id));
+const newest = isIndex ? [...built].sort().pop() : undefined;
+const lead = newest ? dayEntries.find((d) => d.id === newest)!.data.items : undefined;
 ---
-<section class="daily-archive">
-  {heading && <h2 class="daily-heading" id="archive">{HEADING[locale]}</h2>}
-  <p class="daily-note">{NOTE[locale]}</p>
+<article class="about-overview about-timeline dn-archive">
+  <header class="band-head">
+    <h1 class="page-title" id="dn-title">{NAME}{!isIndex && <Fragment> <span class="listing-year">{year}</span></Fragment>}</h1>
+    <p class="band-line">
+      {intro && <Fragment><span lang={introLang}>{intro}</span><span class="band-sep"> · </span></Fragment>}{DAY_COUNT[locale](isIndex ? built.size : daysShown)}
+    </p>
+  </header>
 
-  {/* Each year is its own route now, so the selector navigates — the same
-      `pages` mode the event listings use. */}
-  <YearNav locale={locale} section={DAILY_NEWS_SECTION} currentKey={currentKey} years={years} />
+  <YearRow
+    label={YEARS_LABEL[locale]}
+    years={years.map((y, i) => ({
+      href: url(i === 0 ? DAILY_NEWS_PATH : yearPath(y.year)),
+      label: String(y.year),
+      current: y.year === shown,
+    }))}
+  />
+  {ONLY[locale] && <p class="tl-note">{ONLY[locale]}</p>}
 
-  {/* role="list" is not redundant: WebKit drops list semantics from a
-      list-style:none list, and there are 365 of them in here. */}
-  <ul class="daily-list" role="list">
-    {days.map((d) => (
-      <li>
-        {built.has(d.date) ? (
-          <a href={getRelativeLocaleUrl(locale, dayPath(d.date))}>
-            {formatEventDate(d.date, locale)}
-          </a>
-        ) : (
-          <span class="daily-missing" title={NO_PAGE[locale]}>
-            {formatEventDate(d.date, locale)}
-          </span>
+  {newest && lead && (
+    <section class="dn-lead" aria-labelledby="dn-lead-date">
+      <header class="dn-lead-head">
+        <p class="section-label">{LATEST[locale]}</p>
+        <h2 class="dn-lead-date" id="dn-lead-date">
+          <a href={url(dayPath(newest))}><time datetime={newest}>{formatEventDate(newest, locale)}</time></a>
+        </h2>
+        {lead.some((i) => i.focus) && (
+          <p class="day-key"><span class="day-focus" aria-hidden="true">★</span> {FOCUS_KEY[locale]}</p>
         )}
-      </li>
+      </header>
+      <DayAreas locale={locale} items={lead} limit={LEAD_ITEMS} level={3} />
+      <p class="home-see-all dn-lead-all"><a href={url(dayPath(newest))}>{WHOLE_DAY[locale](lead.length)}</a></p>
+    </section>
+  )}
+
+  <section class:list={['dn-months', { 'dn-months-only': !isIndex }]} aria-labelledby={isIndex ? 'dn-archive' : 'dn-title'}>
+    {isIndex && <h2 class="block-title" id="dn-archive">{HEADING[locale]} <span class="dn-archive-year">{shown}</span></h2>}
+    {months.map((m) => (
+      <div class="dn-month">
+        <h3 class="dn-month-name">{MONTH[locale](m.month)}</h3>
+        {/* role="list" is not redundant: WebKit drops list semantics from a
+            list-style:none list. */}
+        <ol class="dn-days" role="list">
+          {m.days.map((d) => (
+            <li style={`--day: ${Number(d.slice(8))}`}>
+              {built.has(d) ? (
+                <a href={url(dayPath(d))} aria-label={formatEventDate(d, locale)}>{Number(d.slice(8))}</a>
+              ) : (
+                <span class="dn-missing" title={NO_PAGE[locale]}>{Number(d.slice(8))}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
     ))}
-  </ul>
-</section>
+  </section>
+</article>

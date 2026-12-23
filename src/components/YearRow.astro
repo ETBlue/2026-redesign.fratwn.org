@@ -1,20 +1,29 @@
 ---
 // src/components/YearRow.astro
 //
-// The row of years inside a page (third level): 大事紀 and 保守觀點. Each link
-// jumps to a section of the same page. The row stays at the top of the window;
-// the script marks the year that is being read. With no script the links
-// still jump.
+// The row of years of the third level: 大事紀, 保守觀點 and 十分鐘知天下.
+// It stands directly under the head band and stays at the top of the window.
+//
+//   - 大事紀, 保守觀點: every year is a section of the same page. A link
+//     jumps to it (`id`), and the script marks the year that is being read.
+//   - 十分鐘知天下: every year is a page of its own. A link opens it
+//     (`href`), and the year of the current page is marked in the markup
+//     (`current`, aria-current="page").
+//
+// With no script the links still work; only the mark of the section being
+// read and the fade under the stuck row need it.
 interface Props {
   /** The row's accessible name. */
   label: string;
-  /** One link per section: the section's id (it starts with `y`) and its text. */
-  years: { id: string; label: string }[];
+  /** One link per year: a section's id (it starts with `y`) or a page's address, and the text. */
+  years: { id?: string; href?: string; label: string; current?: boolean }[];
 }
 const { label, years } = Astro.props;
 ---
 <nav class="tl-years" aria-label={label}>
-  <span class="tl-years-list">{years.map((y) => <a href={`#${y.id}`} data-year={y.label}>{y.label}</a>)}</span>
+  <span class="tl-years-list">{years.map((y) => (
+    <a href={y.href ?? `#${y.id}`} data-year={y.label} aria-current={y.current ? 'page' : undefined}>{y.label}</a>
+  ))}</span>
 </nav>
 
 <script>

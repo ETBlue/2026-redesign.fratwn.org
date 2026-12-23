@@ -141,7 +141,7 @@ Three levels, three active marks:
 |---|---|---|---|
 | 1 | Main menu | a 3 px bar in `--accent` on the header's bottom edge, as wide as the text. Phone: the bar at the row's left side. | `.site-nav`, `.site-menu` |
 | 2 | Submenu in the light strip, tab strips, year rows of the lists | the globe before the text, accent colour | `TabStrip.astro`, `YearNav.astro` |
-| 3 | Row of years inside a page: 大事紀, 保守觀點 | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `YearRow.astro` (`.tl-years`), `src/lib/year-row.ts` |
+| 3 | Row of years under the head band: 大事紀, 保守觀點 (a year is a section of the page), 十分鐘知天下 (a year is a page) | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `YearRow.astro` (`.tl-years`), `src/lib/year-row.ts` |
 
 ![The three levels on 大事紀](guide/navigation-levels.webp)
 
@@ -168,6 +168,8 @@ Three levels, three active marks:
 | Lead entry and compact rows | A list starts with one large entry (photograph beside the text, top aligned) and goes on with compact rows. Used for 最新活動, each year of 大事紀, and 會刊. | `Hero.astro` + `EventCard.astro`, `AboutTimeline.astro`, `Publications.astro` |
 | Event date and meta | One form everywhere: the large date (`05.02` and the year), then the photo count, the guests line, the coverage link. Use the shared parts; do not format a date in a page. | `EventDate.astro`, `EventMeta.astro`, `EventNotes.astro`, `photosLabel()` |
 | Long list in groups by year | The head band has the title and one line (the count). The row of years stands under it (level 3). Each year is one section: the year at the left, its items at the right. A group shows its newest items; one control opens the rest of the group. Used for 大事紀 and 保守觀點. Items with no date go to one last group (更早). | `AboutTimeline.astro`, `OpinionArchive.astro`, `src/lib/opinion-groups.ts` |
+| Area globes | The four world areas of 十分鐘知天下 (印太, 歐俄, 美洲, 亞非) each have a globe, the organisation's own picture. It stands at the head of the area's group, before the name, with empty alt text. It is a picture, flat on the page: no shadow. Do not use it as a marker for other things; the marker is the seat (section 4). | `AreaGlobe.astro`, `src/images/areas/`, `scripts/make-area-globes.mjs` |
+| 十分鐘知天下 | Index: head band (name, the page's sentence in short, the number of days), the row of years, the newest day with a few items of each area, then the dates of the year by month. Year page: band with the year, row of years, the dates by month. Day page: breadcrumb, the date, all items by area. | `DailyNewsArchive.astro`, `DayAreas.astro`, `DailyNewsDay.astro` |
 | Closing row | A page with little content of its own ends with one row of links to the other pages of its section: the name, the line and the fact the home page already shows, the link. No new text. Used on 保守價值. | `ValuesClosing.astro`, `WorkList.astro` |
 | Cover cards | A publication shows its first page as the cover. If the first page is almost white, a text cover is drawn in its place. | `Publications.astro`, `plain` in `publication-meta.json`, `npm run publications:covers` |
 | Grid | Content is 1104 px wide at most, with the same side gutter on every page. | `--gutter` |
@@ -196,7 +198,7 @@ Three levels, three active marks:
 
 ## 12. Checklist for a new page
 
-1. Is the page an item of a submenu? Then pass the submenu to the slot `subnav`. If not, pass `crumbs`.
+1. Is the page an item of a submenu, or a third-level year page of such an item (a year of 十分鐘知天下)? Then pass the submenu to the slot `subnav`, with that item active. If not (an event, an article, a single day), pass `crumbs`.
 2. Head band: title and at most one content line.
 3. Headings use `.block-title` (or another class of the display list). No globe before a heading.
 4. Colours are tokens. Look at the page in all three schemes: add `?palette=warm` and `?palette=classic` to the address.

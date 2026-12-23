@@ -7,6 +7,7 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import { htmlLang, type Locale } from '../lib/locale';
 import type { Crumb } from '../lib/breadcrumb';
 import { resolvePalette, paletteAttr, PALETTE_PREVIEW_SCRIPT } from '../lib/palette';
+import { GLOBES_PREVIEW_SCRIPT } from '../lib/area-globes';
 import '../styles/base.css';
 
 interface Props {
@@ -48,6 +49,8 @@ const SKIP: Record<Locale, string> = {
     <meta charset="utf-8" />
     {/* TEMPORARY: the ?palette= preview switch. Remove it when one colour scheme is chosen. See src/lib/palette.ts. */}
     <script is:inline set:html={PALETTE_PREVIEW_SCRIPT} />
+    {/* TEMPORARY: the ?globes= preview switch. Remove it when one tint is chosen. See src/lib/area-globes.ts. */}
+    <script is:inline set:html={GLOBES_PREVIEW_SCRIPT} />
     {/* The build puts the links to the display fonts here (integrations/display-fonts.mjs). */}
     <meta name="display-fonts" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

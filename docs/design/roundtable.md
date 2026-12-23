@@ -8,6 +8,27 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (thirty-second): 十分鐘知天下
+
+- **Area globes.** The four world areas have a globe each, from the
+  organisation's pictures on the old site. Two of the four came as a banner
+  with large text; the globe is cut out of it as a circle
+  (`scripts/make-area-globes.mjs`). The globe stands at the head of each area
+  group. Two tints exist while the choice is open: the original green, and
+  one with the land in the hue of `--table`. `?globes=teal` shows the second
+  one (temporary switch, `src/lib/area-globes.ts`).
+- **Years.** The years are a third level under the submenu item
+  十分鐘知天下. They use the row of years of 大事紀 and 保守觀點. Each year
+  is a page, so the active year is the current page.
+- **Light strip.** The index and the year pages show the 保守價值 submenu. A
+  single day keeps the breadcrumb.
+- **Index.** The description above the years and the old banner picture are
+  removed. The head band carries the page's sentence in short and the number
+  of days. Under the row of years: the newest day (two items of each area,
+  the marked ones first, with a link to the whole day), then the dates of the
+  year by month. On a wide window a month is one line with one column per day
+  of the month.
+
 ## Note, 2026-12-24 (thirty-first): 保守價值 and 保守觀點 are two pages
 
 The 保守價值 section has four pages, and each tab's label is its page's

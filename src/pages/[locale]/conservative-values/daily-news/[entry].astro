@@ -33,6 +33,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import DailyNewsDay from '../../../../components/DailyNewsDay.astro';
 import DailyNewsArchive from '../../../../components/DailyNewsArchive.astro';
+import TabStrip from '../../../../components/TabStrip.astro';
 import { formatEventDate, LOCALES, type Locale } from '../../../../lib/locale';
 import {
   archiveYears, dayPath, readSegment, withNeighbours, yearPath,
@@ -137,25 +138,23 @@ const crumbs =
         newest: Number(props.date.slice(0, 4)) === props.newestYear,
         date: props.date,
       })
-    // This route never builds the newest year, so a year page's own crumb is
-    // never the newest one.
-    : dailyNewsBreadcrumb(locale, { year: entry });
+    : undefined;
 ---
-<BaseLayout locale={locale} title={title} path={path} crumbs={crumbs}>
-  {/* A day and a year of 十分鐘知天下 are not items of the 保守價值 submenu,
-      so they carry the breadcrumb: it is the way back out of 2,087 day pages. */}
-  {props.kind === 'day' ? (
+{/* A single day is a leaf: it carries the breadcrumb, the way back out of
+    2,087 day pages. A year of 十分鐘知天下 is a third-level page of the
+    submenu item 十分鐘知天下, so it shows the submenu with that item active,
+    as the index does. (Two layouts, because a slot that is passed inside a
+    condition still counts as passed.) */}
+{props.kind === 'day' ? (
+  <BaseLayout locale={locale} title={title} path={path} crumbs={crumbs}>
     <DailyNewsDay
       locale={locale} date={props.date} items={props.items}
       prev={props.prev} next={props.next}
     />
-  ) : (
-    <Fragment>
-      {/* The head band of a year page, as on a year of 國內活動. */}
-      <header class="listing-head">
-        <h1 class="listing-title">{SECTION[locale]} <span class="listing-year">{entry}</span></h1>
-      </header>
-      <DailyNewsArchive locale={locale} year={Number(entry)} heading={false} />
-    </Fragment>
-  )}
-</BaseLayout>
+  </BaseLayout>
+) : (
+  <BaseLayout locale={locale} title={title} path={path}>
+    <TabStrip slot="subnav" locale={locale} table={VALUES_TAB_TABLE} current="dailyNews" />
+    <DailyNewsArchive locale={locale} year={Number(entry)} />
+  </BaseLayout>
+)}
