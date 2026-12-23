@@ -279,9 +279,8 @@ describe('section headings', () => {
     expect(before).not.toMatch(/var\(--seat\)|border-radius/);
     expect(css).not.toMatch(/\.card-guests-label::before/);
   });
-  it('the seat still marks the current item of a menu and a list item', () => {
+  it('the seat still marks the current item of a submenu and a list item', () => {
     expect(css).toContain('.tab-strip a[aria-current="page"]::before { background: var(--seat); }');
-    expect(css).toContain('.site-menu > nav a[aria-current="page"]::before { background: var(--seat); }');
     expect(css).toMatch(/\.about-points li::before \{[^}]*var\(--seat\)/);
   });
 

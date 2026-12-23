@@ -235,13 +235,19 @@ describe('the seats and the logo plate are flat', () => {
   const css = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
 
-  it('no seat has a drop shadow, and only the seat on the header has a ring (the header\'s own colour)', () => {
+  it('no seat has a ring or a drop shadow', () => {
     const seats = rules.filter((r) => r.body.includes('background: var(--seat)'));
     expect(seats.length).toBeGreaterThan(5);
-    const withShadow = seats.filter((r) => r.body.includes('box-shadow'));
-    expect(withShadow.map((r) => r.sel.split('\n').pop())).toEqual(['.site-nav a[aria-current="page"]::after']);
-    expect(withShadow[0].body).toContain('box-shadow: 0 0 0 3px var(--sheet);');
-    expect(withShadow[0].body).toContain('clip-path: path(');
+    expect(seats.filter((r) => r.body.includes('box-shadow')).map((r) => r.sel)).toEqual([]);
+  });
+
+  it('the main menu marks the current section with a bar in the accent colour, not with a seat', () => {
+    const wide = rules.find((r) => r.sel.endsWith('.site-nav a[aria-current="page"]::after'))!;
+    expect(wide.body).toContain('height: 3px; background: var(--accent);');
+    expect(wide.body).not.toContain('--seat');
+    const phone = rules.find((r) => r.sel.endsWith('.site-menu > nav a[aria-current="page"]'))!;
+    expect(phone.body).toContain('border-left-color: var(--accent)');
+    expect(css).not.toContain('.site-menu > nav a[aria-current="page"]::before');
   });
 
   it('the logo plate has no shadow and no rim', () => {

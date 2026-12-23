@@ -2,6 +2,25 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (twenty-fourth): the main menu marks its current item with a bar
+
+The current item of the main menu has a bar, not a seat: 3 px high, in the
+scheme's accent colour (`--accent`, at least 3:1 on `--sheet`), on the
+header's bottom edge, as wide as the item's text. It is drawn outside the
+flow, so no item moves. The item keeps `aria-current="page"`, the accent
+colour and weight 500. Hover is the accent colour only; focus is the focus
+ring. In the phone menu the current row has the same bar at its left side;
+every row has the same left space, so the rows do not move.
+
+This replaces the main menu line of the twenty-first note. The three levels
+of navigation have three marks:
+
+| Level | Where | Active mark |
+|---|---|---|
+| 1 | Main menu | bar in the accent colour on the header's edge |
+| 2 | Submenu in the light strip, tab strips, year rows of the lists | seat before the text |
+| 3 | Row of years inside 大事紀 | heavier weight and a thin underline |
+
 ## Note, 2026-12-24 (twenty-third): 大事紀, the row of years
 
 - The row of years stands directly under the head band, with no space
