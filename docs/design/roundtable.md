@@ -2,6 +2,20 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (twentieth): the lead event of 最新活動 reads like the rows
+
+- The words beside the large photograph start at the photograph's top.
+- The lead event has the same parts as a listing row, in the same order:
+  the large date (`05.02` and the year), the title, the photo count, the
+  notice for a text that is not translated, the summary, the guests line and
+  the coverage link with its count. `EventDate.astro`, `EventMeta.astro` and
+  `EventNotes.astro` are used by both `Hero.astro` and `EventCard.astro`;
+  the photo count comes from `photosLabel()` in `src/lib/events.ts`.
+- From 900 px the column is as high as the photograph. The guests line, the
+  coverage link and 「閱讀全文」 stand on its bottom edge, over a thin rule,
+  so the space under the summary lies inside the column, not at its end.
+  The title is a little larger (up to 44 px).
+
 ## Note, 2026-12-24 (nineteenth): the banner's stripes have the cloth's proportions
 
 Measured on the cloth banner in the photograph of 2026-05-02, as shares of

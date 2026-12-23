@@ -14,6 +14,19 @@ export const COVERAGE_LABEL: Record<Locale, string> = {
   en: 'Coverage',
 };
 
+/** The photo count of an event entry. One table for the lead event and the rows. */
+const PHOTOS: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `${n} 張照片`,
+  ja: (n) => `写真 ${n} 枚`,
+  en: (n) => (n === 1 ? '1 photo' : `${n} photos`),
+};
+export function photosLabel(locale: Locale, n: number): string {
+  return PHOTOS[locale](n);
+}
+
+/** The link from an entry's summary to the event page. */
+export const MORE_LABEL: Record<Locale, string> = { 'zh-tw': '閱讀全文', ja: '続きを読む', en: 'Read more' };
+
 export interface LoadedEvent {
   slug: string;
   data: EventData;

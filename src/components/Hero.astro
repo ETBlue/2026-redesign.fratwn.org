@@ -1,54 +1,51 @@
 ---
 // src/components/Hero.astro
+// The lead event of the home page: a large photograph, and beside it the same
+// parts as a listing row (EventCard.astro) in the same order: the date, the
+// title, the meta line, the summary, the guests and the coverage link.
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { formatEventDateRange, type Locale } from '../lib/locale';
-import { guestsForEvent, GUEST_LINE_LABEL } from '../lib/at-the-table';
-import { summaryText } from '../lib/events';
+import EventDate from './EventDate.astro';
+import EventMeta from './EventMeta.astro';
+import EventNotes from './EventNotes.astro';
+import TranslationNotice from './TranslationNotice.astro';
+import type { Locale } from '../lib/locale';
+import { eventPath } from '../lib/slugs';
+import { MORE_LABEL, summaryText } from '../lib/events';
+import type { ProseState } from '../lib/translation';
+import type { EventData } from '../content/schema';
 
 interface Props {
-  // `path` is the site-relative path from eventPath() in src/lib/slugs.ts, not
-  // a slug: the caller builds it there so no component spells out an event URL.
-  locale: Locale; path: string; title: string; date: string; dateEnd?: string;
-  photoCount: number; image: ImageMetadata; lang?: string; as?: 'h1' | 'h2' | 'h3';
-  /** The event's directory name, for its guest line. */
-  event?: string;
-  summary?: string;
+  locale: Locale;
+  /** The event's directory name. */
+  slug: string;
+  data: EventData;
+  prose: { title: string; summary?: string };
+  state: ProseState;
+  lang: string;
+  heroImage: ImageMetadata;
+  /** h3 on the home page, where the block's h2 is the section name. */
+  as?: 'h2' | 'h3';
 }
-// `as` defaults to h2 because two of the three callers are listing pages, where
-// the section name is the page's h1 and the lead event must rank under it. That
-// is also the safer default: a listing page added later and given no `as` gets
-// the heading level its own h1 already implies, whereas a default of h1 would
-// quietly give such a page two. Only the home page overrides it — it has no
-// section name, so the lead event is what the page is about.
-const {
-  locale, path, title, date, dateEnd, photoCount, image, lang, as: Tag = 'h2', event, summary,
-} = Astro.props;
+const { locale, slug, data, prose, state, lang, heroImage, as: Tag = 'h3' } = Astro.props;
+const path = eventPath({ id: slug, ...data });
 const href = getRelativeLocaleUrl(locale, path);
-const guests = event ? guestsForEvent(event) : [];
-const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
-const PHOTOS: Record<Locale, (n: number) => string> = {
-  'zh-tw': (n) => `${n} 張照片`,
-  ja: (n) => `写真 ${n} 枚`,
-  en: (n) => (n === 1 ? '1 photo' : `${n} photos`),
-};
+const isFallback = state === 'fallback';
 ---
 <section class="hero">
   <a class="hero-image" href={href} tabindex="-1" aria-hidden="true">
-    <Image src={image} alt="" width={1600} height={1000} loading="eager" />
+    <Image src={heroImage} alt="" width={1600} height={1000} loading="eager" />
   </a>
   <div class="hero-caption">
-    <p class="hero-meta">
-      <time datetime={date}>{formatEventDateRange(date, dateEnd, locale)}</time>
-      <span>{PHOTOS[locale](photoCount)}</span>
-    </p>
-    <Tag class="hero-title"><a href={href} lang={lang}>{title}</a></Tag>
-    {summary && <p class="hero-summary" lang={lang}>{summaryText(summary)}</p>}
-    {guests.length > 0 && (
-      <p class="card-guests">
-        <span class="card-guests-label">{GUEST_LINE_LABEL[guests[0].kind][locale]}</span>
-        <span class="card-guests-names" lang={zh}>{guests.map((g) => g.name).join('、')}</span>
-      </p>
-    )}
+    <EventDate date={data.date} dateEnd={data.dateEnd} />
+    <Tag class="hero-title"><a href={href} lang={isFallback ? lang : undefined}>{prose.title}</a></Tag>
+    <EventMeta locale={locale} date={data.date} dateEnd={data.dateEnd} photoCount={data.gallery.length} />
+    <TranslationNotice state={state} locale={locale} href={getRelativeLocaleUrl('zh-tw', path)} />
+    {prose.summary && <p class="hero-summary" lang={isFallback ? lang : undefined}>{summaryText(prose.summary)}</p>}
+    {/* The last lines stand on the bottom edge of the photograph. */}
+    <div class="hero-foot">
+      <EventNotes locale={locale} slug={slug} href={href} linkCount={data.links.length} />
+      <p class="hero-more"><a href={href}>{MORE_LABEL[locale]}</a></p>
+    </div>
   </div>
 </section>

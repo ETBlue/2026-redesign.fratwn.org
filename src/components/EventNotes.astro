@@ -1,0 +1,24 @@
+---
+// src/components/EventNotes.astro
+// The last lines of an event entry: who sat at the table, and the link to
+// the press coverage with its count.
+import type { Locale } from '../lib/locale';
+import { COVERAGE_LABEL } from '../lib/events';
+import { guestsForEvent, GUEST_LINE_LABEL } from '../lib/at-the-table';
+
+interface Props { locale: Locale; slug: string; href: string; linkCount: number }
+const { locale, slug, href, linkCount } = Astro.props;
+const guests = guestsForEvent(slug);
+const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
+---
+{guests.length > 0 && (
+  <p class="card-guests">
+    <span class="card-guests-label">{GUEST_LINE_LABEL[guests[0].kind][locale]}</span>
+    <span class="card-guests-names" lang={zh}>{guests.map((g) => g.name).join('、')}</span>
+  </p>
+)}
+{linkCount > 0 && (
+  <p class="card-links">
+    <a href={`${href}#coverage`}>{COVERAGE_LABEL[locale]} <span class="count">{linkCount}</span></a>
+  </p>
+)}

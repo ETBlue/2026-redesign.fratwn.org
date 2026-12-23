@@ -670,15 +670,30 @@ h1.home-name.home-name-mark:lang(en) {
 /* The lead event: the photo and the words side by side, not a caption laid
    over the photo. */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 48px; margin-bottom: 8px; }
-@media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
 .hero-image { display: block; }
 .hero-image img, .card-thumb img, .gallery img, .event-cover img { background: var(--linen); }
 .hero-image img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; box-shadow: var(--shadow-print); }
-@media (min-width: 900px) { .hero-image { transform: translateY(-4px); } }
-.hero-caption { padding-bottom: 4px; }
-.hero-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; font-size: 14px; color: var(--accent); font-weight: 500; }
-.hero-meta span { color: var(--ink-2); font-weight: 400; }
-.hero-title { margin: 0; font-size: clamp(26px, 3vw, 40px); font-weight: 300; line-height: 1.3; letter-spacing: .02em; }
+/* The words start at the top of the photograph and are as high as it. The
+   date, the meta line, the guests and the coverage link are the same parts
+   as in a listing row (.card-*). The last lines stand on the photograph's
+   bottom edge, so the column has no open end. */
+.hero-caption { display: flex; flex-direction: column; min-width: 0; padding-bottom: 20px; }
+.hero-caption .card-date { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.hero-caption .card-date-year { margin-top: 0; font-size: 14px; }
+.hero-caption .card-meta { margin-top: 12px; }
+.hero-foot { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.hero-foot > :first-child { margin-top: 0; }
+.hero-more { margin: 10px 0 0; font-size: 14.5px; }
+.hero-foot .card-links { display: inline-block; margin-right: 20px; }
+.hero-foot .hero-more { display: inline-block; }
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch; }
+  .hero-image { transform: translateY(-4px); }
+  .hero-caption { padding-bottom: 24px; }
+  .hero-caption .card-date-day { margin-top: -8px; }
+  .hero-foot { margin-top: auto; }
+}
+.hero-title { margin: 0; font-size: clamp(26px, 3.2vw, 44px); font-weight: 300; line-height: 1.3; letter-spacing: .02em; }
 .hero-title a { color: var(--ink); text-decoration: none; }
 .hero-title a:hover { color: var(--accent); }
 .hero-summary { margin: 14px 0 0; font-family: var(--serif); font-size: 16px; line-height: 1.85; color: var(--ink-2); }

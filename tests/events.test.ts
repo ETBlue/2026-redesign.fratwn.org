@@ -81,3 +81,26 @@ describe('summaryText', () => {
     expect(summaryText('')).toBe('');
   });
 });
+
+describe('the date and the meta line of an event entry are shared', () => {
+  it('photosLabel gives the photo count in each locale', async () => {
+    const { photosLabel } = await import('../src/lib/events');
+    expect(photosLabel('zh-tw', 15)).toBe('15 張照片');
+    expect(photosLabel('ja', 15)).toBe('写真 15 枚');
+    expect(photosLabel('en', 1)).toBe('1 photo');
+    expect(photosLabel('en', 15)).toBe('15 photos');
+  });
+
+  it('the lead event and the rows use the same parts, and neither has its own format', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const name of ['Hero', 'EventCard']) {
+      const src = readFileSync(new URL(`../src/components/${name}.astro`, import.meta.url), 'utf8');
+      expect(src).toContain("import EventDate from './EventDate.astro'");
+      expect(src).toContain("import EventMeta from './EventMeta.astro'");
+      expect(src).toContain("import EventNotes from './EventNotes.astro'");
+      expect(src).not.toContain('張照片');
+      expect(src).not.toContain('formatEventDateRange');
+      expect(src).not.toContain('dateBlock');
+    }
+  });
+});

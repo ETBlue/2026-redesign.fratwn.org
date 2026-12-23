@@ -3,10 +3,12 @@
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import TranslationNotice from './TranslationNotice.astro';
-import { formatEventDateRange, type Locale } from '../lib/locale';
+import EventDate from './EventDate.astro';
+import EventMeta from './EventMeta.astro';
+import EventNotes from './EventNotes.astro';
+import type { Locale } from '../lib/locale';
 import { eventPath } from '../lib/slugs';
-import { COVERAGE_LABEL, dateBlock, summaryText } from '../lib/events';
-import { guestsForEvent, GUEST_LINE_LABEL } from '../lib/at-the-table';
+import { MORE_LABEL, summaryText } from '../lib/events';
 import type { ProseState } from '../lib/translation';
 import type { EventData } from '../content/schema';
 
@@ -28,57 +30,29 @@ const { locale, slug, data, prose, state, lang, heroImage, as: Tag = 'h3' } = As
 const path = eventPath({ id: slug, ...data });
 const href = getRelativeLocaleUrl(locale, path);
 
-const PHOTOS: Record<Locale, (n: number) => string> = {
-  'zh-tw': (n) => `${n} 張照片`,
-  ja: (n) => `写真 ${n} 枚`,
-  en: (n) => (n === 1 ? '1 photo' : `${n} photos`),
-};
-const MORE: Record<Locale, string> = { 'zh-tw': '閱讀全文', ja: '続きを読む', en: 'Read more' };
 const isFallback = state === 'fallback';
-const block = dateBlock(data.date, data.dateEnd);
-const guests = guestsForEvent(slug);
-const zh = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
 <article class="card">
   {/* The date leads the row, large, the way an agenda prints it. The full,
       locale-formatted date is in the meta line under the title. */}
-  <p class="card-date" aria-hidden="true">
-    <span class="card-date-day">{block.day}</span>
-    <span class="card-date-year">{block.year}</span>
-  </p>
+  <EventDate date={data.date} dateEnd={data.dateEnd} />
 
   <div class="card-body">
     <Tag class="card-title">
       <a href={href} lang={isFallback ? lang : undefined}>{prose.title}</a>
     </Tag>
-    <p class="card-meta">
-      {/* The date is printed large beside the title; here it is only for
-          screen readers, which skip the large one. */}
-      <time class="sr-only" datetime={data.date}>{formatEventDateRange(data.date, data.dateEnd, locale)}</time>
-      <span class="card-photos">{PHOTOS[locale](data.gallery.length)}</span>
-    </p>
+    <EventMeta locale={locale} date={data.date} dateEnd={data.dateEnd} photoCount={data.gallery.length} />
 
     <TranslationNotice state={state} locale={locale} href={getRelativeLocaleUrl('zh-tw', path)} />
 
     {prose.summary && (
       <p class="card-summary" lang={isFallback ? lang : undefined}>
         {summaryText(prose.summary)}
-        <a href={href} class="card-more">{MORE[locale]}</a>
+        <a href={href} class="card-more">{MORE_LABEL[locale]}</a>
       </p>
     )}
 
-    {guests.length > 0 && (
-      <p class="card-guests">
-        <span class="card-guests-label">{GUEST_LINE_LABEL[guests[0].kind][locale]}</span>
-        <span class="card-guests-names" lang={zh}>{guests.map((g) => g.name).join('、')}</span>
-      </p>
-    )}
-
-    {data.links.length > 0 && (
-      <p class="card-links">
-        <a href={`${href}#coverage`}>{COVERAGE_LABEL[locale]} <span class="count">{data.links.length}</span></a>
-      </p>
-    )}
+    <EventNotes locale={locale} slug={slug} href={href} linkCount={data.links.length} />
   </div>
 
   <a href={href} class="card-thumb" tabindex="-1" aria-hidden="true">

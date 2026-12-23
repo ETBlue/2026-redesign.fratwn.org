@@ -1,0 +1,15 @@
+---
+// src/components/EventDate.astro
+// The date of an event entry, large: month and day, the year under it. The
+// lead event on the home page and every listing row use this one part, so
+// they cannot show the date in two forms.
+import { dateBlock } from '../lib/events';
+
+interface Props { date: string; dateEnd?: string }
+const { date, dateEnd } = Astro.props;
+const block = dateBlock(date, dateEnd);
+---
+<p class="card-date" aria-hidden="true">
+  <span class="card-date-day">{block.day}</span>
+  <span class="card-date-year">{block.year}</span>
+</p>
