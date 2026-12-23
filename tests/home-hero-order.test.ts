@@ -259,3 +259,19 @@ describe.skipIf(!existsSync(dist))('the hero\'s links', () => {
     expect(css).toMatch(/\.home-links a:first-child \{[^}]*background: linear-gradient/);
   });
 });
+
+describe('section headings', () => {
+  const rule = (sel: string) => css.split('\n').join(' ').match(new RegExp(`${sel.replace(/[.:]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? '';
+  it('no seat stands before a section heading: a short rule opens it', () => {
+    const before = rule('.block-title::before');
+    expect(before).toContain('height: 2px');
+    expect(before).toContain('var(--table)');
+    expect(before).not.toMatch(/var\(--seat\)|border-radius/);
+    expect(css).not.toMatch(/\.card-guests-label::before/);
+  });
+  it('the seat still marks the current item of a menu and a list item', () => {
+    expect(css).toContain('.tab-strip a[aria-current="page"]::before { background: var(--seat); }');
+    expect(css).toContain('.site-menu > nav a[aria-current="page"]::before { background: var(--seat); }');
+    expect(css).toMatch(/\.values-points li::before \{[^}]*var\(--seat\)/);
+  });
+});

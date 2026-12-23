@@ -221,15 +221,16 @@ img { max-width: 100%; height: auto; }
 .breadcrumb a:hover { color: var(--accent); text-decoration: underline; }
 
 /* --------------------------------------------------------------- shared */
-/* The heading of a block on the home page: light, large, with a seat in front. */
+/* The heading of a section: light and large, under a short rule in the
+   table's colour. No seat stands before a heading: the seat is a mark for
+   list items, the current item of a menu, seats and points on a line. */
 .block-title {
-  display: flex; align-items: center; gap: 14px;
   margin: 0 0 32px; font-size: clamp(28px, 3.2vw, 42px); font-weight: 200;
   line-height: 1.25; letter-spacing: .06em;
 }
 .block-title::before {
-  content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--seat); box-shadow: 0 2px 3px rgba(var(--shade-rgb), .25);
+  content: ''; display: block; width: 44px; height: 2px; margin-bottom: 18px;
+  background: var(--table);
 }
 .block-lede { margin: 0; max-width: 40em; color: var(--ink-2); font-size: 15.5px; }
 
@@ -664,8 +665,7 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 .card-summary { margin: 10px 0 0; font-size: 14.5px; line-height: 1.75; color: var(--ink-2); }
 .card-more { margin-left: 4px; white-space: nowrap; }
 .card-guests { margin: 12px 0 0; font-size: 14px; line-height: 1.6; display: flex; gap: 10px; align-items: baseline; }
-.card-guests-label { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--metal); font-weight: 500; font-size: 13px; }
-.card-guests-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--seat); }
+.card-guests-label { flex: none; color: var(--metal); font-weight: 500; font-size: 13px; }
 .card-links { margin: 10px 0 0; font-size: 13.5px; }
 .card-links a { text-decoration: none; }
 .card-links a:hover { text-decoration: underline; }
@@ -683,6 +683,7 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 .home-guests::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--grain); opacity: .5; mix-blend-mode: screen; }
 .home-guests-inner { position: relative; z-index: 1; }
 .home-guests .block-title { color: #fff; }
+.home-guests .block-title::before { background: var(--rim-2); }
 .home-guests .block-lede { color: var(--rim); }
 .home-guests .count { color: var(--rim); }
 .home-guests-inner { display: block; }
@@ -967,8 +968,8 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .publications { padding-bottom: 56px; }
 .publications-note { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); max-width: 40em; }
 .pub-group { margin-top: 44px; }
-.pub-group .block-title { margin-bottom: 24px; font-size: clamp(24px, 2.6vw, 32px); align-items: baseline; }
-.pub-group .block-title::before { align-self: center; }
+.pub-group .block-title { margin-bottom: 24px; font-size: clamp(24px, 2.6vw, 32px); }
+.pub-count { margin-left: 10px; }
 .pub-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
 @media (min-width: 720px) { .pub-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 32px; } }
 @media (min-width: 1000px) { .pub-list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -1041,7 +1042,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* The timeline: one block for each year, the year at the left, its entries
    on a line of seats, the event's photograph at the right. */
 .timeline { margin-top: 72px; }
-.timeline-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin-bottom: 8px; }
+.timeline-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px; margin-bottom: 8px; }
 .timeline-head .block-title { margin-bottom: 0; }
 .tl-years { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .tl-years a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; color: var(--ink-2); text-decoration: none; }
