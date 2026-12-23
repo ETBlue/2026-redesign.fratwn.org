@@ -5,86 +5,101 @@ Design option "v1" for the 福和會 (FRA Taiwan) site.
 ## Note, 2026-12-23 (fifth): the layout of the home hero
 
 The reading order of the fourth note stays: slogan, values, name, mission
-line. This note is about layout only. No wording changed.
+line. This note is about layout only.
 
 ### Three parts
 
-`.home-intro-inner` has three children, in reading order.
+`.home-intro-inner` has three children, in reading order. All three stay
+inside the page grid (`--wrap`), so the hero's left and right edges agree with
+the header and the sections under it at every width.
 
 | Part | Element | Holds |
 |---|---|---|
 | Head | `.home-intro-head` | slogan, values, rule, name, mission line |
-| Stage | `.home-stage` | the table picture, the six value points, the source link |
+| Stage | `.home-stage` | the table picture, the caption, the six value points |
 | Foot | `.home-intro-foot` | one meta row, two buttons |
 
 ### Layout at each width
 
 | Width | Layout | The six points |
 |---|---|---|
-| under 720 px | One column: head, table, points, foot. The table is `min(118vw, 600px)` wide and centred, so on a phone it runs past the side margins and stays whole. | A list right after the table, with the source link |
-| 720 to 1199 px | Two columns: the head on the left, the table on the right. Under both: the points, then the foot. | Two columns of three, in reading order down each column |
-| from 1200 px | Two columns, 3 to 7: head and foot on the left, the stage on the right. The stage runs out to the window's right gutter, so the table grows on wide screens (up to 840 px with cards). | Place cards around the table: points 1 to 3 on the left from back to front, 4 to 6 on the right |
+| under 720 px | One column: head, table, points, foot. The picture is wider than the column: its outer seats stand 18 px inside the screen's edges, and only its empty margin runs off the screen. 26 px above it. | A numbered list after the table |
+| 720 to 999 px | Two columns: the head on the left, the table on the right. Under both: the points, then the foot. | A numbered list in two columns of three |
+| from 1000 px | Head and foot on the left (320 px; en 360 px from 1200 px), the stage on the right. | Place cards around the table: 1 to 3 on the left from back to front, 4 to 6 on the right |
+| ja and en, 1000 to 1199 px | The head and the foot share the first row. The table with its cards takes the full width under them, because these cards have up to three lines. | Place cards |
 
-### The place cards
+### The six points at the table
 
 - **What they are.** The six points of the 保守價值 page, quoted, not
-  shortened. In the markup they are still one list in the source's order,
-  inside a `blockquote`, with the source link in the `figcaption`. Only the
-  CSS places them around the table.
-- **Each card has a seat.** `HOME_CARD_SEATS` in `src/lib/round-table.ts`
+  shortened. In the markup they are one list in the source's order, inside a
+  `blockquote`. Only the CSS places them.
+- **The caption comes first** (`figcaption.home-cards-cap`): 摘自本會〈保守價值〉,
+  a link to that page. As cards, it stands over the table, between the two
+  columns of cards, with a short rule on each side. As a list, it is the
+  list's heading line.
+- **Each point has a seat.** `HOME_CARD_SEATS` in `src/lib/round-table.ts`
   names six of the sixteen seats (225°, 180°, 135°, 315°, 0°, 45°).
-  `HomeTable.astro` draws a hairline (`.ht-tie`, 32 units) from each of
-  these seats outwards. The card stands level with the seat, at the end of
-  the hairline.
-- **Placement.** A card is placed in the units of the picture (800 × 520),
-  scaled by the picture's width, so it keeps its seat at every width. Left
-  cards are right-aligned, right cards left-aligned. A card is 11 em wide,
-  serif, 15 px.
-- **The source link** stands centred under the table.
-- **en.** English has no wording of its own for the six points. Its hero
-  shows the table alone, larger, with no hairlines and one link to the
-  values page under it. No TW Mandarin block stands in the English hero.
+  `HomeTable.astro` gives each of them two marks, and the CSS shows one:
+  - a hairline (`.ht-tie`, 32 units) towards the card, from 1000 px;
+  - a number in a small circle on the seat (`.ht-num`), under 1000 px. The
+    list items carry the same numbers in the same circle (a CSS counter).
+- **Placement of a card.** In the units of the picture (800 × 520), scaled by
+  the picture's width, so a card keeps its seat at every width. Left cards
+  are right-aligned, right cards left-aligned. 15 px.
+
+  | Locale | Card width | Room outside the picture, left / right |
+  |---|---|---|
+  | zh-tw | 10.2 em | 7 em / 7 em |
+  | ja | 10.5 em | 9.8 em / 9.8 em |
+  | en | 13 em | 12.4 em / 9.8 em (the longest card, 2, is on the left) |
+
+- **en.** 福和會 wrote no English version of the six points. The English home
+  page shows a draft translation (`VALUE_POINTS_EN_DRAFT` in
+  `src/lib/value-points.ts`), and its caption ends with "· draft
+  translation". It waits for the organisation's review:
+  `docs/open-questions.md`, Q7. `VALUE_POINTS` still has no English, and the
+  English 保守價值 page is not changed.
 
 ### The left column
 
 | Item | Type |
 |---|---|
-| Slogan | `clamp(38px, 4.3vw, 68px)`, on two lines from 720 px (保守價值, then 並非守舊). ja: 26 to 28 px. en: 30 to 46 px, its second sentence at 16 px |
+| Slogan | `clamp(38px, 4.3vw, 68px)`, on two lines from 720 px (保守價值, then 並非守舊). ja: 40 px from 720 px, on three lines by phrase in the 320 px column (保守的な価値は / 時代遅れでは / ありません); 30 px on two lines under 720 px. en: 30 to 46 px, its second sentence at 16 px |
 | Values | 16 px |
 | Name | the wordmark, 52 to 76 px high. en: 400 px wide at most |
 | Mission line | 22 px, light (was 17 px). en: 18 px |
-| Meta row | 13.5 px: the founding date and the guests line, side by side when they fit |
+| Meta row | 13.5 px: the founding date and the guests line |
 | Buttons | 15 px: 關於本會 (primary), 福和會成員 (secondary), in one row |
 
-- The hero uses five type sizes besides the slogan and the wordmark: 22,
-  16, 15 (cards and buttons), 15.5 (the points as a list) and 13.5 px.
 - The link to the members was a button under the table. It is now the
-  second button. The button to the values page is gone: the quotation's
-  source link leads there.
-- ja: the slogan, the mission line, the cards and the meta row break by
+  second button. The button to the values page is gone: the caption of the
+  six points leads there.
+- ja: the slogan, the mission line, the points and the meta row break by
   phrase (`word-break: auto-phrase`, `text-wrap: balance` or `pretty`), so
   no line holds one or two characters alone.
 
 ### First screen
 
-Measured in Chrome, with the 68 px header. "Bottom" is the lower edge of the
-lowest item (buttons, table or source link).
+Measured in Chrome, with the 68 px header. The number is the lower edge of
+the lowest item in the hero (the buttons).
 
 | Locale | 1280 × 720 | 1440 × 900 |
 |---|---|---|
 | zh-tw | 578 px | 601 px |
-| ja | 571 px | 578 px |
-| en | 647 px | 699 px |
+| ja | 653 px | 661 px |
+| en | 611 px | 624 px |
 
 No page scrolls sideways at 320, 390, 768, 1024, 1200, 1280, 1440 or 1920 px.
 
 ### Checks
 
 `tests/home-hero-order.test.ts`: the three parts and their order; the six
-points are a list in the source's order with one source link; six hairlines
-on six real seats, three on each side; the English hero has no points and
-no TW Mandarin block; one primary and one secondary button; every link in
-the hero appears once.
+points are a list in the source's order; the caption comes before the list
+and has one link to the values page; six hairlines and the numbers 1 to 6 on
+six real seats, three on each side; the English hero has exactly the six
+draft lines and the draft note, and no TW Mandarin block; `VALUE_POINTS` has
+no English; the ja slogan size; no rule pulls the stage out of the page grid;
+one primary and one secondary button.
 
 ## Note, 2026-12-23 (fourth): the reading order of the home hero
 
@@ -698,7 +713,7 @@ alternative behind the same switch.
 | Page | What it does |
 |---|---|
 | Header | A raised sheet: the registered logo, the name, the four sections, the three languages in plain words. On a phone: logo, languages and a menu button. Escape or a tap outside closes the menu; Escape puts focus back on the button. |
-| Home | 1. The room: slogan, values, name, mission line (in this order since 2026-12-23), the table in perspective with the six value points of 保守價值 at it (quoted, with the source link; en shows the table alone with a link to the values page), founding date and guests line, and two buttons (about, members). On a phone the table comes after the mission line. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
+| Home | 1. The room: slogan, values, name, mission line (in this order since 2026-12-23), the table in perspective with the six value points of 保守價值 at it (quoted, with the source link; en shows a draft translation, marked as one), founding date and guests line, and two buttons (about, members). On a phone the table comes after the mission line. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
 | Section listing and year pages | Large title on the lacquer band, a count line, the year row, then agenda rows. |
 | Event page | Date and title, a wide cover photo as a print, the report in serif. Beside it: 在座來賓 on a place card, 相關報導 (printed once), and a link to the photos. Then the gallery. |
 | 關於本會 | Slogan, tabs, then the milestones as a timeline with a seat on each date. |
