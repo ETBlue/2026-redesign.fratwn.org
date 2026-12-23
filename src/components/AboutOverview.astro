@@ -172,7 +172,7 @@ const address = ADDRESS[locale];
     {/* The row of years stays at the top of the window while the list scrolls. */}
     <nav class="tl-years" aria-label={YEARS_LABEL[locale]}>
       <span class="tl-years-list">{years.map((y) => <a href={`#y${y.year}`}>{y.year}</a>)}</span>
-      <a class="tl-top" href="#top">{TOP_LABEL[locale]}</a>
+      <a class="tl-top" href="#top"><span>{TOP_LABEL[locale]}</span></a>
     </nav>
     {years.map((y) => {
       const entry = (r: (typeof rows)[number]) => (
