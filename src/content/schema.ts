@@ -283,6 +283,8 @@ export const dailyNewsDaySchema = z.object({
 export const personProseSchema = z.object({
   name: z.string().min(1),
   role: z.string().min(1),
+  /** A title that stands before the name, such as "Dr." or "Prof.". */
+  prefix: z.string().min(1).optional(),
   translation: z.enum(['human', 'ai']).default('human'),
 });
 

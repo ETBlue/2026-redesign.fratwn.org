@@ -1,6 +1,7 @@
 ---
 name: "Kuo-Chin Huang"
-role: "Vice Chairman Dr."
+role: "Vice Chairman"
+prefix: "Dr."
 ---
 
 - Director of Hongxin Otolaryngology and Dermatology Joint Clinic

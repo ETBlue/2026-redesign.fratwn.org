@@ -1,6 +1,7 @@
 ---
 name: "Michelle Ho"
-role: "Director Dr."
+role: "Director"
+prefix: "Dr."
 ---
 
 - Adjunct Research Fellow at the Institute of Biomedical Sciences, Academia Sinica
