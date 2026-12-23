@@ -51,10 +51,14 @@ wider screens.
   columns of cards, with a short rule on each side, on the baseline of the
   slogan's first line (`--cap-top`, computed from the slogan's size and line
   height, `--sl-fs` and `--sl-lh`). As a list, it is the list's heading line.
-- **Each point has a seat.** `HOME_CARD_SEATS` in `src/lib/round-table.ts`
-  names six of the sixteen seats (225°, 180°, 135°, 315°, 0°, 45°).
+- **Each point has a seat, and each seat has a point.** The table has six
+  seats, not sixteen as before: `HOME_CARD_SEATS` in `src/lib/round-table.ts`
+  (240°, 180°, 120°, 300°, 0°, 60°). They stand evenly around the table, 60°
+  apart: three on the left and three on the right, none at the head or the
+  foot. A seat nearer the viewer is drawn larger (radius 8.9 to 14.1 units;
+  it was 6.5 to 12). The dotted ring stays, to join the six into one circle.
   `HomeTable.astro` gives each of them two marks, and the CSS shows one:
-  - a hairline (`.ht-tie`, 32 units) towards the card, in cards mode;
+  - a hairline (`.ht-tie`, 28 units) towards the card, in cards mode;
   - a number in a small circle on the seat (`.ht-num`), in the other layouts. The
     list items carry the same numbers in the same circle (a CSS counter).
 - **Placement of a card.** In the units of the picture (800 × 520), scaled by
@@ -111,7 +115,8 @@ No page scrolls sideways at 320, 390, 768, 1024, 1100, 1200, 1280, 1440 or 1920 
 `tests/home-hero-order.test.ts`: the three parts and their order; the six
 points are a list in the source's order; the caption comes before the list
 and has one link to the values page; six hairlines and the numbers 1 to 6 on
-six real seats, three on each side; the English hero has exactly the six
+the six seats (the only seats, evenly spaced, three on each side, larger
+nearer the viewer); the English hero has exactly the six
 draft lines and the draft note, and no TW Mandarin block; `VALUE_POINTS` has
 no English; the ja slogan size and column; the two cards-mode blocks are the
 same; the caption uses the slogan's size; no rule pulls the stage out of the page grid;
@@ -521,7 +526,7 @@ The round-4 pages were flat. Now the page is made of materials:
 - **The hero table** is the roster's ring seen at an angle, drawn as a quiet
   illustration, not a 3D render: a low lacquer table resting on the page,
   one soft gradient per surface, a thin pewter inlay, and shadows that touch
-  what casts them. The 16 places around it are the site's seat mark (pewter
+  what casts them. The six places around it are the site's seat mark (pewter
   spheres, smaller at the back) on a dotted ring, each with a contact shadow.
   The table top is a globe laid flat: the meridians and the dashed
   Tropic of Cancer are inlaid in the
@@ -569,7 +574,7 @@ Every block starts on the same left edge. Content is left aligned.
   the space is under 500 px wide, the roster shows the cards under the ring.
 - **HomeTable** (`src/components/HomeTable.astro`). The home hero shows the
   table as a picture only: a lacquer table at an angle, its top a
-  globe with Taiwan at the centre, and 16 seats (`HOME_SEATS`), no names, no 已故 marks, no member
+  globe with Taiwan at the centre, and six seats (`HOME_SEATS`, one for each value point), no names, no 已故 marks, no member
   count. It does not read the people data,
   so the home page never changes when the members change. It is
   `aria-hidden`. One link under it, 福和會成員 / 会員 / Board Members, leads
