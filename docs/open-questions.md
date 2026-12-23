@@ -13,7 +13,7 @@ what is still open.
 | Q5 | The day the old site lost | nobody — for information | — |
 | Q6 | The repeated press-link labels | 福和會 | Not blocking. No deadline. |
 | Q7 | The English text of the six value points on the home page | 福和會 | Not blocking. No deadline. |
-| Q8 | Dates and spellings in the 關於本會 timeline and roster | 福和會 | Not blocking. No deadline. |
+| Q8 | Dates and spellings in the 關於本會 timeline and roster; one year in 出版品 | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -209,6 +209,7 @@ changed on the site; each needs the organisation's answer.
 | 4 | Roster, English | "Excutive Director" (three people), "Brain Wu", "Yu-His Liu", "The University of Taxas" | Spelling |
 | 5 | Main menu and page title, Japanese | The menu says 当会について; the page title says 本会について | One wording for both |
 | 6 | Timeline, English and Japanese | English has 37 of the 45 entries, Japanese 31 | The missing entries are shown in TW Mandarin, with a mark. Translations are welcome |
+| 7 | 出版品 | 企業精神治國 prints no year on its page | In which year was it published? Until then the page shows no year for it |
 
 **Until then.** The timeline ties each entry to the event it describes
 (`ENTRY_EVENT` and `SAME_ENTRY` in `src/lib/about-timeline.ts`) and shows the

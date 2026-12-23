@@ -296,10 +296,21 @@ describe.skipIf(!built)('關於本會: the publications', () => {
       expect(text(item.querySelector('.pub-meta'))).toMatch(/\d+.*PDF [\d.]+ (KB|MB)/);
       // The language is said once, in the band, not on each card.
       expect(text(item)).not.toMatch(/Taiwanese Mandarin|台湾華語|台灣華語/);
-      expect(item.querySelector('.pub-cover img')!.getAttribute('srcset')).toMatch(/ 2x$/);
-      expect(item.querySelector('.pub-title')!.getAttribute('lang')).toBe(locale === 'zh-tw' ? null : 'zh-Hant');
+      // A cover is the first page of the PDF, or a text cover where that page is nearly white.
+      const textCover = item.querySelector('.pub-cover-text');
+      if (textCover) {
+        expect(textCover.getAttribute('aria-hidden')).toBe('true');
+        expect(text(textCover.querySelector('.pct-title'))).toBe(text(item.querySelector('a.pub-link > .pub-title')));
+        expect(item.querySelector('.pub-cover img')).toBeNull();
+      } else expect(item.querySelector('.pub-cover img')!.getAttribute('srcset')).toMatch(/ 2x$/);
+      expect(item.querySelector('a.pub-link > .pub-title')!.getAttribute('lang')).toBe(locale === 'zh-tw' ? null : 'zh-Hant');
     }
-    expect(new Set(items.map((i) => text(i.querySelector('.pub-title')))).size).toBe(16);
+    expect(new Set(items.map((i) => text(i.querySelector('a.pub-link > .pub-title')))).size).toBe(16);
+    // The three papers whose first page is a title page on white paper.
+    expect([...d.querySelectorAll('.pub-cover-text')].map((c) => c.parentElement!.getAttribute('href')!.match(/(\d{8})/)![1]).sort()).toEqual(['20190317', '20201003', '20210425']);
+    // 企業精神治國 prints no year: none is shown.
+    const noYear = items.find((i) => i.querySelector('a.pub-link')!.getAttribute('href')!.includes('EnterpSpirit'))!;
+    expect(text(noYear.querySelector('.pub-meta'))).not.toMatch(/\b(19|20)\d\d\b/);
     expect(text(d.querySelector('.band-head .band-line')).match(/Taiwanese Mandarin|台湾華語|台灣華語/g)).toHaveLength(1);
   });
   it('a document named by an event date links to that event page', () => {

@@ -80,9 +80,22 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
       return (
         <li class:list={['pub', { 'pub-row': row }]}>
           <a class="pub-link" href={publicationUrl(p.file)} target="_blank" rel="noopener noreferrer">
-            <span class:list={['pub-cover', { 'pub-cover-wide': picture.width > picture.height }]}>
-              <Image src={picture} alt="" width={coverWidth} densities={[1, 2]} loading="lazy" />
-            </span>
+            {p.plain
+              /* The first page is a nearly white title page. A text cover
+                 from the item's own data stands in its place. The title
+                 follows as the link's text, so this one is for the eye only. */
+              ? (
+                <span class="pub-cover pub-cover-text" aria-hidden="true">
+                  <span class="pct-kind">{PUBLICATION_KIND_LABEL[p.kind][locale]}</span>
+                  <span class="pub-title pct-title" lang={lang}>{p.title}</span>
+                  {p.year && <span class="pct-year">{p.year}</span>}
+                </span>
+              )
+              : (
+                <span class:list={['pub-cover', { 'pub-cover-wide': picture.width > picture.height }]}>
+                  <Image src={picture} alt="" width={coverWidth} densities={[1, 2]} loading="lazy" />
+                </span>
+              )}
             <span class="pub-title" lang={lang}>{p.title}<ExternalIcon /></span>
           </a>
           <p class="pub-meta">
