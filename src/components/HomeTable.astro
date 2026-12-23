@@ -14,9 +14,12 @@
 // the home page never changes when the members change. The picture is
 // aria-hidden. The link to the roster is one of the hero's buttons.
 //
-// `ties`: six of the seats hold the six value points, which the home page
-// sets beside the table as place cards. A hairline runs from each of those
-// seats towards its card (HOME_CARD_SEATS; the CSS places the cards).
+// `ties`: six of the seats hold the six items the home page sets at the
+// table (HOME_CARD_SEATS). Each of those seats gets two marks, and the CSS
+// shows one of them:
+// - a hairline towards its place card, where the items stand around the table;
+// - a small number on the seat, where the items are a numbered list under the
+//   table. The list items carry the same numbers.
 //
 // The drawing is kept quiet on purpose: one soft gradient per surface, thin
 // inlay lines, shadows that touch what casts them.
@@ -52,7 +55,7 @@ const held = ties
   ? HOME_CARD_SEATS.map((deg) => {
       const s = seats.find((x) => Math.abs(((x.deg - deg + 540) % 360) - 180) < 0.01)!;
       const dir = s.cx < CX ? -1 : 1;
-      return { x1: f(s.cx + dir * (s.r + 5)), x2: f(s.cx + dir * (s.r + 5 + TIE)), y: s.cy };
+      return { x1: f(s.cx + dir * (s.r + 5)), x2: f(s.cx + dir * (s.r + 5 + TIE)), y: s.cy, left: f((s.cx / 800) * 100), top: f((s.cy / 520) * 100) };
     })
   : [];
 const back = seats.filter((s) => !s.front);
@@ -154,5 +157,7 @@ const globe = globeParts();
       {/* The hairlines from the six seats that hold a card. */}
       {held.map((t) => <path class="ht-tie" d={`M${t.x1} ${t.y}H${t.x2}`} />)}
     </svg>
+    {/* The numbers on the six seats, for the layouts with a numbered list. */}
+    {held.map((t, i) => <span class="ht-num" style={`left:${t.left}%;top:${t.top}%`}>{i + 1}</span>)}
   </div>
 </div>

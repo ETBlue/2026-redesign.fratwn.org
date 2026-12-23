@@ -37,7 +37,7 @@ import { eventPath } from '../../lib/slugs';
 import { SLOGANS } from '../../lib/slogan';
 import { SITE_NAV } from '../../lib/site-nav';
 import { TAB_LABEL, TAB_PATH } from '../../lib/about-tabs';
-import { VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../../lib/values-tabs';
+import { VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../../lib/values-tabs';
 import { dayPath } from '../../lib/daily-news';
 import {
   HOME_HEADING, EVENTS_LABEL, SEE_ALL, EVENT_COUNT, DAY_COUNT, OPINION_COUNT,
@@ -45,7 +45,8 @@ import {
   firstSentence, GUEST_FACT, QUOTE_SOURCE, heroValuePoints,
 } from '../../lib/home';
 import HomeSupport from '../../components/HomeSupport.astro';
-import { guestsByPlace, PLACE_LABEL } from '../../lib/at-the-table';
+import { guestsByPlace, PLACE_LABEL, HOME_GUESTS_HEADING } from '../../lib/at-the-table';
+import { HOME_CARD_SEATS } from '../../lib/round-table';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -76,6 +77,11 @@ const heroPoints = heroValuePoints(locale);
 const showPoints = !heroPoints.lang;
 const guestGroups = guestsByPlace();
 const guestFact = GUEST_FACT[locale](guestGroups.map((g) => PLACE_LABEL[g.place][locale]));
+// What stands at the six card seats of the table: the value points, or (in a
+// language without them) the guests' places, when there are exactly six.
+const atTable: 'points' | 'places' | null = showPoints
+  ? 'points'
+  : guestGroups.length === HOME_CARD_SEATS.length ? 'places' : null;
 
 const slogan = SLOGANS[locale];
 const heroName = slogan.name ?? '福和會';
@@ -178,16 +184,22 @@ const work: WorkItem[] = [
           {slogan.bridge.map((line) => <p>{line}</p>)}
         </div>
       </div>
-      {/* The table, and at the table the six value points of 保守價值: what
-          福和會 brings to it. They are quoted (never reworded), a list in the
-          source's order, with the source link. On wide screens they stand
-          around the table as place cards, three on each side, each tied to a
-          seat. A language with no wording of its own (en) shows the table
-          alone, with one link to the values page. */}
-      <div class:list={['home-stage', showPoints && 'has-points']}>
-        <HomeTable ties={showPoints} />
-        {showPoints ? (
-          <figure class="home-quote">
+      {/* The table, and six items at it, each on one seat (HOME_CARD_SEATS).
+          - zh-tw and ja: the six value points of 保守價值. They are quoted
+            (never reworded), a list in the source's order. The caption says
+            where they are quoted from and links there.
+          - en has no wording of its own for the points. Its six items are
+            the six places the guests come from, in the order of the guests
+            section, each a link to its group there.
+          From 1000 px the items stand around the table as place cards, three
+          on each side, each tied to its seat by a hairline. Under that they
+          are a numbered list after the table, and the six seats carry the
+          same numbers. */}
+      <div class:list={['home-stage', atTable && 'has-cards']}>
+        <HomeTable ties={!!atTable} />
+        {atTable === 'points' && (
+          <figure class="home-quote home-cards">
+            <figcaption class="home-cards-cap"><a href={url(VALUES_TAB_PATH.values)}>{QUOTE_SOURCE[locale]}</a></figcaption>
             <blockquote>
               <ul class="home-points" role="list">
                 {heroPoints.points.map((point) => (
@@ -195,14 +207,20 @@ const work: WorkItem[] = [
                 ))}
               </ul>
             </blockquote>
-            <figcaption><a href={url(VALUES_TAB_PATH.values)}>{QUOTE_SOURCE[locale]}</a></figcaption>
           </figure>
-        ) : (
-          <p class="home-stage-link"><a href={url(VALUES_TAB_PATH.values)}>{VALUES_SECTION_LABEL[locale]}</a></p>
+        )}
+        {atTable === 'places' && (
+          <div class="home-cards home-places">
+            <p class="home-cards-cap"><a href="#guests">{HOME_GUESTS_HEADING[locale]}</a></p>
+            <ul class="home-points" role="list">
+              {guestGroups.map((g) => <li><a href={`#guests-${g.place}`}>{PLACE_LABEL[g.place][locale]}</a></li>)}
+            </ul>
+          </div>
         )}
       </div>
       <div class="home-intro-foot">
-        {/* One quiet row: the founding date, and the line on the guests. */}
+        {/* One quiet row: the founding date, and the line on the guests
+            (not when the guests' places already stand at the table). */}
         <div class="home-meta">
           {founding && (
             <p class="home-founding">
@@ -210,7 +228,7 @@ const work: WorkItem[] = [
               <span lang={founding.lang}>{founding.value.text}</span>
             </p>
           )}
-          <p class="home-guest-fact"><a href="#guests">{guestFact}</a></p>
+          {atTable !== 'places' && <p class="home-guest-fact"><a href="#guests">{guestFact}</a></p>}
         </div>
         {/* One primary and one secondary button. The values page is reached
             from the quotation's source link. */}
