@@ -1088,9 +1088,34 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 
 /* --------------------------------------------------------- 關於本會: first page */
 /* Who the organisation is, then its timeline. */
-.about-overview { padding-bottom: 64px; }
+.about-overview { padding-bottom: 56px; }
 .about-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 8px; }
 @media (min-width: 900px) { .about-intro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start; } }
+/* The five parts of the introduction. Each has a short heading in the
+   display face at the left (above the text on a phone) and two or three
+   sentences. A hair line parts one from the next. */
+.about-part, .about-values { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 28px; padding: 22px 0 24px; border-top: 1px solid var(--rule-hair); }
+.about-part:first-child { padding-top: 0; border-top: 0; }
+@media (min-width: 620px) { .about-part, .about-values { grid-template-columns: 6.5em minmax(0, 1fr); } }
+@media (min-width: 620px) { :is(.about-part, .about-values):lang(en) { grid-template-columns: 8em minmax(0, 1fr); } }
+.about-part-h { margin: 0; font-family: var(--display); font-size: 22px; font-weight: 500; line-height: 1.5; color: var(--table); letter-spacing: .04em; }
+.about-part-h:lang(en) { font-size: 20px; letter-spacing: 0; }
+.about-part-b p { margin: 0; font-size: 16.5px; line-height: 1.8; color: var(--ink); text-wrap: pretty; }
+.about-part-b p + p { margin-top: 8px; }
+.about-part-b:lang(ja) p { word-break: auto-phrase; }
+.about-part-b:lang(en) p { line-height: 1.65; }
+.about-part-b .about-links { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 12px; font-size: 15px; line-height: 1.6; }
+.about-links a { display: inline-flex; align-items: center; min-height: 28px; }
+.about-links a::after { content: '→'; margin-left: 6px; }
+/* What: the slogan as the opening line, then the six points, the full width of the page. */
+.about-values { margin-top: 44px; padding: 30px 0 0; border-top: 3px solid var(--table); }
+@media (min-width: 900px) { .about-values, .about-values:lang(en) { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 8px 72px; } }
+.about-part-b .about-claim { font-family: var(--display); font-size: clamp(26px, 3vw, 36px); line-height: 1.3; color: var(--ink-2); }
+.about-claim strong { font-weight: 700; color: var(--ink); }
+.about-claim + p { color: var(--ink-2); font-size: 15px; }
+.about-values .about-points { margin-top: 22px; }
+.about-side .about-photo { margin-top: 0; }
+.about-side .about-facts { margin-top: 28px; }
 /* The head band of the first tab: the name is the title, the mission line
    stands under it. */
 .about-title { line-height: 0; letter-spacing: 0; }
@@ -1140,8 +1165,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
    on a line of seats. Each year has one lead entry with a large photograph;
    the other rows are compact. The two newest years are shown whole; an
    older year keeps the rest of its entries in a <details>. */
-.timeline { margin-top: 64px; }
-.timeline > .block-title { margin-bottom: 12px; }
+.timeline { margin-top: 0; }
 .tl-note { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
 /* The row of years stays at the top of the window while the list scrolls. */
 .tl-years {
@@ -1364,24 +1388,15 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   --band-ground: linear-gradient(180deg, var(--table) 0, var(--lacquer-band-end) calc(100% - 8px),
     var(--band-line) calc(100% - 8px), var(--band-line) calc(100% - 7px), var(--lacquer-band-end) calc(100% - 7px));
 }
-:is(.listing-title, .page-title, .day-date),
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) {
-  position: relative; color: #fff;
-}
+:is(.listing-title, .page-title, .day-date) { position: relative; color: #fff; }
 /* The h1 part. */
 /* (Not a title inside .band-head: that block paints the ground for it.) */
 :is(.listing-title, .page-title, .day-date):not(.band-head *) { border-image: var(--band-ground) fill 0 / 0 / 0 100vmax; }
-/* The tab strip, the first part of its band: a faint light on its top edge. */
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) {
-  border-image: linear-gradient(180deg, color-mix(in srgb, #fff 6%, var(--table)) 0, color-mix(in srgb, #fff 6%, var(--table)) 1px, var(--table) 1px) fill 0 / 0 / 0 100vmax;
-}
 
-/* Where the band starts: under the breadcrumb, or under the header. */
-.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) { margin-top: 14px; }
-.listing-head { padding-top: 0; }
-main:not(:has(> .breadcrumb)) :is(.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-overview))) { margin-top: 0; }
-main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
-.listing-head .listing-title { margin-top: 0; }
+/* Where the band starts: 14 px under the light strip (the submenu or the breadcrumb). */
+.values-hero .page-title, .listing-head .listing-title, .day .day-date { margin-top: 0; }
+.listing-head, .values-hero { padding-top: 0; }
+.breadcrumb { padding-bottom: 14px; }
 
 /* The h1 part. */
 :is(.listing-title, .page-title, .day-date) {
@@ -1389,19 +1404,27 @@ main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
 }
 .listing-title .listing-year { color: var(--rim); }
 
-/* The 關於本會 tabs and the day pages: strip and title in one band. */
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) {
-  margin-top: 14px; padding-top: 18px; padding-bottom: 0; border-bottom: 0;
+/* The light strip under the header. On a page that is an item of its
+   section's submenu, the submenu stands here: the tabs of 關於本會 and
+   保守價值, the years of 國內活動 and 國際交流. On a deeper page the
+   breadcrumb stands here. The strip has the page's own ground, so its focus
+   ring is the page's own (--accent). A long submenu wraps to a second line;
+   no item is hidden. */
+main > .tab-strip:first-child { margin-top: 0; padding: 3px 0; border-bottom: 0; gap: 0 26px; font-size: 14.5px; }
+main > .tab-strip:first-child a { min-height: 44px; }
+/* Phone: only the current item has the seat before it, so four short items stand on one line. */
+@media (max-width: 559.98px) {
+  main > .tab-strip:first-child { gap: 0 18px; }
+  main > .tab-strip:first-child a:not([aria-current="page"])::before { content: none; }
 }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) a { color: var(--rim); }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) a:hover { color: #fff; }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) a[aria-current="page"] { color: #fff; }
-.tab-strip + :is(.roster, .publications, .about-overview) { padding-top: 0; }
-.tab-strip + :is(.roster, .publications, .about-overview, .day) > h1:first-child { margin-top: 0; padding-top: 22px; }
-/* On the band the focus ring is light. Under the band it is the page's own ring (--accent). */
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) :focus-visible { outline-color: var(--rim); }
-.tab-strip:has(+ .roster) ~ * .round-table-roster { margin-top: 0; }
-/* The head of the three 關於本會 tabs: a low band with the title and one
+main > .year-nav:first-child { margin-top: 0; padding-block: 3px; border-bottom: 0; font-size: 14.5px; line-height: 44px; }
+main > .year-nav:first-child + .year-select { margin-top: 0; margin-bottom: 0; padding-block: 6px; }
+/* The current year: the seat before it, as in the tabs. */
+main > .year-nav:first-child > a[aria-current="page"]::after { content: none; }
+main > .year-nav:first-child > a[aria-current="page"]::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--seat); }
+:is(.roster, .publications, .about-overview) { padding-top: 0; }
+.round-table-roster { margin-top: 0; }
+/* The head of the four 關於本會 tabs: a low band with the title and one
    line of real content (the mission line, the role groups, the count of
    documents). */
 .band-head { position: relative; color: #fff; margin: 0 0 32px; padding: 14px 0 32px; border-image: var(--band-ground) fill 0 / 0 / 0 100vmax; }
@@ -1412,8 +1435,15 @@ main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
 /* Wide: the title at the left, its line at the right, on one base line. The
    first tab keeps the mission line under the name. */
 @media (min-width: 900px) {
-  .band-head:not(.about-band) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 40px; }
-  .band-head:not(.about-band) .band-line { margin-top: 0; }
+  .band-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 40px; }
+  .band-head .band-line { margin-top: 0; }
+  /* One height on the four tabs: the first tab's name and mission line stand
+     in the band's own height, centred on its middle line. */
+  .band-head { min-height: 132px; align-content: center; padding: 22px 0 30px; }
+  .band-head.about-band { align-items: center; }
+  .about-band .about-mission { margin-top: 0; font-size: 19px; text-align: right; }
+  .about-title .name-mark-art { height: 50px; }
+  .about-title .name-mark-en .name-mark-art { height: auto; width: 360px; }
 }
 .roster-jump { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
 .roster-jump a { display: inline-flex; align-items: baseline; gap: 6px; padding: 9px 0; color: var(--rim); text-decoration: none; }

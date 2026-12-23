@@ -8,7 +8,6 @@ import { groupByYear } from '../../../lib/events';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
-import { eventBreadcrumb } from '../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   const sections = ['domestic', 'international'] as const;
@@ -51,21 +50,18 @@ const TITLES: Record<string, Record<Locale, string>> = {
 };
 const heading = TITLES[section][locale];
 
-// 首頁 › 國內活動 › 2023. This route only ever builds a year that is not the
-// newest — the newest is served at /<section>/ — so `newest` is false here.
-const crumbs = eventBreadcrumb(locale, { section, year, newest: false });
 ---
-<BaseLayout
-  locale={locale} title={`${heading} ${year} — 福和會`} path={`${section}/${year}/`}
-  crumbs={crumbs}
->
+<BaseLayout locale={locale} title={`${heading} ${year} — 福和會`} path={`${section}/${year}/`}>
+  {/* The years are this section's submenu. A year page is an item of it, so
+      the list stands in the light strip under the header and the page has no
+      breadcrumb. */}
+  <YearNav
+    slot="subnav" locale={locale} section={section} currentKey={year}
+    years={groups.map((g) => ({ year: g.year, count: g.count }))}
+  />
   <header class="listing-head">
     <h1 class="listing-title">{heading} <span class="listing-year">{year}</span></h1>
   </header>
-  <YearNav
-    locale={locale} section={section} currentKey={year}
-    years={groups.map((g) => ({ year: g.year, count: g.count }))}
-  />
   <div class="listing">
     {cards.map((c) => (
       <EventCard

@@ -250,21 +250,22 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         const h1 = main.search(/<h1[ >]/);
         expect(strip, `${locale}/${path} has no tab strip`).toBeGreaterThan(-1);
         expect(strip, `${locale}/${path} h1 is above the strip`).toBeLessThan(h1);
-        // Nothing with text stands between the breadcrumb and the strip.
-        const before = main.slice(main.indexOf('</nav>') + 6, strip).replace(/<!--[\s\S]*?-->/g, '').trim();
+        // The strip is the first thing in <main>: the page has no breadcrumb.
+        const before = main.slice(main.indexOf('>') + 1, strip).replace(/<!--[\s\S]*?-->/g, '').trim();
         expect(before, `${locale}/${path} has content above the strip`).toBe('');
 
         // One h1 per page, and it is the tab's own name.
         expect(html.match(/<h1[ >]/g) ?? [], `${locale}/${path} h1 count`).toHaveLength(1);
       }
 
-      // The three names, one per tab, in this locale.
+      // The four names, one per tab, in this locale.
       const headings = ABOUT_PAGES.map((path) =>
         // The first tab's h1 is the section's name and then the organisation's name.
         textOfFirstH1(readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8')).replace(/\s+/g, ' ').trim().split(' — ')[0],
       );
       expect(headings).toEqual([
         TAB_LABEL.milestones[locale],
+        TAB_LABEL.timeline[locale],
         TAB_LABEL.roster[locale],
         TAB_LABEL.publications[locale],
       ]);
@@ -312,7 +313,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * quotation — are on the landing page only. The slogan is on none of the
    * three; it is in 關於本會.
    */
-  it('gives each 保守價值 tab one h1, inside its own hero, above the strip', () => {
+  it('gives each 保守價值 tab one h1, inside its own hero, under the submenu', () => {
     for (const locale of LOCALES) {
       for (const path of VALUES_PAGES) {
         const html = readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8');
@@ -325,13 +326,15 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         expect(hero, `${locale}/${path} has no hero`).toBeGreaterThan(-1);
         expect(strip, `${locale}/${path} has no tab strip`).toBeGreaterThan(-1);
         expect(hero, `${locale}/${path} h1 is not inside the hero`).toBeLessThan(h1);
-        expect(h1, `${locale}/${path} h1 is not above the strip`).toBeLessThan(strip);
+        expect(strip, `${locale}/${path} the submenu is not above the hero`).toBeLessThan(hero);
+        const content = html.search(/<section class="opinions"|<article class="event quiz"|<section class="daily-archive">/);
+        expect(h1, `${locale}/${path} h1 is not above the main content`).toBeLessThan(content);
 
         // No heading below the h1 anywhere in the hero: an h2 in the hero's
         // prose is allowed, but nothing between the h1 and the strip may be a
         // second h1.
         expect(
-          html.slice(hero, strip).match(/<h1[ >]/g) ?? [],
+          html.slice(hero, content).match(/<h1[ >]/g) ?? [],
           `${locale}/${path} hero h1 count`,
         ).toHaveLength(1);
       }

@@ -1,0 +1,27 @@
+---
+// src/pages/[locale]/about/timeline.astro
+// The 關於本會 timeline tab (大事紀). See src/lib/about-tabs.ts for why the four tabs are
+// four routes rather than one page.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TabStrip from '../../../components/TabStrip.astro';
+import AboutTimeline from '../../../components/AboutTimeline.astro';
+import { LOCALES, type Locale } from '../../../lib/locale';
+import { ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
+
+export async function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+
+// This tab's own name is the page's h1, set at the page-title size like every
+// other tabbed page (owner decision 29). AboutTimeline.astro renders it, so the words
+// and the tab's label stay one record. The submenu above it names the section.
+const heading = TAB_LABEL.timeline[locale];
+---
+<BaseLayout locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.timeline}>
+  {/* The section's submenu stands in the light strip under the header; the
+      h1 is the title in the band below it. */}
+  <TabStrip slot="subnav" locale={locale} table={ABOUT_TAB_TABLE} current="timeline" />
+  <AboutTimeline locale={locale} />
+</BaseLayout>

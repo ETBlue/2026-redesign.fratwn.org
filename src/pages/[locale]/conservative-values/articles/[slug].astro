@@ -19,7 +19,6 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../../../components/TranslationNotice.astro';
 import CallToAction from '../../../../components/CallToAction.astro';
-import TabStrip from '../../../../components/TabStrip.astro';
 import { VALUES_TAB_TABLE } from '../../../../lib/values-tabs';
 import ExternalIcon from '../../../../components/ExternalIcon.astro';
 import { formatEventDate, LOCALES, type Locale } from '../../../../lib/locale';
@@ -81,16 +80,8 @@ const ogImage = firstOwn ? new URL(firstOwn.src, Astro.site).href : undefined;
   image={ogImage}
   crumbs={articleBreadcrumb(locale, entry.data.title)}
 >
-  {/* The 保守價值 strip, with 保守價值 as the current tab. An article is a leaf
-      of that tab: the 保守觀點 list that links here lives on the
-      conservative-values page, and the page's own path starts with
-      `conservative-values/`, so the header marks the section. The day pages do the
-      same thing one tab along — a day of 十分鐘知天下 is not the archive index
-      either, and it still shows the strip with 十分鐘知天下 current. Without
-      this the article pages were the one page type in the section with no way
-      back into it. */}
-  <TabStrip locale={locale} table={VALUES_TAB_TABLE} current="values" />
-
+  {/* An article is not an item of the 保守價值 submenu, so it carries the
+      breadcrumb, which leads back to 保守價值. */}
   <article class="event">
     <p class="event-date">
       <time datetime={article.data.date}>{formatEventDate(article.data.date, locale)}</time>

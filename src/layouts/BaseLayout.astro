@@ -24,9 +24,11 @@ interface Props {
    */
   section?: string;
   /**
-   * The trail under the header, from src/lib/breadcrumb.ts. Top-level pages —
-   * the home page and the four section landing pages — pass nothing and get no
-   * trail.
+   * The trail under the header, from src/lib/breadcrumb.ts, for a page that
+   * is not an item of its section's submenu (one event, one article, one day
+   * or one year of 十分鐘知天下). A page that is an item of the submenu fills
+   * the slot "subnav" in its place and passes no trail. The home page has
+   * neither.
    */
   crumbs?: readonly Crumb[];
 }
@@ -60,7 +62,10 @@ const SKIP: Record<Locale, string> = {
     <a class="skip-link" href="#main">{SKIP[locale]}</a>
     <SiteHeader locale={locale} path={path} section={section} />
     <main id="main">
-      {crumbs && <Breadcrumb locale={locale} crumbs={crumbs} />}
+      {/* The light strip under the header holds one thing: the section's
+          submenu on a page that is an item of it (slot "subnav"), or the
+          breadcrumb on a deeper page. Never both. */}
+      {Astro.slots.has('subnav') ? <slot name="subnav" /> : crumbs && <Breadcrumb locale={locale} crumbs={crumbs} />}
       <slot />
     </main>
     <SiteFooter locale={locale} />

@@ -1,13 +1,12 @@
 ---
 // src/pages/[locale]/about/roster.astro
-// The 關於本會 roster tab. See src/lib/about-tabs.ts for why the three tabs are
-// three routes rather than one page.
+// The 關於本會 roster tab. See src/lib/about-tabs.ts for why the four tabs are
+// four routes rather than one page.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TabStrip from '../../../components/TabStrip.astro';
 import Roster from '../../../components/Roster.astro';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { ABOUT_TAB_TABLE, TAB_LABEL, TAB_PATH } from '../../../lib/about-tabs';
-import { aboutBreadcrumb } from '../../../lib/breadcrumb';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -17,16 +16,12 @@ const { locale } = Astro.params as { locale: Locale };
 
 // This tab's own name is the page's h1, set at the page-title size like every
 // other tabbed page (owner decision 29). Roster.astro renders it, so the words
-// and the tab's label stay one record. The 關於本會 eyebrow that used to sit
-// above the strip is gone: the breadcrumb below the header already says it.
+// and the tab's label stay one record. The submenu above it names the section.
 const heading = TAB_LABEL.roster[locale];
 ---
-<BaseLayout
-  locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.roster}
-  crumbs={aboutBreadcrumb(locale, 'roster')}
->
-  {/* The strip opens the page; the h1 is the title below it. The slogan is in
-      the home hero and is not repeated here. */}
-  <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="roster" />
+<BaseLayout locale={locale} title={`${heading} — 福和會`} path={TAB_PATH.roster}>
+  {/* The section's submenu stands in the light strip under the header; the
+      h1 is the title in the band below it. */}
+  <TabStrip slot="subnav" locale={locale} table={ABOUT_TAB_TABLE} current="roster" />
   <Roster locale={locale} />
 </BaseLayout>

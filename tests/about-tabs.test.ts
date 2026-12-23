@@ -30,12 +30,15 @@ describe('the About tabs', () => {
   });
 
   /**
-   * The timeline keeps the bare about/ it has always had. Moving it to a
-   * sub-path would strand every existing inbound link and the About.html legacy
-   * stub, which maps to about/ (src/lib/legacy-map.ts).
+   * The section's first page keeps the bare about/ it has always had, so every
+   * existing inbound link and the About.html legacy stub, which maps to about/
+   * (src/lib/legacy-map.ts), still land on a real page. The timeline is one
+   * step below it.
    */
-  it('keeps the timeline on about/ itself', () => {
+  it('keeps the first page on about/ itself, and the timeline at about/timeline/', () => {
     expect(TAB_PATH.milestones).toBe('about/');
+    expect(TAB_PATH.timeline).toBe('about/timeline/');
+    expect([...ABOUT_TABS]).toEqual(['milestones', 'timeline', 'roster', 'publications']);
     for (const tab of ABOUT_TABS) expect(TAB_PATH[tab].startsWith('about/')).toBe(true);
     expect(new Set(Object.values(TAB_PATH)).size).toBe(ABOUT_TABS.length);
   });
@@ -52,7 +55,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(existsSync(pageFor(locale, tab)), `${locale}/${TAB_PATH[tab]} missing`).toBe(true);
   });
 
-  it.each(cases)('shows all three tabs on $locale $tab', ({ locale, tab }) => {
+  it.each(cases)('shows all four tabs on $locale $tab', ({ locale, tab }) => {
     const html = readFileSync(pageFor(locale, tab), 'utf8');
     const strip = html.match(/<nav class="tab-strip"[\s\S]*?<\/nav>/)?.[0] ?? '';
     expect(strip, `${locale}/${TAB_PATH[tab]} has no tab strip`).not.toBe('');
@@ -125,7 +128,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * the section's landing page, and the About.html legacy stub lands on it; the
    * other two are named for their own contents.
    */
-  it.each(LOCALES)('gives %s three distinct about titles', (locale) => {
+  it.each(LOCALES)('gives %s four distinct about titles', (locale) => {
     const titles = ABOUT_TABS.map((tab) => {
       const html = readFileSync(pageFor(locale, tab), 'utf8');
       return html.match(/<title>([\s\S]*?)<\/title>/)?.[1].trim() ?? '';
@@ -140,9 +143,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * The roster and the publications list left the timeline page when they became
    * their own routes. If one is ever re-added there it would ship twice.
    */
-  it.each(LOCALES)('leaves %s about/ with the timeline alone', (locale) => {
+  it.each(LOCALES)('leaves %s about/ with the introduction alone', (locale) => {
     const html = readFileSync(pageFor(locale, 'milestones'), 'utf8');
     expect(html).not.toContain('class="roster"');
     expect(html).not.toContain('class="publications"');
+    expect(html).not.toContain('class="timeline"');
   });
 });

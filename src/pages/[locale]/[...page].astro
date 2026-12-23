@@ -29,7 +29,6 @@ import {
   VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH,
   type ValuesTab,
 } from '../../lib/values-tabs';
-import { aboutBreadcrumb, valuesBreadcrumb } from '../../lib/breadcrumb';
 import AboutOverview from '../../components/AboutOverview.astro';
 import { QUIZ_SPLIT_HEADING, splitAtHeading } from '../../lib/prose-split';
 
@@ -146,14 +145,12 @@ const heading = isAbout
     : entry.data.title;
 const headingLang = !isAbout && !isValues && isFallback ? resolved.lang : undefined;
 
-// A breadcrumb only on the pages below the top level. `about/` and
-// `conservative-values/` are section landing pages, so they get none; the two
-// other 保守價值 tabs are one level down, so they do.
-// 關於本會 is the exception: all three of its tabs carry the trail, so the
-// head band stands at the same height on each of them.
-const crumbs = isAbout
-  ? aboutBreadcrumb(locale, 'milestones')
-  : valuesTab && !isValues ? valuesBreadcrumb(locale, valuesTab) : undefined;
+// Every page this route builds is an item of a submenu (關於本會 or 保守價值),
+// so each shows that submenu in the light strip under the header, and none
+// has a breadcrumb.
+const subnav = isAbout
+  ? { table: ABOUT_TAB_TABLE, current: 'milestones' }
+  : { table: VALUES_TAB_TABLE, current: valuesTab! };
 
 // Two of the eleven prose files hold nothing but their front matter:
 // conservative-values/ja.md and conservative-values/en.md. Their content is in
@@ -188,17 +185,12 @@ const quiz =
 
 const proseLang = isFallback ? resolved.lang : undefined;
 ---
-<BaseLayout locale={locale} title={`${title} — 福和會`} path={path} crumbs={crumbs}>
-  {isAbout && (
-    <Fragment>
-      <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
-      <AboutOverview locale={locale} />
-    </Fragment>
-  )}
+<BaseLayout locale={locale} title={`${title} — 福和會`} path={path}>
+  <TabStrip slot="subnav" locale={locale} table={subnav.table} current={subnav.current} />
+  {isAbout && <AboutOverview locale={locale} />}
 
-  {/* 保守價值: header, breadcrumb, this page's own hero — which holds its h1 —
-      then the strip, then the page's main content, starting immediately
-      (decision 31). */}
+  {/* 保守價值: header, the submenu, this page's own hero, which holds its h1,
+      then the page's main content. */}
   {valuesTab && (
     <Fragment>
       <ValuesHero locale={locale} tab={valuesTab} heading={heading} headingLang={headingLang}>
@@ -214,8 +206,6 @@ const proseLang = isFallback ? resolved.lang : undefined;
           hasProse && <div class="event-body" lang={proseLang}><Content /></div>
         )}
       </ValuesHero>
-
-      <TabStrip locale={locale} table={VALUES_TAB_TABLE} current={valuesTab} />
 
       {isValues && <OpinionList locale={locale} />}
       {valuesTab === 'leftOrRight' && (

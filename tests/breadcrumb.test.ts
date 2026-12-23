@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   aboutBreadcrumb,
@@ -200,44 +200,72 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     return [...nav.matchAll(/<li[^>]*>(?:<a[^>]*>)?([^<]*)/g)].map((m) => m[1]);
   };
 
+  // A deeper page: not an item of its section's submenu. It has the trail.
   const cases: Array<[string, string[]]> = [
     ['zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html',
       ['首頁', '國內活動', '2026', '數位平台反詐欺治理國是論壇']],
-    ['zh-tw/domestic/2023/index.html', ['首頁', '國內活動', '2023']],
-    ['zh-tw/about/roster/index.html', ['首頁', '關於本會', '福和會成員']],
-    ['zh-tw/about/publications/index.html', ['首頁', '關於本會', '出版品']],
-    ['zh-tw/conservative-values/left-or-right/index.html', ['首頁', '保守價值', '左右大測驗']],
-    ['zh-tw/conservative-values/daily-news/index.html', ['首頁', '保守價值', '十分鐘知天下']],
     ['zh-tw/conservative-values/daily-news/2023/index.html',
       ['首頁', '保守價值', '十分鐘知天下', '2023']],
     ['zh-tw/conservative-values/daily-news/2026-08-10/index.html',
       ['首頁', '保守價值', '十分鐘知天下', '2026', '2026年8月10日']],
-    ['ja/about/roster/index.html', ['ホーム', '当会について', '会員']],
-    ['en/domestic/2023/index.html', ['Home', 'Domestic', '2023']],
+    ['en/conservative-values/daily-news/2023/index.html',
+      ['Home', 'Values', '十分鐘知天下', '2023']],
   ];
 
   it.each(cases)('%s shows %j', (page, expected) => {
     expect(trail(page)).toEqual(expected);
   });
 
-  /** A top-level page is already the top; it gets no trail at all. */
-  const topLevel = [
-    'zh-tw/index.html',
-    'zh-tw/conservative-values/index.html',
-    'zh-tw/domestic/index.html',
-    'zh-tw/international/index.html',
-    'en/index.html',
-  ];
-
-  it.each(topLevel)('%s has no breadcrumb', (page) => {
-    expect(trail(page)).toBeNull();
+  it('an article has the trail back to 保守價值', () => {
+    const dir = `${distDir}zh-tw/conservative-values/articles/`;
+    const first = readdirSync(dir).sort()[0];
+    const t = trail(`zh-tw/conservative-values/articles/${first}/index.html`)!;
+    expect(t.slice(0, 2)).toEqual(['首頁', '保守價值']);
+    expect(t).toHaveLength(3);
   });
 
-  // 關於本會 is the exception: all three tabs carry the trail, so the head
-  // band stands at the same height on each of them.
-  it('the first 關於本會 tab has a short trail', () => {
-    expect(trail('zh-tw/about/index.html')).toEqual(['首頁', '關於本會']);
-    expect(trail('en/about/index.html')).toEqual(['Home', 'About']);
+  /**
+   * The home page has nothing in the light strip. A page that is an item of
+   * its section's submenu has the submenu there, in the place of the trail:
+   * the tabs of 關於本會 and 保守價值, the years of 國內活動 and 國際交流.
+   */
+  const submenuPages: Array<[string, string]> = [
+    ['zh-tw/conservative-values/index.html', 'tab-strip'],
+    ['zh-tw/conservative-values/left-or-right/index.html', 'tab-strip'],
+    ['zh-tw/conservative-values/daily-news/index.html', 'tab-strip'],
+    ['zh-tw/about/index.html', 'tab-strip'],
+    ['zh-tw/about/timeline/index.html', 'tab-strip'],
+    ['zh-tw/about/roster/index.html', 'tab-strip'],
+    ['ja/about/roster/index.html', 'tab-strip'],
+    ['zh-tw/about/publications/index.html', 'tab-strip'],
+    ['zh-tw/domestic/index.html', 'year-nav'],
+    ['zh-tw/domestic/2023/index.html', 'year-nav'],
+    ['en/domestic/2023/index.html', 'year-nav'],
+    ['zh-tw/international/index.html', 'year-nav'],
+  ];
+
+  it.each(submenuPages)('%s has its submenu (%s) first in <main>, and no breadcrumb', (page, kind) => {
+    expect(trail(page)).toBeNull();
+    const html = readFileSync(`${distDir}${page}`, 'utf8');
+    const first = html.match(/<main id="main">\s*(?:<!--[\s\S]*?-->\s*)*<nav class="([a-z-]+)/)![1];
+    expect(first).toBe(kind);
+    const nav = html.match(new RegExp(`<nav class="${kind}[\\s\\S]*?</nav>`))![0];
+    expect(nav).toMatch(/^<nav class="[^"]*" aria-label="[^"]+"/);
+    expect(nav.match(/aria-current="page"/g) ?? [], page).toHaveLength(page.endsWith('domestic/2023/index.html') || kind === 'tab-strip' ? 1 : nav.includes('aria-current') ? 1 : 0);
+  });
+
+  it.each(['zh-tw/index.html', 'en/index.html'])('%s has no breadcrumb and no submenu', (page) => {
+    expect(trail(page)).toBeNull();
+    expect(readFileSync(`${distDir}${page}`, 'utf8')).not.toMatch(/<main id="main">\s*<nav/);
+  });
+
+  // A page never has both: the submenu or the trail.
+  it('no page of the sample has a submenu and a trail', () => {
+    for (const [page] of [...cases, ...submenuPages]) {
+      const html = readFileSync(`${distDir}${page}`, 'utf8');
+      const strip = /<main id="main">\s*(?:<!--[\s\S]*?-->\s*)*<nav class="(tab-strip|year-nav)/.test(html);
+      expect(strip !== html.includes('<nav class="breadcrumb"'), page).toBe(true);
+    }
   });
 
   /** The current page is plain text with aria-current, never a link. */
@@ -253,7 +281,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   /** Ordered list inside a labelled nav, as the plan asks. */
   it('marks the trail up as a labelled nav around an ol', () => {
-    const html = readFileSync(`${distDir}zh-tw/about/roster/index.html`, 'utf8');
+    const html = readFileSync(`${distDir}zh-tw/conservative-values/daily-news/2023/index.html`, 'utf8');
     expect(html).toMatch(/<nav class="breadcrumb" aria-label="目前位置"><ol>/);
   });
 });

@@ -44,15 +44,15 @@ const heading = TITLES[section][locale];
 const span = dateSpan(allEvents.map((e) => e.data.date));
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${section}/`}>
+  {/* The years are this section's submenu; it stands in the light strip under the header. */}
+  <YearNav
+    slot="subnav" locale={locale} section={section} currentKey="recent"
+    years={groups.map((g) => ({ year: g.year, count: g.count }))}
+  />
   <header class="listing-head">
     <h1 class="listing-title">{heading}</h1>
     {span && <p class="listing-lede">{EVENT_COUNT[locale](span.count, span.from, span.to)}</p>}
   </header>
-
-  <YearNav
-    locale={locale} section={section} currentKey="recent"
-    years={groups.map((g) => ({ year: g.year, count: g.count }))}
-  />
 
   <div class="listing">
     {cards.map((c) => (

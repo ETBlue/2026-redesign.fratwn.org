@@ -28,8 +28,8 @@ const WIDTH = 390;
 const HEIGHT = 844;
 
 // One page of each kind, in the three locales.
-const KINDS = ['', 'about/', 'about/roster/', 'about/publications/', 'domestic/', 'domestic/2025/', 'international/',
-  'conservative-values/', 'conservative-values/left-or-right/', 'conservative-values/daily-news/', 'conservative-values/daily-news/2024-05-10/',
+const KINDS = ['', 'about/', 'about/timeline/', 'about/roster/', 'about/publications/', 'domestic/', 'domestic/2025/', 'international/',
+  'conservative-values/', 'conservative-values/left-or-right/', 'conservative-values/daily-news/', 'conservative-values/daily-news/2025/', 'conservative-values/daily-news/2024-05-10/',
   'events/2019-08-31-j-cpac/'];
 const PAGES = ['zh-tw', 'ja', 'en'].flatMap((l) => KINDS.map((k) => `/${l}/${k}`));
 
@@ -51,7 +51,7 @@ const profile = await mkdtemp(join(tmpdir(), 'phone-'));
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const faults = [];
-const report = { pages: 0, widest: WIDTH, jumps: 0 };
+const report = { pages: 0, widest: WIDTH, jumps: 0, tabs: 0 };
 try {
   let wsUrl;
   for (let i = 0; i < 50 && !wsUrl; i++) {
@@ -89,17 +89,24 @@ try {
   // 1. The width of every page of the sample.
   for (const path of PAGES) {
     await open(path);
-    const m = await value('({ title: document.title, scroll: document.documentElement.scrollWidth, inner: window.innerWidth, height: window.innerHeight })');
+    // `tabs`: the links of the section's submenu in the light strip. `out`: how many of them are not whole on the screen.
+    const m = await value(`(() => {
+      const tabs = [...document.querySelectorAll('main > .tab-strip:first-child a')];
+      const out = tabs.filter((a) => { const r = a.getBoundingClientRect(); return r.width === 0 || r.left < 0 || r.right > window.innerWidth; }).length;
+      return { title: document.title, scroll: document.documentElement.scrollWidth, inner: window.innerWidth, height: window.innerHeight, tabs: tabs.length, out };
+    })()`);
     report.pages++;
     report.widest = Math.max(report.widest, m.scroll, m.inner);
     if (!m.title) faults.push(`${path}: the page did not load`);
+    report.tabs += m.tabs;
+    if (m.out > 0) faults.push(`${path}: ${m.out} of the ${m.tabs} submenu links are not whole on the screen`);
     if (m.scroll !== WIDTH || m.inner !== WIDTH || m.height !== HEIGHT) faults.push(`${path}: scrollWidth ${m.scroll}, window ${m.inner} × ${m.height} (must be ${WIDTH} × ${HEIGHT})`);
   }
 
   // 2. The year links of the timeline.
   for (const locale of ['zh-tw', 'ja', 'en']) {
     for (const unfold of [false, true]) {
-      await open(`/${locale}/about/`);
+      await open(`/${locale}/about/timeline/`);
       const result = await value(`(async () => {
         const out = [];
         if (${unfold}) document.querySelectorAll('details.tl-more').forEach((d) => { d.open = true; });
@@ -123,7 +130,7 @@ try {
         return { faults: out, links: links.length };
       })()`);
       report.jumps += result.links;
-      for (const f of result.faults) faults.push(`/${locale}/about/ (${unfold ? 'unfolded' : 'folded'}): ${f}`);
+      for (const f of result.faults) faults.push(`/${locale}/about/timeline/ (${unfold ? 'unfolded' : 'folded'}): ${f}`);
     }
   }
   ws.close();

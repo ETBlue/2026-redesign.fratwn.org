@@ -1,103 +1,41 @@
 ---
 // src/components/AboutOverview.astro
-// The first page of 關於本會: who the organisation is, then its timeline.
+// The first page of 關於本會: a short introduction in five parts (who, why,
+// when, how, what), then the facts and the contact details.
 //
-// Every word and number here is already on the site:
-//   - the name (the 魏碑體 drawing) and the mission line: src/lib/slogan.ts;
+// Where the words come from:
+//   - the name (the 魏碑體 drawing), the mission line and the slogan: src/lib/slogan.ts;
+//   - the sentences of the five parts: src/lib/about-intro.ts;
 //   - the six points of 保守價值: src/lib/value-points.ts, with a link to that page;
-//   - the founding entry, the chairman, the counts of seats, events and
-//     publications: read from the content at build time;
+//   - the founding entry and its photograph, the chairman, the counts of
+//     seats, events and publications: read from the content at build time;
 //   - telephone, e-mail and address: src/lib/contact.ts (the footer's data).
 //
-// The timeline is src/content/pages/about/<locale>.md, read as data
-// (src/lib/about-timeline.ts): by year, newest first, each entry linked to
-// its event page where one exists, with that event's photograph. Each year
-// has one lead entry with a large photograph.
-import { getCollection, getEntry } from 'astro:content';
+// The timeline has its own page: AboutTimeline.astro.
+import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import NameMark from './NameMark.astro';
 import type { Locale } from '../lib/locale';
 import { SLOGANS } from '../lib/slogan';
 import { heroValuePoints, dateSpan, EVENT_COUNT, EVENTS_LABEL } from '../lib/home';
 import { SITE_NAV } from '../lib/site-nav';
 import { TAB_LABEL, TAB_PATH } from '../lib/about-tabs';
+import { VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../lib/values-tabs';
 import { LABEL as CONTACT_LABEL, PHONE, PHONE_HREF, EMAIL, ADDRESS } from '../lib/contact';
 import { PUBLICATIONS } from '../lib/publications';
 import { resolveProse } from '../lib/translation';
-import { eventPath } from '../lib/slugs';
-import { loadImage } from '../lib/images';
 import { personAnchor, nameLang, SEAT_COUNT } from '../lib/round-table';
-import {
-  parseTimeline, mergeTimeline, timelineYears, eventIdFor, dayOfYear,
-  SAME_ENTRY, ORGANISATION_ENTRIES, TIMELINE_LABEL, YEARS_LABEL, DOCUMENT_COUNT, ORIGINAL_MARK,
-  yearParts, OPEN_YEARS, MORE_LABEL, TOP_LABEL, ORIGINAL_NOTE, pickPicture, type TimelineEntry,
-} from '../lib/about-timeline';
+import { DOCUMENT_COUNT } from '../lib/about-timeline';
+import { loadTimelineRows } from '../lib/about-rows';
+import { ABOUT_INTRO, INTRO_PARTS, type IntroPart } from '../lib/about-intro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const url = (path: string) => getRelativeLocaleUrl(locale, path);
 const navLabel = (href: string) => SITE_NAV[locale].find((i) => i.href === href)!.label;
 
-// --- The timeline ---
-const fullFile = await getEntry('pages', 'about/zh-tw');
-const ownFile = locale === 'zh-tw' ? fullFile : await getEntry('pages', `about/${locale}`);
-const full = parseTimeline(fullFile!.body ?? '');
-const entries = locale === 'zh-tw' || !ownFile
-  ? full.map((e) => ({ ...e, lang: locale === 'zh-tw' ? undefined : ('zh-Hant' as const) }))
-  : mergeTimeline(full, parseTimeline(ownFile.body ?? ''), SAME_ENTRY[locale]);
-const fullKeys = new Set(full.map((e) => e.key));
-
-const events = await getCollection('events');
-const eventById = new Map(events.map((e) => [e.id, e]));
-const eventIds = new Set(eventById.keys());
-
-// The founding entry and its photograph stand in the introduction.
-const foundingKey = Object.keys(ORGANISATION_ENTRIES).find((k) => ORGANISATION_ENTRIES[k] === 'founding')!;
-const foundingEvent = eventById.get(eventIdFor(foundingKey, eventIds)!)!;
-const foundingFile = foundingEvent.data.hero ?? foundingEvent.data.gallery[0];
-const foundingPicture = await loadImage(foundingFile);
-
-// Each entry's picture: a photograph of its event that the page does not
-// show yet (pickPicture). Newest entry first, one after the other, so no
-// picture is used twice.
-const used = new Set<string>([foundingFile]);
-const sorted = timelineYears(entries).flatMap((y) => y.entries);
-const rows: Array<TimelineEntry & { day: string; org?: 'founding' | 'chair'; href?: string; section?: string; picture?: ImageMetadata; whole: boolean; cover: boolean }> = [];
-for (const entry of sorted) {
-  const eventId = fullKeys.has(entry.key) ? eventIdFor(entry.key, eventIds) : undefined;
-  const event = eventId ? eventById.get(eventId) : undefined;
-  const org = ORGANISATION_ENTRIES[entry.key];
-  let picture: ImageMetadata | undefined;
-  let whole = false;
-  let cover = false;
-  if (event) {
-    const files = [...new Set([event.data.hero, ...event.data.gallery].filter((f): f is string => Boolean(f)))];
-    const loaded = await Promise.all(files.map(async (file) => ({ file, image: await loadImage(file) })));
-    const choice = pickPicture(loaded.map((l) => ({ file: l.file, width: l.image.width, height: l.image.height })), used);
-    if (choice) {
-      used.add(choice.file);
-      picture = loaded.find((l) => l.file === choice.file)!.image;
-      whole = choice.whole;
-      cover = choice.cover;
-    }
-  }
-  rows.push({
-    ...entry,
-    day: dayOfYear(entry.date),
-    org,
-    href: event ? url(eventPath({ id: event.id, ...event.data })) : org === 'chair' ? url(TAB_PATH.roster) : undefined,
-    section: event?.data.section,
-    picture,
-    whole,
-    cover,
-  });
-}
-// The two newest years are shown whole. An older year shows its lead entry
-// and the entries about the organisation; the rest is in a <details>.
-const years = timelineYears(rows).map((y, i) => ({ ...y, ...yearParts(y.entries, i < OPEN_YEARS) }));
-const hasOriginal = rows.some((r) => r.lang);
+const { rows, events, foundingPicture } = await loadTimelineRows(locale, url);
 
 // --- The facts ---
 const founding = rows.find((r) => r.org === 'founding')!;
@@ -114,12 +52,28 @@ const span = dateSpan(events.map((e) => e.data.date))!;
 const slogan = SLOGANS[locale];
 const points = heroValuePoints(locale).points;
 const address = ADDRESS[locale];
+const intro = ABOUT_INTRO[locale];
+
+// The links under a part: each leads to the part of the site that the
+// sentences name. Every label is the navigation's own.
+const LINKS: Partial<Record<IntroPart, { href: string; label: string }[]>> = {
+  who: [{ href: url(TAB_PATH.roster), label: TAB_LABEL.roster[locale] }],
+  when: [{ href: url(TAB_PATH.timeline), label: TAB_LABEL.timeline[locale] }],
+  how: [
+    { href: url('domestic/'), label: navLabel('domestic/') },
+    { href: url('international/'), label: navLabel('international/') },
+    { href: url(VALUES_TAB_PATH.values), label: VALUES_TAB_LABEL.values[locale] },
+    { href: url(TAB_PATH.publications), label: TAB_LABEL.publications[locale] },
+    { href: url(VALUES_TAB_PATH.dailyNews), label: VALUES_TAB_LABEL.dailyNews[locale] },
+  ],
+};
+const first = INTRO_PARTS.filter((p) => p !== 'what');
 ---
 <article class="about-overview">
-  {/* The head band of the first tab: the name, drawn in 魏碑體 (en: the
-      blackletter drawing), is the page's title; the mission line stands
-      under it. The section's label is in the h1 for a screen reader, and on
-      the page in the breadcrumb and the tab. */}
+  {/* The head band: the name, drawn in 魏碑體 (en: the blackletter
+      drawing), is the page's title; the mission line stands under it. The
+      section's label is in the h1 for a screen reader, and on the page in
+      the submenu. */}
   <header class="band-head about-band">
     <h1 class="page-title about-title">
       <span class="sr-only">{TAB_LABEL.milestones[locale]} — </span>
@@ -130,114 +84,91 @@ const address = ADDRESS[locale];
     </div>
   </header>
 
-  <section class="about-intro" aria-label={TAB_LABEL.milestones[locale]}>
-    <div class="about-lead">
+  <div class="about-intro">
+    <div class="about-parts">
+      {first.map((part) => (
+        <section class="about-part" aria-labelledby={`about-${part}`}>
+          <h2 class="about-part-h" id={`about-${part}`}>{intro[part].label}</h2>
+          <div class="about-part-b">
+            {intro[part].text.map((line) => <p>{line}</p>)}
+            {LINKS[part] && (
+              <p class="about-links">
+                {LINKS[part]!.map((l) => <a href={l.href} lang={/[\u4e00-\u9fff]/.test(l.label) && locale === 'en' ? 'zh-Hant' : undefined}>{l.label}</a>)}
+              </p>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <aside class="about-side" aria-label={TAB_LABEL.milestones[locale]}>
+      {/* The photograph of the founding event, with the timeline's own line
+          for it. The file is 960 px wide, so it is shown at 480 px at most. */}
+    {founding.href && (
+      <figure class="about-photo">
+        <a href={founding.href} tabindex="-1" aria-hidden="true">
+          <Image src={foundingPicture} alt="" width={480} height={320} densities={[1, 2]} loading="eager" />
+        </a>
+        <figcaption><time datetime={founding.iso}>{founding.date}</time><span lang={founding.lang}>{founding.text}</span></figcaption>
+      </figure>
+    )}
+      <dl class="about-facts">
+    <div class="about-fact about-fact-lead">
+      <dt><time datetime={founding.iso}>{founding.date}</time></dt>
+      <dd lang={founding.lang}>{founding.href ? <a href={founding.href}>{founding.text}</a> : founding.text}</dd>
+    </div>
+    <div class="about-fact">
+      <dt lang={chairLang}>{chair.role}</dt>
+      <dd><a href={`${url(TAB_PATH.roster)}#${personAnchor(chairId)}`} lang={nameLang(chair.name, locale) ?? chairLang}>{chair.name}</a></dd>
+    </div>
+    <div class="about-fact">
+      <dt>{TAB_LABEL.roster[locale]}</dt>
+      <dd><a href={url(TAB_PATH.roster)}>{SEAT_COUNT[locale](people.length)}</a></dd>
+    </div>
+    <div class="about-fact">
+      <dt>{EVENTS_LABEL[locale]}</dt>
+      <dd>
+        {EVENT_COUNT[locale](span.count, span.from, span.to)}
+        <span class="about-fact-links">
+          <a href={url('domestic/')}>{navLabel('domestic/')}</a>
+          <a href={url('international/')}>{navLabel('international/')}</a>
+        </span>
+      </dd>
+    </div>
+    <div class="about-fact">
+      <dt>{TAB_LABEL.publications[locale]}</dt>
+      <dd><a href={url(TAB_PATH.publications)}>{DOCUMENT_COUNT[locale](PUBLICATIONS.length)}</a></dd>
+    </div>
+    <div class="about-fact">
+      <dt>{CONTACT_LABEL[locale].tel}</dt>
+      <dd><a href={`tel:${PHONE_HREF}`}>{PHONE[locale]}</a></dd>
+    </div>
+    <div class="about-fact">
+      <dt>{CONTACT_LABEL[locale].mail}</dt>
+      <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+    </div>
+    <div class="about-fact">
+      <dt>{CONTACT_LABEL[locale].address}</dt>
+      <dd lang={address.chinese && locale !== 'zh-tw' ? 'zh-Hant' : undefined}>{address.text}</dd>
+    </div>
+  </dl>
+    </aside>
+  </div>
+
+  {/* What: the slogan, then the six points of 保守價值. */}
+  <section class="about-values" aria-labelledby="about-what">
+    <h2 class="about-part-h" id="about-what">{intro.what.label}</h2>
+    <div class="about-part-b">
+      <p class="about-claim">
+        <strong>{slogan.headline.emphasis}</strong>{slogan.headline.separator}{slogan.headline.rest}
+      </p>
+      {intro.what.text.map((line) => <p>{line}</p>)}
       <ul class="about-points" role="list">
         {points.map((point) => (
           <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
         ))}
       </ul>
-      <p class="about-more"><a href={url('conservative-values/')}>{navLabel('conservative-values/')}</a></p>
-      {/* The photograph of the founding event, with the timeline's own line
-          for it. The file is 960 px wide, so it is shown at 480 px at most. */}
-      {founding.href && (
-        <figure class="about-photo">
-          <a href={founding.href} tabindex="-1" aria-hidden="true">
-            <Image src={foundingPicture} alt="" width={480} height={320} densities={[1, 2]} loading="eager" />
-          </a>
-          <figcaption><time datetime={founding.iso}>{founding.date}</time><span lang={founding.lang}>{founding.text}</span></figcaption>
-        </figure>
-      )}
+      <p class="about-links"><a href={url('conservative-values/')}>{navLabel('conservative-values/')}</a></p>
     </div>
-
-    <dl class="about-facts">
-      <div class="about-fact about-fact-lead">
-        <dt><time datetime={founding.iso}>{founding.date}</time></dt>
-        <dd lang={founding.lang}>{founding.href ? <a href={founding.href}>{founding.text}</a> : founding.text}</dd>
-      </div>
-      <div class="about-fact">
-        <dt lang={chairLang}>{chair.role}</dt>
-        <dd><a href={`${url(TAB_PATH.roster)}#${personAnchor(chairId)}`} lang={nameLang(chair.name, locale) ?? chairLang}>{chair.name}</a></dd>
-      </div>
-      <div class="about-fact">
-        <dt>{TAB_LABEL.roster[locale]}</dt>
-        <dd><a href={url(TAB_PATH.roster)}>{SEAT_COUNT[locale](people.length)}</a></dd>
-      </div>
-      <div class="about-fact">
-        <dt>{EVENTS_LABEL[locale]}</dt>
-        <dd>
-          {EVENT_COUNT[locale](span.count, span.from, span.to)}
-          <span class="about-fact-links">
-            <a href={url('domestic/')}>{navLabel('domestic/')}</a>
-            <a href={url('international/')}>{navLabel('international/')}</a>
-          </span>
-        </dd>
-      </div>
-      <div class="about-fact">
-        <dt>{TAB_LABEL.publications[locale]}</dt>
-        <dd><a href={url(TAB_PATH.publications)}>{DOCUMENT_COUNT[locale](PUBLICATIONS.length)}</a></dd>
-      </div>
-      <div class="about-fact">
-        <dt>{CONTACT_LABEL[locale].tel}</dt>
-        <dd><a href={`tel:${PHONE_HREF}`}>{PHONE[locale]}</a></dd>
-      </div>
-      <div class="about-fact">
-        <dt>{CONTACT_LABEL[locale].mail}</dt>
-        <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
-      </div>
-      <div class="about-fact">
-        <dt>{CONTACT_LABEL[locale].address}</dt>
-        <dd lang={address.chinese && locale !== 'zh-tw' ? 'zh-Hant' : undefined}>{address.text}</dd>
-      </div>
-    </dl>
-  </section>
-
-  <section class="timeline" aria-labelledby="timeline-title">
-    <h2 class="block-title" id="timeline-title">{TIMELINE_LABEL[locale]}</h2>
-    {hasOriginal && <p class="tl-note">{ORIGINAL_NOTE[locale]}</p>}
-    {/* The row of years stays at the top of the window while the list scrolls. */}
-    <nav class="tl-years" aria-label={YEARS_LABEL[locale]}>
-      <span class="tl-years-list">{years.map((y) => <a href={`#y${y.year}`}>{y.year}</a>)}</span>
-      <a class="tl-top" href="#top"><span>{TOP_LABEL[locale]}</span></a>
-    </nav>
-    {years.map((y) => {
-      const entry = (r: (typeof rows)[number]) => (
-        <li class:list={['tl-entry', { 'tl-org': r.org, 'tl-feature': r === y.lead, 'tl-has-pic': r.picture }]}>
-          <p class="tl-when">
-            <time class="tl-date" datetime={r.iso}>{r.day}</time>
-            {r.section && <span class="tl-sec">{navLabel(`${r.section}/`)}</span>}
-            {r.org === 'chair' && <span class="tl-sec">{TAB_LABEL.roster[locale]}</span>}
-            {r.lang && <span class="tl-original">{ORIGINAL_MARK[locale]}</span>}
-          </p>
-          <p class:list={['tl-text', { 'tl-lead': r.org || r === y.lead }]} lang={r.lang}>
-            {r.href ? <a href={r.href}>{r.text}</a> : r.text}
-          </p>
-          {r.picture && r.href && (
-            <a class:list={['tl-pic', { 'tl-pic-whole': r.whole }]} href={r.href} tabindex="-1" aria-hidden="true">
-              {r === y.lead
-                ? <Image src={r.picture} alt="" width={320} height={213} densities={[1, 2]} loading="lazy" />
-                : r.whole
-                  /* A poster or a logo: the whole picture, not cut. */
-                  ? <Image src={r.picture} alt="" width={r.picture.width >= r.picture.height ? 84 : Math.round(56 * r.picture.width / r.picture.height)} densities={[1, 2]} loading="lazy" />
-                  : <Image src={r.picture} alt="" width={84} height={56} densities={[1, 2]} loading="lazy" />}
-            </a>
-          )}
-        </li>
-      );
-      return (
-        <section class="tl-year" id={`y${y.year}`} aria-labelledby={`y${y.year}-h`}>
-          <h3 class="tl-year-num" id={`y${y.year}-h`}>{y.year}</h3>
-          <div class="tl-year-body">
-            <ol class="tl-list" role="list">{y.shown.map(entry)}</ol>
-            {y.folded.length > 0 && (
-              <details class="tl-more">
-                <summary><span>{MORE_LABEL[locale](y.folded.length)}</span></summary>
-                <ol class="tl-list" role="list">{y.folded.map(entry)}</ol>
-              </details>
-            )}
-          </div>
-        </section>
-      );
-    })}
   </section>
 </article>
