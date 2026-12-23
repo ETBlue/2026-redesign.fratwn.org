@@ -103,6 +103,8 @@ const hasOriginal = rows.some((r) => r.lang);
       current = i;
     };
     const update = () => {
+      // Stuck to the window's top, the row is above the list (the fade under it).
+      row.toggleAttribute('data-stuck', window.scrollY > 0 && row.getBoundingClientRect().top <= 0);
       // A section counts from a few pixels under the row, where a year link lands.
       const line = row.getBoundingClientRect().bottom + 28;
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;

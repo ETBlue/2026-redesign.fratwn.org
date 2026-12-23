@@ -137,6 +137,7 @@ try {
             const box = cur.getBoundingClientRect();
             if (seg.height !== '2px' || Math.abs(box.bottom - nav.getBoundingClientRect().bottom) > 0.5) out.push('the segment of ' + cur.textContent + ' is not on the lower edge of the row of years');
           }
+          if (window.scrollY > 0 && nav.getBoundingClientRect().top <= 0 && !nav.hasAttribute('data-stuck')) out.push('the row of years is stuck after a jump to ' + a.textContent + ' but is not marked as stuck');
           if (marked.length !== 1 || marked[0] !== want) out.push('after a jump to ' + a.textContent + ' the active year is ' + JSON.stringify(marked) + ', not ' + want);
         }
         return { faults: out, links: links.length };

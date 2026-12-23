@@ -20,7 +20,9 @@ const t = tokens(':root');
 // that `data-palette` on <html> selects. A colour token is any token whose
 // value holds a colour (not a font, a width or a length).
 const isColour = (v: string) => /#[0-9a-f]{3,8}\b|rgba?\(|^\d+, \d+, \d+$|^url\(/i.test(v);
-const teal = Object.fromEntries(Object.entries(t).filter(([, v]) => isColour(v)));
+/** Tokens that are set once and follow the scheme through --shade-rgb. */
+const FOLLOWS = ['shadow-float', 'float-edge', 'photo-edge'];
+const teal = Object.fromEntries(Object.entries(t).filter(([k, v]) => isColour(v) && !FOLLOWS.includes(k)));
 const SCHEMES: Record<string, Record<string, string>> = {
   teal,
   warm: tokens(':root[data-palette="warm"]'),

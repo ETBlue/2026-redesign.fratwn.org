@@ -8,6 +8,30 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (twenty-eighth): one rule for shadows
+
+A shadow means "this is above other content". Nothing else has one. The
+rule and its table are in the [design guide](guide.md), section 5;
+`tests/shadows.test.ts` holds the allowed list.
+
+What changed:
+
+| Group | Before | Now |
+|---|---|---|
+| Header | soft shadow and a light inner line | the 1 px lower line only. The header scrolls away with the page (`position: relative`). |
+| Photographs and thumbnails (8 rules) | print shadow | a 1 px line inside the picture, `--photo-edge` |
+| Publication covers | shadow, and a lift on hover | the 1 px line; on hover the line takes the accent colour |
+| Cards (`.event-guests`, `.cta-link`, `.about-facts`) | card shadow | sheet colour and a 1 px line; outer sizes are the same |
+| Buttons (`.button`, the primary hero button) | gradient and shadow | flat `--table`; hover is `--table-edge` and the underline |
+| Footer | a line and an upward shadow | the line |
+| Phone menu, year panels | own values | `--shadow-float` |
+| 大事紀 row of years | none | a short fade under it while stuck (`--float-edge`), set by `data-stuck` |
+
+The tokens `--shadow-print` and `--shadow-card` are removed.
+`--shadow-float`, `--float-edge` and `--photo-edge` are set once and follow
+the scheme through `--shade-rgb`. The ground of the row of years is now a
+`border-image` paint, and its hairline is its `::after`.
+
 ## Note, 2026-12-24 (twenty-seventh): shadows belong to the table picture
 
 The rule "no shadow" is for elements of the interface: bullets, marks in
