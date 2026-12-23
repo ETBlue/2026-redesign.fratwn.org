@@ -16,48 +16,68 @@ the header and the sections under it at every width.
 | Part | Element | Holds |
 |---|---|---|
 | Head | `.home-intro-head` | slogan, values, rule, name, mission line |
-| Stage | `.home-stage` | the table picture, the caption, the six value points |
-| Foot | `.home-intro-foot` | one meta row, two buttons |
+| Stage | `.home-stage` | the table picture and the six value points |
+| Foot | `.home-intro-foot` | two buttons |
+
+The hero has no other text. It had a caption over the points, a founding
+line and a guests line; these three were removed.
+
+### Two columns, 1 to 3, the same in every locale
+
+From 720 px the hero has a text column and a table column:
+`minmax(268px, 1fr) minmax(0, 3fr)` with a 32 px gap. The table column holds
+the table and its cards. No locale has its own column width.
+
+| Window | Page grid | Text column | Table column | Text : table |
+|---|---|---|---|---|
+| 1280 px and wider | 1104 px | 268 px | 804 px | 1 : 3 |
+| 1200 px | 1136 px | 276 px | 828 px | 1 : 3 |
+| 1100 px | 1036 px | 268 px | 736 px | 1 : 2.75 |
+| 1024 px | 960 px | 268 px | 660 px | 1 : 2.46 |
+| 768 px | 704 px | 268 px | 404 px | 1 : 1.5 |
+
+- 268 px is the least width of the text column (`--hero-text-min`). Under it
+  the slogan, the name and the mission line do not set well. So the ratio is
+  1 : 3 from 1200 px (but 1 : 2.9 between 1250 and 1279 px, where the gutter
+  is still 32 px), and the table column gets less under 1200 px.
+- Under 720 px the layout is one column.
 
 ### Layout at each width
 
 | Width | Layout | The six points |
 |---|---|---|
 | under 720 px | One column: head, table, points, foot. The picture is wider than the column: its outer seats stand 18 px inside the screen's edges, and only its empty margin runs off the screen. 26 px above it. | A numbered list after the table |
-| from 720 px | Two columns: the head on the left, the table on the right. Under both: the points, then the foot. | A numbered list in two columns of three |
-| cards mode | Head and foot on the left, the stage on the right, both starting on the same top line. | Place cards around the table: 1 to 3 on the left from back to front, 4 to 6 on the right |
+| 720 to 999 px | Two columns: the head on the left, the table on the right. Under both: the points, then the foot. | A numbered list in two columns of three |
+| from 1000 px (cards mode) | Head and foot in the text column. The stage in the table column, centred on the text column's height. | Place cards around the table: 1 to 3 on the left from back to front, 4 to 6 on the right |
 
-Cards mode starts at 1000 px for zh-tw and at 1200 px for ja and en. The ja
-and en lines are longer, and under 1200 px their cards do not fit beside the
-text. The CSS holds the cards-mode rules twice, once for each group; a test
-checks that the two blocks are the same.
-
-| Locale | Text column in cards mode | Picture width at 1440 px |
-|---|---|---|
-| zh-tw | 320 px | 542 px |
-| ja | 384 px | 396 px |
-| en | 360 px | 456 px |
-
-The page grid is 1104 px wide from 1280 px up, so these widths do not grow on
-wider screens.
+Cards mode starts at 1000 px in every locale. The CSS holds its rules once.
 
 ### The six points at the table
 
-- **What they are.** The six points of the 保守價值 page, quoted, not
-  shortened. In the markup they are one list in the source's order, inside a
-  `blockquote`. Only the CSS places them.
-- **The caption comes first** (`figcaption.home-cards-cap`): 摘自本會〈保守價值〉,
-  a link to that page. As cards, it stands over the table, between the two
-  columns of cards, with a short rule on each side, on the baseline of the
-  slogan's first line (`--cap-top`, computed from the slogan's size and line
-  height, `--sl-fs` and `--sl-lh`). As a list, it is the list's heading line.
+- **What they are.** The six points of the 保守價值 page, not shortened. In
+  the markup they are one list in the source's order. Only the CSS places
+  them. They carry no link and no caption.
 - **Each point has a seat, and each seat has a point.** The table has six
   seats, not sixteen as before: `HOME_CARD_SEATS` in `src/lib/round-table.ts`
   (240°, 180°, 120°, 300°, 0°, 60°). They stand evenly around the table, 60°
   apart: three on the left and three on the right, none at the head or the
-  foot. A seat nearer the viewer is drawn larger (radius 8.9 to 14.1 units;
-  it was 6.5 to 12). The dotted ring stays, to join the six into one circle.
-  `HomeTable.astro` gives each of them two marks, and the CSS shows one:
+  foot. The dotted ring stays, to join the six into one circle.
+- **One projection: parallel.** The table top and the ring are plain
+  ellipses and nothing converges. So the six seats all have the same radius
+  (12 units), and their shadows the same size and offset. Before, front
+  seats were drawn larger than back ones, which did not agree with the
+  table. Depth shows in what is true in this projection: the back half of
+  the ring and the back seats pass behind the table, the front ones in
+  front; every shadow falls the same way; the side wall shows the table's
+  thickness.
+- **The ring is centred on the visible table.** The table's side wall drops
+  14 units (`EDGE`) below the table top. So the ring's centre is the table
+  top's centre plus `EDGE / 2` (`HOME_TABLE.RING_CY`), and the gap between
+  the ring and the table's outline is the same above and below: 26.1 px and
+  26.1 px at 1440 px, 19.1 px and 19.1 px at 768 px, 20.6 px and 20.6 px at
+  390 px. The seats, their shadows, hairlines, numbers and cards sit on the
+  ring and moved with it.
+  `HomeTable.astro` gives each seat two marks, and the CSS shows one:
   - a hairline (`.ht-tie`, 28 units) towards the card, in cards mode;
   - a number in a small circle on the seat (`.ht-num`), in the other layouts. The
     list items carry the same numbers in the same circle (a CSS counter).
@@ -65,37 +85,40 @@ wider screens.
   the picture's width, so a card keeps its seat at every width. Left cards
   are right-aligned, right cards left-aligned. The two middle cards stand
   furthest out, so in ja and en they are narrower.
+- **One picture width for every locale.** The cards need 254 px outside the
+  picture, left and right together (`--sides`), in every locale. So the
+  picture is `min(table column − 254px, 600px)` wide in all three: 550 px
+  from 1280 px, 482 px at 1100 px. Only the split of the 254 px differs.
 
-  | Locale | Type | Card width (middle cards) | Room outside the picture, left / right | Lines a card |
+  | Locale | Type | Card width (middle cards) | Left part of the 254 px | Lines a card |
   |---|---|---|---|---|
-  | zh-tw | 15 px | 10.2 em | 7 em / 7 em | 1 or 2 |
-  | ja | 15 px | 14.2 em (10.4 em) | 10.3 em / 9.2 em | 2 (card 2: 3) |
-  | en | 14 px | 14.4 em (10.6 em) | 9.9 em / 8.4 em | 2 (card 2: 3) |
+  | zh-tw | 15 px | 10.2 em | 127 px | 1 or 2 |
+  | ja | 15 px | 14.2 em (10.4 em) | 144 px | 2 (card 2: 3) |
+  | en | 14 px | 14.4 em (10.6 em) | 140 px | 2 (card 2: 3) |
 
 - **en.** 福和會 wrote no English version of the six points. The English home
   page shows a draft translation (`VALUE_POINTS_EN_DRAFT` in
-  `src/lib/value-points.ts`), and its caption ends with "· draft
-  translation". It waits for the organisation's review:
-  `docs/open-questions.md`, Q7. `VALUE_POINTS` still has no English, and the
-  English 保守價值 page is not changed.
+  `src/lib/value-points.ts`). Nothing on the page marks it. It waits for the
+  organisation's review: `docs/open-questions.md`, Q7. `VALUE_POINTS` still
+  has no English, and the English 保守價值 page is not changed.
 
-### The left column
+### The text column
 
-| Item | Type |
-|---|---|
-| Slogan | `clamp(38px, 4.3vw, 68px)`, on two lines from 720 px (保守價值, then 並非守舊). ja: on two lines by phrase (保守的な価値は / 時代遅れではありません): 30 px under 720 px, 30 to 40 px beside the table, 34 px in the 384 px column of cards mode. en: 30 to 46 px, its second sentence at 16 px |
-| Values | 16 px |
-| Name | the wordmark, 52 to 76 px high. en: 400 px wide at most |
-| Mission line | 22 px, light (was 17 px). en: 18 px |
-| Meta row | 13.5 px: the founding date and the guests line |
-| Buttons | 15 px: 關於本會 (primary), 福和會成員 (secondary), in one row |
+Each locale's sizes fit its longest line into 268 px.
 
-- The link to the members was a button under the table. It is now the
-  second button. The button to the values page is gone: the caption of the
-  six points leads there.
-- ja: the slogan, the mission line, the points and the meta row break by
-  phrase (`word-break: auto-phrase`, `text-wrap: balance` or `pretty`), so
-  no line holds one or two characters alone.
+| Item | zh-tw | ja | en |
+|---|---|---|---|
+| Slogan | `clamp(38px, 4.3vw, 62px)`, two lines from 720 px (保守價值 / 並非守舊) | 36 px, three lines by phrase (保守的な価値は / 時代遅れでは / ありません); 30 px on two lines under 720 px | `clamp(30px, 2.9vw, 41px)`, two lines; its second sentence at 16 px |
+| Values | 16 px | 16 px | none |
+| Name | the wordmark, 52 to 76 px high | the same | the English wordmark, as wide as the column |
+| Mission line | 18.5 px on one line (22 px under 720 px) | 22 px, two lines | 17 px, two lines for each sentence |
+| Buttons | 15 px: 關於本會 (primary), 福和會成員 (secondary), in one row | the same | the same |
+
+- ja: two lines at a size that reads as the first line need about 380 px. In
+  268 px the slogan takes three lines at 36 px, broken by phrase.
+- ja: the slogan, the mission line and the points break by phrase
+  (`word-break: auto-phrase`, `text-wrap: balance` or `pretty`), so no line
+  holds one or two characters alone.
 
 ### First screen
 
@@ -104,22 +127,23 @@ the lowest item in the hero (the buttons).
 
 | Locale | 1100 × 800 | 1280 × 720 | 1440 × 900 |
 |---|---|---|---|
-| zh-tw | 553 px | 578 px | 601 px |
-| ja | 699 px | 553 px | 560 px |
-| en | 699 px | 611 px | 624 px |
+| zh-tw | 478 px | 504 px | 527 px |
+| ja | 544 px | 550 px | 558 px |
+| en | 545 px | 557 px | 565 px |
 
 No page scrolls sideways at 320, 390, 768, 1024, 1100, 1200, 1280, 1440 or 1920 px.
 
 ### Checks
 
 `tests/home-hero-order.test.ts`: the three parts and their order; the six
-points are a list in the source's order; the caption comes before the list
-and has one link to the values page; six hairlines and the numbers 1 to 6 on
-the six seats (the only seats, evenly spaced, three on each side, larger
-nearer the viewer); the English hero has exactly the six
-draft lines and the draft note, and no TW Mandarin block; `VALUE_POINTS` has
-no English; the ja slogan size and column; the two cards-mode blocks are the
-same; the caption uses the slogan's size; no rule pulls the stage out of the page grid;
+points are a list in the source's order; six seats, each with one hairline,
+one number and one point, evenly spaced, three on each side, all with the
+same radius and shadow; the ring's centre is the table top's centre plus half the side
+wall; the English hero has exactly the six draft lines and no TW
+Mandarin block; `VALUE_POINTS` has no English; the hero has no caption, no
+source link, no founding line and no guests line; the two columns are
+`minmax(268px, 1fr)` and `3fr` in both two-column layouts, with no rule for
+one locale; one picture width; no rule pulls the stage out of the page grid;
 one primary and one secondary button.
 
 ## Note, 2026-12-23 (fourth): the reading order of the home hero
@@ -144,8 +168,8 @@ website's slogan banner. Before, the name came first.
 - **The markup has the same order as the eye.** Slogan, values, name and
   mission line are the four children of `.home-intro-head`, in that order,
   and no CSS `order` moves them. A screen reader reads them the same way.
-- **After the four.** The table with the six quoted value points, then the
-  meta row and the two buttons. See the fifth note for the layout.
+- **After the four.** The table with the six value points, then the two
+  buttons. See the fifth note for the layout.
 - **Words.** The texts are those of `src/lib/slogan.ts`, not changed. ja and
   en have the same order with their own texts.
 - **Checks.** `tests/home-hero-order.test.ts`.
@@ -527,7 +551,7 @@ The round-4 pages were flat. Now the page is made of materials:
   illustration, not a 3D render: a low lacquer table resting on the page,
   one soft gradient per surface, a thin pewter inlay, and shadows that touch
   what casts them. The six places around it are the site's seat mark (pewter
-  spheres, smaller at the back) on a dotted ring, each with a contact shadow.
+  spheres, all the same size) on a dotted ring, each with a contact shadow.
   The table top is a globe laid flat: the meridians and the dashed
   Tropic of Cancer are inlaid in the
   lacquer, and Taiwan is a pewter inlay at the centre (`src/lib/globe.ts`).
@@ -734,7 +758,7 @@ alternative behind the same switch.
 | Page | What it does |
 |---|---|
 | Header | A raised sheet: the registered logo, the name, the four sections, the three languages in plain words. On a phone: logo, languages and a menu button. Escape or a tap outside closes the menu; Escape puts focus back on the button. |
-| Home | 1. The room: slogan, values, name, mission line (in this order since 2026-12-23), the table in perspective with the six value points of 保守價值 at it (quoted, with the source link; en shows a draft translation, marked as one), founding date and guests line, and two buttons (about, members). On a phone the table comes after the mission line. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
+| Home | 1. The room: slogan, values, name, mission line (in this order since 2026-12-23), the table in perspective with the six value points of 保守價值 at it (en shows a draft translation), and two buttons (about, members). On a phone the table comes after the mission line. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
 | Section listing and year pages | Large title on the lacquer band, a count line, the year row, then agenda rows. |
 | Event page | Date and title, a wide cover photo as a print, the report in serif. Beside it: 在座來賓 on a place card, 相關報導 (printed once), and a link to the photos. Then the gallery. |
 | 關於本會 | Slogan, tabs, then the milestones as a timeline with a seat on each date. |
