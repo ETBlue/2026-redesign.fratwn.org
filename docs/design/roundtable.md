@@ -2,6 +2,67 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (sixteenth): the submenu in the light strip; 關於本會 in four pages
+
+### The light strip under the header
+
+The strip under the header holds one thing: the section's submenu or the
+breadcrumb. **The rule:** a page that is an item of its section's submenu
+shows that submenu. Every other page below the home page shows the
+breadcrumb. No page shows both.
+
+| The strip shows | Pages |
+|---|---|
+| The submenu (tabs) | 關於本會, 大事紀, 福和會成員, 出版品; 保守觀點, 左右大測驗, 十分鐘知天下 |
+| The submenu (years) | 國內活動 and 國際交流: the section's first page and each year page |
+| The breadcrumb | one event; one article; one year and one day of 十分鐘知天下 |
+| Nothing | the home page |
+
+- The years of 十分鐘知天下 are a list inside one sub-page. They are not the
+  section's submenu, so they stay in the page, and a year page keeps the
+  breadcrumb as the way back. Its title now stands in a head band, as on a
+  year of 國內活動.
+- The submenu is out of the teal band. The band holds the page title and one
+  line of content. On the four 關於本會 pages the band has one height from
+  900 px (132 px and the inlay line). On a phone the band is as high as its
+  own lines.
+- The submenu is a `nav` with the section's name as its label; the current
+  item has `aria-current="page"` and the seat before it. Links are 44 px
+  high. The strip has the page's ground, so the focus ring is the page's own
+  (`--accent`).
+- A long submenu wraps to a second line (en, 390 px: three items and one).
+  No item is hidden. `npm run test:phone` checks that every submenu link is
+  whole on the screen. The years of an events section are one closed list on
+  a phone, as before.
+- The layout takes the submenu in the slot `subnav` (`BaseLayout.astro`). A
+  page that fills the slot gets no breadcrumb.
+
+### 關於本會 is four pages
+
+| Page | Path | Content |
+|---|---|---|
+| 關於本會 | `about/` | the introduction: who, why, when, how, what; the founding photograph; the facts and the contact details |
+| 大事紀 | `about/timeline/` | the timeline: the row of years, lead entries, folded years |
+| 福和會成員 | `about/roster/` | as before |
+| 出版品 | `about/publications/` | as before |
+
+- `about/` stays the section's first page, so links to it still work. A link
+  to a year on the old page (`about/#y2024`) opens the first page; the years
+  are at `about/timeline/#y2024`.
+- **The introduction** is five short parts. Each has a heading in the display
+  face at the left and two sentences, so the page is not one block of text.
+  Who, why, when and how stand beside the founding photograph and the facts
+  sheet. What is a wide block under them: the slogan as its opening line,
+  then the six points in two columns.
+- The parts link to where the site shows the matter: 福和會成員; 大事紀;
+  國內活動, 國際交流, 保守觀點, 出版品, 十分鐘知天下; 保守價值.
+- The sentences are in `src/lib/about-intro.ts`. They are made from the
+  organisation's published texts: the 福和會章程, the page of the founding
+  press conference, the timeline, the 十分鐘知天下 page and the slogan.
+- **大事紀.** The founding year now shows its photograph in the list, because
+  the introduction is on another page. The band's line gives the years and
+  the number of entries.
+
 ## Note, 2026-12-23 (fifteenth): the name row is the banner; flat seats; a lighter shadow
 
 ### The name row of the home hero

@@ -403,7 +403,8 @@ All three locales are prefixed; `/` redirects to `/zh-tw/`.
 /zh-tw/domestic/                           the newest year of 國內活動
 /zh-tw/domestic/2019/                      one year
 /zh-tw/events/2026-05-02-7th-anniversary/  one event: the date plus an English slug
-/zh-tw/about/                              關於本會: the introduction and 大事紀
+/zh-tw/about/                              關於本會: the introduction
+/zh-tw/about/timeline/                     大事紀
 /zh-tw/about/roster/                       福和會成員
 /zh-tw/about/publications/                 出版品
 /zh-tw/conservative-values/                保守觀點, and the 保守價值 landing page
@@ -434,18 +435,17 @@ goes through `eventUrl()`; no component builds the path itself.
 
 **Two sections have a tab strip**, and they share one component
 (`src/components/TabStrip.astro`) reading two tables (`src/lib/about-tabs.ts`,
-`src/lib/values-tabs.ts`). 關於本會 is 關於本會 (introduction and 大事紀) / 福和會成員 / 出版品; 保守價值 is
+`src/lib/values-tabs.ts`). 關於本會 is 關於本會 (the introduction) / 大事紀 / 福和會成員 / 出版品; 保守價值 is
 保守觀點 / 左右大測驗 / 十分鐘知天下. The strip is ordinary navigation — links
 with `aria-current` — for the same reason the year selector is: a panel switcher
 would need JavaScript, or would leave the tabs sharing one URL, one `<title>`
 and one `<h1>`. Each tabbed page names itself once, at the page title size
-(decision 29). The two strips differ in one thing only: where that title sits.
+(decision 29).
 
-In 關於本會 the title is below the strip, with the slogan above it — header →
-breadcrumb → slogan → strip → the page's `h1` → content (decision 32). **On the
-three 保守價值 pages the title is above the strip, inside that page's own hero**
-(`src/components/ValuesHero.astro`, decision 31), so the order there is header →
-breadcrumb → hero → strip → the page's content:
+**The strip stands in the light strip under the header, where a deeper page
+has its breadcrumb.** The order on a tabbed page is header → strip → the head
+band with the page's `h1` → content. On the three 保守價值 pages the `h1` is
+inside that page's own hero (`src/components/ValuesHero.astro`, decision 31):
 
 | Page | Its hero holds |
 |---|---|
@@ -466,10 +466,23 @@ an introduction.
 `left-or-right/` is one Markdown file printed in two places, cut at its
 `## 測驗開始` heading by `src/lib/prose-split.ts`. That cut throws if the heading
 is ever missing, renamed or doubled, so the page can never quietly end up with
-everything on one side of the strip.
+everything on one side of the cut.
 
-**Every page below the top level has a breadcrumb**, built from the same three
-navigation tables, so the breadcrumb and the navigation cannot disagree.
+**The light strip under the header holds the submenu or the breadcrumb, never
+both.** The rule: a page that is an item of its section's submenu shows that
+submenu; every other page below the home page shows the breadcrumb.
+
+| The strip shows | Pages |
+|---|---|
+| The submenu (tabs) | the four 關於本會 pages; the three 保守價值 pages |
+| The submenu (years) | 國內活動 and 國際交流: the section's first page and each year page |
+| The breadcrumb | one event; one article of 保守觀點; one year and one day of 十分鐘知天下 |
+| Nothing | the home page |
+
+The years of 十分鐘知天下 are a list inside one sub-page, not the section's
+submenu, so they stay in the page and its year pages keep the breadcrumb. The
+breadcrumb is built from the same three navigation tables as the menus, so the
+two cannot disagree. The site emits no breadcrumb structured data.
 
 **2,156 legacy URLs survive** as stubs with a canonical link. 62 of them also
 carry a small inline script that maps a `#YYYYMMDD` fragment to that event's
