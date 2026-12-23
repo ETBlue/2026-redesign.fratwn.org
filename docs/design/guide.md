@@ -1,0 +1,187 @@
+# Design guide
+
+Read this before you add a page or change one. It holds the rules of the
+site's design, 圓桌 (The Round Table). Each rule has one line of reason and
+the name of the token or component, so you can find it in the code.
+
+[`roundtable.md`](roundtable.md) is the longer record: how each part was
+worked out, with numbers and dated notes. When the two differ, this guide
+holds the rule.
+
+Limits used in every section:
+
+| What | Least contrast |
+|---|---|
+| Text | 4.5:1 |
+| Large text (24 px and more, or 19 px bold) | 3:1 |
+| Graphics that carry meaning (marks, lines of a control, the focus ring) | 3:1 |
+
+`tests/palette.test.ts` checks these for all three schemes.
+
+## 1. Brand
+
+| Rule | Why | Where |
+|---|---|---|
+| The logo is never changed: not recoloured, not stretched, not cropped, no filter, no frame. | It is a registered mark. | `src/images/logo/FRAlogo.png`, `.brand-mark` |
+| On a dark band the logo stands on a round light plate. The plate is flat: no shadow, no rim. | The dark edge of the logo's globe is lost on teal. | `.logo-plate` (footer, roster table) |
+| The logo, the favicon and the share image are the same in every scheme. | A mark does not change with a colour scheme. | `src/lib/brand.ts` |
+| The name 「福和會」 is the fixed 魏碑體 drawing. The English name is the fixed blackletter drawing. Set the height only; the width follows. | They are drawings, not fonts. No font can set other words in them. | `NameMark.astro`, `NAME_MARKS` in `src/lib/brand.ts` |
+| The drawings are used for the name only: the header, the home hero's banner, the 關於本會 head. All other text uses the site's type. | The name stays one clear mark. | `.name-mark` |
+| The home hero shows the name as the banner: white name, banner teal `#00a397`, 45° stripes cut out of the bottom left and top right corners, no logo inside. | It is the cloth banner in digital form. The stripes are cut-outs, so they match the ground in every scheme. | `h1.home-name.home-name-mark`, `--banner`, `--bn-w` (8 px), `--bn-gap` (5 px) |
+| The banner is the only teal block in the hero's text column. | Two teal blocks would compete. The primary button is dark for this reason. | `.home-intro .home-links a:first-child` |
+
+![The home hero: slogan, values, the banner, the mission line, two buttons, and the table](guide/home-hero.webp)
+
+## 2. Colour
+
+| Rule | Why | Where |
+|---|---|---|
+| The primary colour is the organisation's teal. Every band and table colour is within 3° of it. | The site must look like the printed material. | `--table`, `--table-2`, `--sv-top-*`, `--sv-side-*` |
+| There are three schemes: `teal`, `warm`, `classic`. They set exactly the same tokens. | A page never names a colour; it names a token. | `src/styles/tokens.css`, `:root[data-palette]` |
+| Never write a colour in a component. Use a token. The banner teal and pure white on it are the two exceptions. | So all three schemes stay right. | `tokens.css` |
+| `--table` is the band teal (head band, 座上賓, footer). `--sv-top-*` is the table's top in the picture. They are close but not equal. | A band carries white text (4.5:1). The table top is a picture and may be brighter. | `--band-ground`, `HomeTable.astro` |
+
+What differs between the schemes:
+
+| | `teal` | `warm` | `classic` |
+|---|---|---|---|
+| Ground (`--paper`, `--sheet`) | cool grey-green | warm cream | neutral paper |
+| Accent (`--accent`) | teal | teal | red |
+| Seat (`--sv-pewter-*`) | pewter | brass | ink |
+
+## 3. Type
+
+| Rule | Why | Where |
+|---|---|---|
+| Serif for display, sans for reading. | A formal voice for titles, easy reading for long text. | `--display`, `--sans` |
+| Display text is the list in `base.css`: page and block titles, the slogan, the mission line, event and card titles, the large date, year numbers, lead entries, names on the roster, the six points, quotations, headings inside a body. | One list, so nobody chooses by eye. | the `:is(...)` rule near the top of `base.css` |
+| Everything else is sans: body text, menus, buttons, breadcrumb, meta lines, captions. | | `body` |
+| A new kind of display text must be added to the list in `base.css` **and** in `integrations/display-text.mjs`. A test compares the two. | The font files hold only the characters the pages use. | `tests/` |
+| `npm run build` makes the display font files from the built pages. Every display character must be covered. | A missing character falls back to a device font and the title changes face in the middle. | `integrations/display-fonts.mjs`, `docs/design/type/` |
+| TW Mandarin text inside a ja or en page keeps the TW display face. | Han characters differ between the faces. | `--zh-face`, `lang="zh-Hant"` |
+
+## 4. The globe (the seat)
+
+The small globe stands for a seat at the table.
+
+| Rule | Why | Where |
+|---|---|---|
+| The globe is a bullet or a marker: the active item of a submenu, a list bullet, a mark on a line, a seat in the table picture. It is never an ornament before a heading. | A mark that is everywhere marks nothing. | `--seat` |
+| Flat shading: a base tone, a hard-edged shade, a small hard-edged highlight. | The other drawings on the site are flat. | `--seat`, `#ht-sphere`, `#rt-pewter` |
+| Two sets of tones in each scheme: `--sv-pewter-*` for light grounds, `--sv-pewter-dark-*` for dark grounds. A dark container swaps the sets, so you never pick one by hand. | The base tone must be 3:1 on its ground. | `.home-guests, .site-footer, .band-head` in `base.css` |
+| A new dark container must be added to that rule. | Else its seats keep the tones for light grounds. | same rule |
+| No ring in a colour, no shadow. Where a seat sits on a line, the line stops a few pixels before the seat, so the ground shows in the gap. | A ring in a flat colour never matches the ground with its grain. | `border-image` on `.ally-col`, `.tl-entry` |
+
+![A seat on a line: the line stops before the seat](guide/seat-on-line.webp)
+
+![Seats on a dark ground take the light tones](guide/seat-dark-ground.webp)
+
+Where the globe is used today:
+
+| Place | Role |
+|---|---|
+| Submenu in the light strip, tab strips, year rows of the lists | active item |
+| Heads of the three columns of 國際夥伴交流 | marker on a line |
+| 大事紀 entries | marker on a line |
+| 座上賓, roster cards, lists in 關於本會, the values row of the hero | bullet |
+| The table pictures | a seat |
+
+## 5. Flatness
+
+| Rule | Why | Where |
+|---|---|---|
+| Marks and plates have no drop shadow: seats, the logo plate, the banner. | One flat style. | `tests/palette.test.ts` |
+| The table picture has one floor shadow under the table and one small shadow under each seat. | They say that the table and the seats stand on the same floor. | `.ht-floor`, `.ht-foot-shadow`, `.ht-seat-shadow` |
+| Photographs, publication covers and cards may have the soft print shadow. | They are sheets of paper on the ground, not marks. | `--shadow-print`, `--shadow-card` |
+
+## 6. The table picture
+
+| Rule | Why | Where |
+|---|---|---|
+| One component draws the table with the six points. Use it; do not copy it. | The home hero and 保守價值 must show the same picture. | `ValueTable.astro` (uses `HomeTable.astro`) |
+| The dotted ring and the seats lie on the floor plane, at the level of the table's bottom. All seats have the same size. | One projection. Seats that grow towards the front would live in another space than the table. | `HomeTable.astro`, `HOME_SEATS` in `src/lib/round-table.ts` |
+| Six seats, one for each of the six points. | The picture and the text say the same thing. | `VALUE_POINTS` in `src/lib/value-points.ts` |
+| The roster table has one seat for each member. | Same idea, other count. | `RoundTable.astro` |
+| The map of Taiwan shows 台灣 and 澎湖, and 綠島 and 蘭嶼 when the size allows. No other island. | | `src/lib/globe.ts` |
+| The home hero shows no member names and no counts. | | `index.astro` |
+
+It appears on the home hero and on the first tab of 保守價值.
+
+## 7. Navigation
+
+Three levels, three active marks:
+
+| Level | Where | Active mark | Code |
+|---|---|---|---|
+| 1 | Main menu | a 3 px bar in `--accent` on the header's bottom edge, as wide as the text. Phone: the bar at the row's left side. | `.site-nav`, `.site-menu` |
+| 2 | Submenu in the light strip, tab strips, year rows of the lists | the globe before the text, accent colour | `TabStrip.astro`, `YearNav.astro` |
+| 3 | Row of years inside 大事紀 | weight 600 and a thin underline | `.tl-years`, `src/lib/year-row.ts` |
+
+![The three levels on 大事紀](guide/navigation-levels.webp)
+
+| Rule | Why | Where |
+|---|---|---|
+| An active mark is never colour alone. It also has a weight, a bar, a globe or an underline. | Some readers do not see the colour difference. | |
+| The active item has `aria-current`. | Screen readers. | |
+| The light strip under the header shows the section's submenu on a page that is an item of that submenu. On a deeper page it shows the breadcrumb. Never both. | One line that says where you are. | slot `subnav` in `BaseLayout.astro`, `Breadcrumb.astro` |
+| The teal head band holds the page title and at most one line of content (a count, a range of years, links to groups). | The band is a title, not a toolbar. | `.band-head`, `.band-line` |
+| The site works with no script. A script may only add comfort (close the phone menu with Escape, mark the year in view). | | `SiteHeader.astro`, `AboutTimeline.astro` |
+
+## 8. Headings
+
+| Rule | Why | Where |
+|---|---|---|
+| A section heading opens with the short rule above it. No globe, no icon. | The globe is a marker (section 4). | `.block-title::before` |
+| One `h1` on a page. On the home page it is the banner. | | `as` prop of `Hero.astro`, `EventCard.astro` |
+
+## 9. Page patterns
+
+| Pattern | Rule | Where |
+|---|---|---|
+| Home hero | Reading order: slogan, the four values, the name (banner), the mission line. Then the table. Then two buttons: 保守價值 (primary, dark) and 關於本會 (secondary), with the main menu's labels. Text column to table about 1:3. | `index.astro`, `.home-intro` |
+| Lead entry and compact rows | A list starts with one large entry (photograph beside the text, top aligned) and goes on with compact rows. Used for 最新活動, each year of 大事紀, and 會刊. | `Hero.astro` + `EventCard.astro`, `AboutTimeline.astro`, `Publications.astro` |
+| Event date and meta | One form everywhere: the large date (`05.02` and the year), then the photo count, the guests line, the coverage link. Use the shared parts; do not format a date in a page. | `EventDate.astro`, `EventMeta.astro`, `EventNotes.astro`, `photosLabel()` |
+| Cover cards | A publication shows its first page as the cover. If the first page is almost white, a text cover is drawn in its place. | `Publications.astro`, `plain` in `publication-meta.json`, `npm run publications:covers` |
+| Grid | Content is 1104 px wide at most, with the same side gutter on every page. | `--gutter` |
+
+![The lead event: the same date and meta as the rows](guide/lead-event.webp)
+
+## 10. Content rules that shape the design
+
+| Rule | Where |
+|---|---|
+| Content comes from the organisation. Do not add facts, do not invent meta data, do not rewrite text. Labels of the interface are the only new words. | `src/content/` |
+| A text that exists only in TW Mandarin is shown in TW Mandarin on the ja and en pages, with `lang="zh-Hant"`. An event shows a notice with a link to the TW Mandarin page. A timeline entry shows a small mark (「華語」, "TW"). | `TranslationNotice.astro`, `ORIGINAL_MARK` |
+| Say "TW Mandarin" (「台灣華語」) for the language, in pages and in documents. | |
+| A translation or a text that still waits for the organisation's check is listed in `docs/open-questions.md`. Nothing on a page calls a text a draft. | `docs/open-questions.md` |
+
+## 11. Phone
+
+| Rule | Why | Where |
+|---|---|---|
+| No page is wider than the screen at 390 px. | Sideways scrolling hides content. | `npm run test:phone` |
+| Under the table picture the six points are a numbered list; the numbers stand on the seats. | Labels around the table do not fit. | `.home-stage.has-cards`, `.ht-num` |
+| A long menu stays whole on the screen: every item of a submenu and every year of the year row is inside the screen. Links in menus are 44 px high. | Touch. | `scripts/check-phone-width.mjs` |
+| The main menu is a `<details>` panel. | It opens with no script. | `.site-menu` |
+
+## 12. Checklist for a new page
+
+1. Is the page an item of a submenu? Then pass the submenu to the slot `subnav`. If not, pass `crumbs`.
+2. Head band: title and at most one content line.
+3. Headings use `.block-title` (or another class of the display list). No globe before a heading.
+4. Colours are tokens. Look at the page in all three schemes: add `?palette=warm` and `?palette=classic` to the address.
+5. New display text: add its class to both lists (section 3).
+6. A dark container: add it to the rule that swaps the seat's tones (section 4).
+7. Events: use the shared date and meta parts (section 9).
+8. Three locales: zh-tw, ja, en. Text that is not translated keeps `lang="zh-Hant"`.
+9. Look at 1440, 1100 and 390 px.
+
+Commands to run before a commit:
+
+```sh
+npm run build        # also makes the display font files
+npm test
+npm run test:tz      # the same tests in two time zones
+npm run coverage
+npm run test:phone   # needs the build
+```

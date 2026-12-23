@@ -518,6 +518,8 @@ making structural changes:
 
 | Document | What it covers |
 |---|---|
+| [`docs/design/guide.md`](docs/design/guide.md) | The design rules. Read it before you add or change a page. |
+| [`docs/design/roundtable.md`](docs/design/roundtable.md) | The longer record of how the design was worked out |
 | [`docs/launch-checklist.md`](docs/launch-checklist.md) | What to do before and after the DNS change. For the owner. |
 | [`docs/open-questions.md`](docs/open-questions.md) | What is still waiting for 福和會 |
 | [`docs/decisions.md`](docs/decisions.md) | Decisions 1–29, with rejected alternatives |

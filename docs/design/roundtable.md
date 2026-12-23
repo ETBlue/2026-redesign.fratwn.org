@@ -2,6 +2,12 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+The rules of the design are in the [design guide](guide.md): the short
+book to read before you add or change a page. This document is the longer
+record of how each part was worked out, as dated notes with the newest
+first. Where a note and the guide say the same thing, the guide holds the
+rule.
+
 ## Note, 2026-12-24 (twenty-fifth): two sets of tones for the seat
 
 Each scheme sets the seat's three tones twice: `--sv-pewter-0/1/2` for
