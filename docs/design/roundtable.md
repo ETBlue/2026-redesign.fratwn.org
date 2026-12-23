@@ -2,6 +2,31 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (eleventh): the name row as a banner, to compare (temporary)
+
+Two other forms of the name row on the home hero can be opened with a
+query. There is no visible control, and the row as it was is the default.
+`src/lib/hero-variant.ts` lists what to remove when one form is chosen.
+
+| Address | The name row |
+|---|---|
+| (none) or `?hero=row` | dark 魏碑體 name on the page, under a rule |
+| `?hero=banner-a` | white name, centred, on a plain block of the banner teal, as wide as the text column |
+| `?hero=banner-b` | as A, with details of the printed banner: the registered logo at the left, white stripes at the right end, a hem line at the top and the bottom |
+
+- **Colour.** The printed banner is `#00a89c`. White on it is 2.97:1. The
+  block uses `#00a397` (`--banner`, the same hue, the same in all three
+  schemes): 3.1:1, enough for the large name.
+- **Flat cloth.** Square corners, no shadow, no gradient.
+- **The mission line** stays under the banner, in the column's own
+  alignment. No small text stands on the banner teal.
+- **The primary button** is dark (`--ink`) in both forms, so the banner is
+  the only teal block in the column.
+- **The logo** in B is the registered logo's own file: no new colour, no
+  stretch, nothing on top of it. On the en page from 720 px it is left out,
+  because the long blackletter name would become too small beside it.
+- The row is still the page's `h1`, with the same name as its text.
+
 ## Note, 2026-12-23 (tenth): the seat is a bullet, not a heading ornament
 
 The small globe (the seat) no longer stands before a section heading.
