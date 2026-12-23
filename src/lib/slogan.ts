@@ -89,6 +89,11 @@ export interface Slogan {
    * Chinese there is 社團法人福和會, where the slogan's Chinese is the artwork's
    * shorter 福和會.
    *
+   * Since 2026-12-23 the home hero and the footer show the name as a wordmark
+   * (NameMark.astro). On English pages that wordmark spells the full name,
+   * "Formosa Republican Association"; this field is still the short English
+   * name, printed in the header lockup and in the slogan block.
+   *
    * Still **optional**, although all three locales fill it today. A locale added
    * later may have no name for this block, and Slogan.astro already omits the
    * line rather than printing an empty one — the same shape `values` has.

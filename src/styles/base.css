@@ -102,6 +102,12 @@ img { max-width: 100%; height: auto; }
 .logo-plate img { width: 72%; height: auto; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .brand-name { font-size: 18px; font-weight: 500; letter-spacing: .14em; }
+/* The name as the 魏碑體 wordmark (NameMark.astro). It takes the text colour.
+   Set its height; the width follows from the drawing, so it is never stretched. */
+.name-mark { display: inline-block; vertical-align: middle; line-height: 0; }
+.name-mark-art { display: block; height: 1em; width: auto; fill: currentColor; }
+.brand-name .name-mark-art { height: 24px; }
+.brand-name .name-mark { margin-bottom: 3px; }
 .brand-sub { font-size: 11.5px; color: var(--ink-2); letter-spacing: .04em; }
 
 .site-nav { gap: 30px; margin-left: auto; align-self: stretch; }
@@ -169,6 +175,7 @@ img { max-width: 100%; height: auto; }
   .brand-mark { width: 36px; height: 36px; }
   .brand-mark img { width: 34px; }
   .brand-name { font-size: 17px; letter-spacing: .1em; }
+  .brand-name .name-mark { margin-bottom: 0; }
   .lang { font-size: 12px; }
   .lang a, .lang [aria-current] { padding: 4px 7px; }
 }
@@ -257,6 +264,13 @@ img { max-width: 100%; height: auto; }
   font-size: clamp(60px, 8.6vw, 124px); font-weight: 200; line-height: 1; letter-spacing: .14em;
   margin-left: -.06em;
 }
+/* The name as the wordmark. 魏碑體 is a heavy brush face, so it is set smaller
+   than the light type it replaces, with more room before the slogan. */
+h1.home-name.home-name-mark { margin: 6px 0 30px; font-size: 0; line-height: 0; letter-spacing: 0; }
+h1.home-name-mark .name-mark-art { height: clamp(62px, 7vw, 100px); }
+/* The English name: two lines of blackletter, as wide as the text column. */
+h1.home-name-mark .name-mark-en { display: block; }
+h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 448px); }
 .home-intro .slogan-headline { margin: 0; font-size: clamp(22px, 2.3vw, 30px); line-height: 1.45; font-weight: 400; color: var(--ink); }
 .slogan-headline:lang(ja) { word-break: auto-phrase; text-wrap: balance; }
 .home-intro .slogan-headline strong { font-weight: 500; color: var(--ink); }
@@ -872,6 +886,12 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 }
 .footer-name { grid-area: name; margin: 0; color: var(--paper); font-size: 20px; font-weight: 300; letter-spacing: .1em;
   display: flex; align-items: center; gap: 14px; }
+/* 社團法人 is the kind of body, set small; 福和會 is the name, as the wordmark.
+   No space between them in the text, so it still reads 社團法人福和會. */
+.footer-name-lockup { display: inline-flex; align-items: center; gap: 10px; }
+.footer-name-kind { font-size: 14px; font-weight: 400; letter-spacing: .12em; color: var(--rim); }
+.footer-name .name-mark-art { height: 27px; }
+.footer-name .name-mark-en .name-mark-art { height: 52px; }
 .footer-contact { grid-area: contact; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 24px; margin: 0; }
 .footer-contact dt { color: var(--rim-2); white-space: nowrap; }
 .footer-contact dd { margin: 0; color: var(--paper); }

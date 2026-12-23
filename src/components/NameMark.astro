@@ -1,0 +1,30 @@
+---
+// src/components/NameMark.astro
+// The organisation's name as a wordmark (src/lib/brand.ts): 福和會 in 魏碑體
+// (`kind="zh"`, the default), or the English name in blackletter (`kind="en"`).
+// Used only where the name stands as a name: the header lockup, the home hero
+// and the footer. The picture is hidden from screen readers; the name is
+// still there as text (`text`), for them and for search engines. The outlines
+// take the text colour, so they follow the colour scheme. Size it with
+// `height` or `width` in CSS (.name-mark-art); the other side follows, so it
+// is never stretched.
+import { NAME_MARKS, type NameMarkKind } from '../lib/brand';
+
+interface Props {
+  kind?: NameMarkKind;
+  /** The name as text. By default what the outlines spell; 福和会 on ja. */
+  text?: string;
+  /** Draw the outlines in the page itself (the home hero, so the h1 needs no
+      second file). Elsewhere the page points to the cached file. */
+  inline?: boolean;
+}
+const { kind = 'zh', inline = false } = Astro.props;
+const mark = NAME_MARKS[kind];
+const text = Astro.props.text ?? mark.text;
+const { x, y, width, height } = mark.ink;
+const rule = mark.fillRule === 'evenodd' ? 'evenodd' : undefined;
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<span class={`name-mark name-mark-${kind}`}><svg class="name-mark-art" viewBox={`${x} ${y} ${width} ${height}`} width={width} height={height} aria-hidden="true" focusable="false">{inline
+  ? mark.paths.map((d) => <path d={d} fill-rule={rule} />)
+  : <use href={`${BASE}/${mark.file}#n`} />}</svg><span class="sr-only">{text}</span></span>
