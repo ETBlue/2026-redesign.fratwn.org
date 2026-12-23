@@ -172,8 +172,7 @@ twice. Every link works, and no content is missing.
 **What.** The home page shows the six value points of 保守價值 around the
 table. 福和會 wrote them in TW Mandarin and in Japanese. It wrote no English
 version. So the English home page shows a draft translation of the TW Mandarin
-lines. The caption beside it reads "From our page on conservative values ·
-draft translation".
+lines. Nothing on the page marks it as a draft; this question is the record.
 
 **The text to review.**
 
@@ -192,7 +191,5 @@ the Barry Goldwater quotation.
 
 **To decide.** For each line: approve it, or give the wording 福和會 wants.
 
-**If nobody decides.** The draft stays on the English home page, and the
-caption keeps saying it is a draft translation. When the text is approved or
-replaced, remove the words "draft translation" (`QUOTE_DRAFT_NOTE` in
-`src/lib/home.ts`).
+**If nobody decides.** The draft stays on the English home page. When the text
+is approved or replaced, update `VALUE_POINTS_EN_DRAFT` and its comment.
