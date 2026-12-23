@@ -99,6 +99,22 @@ const first = INTRO_PARTS.filter((p) => p !== 'what');
           </div>
         </section>
       ))}
+    {/* What: the fifth part of the same list. The slogan, then the six points of 保守價值. */}
+      <section class="about-part about-values" aria-labelledby="about-what">
+        <h2 class="about-part-h" id="about-what">{intro.what.label}</h2>
+        <div class="about-part-b">
+          <p class="about-claim">
+            <strong>{slogan.headline.emphasis}</strong>{slogan.headline.separator}{slogan.headline.rest}
+          </p>
+          {intro.what.text.map((line) => <p>{line}</p>)}
+          <ul class="about-points" role="list">
+            {points.map((point) => (
+              <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
+            ))}
+          </ul>
+          <p class="about-links"><a href={url('conservative-values/')}>{navLabel('conservative-values/')}</a></p>
+        </div>
+      </section>
     </div>
 
     <aside class="about-side" aria-label={TAB_LABEL.milestones[locale]}>
@@ -155,20 +171,4 @@ const first = INTRO_PARTS.filter((p) => p !== 'what');
     </aside>
   </div>
 
-  {/* What: the slogan, then the six points of 保守價值. */}
-  <section class="about-values" aria-labelledby="about-what">
-    <h2 class="about-part-h" id="about-what">{intro.what.label}</h2>
-    <div class="about-part-b">
-      <p class="about-claim">
-        <strong>{slogan.headline.emphasis}</strong>{slogan.headline.separator}{slogan.headline.rest}
-      </p>
-      {intro.what.text.map((line) => <p>{line}</p>)}
-      <ul class="about-points" role="list">
-        {points.map((point) => (
-          <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
-        ))}
-      </ul>
-      <p class="about-links"><a href={url('conservative-values/')}>{navLabel('conservative-values/')}</a></p>
-    </div>
-  </section>
 </article>

@@ -51,9 +51,10 @@ breadcrumb. No page shows both.
   are at `about/timeline/#y2024`.
 - **The introduction** is five short parts. Each has a heading in the display
   face at the left and two sentences, so the page is not one block of text.
-  Who, why, when and how stand beside the founding photograph and the facts
-  sheet. What is a wide block under them: the slogan as its opening line,
-  then the six points in two columns.
+  The five parts are one list beside the founding photograph and the facts
+  sheet: the same label column, the same text edge and the same hair line
+  between them. What is the fifth part: the slogan as its opening line, then
+  the six points in one column.
 - The parts link to where the site shows the matter: 福和會成員; 大事紀;
   國內活動, 國際交流, 保守觀點, 出版品, 十分鐘知天下; 保守價值.
 - The sentences are in `src/lib/about-intro.ts`. They are made from the
