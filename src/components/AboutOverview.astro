@@ -16,6 +16,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import NameMark from './NameMark.astro';
 import type { Locale } from '../lib/locale';
 import { SLOGANS } from '../lib/slogan';
@@ -31,7 +32,7 @@ import { personAnchor, nameLang, SEAT_COUNT } from '../lib/round-table';
 import {
   parseTimeline, mergeTimeline, timelineYears, eventIdFor, dayOfYear,
   SAME_ENTRY, ORGANISATION_ENTRIES, TIMELINE_LABEL, YEARS_LABEL, DOCUMENT_COUNT, ORIGINAL_MARK,
-  yearParts, OPEN_YEARS, MORE_LABEL, TOP_LABEL, ORIGINAL_NOTE,
+  yearParts, OPEN_YEARS, MORE_LABEL, TOP_LABEL, ORIGINAL_NOTE, pickPicture, type TimelineEntry,
 } from '../lib/about-timeline';
 
 interface Props { locale: Locale }
@@ -52,22 +53,47 @@ const events = await getCollection('events');
 const eventById = new Map(events.map((e) => [e.id, e]));
 const eventIds = new Set(eventById.keys());
 
-const rows = await Promise.all(
-  entries.map(async (entry) => {
-    const eventId = fullKeys.has(entry.key) ? eventIdFor(entry.key, eventIds) : undefined;
-    const event = eventId ? eventById.get(eventId) : undefined;
-    const org = ORGANISATION_ENTRIES[entry.key];
-    const picture = event ? await loadImage(event.data.hero ?? event.data.gallery[0]) : undefined;
-    return {
-      ...entry,
-      day: dayOfYear(entry.date),
-      org,
-      href: event ? url(eventPath({ id: event.id, ...event.data })) : org === 'chair' ? url(TAB_PATH.roster) : undefined,
-      section: event?.data.section,
-      picture,
-    };
-  }),
-);
+// The founding entry and its photograph stand in the introduction.
+const foundingKey = Object.keys(ORGANISATION_ENTRIES).find((k) => ORGANISATION_ENTRIES[k] === 'founding')!;
+const foundingEvent = eventById.get(eventIdFor(foundingKey, eventIds)!)!;
+const foundingFile = foundingEvent.data.hero ?? foundingEvent.data.gallery[0];
+const foundingPicture = await loadImage(foundingFile);
+
+// Each entry's picture: a photograph of its event that the page does not
+// show yet (pickPicture). Newest entry first, one after the other, so no
+// picture is used twice.
+const used = new Set<string>([foundingFile]);
+const sorted = timelineYears(entries).flatMap((y) => y.entries);
+const rows: Array<TimelineEntry & { day: string; org?: 'founding' | 'chair'; href?: string; section?: string; picture?: ImageMetadata; whole: boolean; cover: boolean }> = [];
+for (const entry of sorted) {
+  const eventId = fullKeys.has(entry.key) ? eventIdFor(entry.key, eventIds) : undefined;
+  const event = eventId ? eventById.get(eventId) : undefined;
+  const org = ORGANISATION_ENTRIES[entry.key];
+  let picture: ImageMetadata | undefined;
+  let whole = false;
+  let cover = false;
+  if (event) {
+    const files = [...new Set([event.data.hero, ...event.data.gallery].filter((f): f is string => Boolean(f)))];
+    const loaded = await Promise.all(files.map(async (file) => ({ file, image: await loadImage(file) })));
+    const choice = pickPicture(loaded.map((l) => ({ file: l.file, width: l.image.width, height: l.image.height })), used);
+    if (choice) {
+      used.add(choice.file);
+      picture = loaded.find((l) => l.file === choice.file)!.image;
+      whole = choice.whole;
+      cover = choice.cover;
+    }
+  }
+  rows.push({
+    ...entry,
+    day: dayOfYear(entry.date),
+    org,
+    href: event ? url(eventPath({ id: event.id, ...event.data })) : org === 'chair' ? url(TAB_PATH.roster) : undefined,
+    section: event?.data.section,
+    picture,
+    whole,
+    cover,
+  });
+}
 // The two newest years are shown whole. An older year shows its lead entry
 // and the entries about the organisation; the rest is in a <details>.
 const years = timelineYears(rows).map((y, i) => ({ ...y, ...yearParts(y.entries, i < OPEN_YEARS) }));
@@ -114,10 +140,10 @@ const address = ADDRESS[locale];
       <p class="about-more"><a href={url('conservative-values/')}>{navLabel('conservative-values/')}</a></p>
       {/* The photograph of the founding event, with the timeline's own line
           for it. The file is 960 px wide, so it is shown at 480 px at most. */}
-      {founding.picture && founding.href && (
+      {founding.href && (
         <figure class="about-photo">
           <a href={founding.href} tabindex="-1" aria-hidden="true">
-            <Image src={founding.picture} alt="" width={480} height={320} densities={[1, 2]} loading="eager" />
+            <Image src={foundingPicture} alt="" width={480} height={320} densities={[1, 2]} loading="eager" />
           </a>
           <figcaption><time datetime={founding.iso}>{founding.date}</time><span lang={founding.lang}>{founding.text}</span></figcaption>
         </figure>
@@ -187,10 +213,13 @@ const address = ADDRESS[locale];
             {r.href ? <a href={r.href}>{r.text}</a> : r.text}
           </p>
           {r.picture && r.href && (
-            <a class="tl-pic" href={r.href} tabindex="-1" aria-hidden="true">
+            <a class:list={['tl-pic', { 'tl-pic-whole': r.whole }]} href={r.href} tabindex="-1" aria-hidden="true">
               {r === y.lead
                 ? <Image src={r.picture} alt="" width={320} height={213} densities={[1, 2]} loading="lazy" />
-                : <Image src={r.picture} alt="" width={84} height={56} densities={[1, 2]} loading="lazy" />}
+                : r.whole
+                  /* A poster or a logo: the whole picture, not cut. */
+                  ? <Image src={r.picture} alt="" width={r.picture.width >= r.picture.height ? 84 : Math.round(56 * r.picture.width / r.picture.height)} densities={[1, 2]} loading="lazy" />
+                  : <Image src={r.picture} alt="" width={84} height={56} densities={[1, 2]} loading="lazy" />}
             </a>
           )}
         </li>

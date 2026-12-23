@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseTimeline, mergeTimeline, timelineYears, eventIdFor, dayOfYear, ENTRY_EVENT, ORGANISATION_ENTRIES, SAME_ENTRY , yearParts, OPEN_YEARS, MORE_LABEL } from '../src/lib/about-timeline';
+import { parseTimeline, mergeTimeline, timelineYears, eventIdFor, dayOfYear, ENTRY_EVENT, ORGANISATION_ENTRIES, SAME_ENTRY , yearParts, OPEN_YEARS, MORE_LABEL, isPhotograph, pickPicture, NOT_PHOTOGRAPHS } from '../src/lib/about-timeline';
 
 const md = (locale: string) => readFileSync(fileURLToPath(new URL(`../src/content/pages/about/${locale}.md`, import.meta.url)), 'utf8');
 const eventDir = fileURLToPath(new URL('../src/content/events/', import.meta.url));
@@ -148,5 +148,36 @@ describe('one year of the timeline: the lead entry and the fold', () => {
     expect(MORE_LABEL['zh-tw'](7)).toBe('其餘 7 則');
     expect(MORE_LABEL.en(1)).toBe('1 more entry');
     expect(MORE_LABEL.en(7)).toBe('7 more entries');
+  });
+});
+
+describe('the picture of a timeline entry', () => {
+  const pic = (file: string, width = 1600, height = 900) => ({ file, width, height });
+  it('a photograph is a landscape picture that is not a poster, a logo or a listed still', () => {
+    expect(isPhotograph(pic('a.jpg'))).toBe(true);
+    expect(isPhotograph(pic('a.jpg', 1600, 1200))).toBe(true);
+    expect(isPhotograph(pic('a.jpg', 1161, 1600))).toBe(false);
+    expect(isPhotograph(pic('a.jpg', 709, 677))).toBe(false);
+    expect(isPhotograph(pic('20221225POSTER.png'))).toBe(false);
+    expect(isPhotograph(pic('G&GLOGO.jpg'))).toBe(false);
+    for (const file of NOT_PHOTOGRAPHS) expect(isPhotograph(pic(file))).toBe(false);
+  });
+  it('takes the first photograph of the event, the cover first', () => {
+    expect(pickPicture([pic('poster.png', 858, 1210), pic('b.jpg'), pic('c.jpg')], new Set())).toEqual({ file: 'b.jpg', whole: false, cover: false });
+    expect(pickPicture([pic('a.jpg'), pic('b.jpg')], new Set())).toEqual({ file: 'a.jpg', whole: false, cover: true });
+  });
+  it('never repeats a picture that is already on the page', () => {
+    expect(pickPicture([pic('a.jpg'), pic('b.jpg')], new Set(['a.jpg']))).toEqual({ file: 'b.jpg', whole: false, cover: false });
+    expect(pickPicture([pic('a.jpg')], new Set(['a.jpg']))).toBeUndefined();
+  });
+  it('with no photograph, the cover is shown whole, not cut', () => {
+    expect(pickPicture([pic('tall.jpg', 808, 1600)], new Set())).toEqual({ file: 'tall.jpg', whole: true, cover: true });
+  });
+  it('a picture shown whole does not lead a year', () => {
+    const e = (key: string, extra: Record<string, unknown> = {}) => ({ key, ...extra });
+    expect(yearParts([e('a', { picture: 1, whole: true }), e('b', { picture: 1 })], true).lead?.key).toBe('b');
+    expect(yearParts([e('a', { picture: 1, whole: true })], true).lead).toBeUndefined();
+    // Only the event's own cover leads.
+    expect(yearParts([e('a', { picture: 1, cover: false }), e('b', { picture: 1, cover: true })], true).lead?.key).toBe('b');
   });
 });

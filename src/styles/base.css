@@ -1028,14 +1028,46 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .pub-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
 @media (min-width: 720px) { .pub-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 32px; } }
 @media (min-width: 1000px) { .pub-list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-/* The two basic documents: wide rows, the cover at the left. */
+/* A row item: the cover at the left, the text beside it. */
+.pub-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 20px; align-content: start; }
+.pub-row .pub-link { display: contents; }
+.pub-row .pub-cover { grid-row: 1 / span 4; }
+.pub-row .pub-title { grid-column: 2; margin-top: 2px; }
+.pub-row :is(.pub-meta, .pub-event) { grid-column: 2; }
+/* The forum papers by year: the year as on the timeline of the first tab. */
+.pub-year { padding-top: 24px; }
+.pub-group-forum .block-title { margin-bottom: 4px; }
+.pub-year .tl-year-num { top: 24px; font-size: clamp(34px, 4vw, 52px); }
+.pub-year .pub-list { grid-template-columns: minmax(0, 1fr); gap: 24px 40px; padding-bottom: 8px; }
+@media (min-width: 720px) { .pub-year .pub-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .pub-year .pub-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The charter and the position paper. */
+.pub-group-basic .pub-list { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 720px) {
   .pub-group-basic .pub-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pub-group-basic .pub { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 28px; align-content: start; }
-  .pub-group-basic .pub-link { display: contents; }
-  .pub-group-basic .pub-cover { grid-row: 1 / span 4; }
-  .pub-group-basic .pub-title { grid-column: 2; margin-top: 6px; font-size: 22px; }
-  .pub-group-basic :is(.pub-meta, .pub-event) { grid-column: 2; }
+  .pub-group-basic .pub-row { grid-template-columns: 150px minmax(0, 1fr); gap: 0 28px; }
+  .pub-group-basic .pub-title { margin-top: 6px; font-size: 22px; }
+}
+/* The magazine: the newest issue large, the other issues beside it. */
+.pub-feature { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 20px; }
+.pub-lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.pub-lead .pub-cover { aspect-ratio: auto; max-width: 340px; }
+.pub-lead .pub-cover img { height: auto; }
+.pub-lead .pub-title { margin-top: 18px; font-size: clamp(26px, 3vw, 36px); line-height: 1.25; }
+.pub-lead .pub-meta { margin-top: 10px; font-size: 14.5px; }
+@media (min-width: 560px) {
+  /* The cover at the left, its details beside it. */
+  .pub-lead { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 0 28px; }
+  .pub-lead .pub-link { display: contents; }
+  .pub-lead .pub-cover { grid-row: 1 / span 4; }
+  .pub-lead .pub-title { grid-column: 2; margin-top: 4px; }
+  .pub-lead :is(.pub-meta, .pub-event) { grid-column: 2; }
+}
+@media (min-width: 1000px) {
+  /* The lead takes the left half; the other three issues stand in a row at the right, at the foot. */
+  .pub-feature { grid-template-columns: minmax(0, 1fr) repeat(3, 140px); gap: 0 32px; align-items: end; }
+  .pub-lead { grid-column: 1; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 0 32px; align-self: stretch; }
+  .pub-lead .pub-title { font-size: clamp(24px, 2.4vw, 30px); }
 }
 .pub-link { display: block; color: var(--ink); text-decoration: none; }
 /* The first page of the PDF, as a printed sheet: every cover in the same
@@ -1171,6 +1203,8 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .tl-feature { padding-bottom: 24px; }
 .tl-feature .tl-pic { display: block; grid-row: 1; max-width: 320px; margin: 2px 0 8px; }
 @media (max-width: 719.98px) { .tl-feature .tl-pic img { aspect-ratio: 16 / 9; } }
+/* A poster or a logo is shown whole. */
+.tl-pic.tl-pic-whole img { aspect-ratio: auto; width: auto; max-width: 100%; max-height: 56px; margin-inline: auto; object-fit: contain; }
 .tl-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 6px 12px -8px rgba(var(--shade-rgb), .5); }
 /* Wide: date, text, photograph. */
 @media (min-width: 720px) {
@@ -1337,7 +1371,8 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   position: relative; color: #fff;
 }
 /* The h1 part. */
-:is(.listing-title, .page-title, .day-date) { border-image: var(--band-ground) fill 0 / 0 / 0 100vmax; }
+/* (Not a title inside .band-head: that block paints the ground for it.) */
+:is(.listing-title, .page-title, .day-date):not(.band-head *) { border-image: var(--band-ground) fill 0 / 0 / 0 100vmax; }
 /* The tab strip, the first part of its band: a faint light on its top edge. */
 .tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) {
   border-image: linear-gradient(180deg, color-mix(in srgb, #fff 6%, var(--table)) 0, color-mix(in srgb, #fff 6%, var(--table)) 1px, var(--table) 1px) fill 0 / 0 / 0 100vmax;
@@ -1365,13 +1400,14 @@ main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
 .tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) a[aria-current="page"] { color: #fff; }
 .tab-strip + :is(.roster, .publications, .about-overview) { padding-top: 0; }
 .tab-strip + :is(.roster, .publications, .about-overview, .day) > h1:first-child { margin-top: 0; padding-top: 22px; }
-.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) :focus-visible, .tab-strip + :is(.roster, .publications, .about-overview) :focus-visible { outline-color: var(--rim); }
+/* On the band the focus ring is light. Under the band it is the page's own ring (--accent). */
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) :focus-visible { outline-color: var(--rim); }
 .tab-strip:has(+ .roster) ~ * .round-table-roster { margin-top: 0; }
 /* The head of the three 關於本會 tabs: a low band with the title and one
    line of real content (the mission line, the role groups, the count of
    documents). */
 .band-head { position: relative; color: #fff; margin: 0 0 32px; padding: 14px 0 32px; border-image: var(--band-ground) fill 0 / 0 / 0 100vmax; }
-.band-head .page-title { position: static; margin: 0; padding: 0; font-size: clamp(30px, 3.4vw, 42px); border-image: none; }
+.band-head .page-title { position: static; margin: 0; padding: 0; font-size: clamp(30px, 3.4vw, 42px); }
 .band-head .about-title { font-size: 0; }
 .band-line { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--rim); }
 .band-head :focus-visible { outline-color: var(--rim); }

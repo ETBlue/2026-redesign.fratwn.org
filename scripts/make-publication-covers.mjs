@@ -3,7 +3,7 @@
 // src/assets/publications/.
 //
 //   reads   src/assets/publications/*.pdf
-//   writes  src/assets/publication-covers/<name>.jpg   (the first page, 480 px wide)
+//   writes  src/assets/publication-covers/<name>.jpg   (the first page, 960 px wide)
 //           src/lib/publication-meta.json              (pages and bytes of each PDF)
 //
 // Run it by hand when a PDF is added or replaced: `npm run publications:covers`.
@@ -30,7 +30,7 @@ for (const file of readdirSync(pdfDir).filter((f) => listed.has(f)).sort()) {
   const pages = Number(info.match(/^Pages:\s+(\d+)/m)?.[1]);
   if (!pages) throw new Error(`${file}: pdfinfo gave no page count`);
   // -singlefile writes <prefix>.jpg with no page number.
-  execFileSync('pdftoppm', ['-f', '1', '-l', '1', '-scale-to-x', '480', '-scale-to-y', '-1', '-jpeg', '-jpegopt', 'quality=82', '-singlefile', pdf, join(outDir, `${name}.tmp`)]);
+  execFileSync('pdftoppm', ['-f', '1', '-l', '1', '-scale-to-x', '960', '-scale-to-y', '-1', '-jpeg', '-jpegopt', 'quality=82', '-singlefile', pdf, join(outDir, `${name}.tmp`)]);
   renameSync(join(outDir, `${name}.tmp.jpg`), join(outDir, `${name}.jpg`));
   meta[file] = { pages, bytes: statSync(pdf).size };
 }

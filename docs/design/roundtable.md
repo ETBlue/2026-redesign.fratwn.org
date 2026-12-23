@@ -2,6 +2,53 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (thirteenth): the band on a phone, lead pictures, 出版品 by year
+
+### No page is wider than the screen
+
+- The head band of the inner pages paints its ground to the full width of
+  the window with a border image and an outset. That is paint only. Before,
+  it used a box 100vmax wider than the page on each side. A phone browser
+  sized its layout window to that box (1218 px on a 390 px screen), even
+  though the box was clipped, and sticky rows and links to a place on the
+  page missed their target. This held for every page with the band.
+- `npm run test:phone` (`scripts/check-phone-width.mjs`, also run by
+  `npm test`) opens 36 pages of all kinds and locales in Chrome's phone mode
+  at 390 px. Each must be 390 px wide, and every year link of the timeline
+  must land on its year, folded and unfolded.
+- Narrow: the row of years shows all nine years, each with the same share
+  of the width. The link to the top is its arrow.
+
+### The picture of a timeline entry (`pickPicture`, `yearParts`)
+
+- An entry shows the first *photograph* among its event's cover and
+  gallery. A photograph is in landscape format (1.2 to 1 or wider) and is
+  not a file named as a poster or a logo, nor one of the listed stills
+  (`NOT_PHOTOGRAPHS`).
+- No picture stands twice on the page. The founding photograph stands in
+  the introduction, so the year 2018 has a text-only entry.
+- An event with no photograph shows its cover whole, small, never cut.
+- The lead entry of a year is the newest entry whose event cover is a
+  photograph. A year may have no lead picture.
+
+### 出版品
+
+- **The magazine first.** Its newest issue is large, with its year, page
+  count and size beside it and a link to its event page; the other three
+  issues stand beside it.
+- **The forum papers by year**, newest first. The year is set as the years
+  of the timeline are (same numeral, same rule), so the two tabs read the
+  same way. Each paper is a row: cover at the left, title and details.
+- Then the charter and the position paper.
+- Covers are made at 960 px, so the large cover is sharp on a screen of
+  twice the density.
+
+### Focus ring
+
+- Under the band, links have the page's own focus ring (`--accent`, 4.5:1
+  on the page in all three schemes). A rule gave the band's light ring to
+  the whole page under the tab strip; it is removed.
+
 ## Note, 2026-12-23 (twelfth): 關於本會, second pass
 
 This note changes parts of the ninth note. Where the two differ, this one holds.

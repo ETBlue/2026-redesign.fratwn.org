@@ -10,7 +10,7 @@ import { SLOGANS } from '../src/lib/slogan';
 import { TAB_LABEL, ABOUT_SECTION_LABEL } from '../src/lib/about-tabs';
 import { TIMELINE_LABEL } from '../src/lib/about-timeline';
 import { ROSTER_GROUP_LABEL } from '../src/lib/roster-groups';
-import { PUBLICATIONS, PUBLICATION_KIND_LABEL, PUBLICATION_DETAILS, publicationGroups, fileSize } from '../src/lib/publications';
+import { PUBLICATIONS, PUBLICATION_KIND_LABEL, PUBLICATION_DETAILS, publicationGroups, publicationPage, fileSize } from '../src/lib/publications';
 import pubMeta from '../src/lib/publication-meta.json';
 import { EMAIL } from '../src/lib/contact';
 
@@ -45,6 +45,18 @@ describe('publications as data', () => {
     // Only an event that exists gets a link.
     expect(groups[2].items.find((i) => i.file === '20230701.pdf')!.eventId).toBeUndefined();
     expect(groups[1].items.every((i) => i.eventId === undefined)).toBe(true);
+  });
+  it('the page: the newest issue of the magazine leads; the forum papers stand by year, newest first', () => {
+    const page = publicationPage(new Set(['20190317', '20201219']));
+    expect(page.lead.file).toBe('20201219.pdf');
+    expect(page.lead.eventId).toBe('20201219');
+    expect(page.issues.map((i) => i.file)).toEqual(['MAG2020Nov.pdf', 'M_special2020.pdf', 'P_OctoberE.pdf']);
+    expect(page.forumYears.map((y) => [y.year, y.items.length])).toEqual([[2024, 2], [2023, 3], [2022, 1], [2021, 1], [2020, 1], [2019, 2]]);
+    expect(page.forumYears[1].items.map((i) => i.file)).toEqual(['20231028.pdf', '20230701.pdf', '20230408.pdf']);
+    expect(page.basic.map((i) => i.file)).toEqual(['FRAregulation2024.pdf', 'EnterpSpirit.pdf']);
+    // Every listed document stands on the page once.
+    const all = [page.lead, ...page.issues, ...page.forumYears.flatMap((y) => y.items), ...page.basic].map((i) => i.file);
+    expect(all.sort()).toEqual(PUBLICATIONS.map((p) => p.file).sort());
   });
   it('writes a file size as a reader expects it', () => {
     expect(fileSize(182610)).toBe('178 KB');
@@ -143,9 +155,14 @@ describe.skipIf(!built)('關於本會: the timeline', () => {
         for (const day of days) expect(day.slice(0, 4)).toBe(text(section.querySelector('.tl-year-num')));
       }
       // One lead entry with the large photograph in each year.
-      expect(section.querySelectorAll('.tl-feature'), section.id).toHaveLength(1);
-      expect(section.querySelector('.tl-feature .tl-pic img')!.getAttribute('width')).toBe('320');
-      expect(section.querySelector('.tl-feature .tl-pic img')!.getAttribute('srcset')).toMatch(/ 2x$/);
+      // The founding year has one entry, and its photograph stands in the introduction.
+      expect(section.querySelectorAll('.tl-feature'), section.id).toHaveLength(section.id === 'y2018' ? 0 : 1);
+      if (section.id !== 'y2018') {
+        expect(section.querySelector('.tl-feature .tl-pic img')!.getAttribute('width')).toBe('320');
+        expect(section.querySelector('.tl-feature .tl-pic img')!.getAttribute('srcset')).toMatch(/ 2x$/);
+        // A lead picture is a photograph, never a picture shown whole.
+        expect(section.querySelector('.tl-feature .tl-pic-whole')).toBeNull();
+      }
     }
     // The two newest years are whole. An older year keeps the rest in a <details>, in the HTML.
     const folds = [...d.querySelectorAll('.tl-year')].map((s) => s.querySelectorAll('details.tl-more .tl-entry').length);
@@ -172,7 +189,16 @@ describe.skipIf(!built)('關於本會: the timeline', () => {
     expect(new Set(events).size).toBe(42);
     for (const h of events) expect(pageExists(h), h).toBe(true);
     expect(links.filter((h) => h.endsWith('/about/roster/'))).toHaveLength(2);
-    expect(d.querySelectorAll('.tl-pic img')).toHaveLength(42);
+    expect(d.querySelectorAll('.tl-pic img')).toHaveLength(41);
+    // No picture stands twice on the page.
+    const file = (img: Element) => img.getAttribute('src')!.split('/').pop()!.split('.')[0];
+    const files = [...d.querySelectorAll('.about-photo img, .tl-pic img')].map(file);
+    expect(new Set(files).size).toBe(files.length);
+    expect(d.querySelectorAll('#y2018 .tl-pic')).toHaveLength(0);
+    // 2022 and 2021 lead with a photograph of an event, not with a poster or a newspaper page.
+    expect(file(d.querySelector('#y2022 .tl-feature img')!)).toBe('20221022_02');
+    expect(file(d.querySelector('#y2021 .tl-feature img')!)).toBe('20210625_01');
+    expect(file(d.querySelector('#y2019 .tl-feature img')!)).toBe('JCAPC2019_01');
     for (const pic of d.querySelectorAll('.tl-pic')) {
       // The picture repeats the text link, so it is out of the tab order and of the accessibility tree.
       expect(pic.getAttribute('tabindex')).toBe('-1');
@@ -242,12 +268,24 @@ describe.skipIf(!built)('關於本會: the roster', () => {
 });
 
 describe.skipIf(!built)('關於本會: the publications', () => {
-  it.each(LOCALES.map((l) => [l]))('%s: three groups; each item has a cover, year, pages, size, language', (locale) => {
+  it.each(LOCALES.map((l) => [l]))('%s: the magazine first with its newest issue large, the forum papers by year, then the basic documents', (locale) => {
     const d = doc(`${locale}/about/publications/`);
     const groups = [...d.querySelectorAll('.pub-group')];
     expect(groups.map((g) => text(g.querySelector('h2')).replace(/\s*\d+$/, ''))).toEqual(
-      (['basic', 'magazine', 'forum'] as const).map((k) => PUBLICATION_KIND_LABEL[k][locale]));
-    expect(groups.map((g) => g.querySelectorAll('.pub').length)).toEqual([2, 4, 10]);
+      (['magazine', 'forum', 'basic'] as const).map((k) => PUBLICATION_KIND_LABEL[k][locale]));
+    expect(groups.map((g) => g.querySelectorAll('.pub').length)).toEqual([4, 10, 2]);
+    expect(groups.map((g) => text(g.querySelector('.pub-count')))).toEqual(['4', '10', '2']);
+    // The lead: the newest issue, with what the data says about it.
+    const lead = d.querySelector('.pub-group-magazine .pub-lead')!;
+    expect(d.querySelectorAll('.pub-lead')).toHaveLength(1);
+    expect(lead.querySelector('a.pub-link')!.getAttribute('href')).toContain('20201219');
+    expect(text(lead.querySelector('.pub-meta'))).toMatch(/2020.*8.*PDF 4\.1 MB/);
+    expect(lead.querySelector('.pub-cover img')!.getAttribute('width')).toBe('340');
+    // The years of the forum papers, set as the years of the timeline are.
+    const years = [...d.querySelectorAll('.pub-group-forum .pub-year')];
+    expect(years.map((y) => text(y.querySelector('h3.tl-year-num')))).toEqual(['2024', '2023', '2022', '2021', '2020', '2019']);
+    expect(years.map((y) => y.querySelectorAll('.pub').length)).toEqual([2, 3, 1, 1, 1, 2]);
+    for (const y of years) for (const m of y.querySelectorAll('.pub-meta')) expect(text(m)).toContain(text(y.querySelector('h3')));
     const items = [...d.querySelectorAll('.pub')];
     expect(items).toHaveLength(PUBLICATIONS.length);
     for (const item of items) {
@@ -255,7 +293,6 @@ describe.skipIf(!built)('關於本會: the publications', () => {
       expect(link.getAttribute('href')).toMatch(/\.pdf$/);
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-      expect(item.querySelector('.pub-cover img')).not.toBeNull();
       expect(text(item.querySelector('.pub-meta'))).toMatch(/\d+.*PDF [\d.]+ (KB|MB)/);
       // The language is said once, in the band, not on each card.
       expect(text(item)).not.toMatch(/Taiwanese Mandarin|台湾華語|台灣華語/);
@@ -272,5 +309,12 @@ describe.skipIf(!built)('關於本會: the publications', () => {
     for (const h of links) expect(pageExists(h), h).toBe(true);
     const item = [...d.querySelectorAll('.pub')].find((i) => i.querySelector('a.pub-link')!.getAttribute('href')!.includes('20190317'))!;
     expect(item.querySelector('.pub-event a')!.getAttribute('href')).toContain('/events/2019-03-17-');
+  });
+  it('under the band the focus ring is the page\'s own (--accent), not the light ring of the band', () => {
+    const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
+    expect(css).toContain(':focus-visible { outline: 2px solid var(--accent);');
+    // No rule gives the light ring to a whole page under the tab strip.
+    expect(css).not.toMatch(/\.tab-strip \+ :is\([^)]*\.roster[^)]*\) :focus-visible/);
+    expect(css).not.toMatch(/\.round-table[^{]*:focus-visible[^{]*\{[^}]*--rim/);
   });
 });

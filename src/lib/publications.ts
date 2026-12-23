@@ -166,8 +166,9 @@ export const PAGE_COUNT: Record<Locale, (n: number) => string> = {
 };
 
 /**
- * The publications in groups by kind, newest year first inside a group (items
- * of one year keep the list's order; an item with no year comes last).
+ * The publications in groups by kind, newest first inside a group: by year,
+ * and inside one year the later item of the list first (the list is in the
+ * order of time). An item with no year comes last.
  * `eventIds` are the ids of the event pages that exist.
  */
 export function publicationGroups(eventIds: ReadonlySet<string>): { kind: PublicationKind; items: PublicationItem[] }[] {
@@ -184,9 +185,32 @@ export function publicationGroups(eventIds: ReadonlySet<string>): { kind: Public
     kind,
     items: items
       .filter((i) => i.kind === kind)
-      .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.index - b.index)
+      .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || (a.year === undefined ? a.index - b.index : b.index - a.index))
       .map(({ index: _index, ...rest }) => rest),
   }));
+}
+
+/**
+ * The page of 出版品:
+ * - `lead`: the newest issue of the magazine, shown large;
+ * - `issues`: the other issues, newest first;
+ * - `forumYears`: the forum papers by year, newest year first, as the timeline of 關於本會 is;
+ * - `basic`: the charter and the position paper.
+ */
+export function publicationPage(eventIds: ReadonlySet<string>): {
+  lead: PublicationItem; issues: PublicationItem[]; forumYears: { year: number; items: PublicationItem[] }[]; basic: PublicationItem[];
+} {
+  const groups = publicationGroups(eventIds);
+  const of = (kind: PublicationKind) => groups.find((g) => g.kind === kind)!.items;
+  const [lead, ...issues] = of('magazine');
+  const forumYears: { year: number; items: PublicationItem[] }[] = [];
+  for (const item of of('forum')) {
+    if (item.year === undefined) throw new Error(`Forum paper "${item.file}" has no year in PUBLICATION_DETAILS.`);
+    const last = forumYears[forumYears.length - 1];
+    if (last && last.year === item.year) last.items.push(item);
+    else forumYears.push({ year: item.year, items: [item] });
+  }
+  return { lead, issues, forumYears, basic: of('basic') };
 }
 
 /** The language of the documents. All sixteen are in TW Mandarin. */
