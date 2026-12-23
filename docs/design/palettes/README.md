@@ -110,6 +110,6 @@
 | 頁尾 | 1440 px | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) | [classic-footer](classic-footer.webp) |
 | 手機首頁上方 | 390 px | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) | [classic-home-phone](classic-home-phone.webp) |
 
-截圖是 2026-12-23 的網站：襯線標題字體、圓桌外圈與座位落在桌子的底面上、關於本會各頁上方沒有標語區塊。
+截圖是 2026-12-23 的網站：襯線標題字體、圓桌外圈與座位落在桌子的底面上、關於本會各頁上方沒有標語區塊，改為桌面色的橫帶；區塊標題前面是一條短線，沒有座位圖示。
 
 截圖由 `shoot.mjs` 產生：先執行 `npm run build`，再執行 `node docs/design/palettes/shoot.mjs`。
