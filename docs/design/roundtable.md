@@ -2,6 +2,33 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (tenth): the seat is a bullet, not a heading ornament
+
+The small globe (the seat) no longer stands before a section heading.
+
+| Where the seat was removed | Pages |
+|---|---|
+| Section headings (`.block-title`) | home: 本會工作, 最新活動, 國際夥伴交流, 座上賓, 支持福和會, 十分鐘知天下, 保守觀點; 關於本會: 大事紀; 出版品: the three group headings; event pages: 活動照片 |
+| The 在座 label on an agenda row (`.card-guests-label`) | home, 國內活動, 國際交流 and their year pages |
+
+A section heading now opens with a short rule (44 x 2 px, the table's
+colour; the light rim colour on the 座上賓 band), 18 px above the text. The
+size, the weight and the space under the heading are as before.
+
+Where the seat stays, and why:
+
+| Place | Why |
+|---|---|
+| The current item of the main menu, the tab strip and the year row | it marks where the reader is |
+| The six value points (numbered seats), the points on the 保守價值 page | list items |
+| Guests in 座上賓, people on the roster | one seat for one person |
+| The round tables (home, roster) | they are seats |
+| Entries of the timeline; the three columns of 國際夥伴交流 | points on a line |
+
+Two places were not clear. The 在座 label is a label, not a list item, so
+its seat is removed. The seat on each column of 國際夥伴交流 sits on the
+shared line (the table's edge) and marks a place at the table, so it stays.
+
 ## Note, 2026-12-23 (ninth): the 關於本會 section
 
 The three pages of 關於本會 are built again. Every word and number on them
@@ -943,7 +970,7 @@ Every block starts on the same left edge. Content is left aligned.
   put a Latin face first. Windows falls back to Microsoft JhengHei.
 - **Agenda row** (`EventCard.astro`). The date large on the left, the title,
   the guest names and a coverage count in the middle, the photo on the right.
-- **Block title.** A light heading with a seat in front of it.
+- **Block title.** A light serif heading under a short rule in the table's colour. No seat stands before a heading (tenth note).
 
 ### Motion
 
