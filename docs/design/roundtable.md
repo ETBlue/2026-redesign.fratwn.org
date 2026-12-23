@@ -8,6 +8,16 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (twenty-seventh): shadows belong to the table picture
+
+The rule "no shadow" is for elements of the interface: bullets, marks in
+menus and lists, column heads, the logo plate. Inside the table picture
+the shadows are part of the drawing and stay: the floor shadow under the
+table, the shadow under each seat, the shadow of the number badges
+(`.ht-num`), the soft shadow under the roster's table. None of them was
+changed by the twenty-first note. The rule is in the
+[design guide](guide.md), section 5.
+
 ## Note, 2026-12-24 (twenty-sixth): column heads of 國際夥伴交流; one line in the row of years
 
 - **國際夥伴交流.** Each column head is a seat and its own line. The line
