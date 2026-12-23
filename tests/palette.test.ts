@@ -95,6 +95,10 @@ for (const [name, p] of Object.entries(SCHEMES)) {
     it('the focus ring and the seats (--metal, --accent) are seen on paper and sheet, 3:1', () => {
       for (const c of ['metal', 'accent']) for (const bg of ['paper', 'sheet']) expect(contrast(p[c], p[bg]), `${c} on ${bg}`).toBeGreaterThanOrEqual(3);
     });
+    it('the seat has two sets of tones, and its base is 3:1 on its ground: the light set on paper and linen, the dark-ground set on the bands', () => {
+      for (const bg of ['paper', 'sheet', 'linen']) expect(contrast(p['sv-pewter-1'], p[bg]), `light-ground seat on ${bg}`).toBeGreaterThanOrEqual(3);
+      for (const bg of ['table', 'table-2', 'lacquer-guests-end', 'lacquer-footer-end', 'lacquer-band-end']) expect(contrast(p['sv-pewter-dark-1'], p[bg]), `dark-ground seat on ${bg}`).toBeGreaterThanOrEqual(3);
+    });
     it('the tropic line is seen on the table top where it runs (the back half), 3:1', () => expect(contrast(p['mark-tropic'], p['sv-top-0'])).toBeGreaterThanOrEqual(3));
     it('the inlay lines are seen on the band, 3:1', () => expect(contrast(p.inlay, p.table)).toBeGreaterThanOrEqual(3));
     it('the primary colour is the organisation\'s teal: every band and table colour is within 3° of it', () => {
@@ -233,7 +237,7 @@ describe('classic', () => {
 
 describe('the seats and the logo plate are flat', () => {
   const css = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
-  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].split('*/').pop()!.trim(), body: m[2] }));
 
   it('no seat has a ring or a drop shadow', () => {
     const seats = rules.filter((r) => r.body.includes('background: var(--seat)'));
@@ -248,6 +252,16 @@ describe('the seats and the logo plate are flat', () => {
     const phone = rules.find((r) => r.sel.endsWith('.site-menu > nav a[aria-current="page"]'))!;
     expect(phone.body).toContain('border-left-color: var(--accent)');
     expect(css).not.toContain('.site-menu > nav a[aria-current="page"]::before');
+  });
+
+  it('a dark container gives the seat its dark-ground tones, so no variant is chosen by hand', () => {
+    const dark = rules.find((r) => r.body.includes('--sv-pewter-1: var(--sv-pewter-dark-1)'))!;
+    for (const sel of ['.home-guests', '.site-footer', '.band-head']) expect(dark.sel.split(',').map((x) => x.trim())).toContain(sel);
+    for (const i of [0, 1, 2]) expect(dark.body).toContain(`--sv-pewter-${i}: var(--sv-pewter-dark-${i})`);
+    // --seat is worked out where it is declared, so the container declares it again with the same drawing.
+    const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+    const seat = tokens.match(/--seat: ([^;]+);/)![1];
+    expect(dark.body).toContain(`--seat: ${seat};`);
   });
 
   it('the logo plate has no shadow and no rim', () => {

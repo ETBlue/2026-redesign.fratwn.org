@@ -34,7 +34,12 @@
   --shadow-print: 0 1px 1px rgba(0, 60, 58, .10), 0 12px 28px -12px rgba(0, 60, 58, .35);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(0, 60, 58, .08), 0 18px 40px -24px rgba(0, 60, 58, .45);
   /* The seat: flat shaded. A hard-edged highlight over a base with a hard-edged
-     shade. Each scheme sets the three colours (--sv-pewter-*), not this token. */
+     shade. Each scheme sets the three colours, not this token, and it sets
+     them twice: --sv-pewter-* for light grounds (paper, sheet, the strip) and
+     --sv-pewter-dark-* for dark grounds (the bands, the footer). A dark
+     container puts the second set in place of the first (base.css), so a
+     seat takes the right tones from where it stands. The base tone is at
+     least 3:1 on its ground (tests/palette.test.ts). */
   --seat: radial-gradient(13% 13% at 31% 27%, var(--sv-pewter-0) 0 78%, transparent 100%), radial-gradient(55% 55% at 39% 35%, var(--sv-pewter-1) 0 93%, var(--sv-pewter-2) 100%);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .14 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --shade-rgb: 0, 60, 58;
@@ -68,8 +73,11 @@
   --sv-lacquer-2: #007b78;
   --sv-lacquer-3: #006260;
   --sv-pewter-0: #f0f5f5;
-  --sv-pewter-1: #9bafb0;
-  --sv-pewter-2: #5a7576;
+  --sv-pewter-1: #6f8789;
+  --sv-pewter-2: #465d5e;
+  --sv-pewter-dark-0: #ffffff;
+  --sv-pewter-dark-1: #dfe6e6;
+  --sv-pewter-dark-2: #a3b8b9;
 
   /* No web fonts. The system's own CJK faces: a sans for the voice of the
      site (headings, names, navigation), a serif only for long reading. */
@@ -154,8 +162,11 @@
   --sv-lacquer-2: #007a71;
   --sv-lacquer-3: #00645d;
   --sv-pewter-0: #f6ecd2;
-  --sv-pewter-1: #c2a05a;
-  --sv-pewter-2: #8a6b2b;
+  --sv-pewter-1: #9a7a34;
+  --sv-pewter-2: #6b521c;
+  --sv-pewter-dark-0: #fffaf0;
+  --sv-pewter-dark-1: #e9dcb4;
+  --sv-pewter-dark-2: #c2a05a;
 }
 
 /* classic: the colours of the first version of this site, before 圓桌
@@ -224,6 +235,9 @@
   --sv-pewter-0: #c9ced6;
   --sv-pewter-1: #4a515c;
   --sv-pewter-2: #12161c;
+  --sv-pewter-dark-0: #ffffff;
+  --sv-pewter-dark-1: #f3f1eb;
+  --sv-pewter-dark-2: #b9b6ac;
 }
 
 /* The TW faces, kept apart so a TW Mandarin passage on a ja or en page can
