@@ -144,25 +144,20 @@ img { max-width: 100%; height: auto; }
   color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap;
 }
 .site-nav a:hover { color: var(--accent); }
-/* The current section takes a seat: a pewter sphere on the bar's own rule.
-
-   One rule for every seat that sits on a line (here, the heads of 國際夥伴
-   交流, the timeline): there is a gap between the seat and the line, and
-   the ground shows in the gap. No seat has a white outline, and no seat has
-   a shadow. On the page's ground the line itself stops before the seat
-   (border-image), so the gap is the ground, grain included, in every scheme.
-
-   This seat is across two grounds: the header above the rule, the strip or
-   the hero under it. The ring has the header's colour and is drawn only on
-   the rule and above it (clip-path); under the rule the seat stands on the
-   lower ground with no ring. */
+/* The current section: a bar in the accent colour on the header's bottom
+   edge, as wide as the item's text. The seat is the mark of the second level
+   (the submenu in the light strip, the tab strips), so the two levels look
+   different. The bar is drawn outside the flow, so no item moves. Hover is
+   the accent colour only; focus is the site's focus ring. */
 .site-nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
 .site-nav a[aria-current="page"]::after {
-  content: ''; position: absolute; left: 50%; bottom: -5px;
-  width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
-  background: var(--seat); box-shadow: 0 0 0 3px var(--sheet);
-  clip-path: path('M-3 -3H12V5H-3Z M9 4.5A4.5 4.5 0 1 1 0 4.5A4.5 4.5 0 1 1 9 4.5Z');
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--accent);
 }
+/* One rule for every seat that sits on a line (the heads of 國際夥伴交流,
+   the timeline): there is a gap between the seat and the line, and the
+   ground shows in the gap. No seat has a white outline, and no seat has a
+   shadow. The line itself stops before the seat (border-image), so the gap
+   is the ground, grain included, in every scheme. */
 
 /* Language: three plain words, the current one held in a soft pill. The
    middle dots between them are markup for old browsers; the gap replaces them. */
@@ -194,13 +189,12 @@ img { max-width: 100%; height: auto; }
   padding: 6px var(--gutter) 14px; box-shadow: 0 16px 28px -12px rgba(var(--shade-rgb), .3);
 }
 .site-menu > nav a {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 0; border-bottom: 1px solid var(--rule-hair);
+  display: flex; align-items: center;
+  padding: 12px 0 12px 14px; border-bottom: 1px solid var(--rule-hair); border-left: 3px solid transparent;
   color: var(--ink); text-decoration: none; font-size: 17px;
 }
-.site-menu > nav a::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
-.site-menu > nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
-.site-menu > nav a[aria-current="page"]::before { background: var(--seat); }
+/* The current section on a phone: the same bar, at the row's left side. */
+.site-menu > nav a[aria-current="page"] { color: var(--accent); font-weight: 500; border-left-color: var(--accent); }
 @media (max-width: 899px) {
   .lang a, .lang [aria-current] { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; background: none; }
   .lang [aria-current] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
