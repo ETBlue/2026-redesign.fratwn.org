@@ -5,16 +5,24 @@
 // page. Needs `npm run build` first. Skipped where Chrome is not installed.
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const script = fileURLToPath(new URL('../scripts/check-phone-width.mjs', import.meta.url));
 const built = existsSync(fileURLToPath(new URL('../dist/zh-tw/about/index.html', import.meta.url)));
 
+// Not spawnSync: a blocked test worker cannot answer vitest for the length of the run.
+const runScript = () => new Promise<{ stdout: string; status: number | null }>((done) => {
+  const child = spawn(process.execPath, [script], { timeout: 150_000 });
+  let stdout = '';
+  child.stdout.on('data', (d) => { stdout += d; });
+  child.on('close', (status) => done({ stdout, status }));
+});
+
 describe.skipIf(!built || !existsSync(CHROME))('on a phone (390 px, Chrome phone mode)', () => {
-  it('no page of the sample is wider than the screen, and every year link lands on its year', () => {
-    const run = spawnSync(process.execPath, [script], { encoding: 'utf8', timeout: 150_000 });
+  it('no page of the sample is wider than the screen, and every year link lands on its year', async () => {
+    const run = await runScript();
     const report = JSON.parse(run.stdout.trim().split('\n').pop() || '{"faults":["no report"]}');
     expect(report.faults).toEqual([]);
     expect(report.pages).toBe(45);

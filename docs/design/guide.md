@@ -191,6 +191,8 @@ Three levels, three active marks:
 | Under the table picture the six points are a numbered list; the numbers stand on the seats. | Labels around the table do not fit. | `.home-stage.has-cards`, `.ht-num` |
 | A long menu stays whole on the screen: every item of a submenu and every year of the year row is inside the screen. Links in menus are 44 px high. | Touch. | `scripts/check-phone-width.mjs` |
 | The main menu is a `<details>` panel. | It opens with no script. | `.site-menu` |
+| The open main menu is above every other part of a page. The site has one stacking order, as tokens: `--z-above`, `--z-sticky`, `--z-panel`, `--z-header`, `--z-skip`. Every `z-index` reads one of them. | A row that sticks to the window's top must not lie over the menu. | `tokens.css`, `tests/stacking.test.ts`, `npm run test:controls` |
+| A control can be clicked: nothing lies over it. | A control under another part looks right and does not work. | `scripts/check-controls.mjs` |
 
 ## 12. Checklist for a new page
 

@@ -14,6 +14,17 @@
    - The colours of the logo (blue globe, green island) stay in the logo.
    Every text pair is WCAG AA or better (tests/palette.test.ts). */
 :root {
+  /* The stacking order, lowest first. One order for the whole site:
+     above    a part over its own neighbours inside one block
+     sticky   a row that stays at the window's top (the row of years)
+     panel    a panel that opens over the content (the list of years)
+     header   the header, with the open main menu: above every part of a page
+     skip     the link to the content, when it has the focus */
+  --z-above: 1;
+  --z-sticky: 10;
+  --z-panel: 20;
+  --z-header: 30;
+  --z-skip: 40;
   --paper: #ecf1f1;
   --sheet: #f9fbfb;
   --linen: #e0e8e8;
