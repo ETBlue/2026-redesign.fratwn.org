@@ -1,17 +1,18 @@
-// The three colour schemes and the temporary preview switch (src/lib/palette.ts).
+// The four colour schemes and the temporary preview switch (src/lib/palette.ts).
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PALETTES, DEFAULT_PALETTE, resolvePalette, paletteAttr, PALETTE_PREVIEW_SCRIPT } from '../src/lib/palette';
 
 describe('the build-time scheme', () => {
-  it('knows three schemes, green first', () => {
-    expect(PALETTES).toEqual(['green', 'blue', 'teal']);
+  it('knows four schemes, green first', () => {
+    expect(PALETTES).toEqual(['green', 'blue', 'teal', 'warm']);
     expect(DEFAULT_PALETTE).toBe('green');
   });
   it('reads FRA_PALETTE', () => {
     expect(resolvePalette('blue')).toBe('blue');
     expect(resolvePalette('teal')).toBe('teal');
+    expect(resolvePalette('warm')).toBe('warm');
     expect(resolvePalette('green')).toBe('green');
   });
   it('falls back to green for nothing or an unknown value', () => {
@@ -24,6 +25,7 @@ describe('the build-time scheme', () => {
     expect(paletteAttr('green')).toBeUndefined();
     expect(paletteAttr('blue')).toBe('blue');
     expect(paletteAttr('teal')).toBe('teal');
+    expect(paletteAttr('warm')).toBe('warm');
   });
 });
 
@@ -62,6 +64,7 @@ describe('the preview switch (temporary)', () => {
     expect(second.attrs['data-palette']).toBe('green');
     expect(Object.values(second.store)).toEqual(['green']);
   });
+  it('applies ?palette=warm', () => expect(run('?palette=warm').attrs['data-palette']).toBe('warm'));
   it('ignores unknown values', () => {
     const r = run('?palette=red');
     expect(r.attrs).toEqual({});

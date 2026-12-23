@@ -1,10 +1,10 @@
 // src/lib/palette.ts
-// The three colour schemes of 圓桌: green (default), blue and teal.
+// The four colour schemes of 圓桌: green (default), blue, teal and warm.
 // The colours live in src/styles/tokens.css, one block per scheme, selected
 // by `data-palette` on <html>. See docs/design/roundtable.md and
 // docs/design/palettes/.
 
-export const PALETTES = ['green', 'blue', 'teal'] as const;
+export const PALETTES = ['green', 'blue', 'teal', 'warm'] as const;
 export type Palette = (typeof PALETTES)[number];
 export const DEFAULT_PALETTE: Palette = 'green';
 
@@ -21,7 +21,7 @@ export function paletteAttr(palette: Palette): Palette | undefined {
 // TEMPORARY: the preview switch. Remove it when one scheme is chosen
 // (this constant, its <script> in BaseLayout.astro and its tests).
 //
-// A page opened with ?palette=green|blue|teal shows that scheme, and the
+// A page opened with ?palette=green|blue|teal|warm shows that scheme, and the
 // browser tab remembers it (sessionStorage), so every next page in that tab
 // uses it too. There is no visible control. Unknown values are ignored.
 // It runs inline in <head>, before the first paint, so there is no flash.
