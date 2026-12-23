@@ -8,7 +8,7 @@
 // take the text colour, so they follow the colour scheme. Size it with
 // `height` or `width` in CSS (.name-mark-art); the other side follows, so it
 // is never stretched.
-import { NAME_MARKS, type NameMarkKind } from '../lib/brand';
+import { NAME_MARKS, nameMarkBox, type NameMarkKind } from '../lib/brand';
 
 interface Props {
   kind?: NameMarkKind;
@@ -21,7 +21,9 @@ interface Props {
 const { kind = 'zh', inline = false } = Astro.props;
 const mark = NAME_MARKS[kind];
 const text = Astro.props.text ?? mark.text;
-const { x, y, width, height } = mark.ink;
+// The ink box plus a small margin. The width and height attributes give the
+// browser the proportions; base.css sets the size and the same ratio.
+const { x, y, width, height } = nameMarkBox(kind);
 const rule = mark.fillRule === 'evenodd' ? 'evenodd' : undefined;
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---

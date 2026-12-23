@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
-import { NAME_MARK, NAME_MARK_EN } from '../src/lib/brand';
+import { NAME_MARK, NAME_MARK_EN, NAME_MARK_MARGIN, nameMarkBox, nameMarkFile } from '../src/lib/brand';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
@@ -40,13 +40,91 @@ describe('the English wordmark data', () => {
   });
 });
 
+// The bounds of path data. Curves are sampled, so these are the bounds of the
+// ink, not of the control points.
+function pathBounds(d: string) {
+  const tok = d.match(/[A-Za-z]|-?(?:\d*\.\d+|\d+)/g)!;
+  let i = 0, cmd = '', prev = '', x = 0, y = 0, sx = 0, sy = 0, px = 0, py = 0;
+  const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const pt = (a: number, c: number) => {
+    b.minX = Math.min(b.minX, a); b.maxX = Math.max(b.maxX, a); b.minY = Math.min(b.minY, c); b.maxY = Math.max(b.maxY, c);
+  };
+  const num = () => Number(tok[i++]);
+  const cubic = (p: number[]) => {
+    for (let t = 0; t <= 1.0001; t += 0.05) {
+      const u = 1 - t;
+      pt(u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6],
+        u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]);
+    }
+  };
+  while (i < tok.length) {
+    if (/[A-Za-z]/.test(tok[i])) cmd = tok[i++];
+    const rel = cmd === cmd.toLowerCase();
+    const ox = rel ? x : 0, oy = rel ? y : 0;
+    const c = cmd.toLowerCase();
+    if (c === 'm') { x = ox + num(); y = oy + num(); sx = x; sy = y; pt(x, y); prev = cmd; cmd = rel ? 'l' : 'L'; continue; }
+    else if (c === 'l') { x = ox + num(); y = oy + num(); pt(x, y); }
+    else if (c === 'h') { x = ox + num(); pt(x, y); }
+    else if (c === 'v') { y = oy + num(); pt(x, y); }
+    else if (c === 'c' || c === 's') {
+      const smooth = /[cs]/i.test(prev);
+      const c1 = c === 'c' ? [ox + num(), oy + num()] : smooth ? [2 * x - px, 2 * y - py] : [x, y];
+      const rest = [ox + num(), oy + num(), ox + num(), oy + num()];
+      cubic([x, y, ...c1, ...rest]);
+      [px, py, x, y] = rest;
+    } else if (c === 'z') { x = sx; y = sy; }
+    else throw new Error(`path command ${cmd}`);
+    prev = cmd;
+  }
+  return b;
+}
+
+// The header's name was cut off in Firefox and Safari. These guard the fix.
+describe('nothing clips the wordmark', () => {
+  it.each([['zh', NAME_MARK], ['en', NAME_MARK_EN]] as const)('%s: every outline lies inside the shown box, with a margin, and inside the view box', (kind, data) => {
+    const box = nameMarkBox(kind);
+    const [, , vw, vh] = data.viewBox.split(' ').map(Number);
+    expect(NAME_MARK_MARGIN).toBeGreaterThanOrEqual(1);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(vw);
+    expect(box.y + box.height).toBeLessThanOrEqual(vh);
+    for (const d of data.paths) {
+      const b = pathBounds(d);
+      expect(b.minX).toBeGreaterThanOrEqual(box.x + 1);
+      expect(b.minY).toBeGreaterThanOrEqual(box.y + 1);
+      expect(b.maxX).toBeLessThanOrEqual(box.x + box.width - 1);
+      expect(b.maxY).toBeLessThanOrEqual(box.y + box.height - 1);
+    }
+  });
+  it.each(['zh', 'en'] as const)('%s: the cached file holds a plain group, not a <symbol> (a symbol makes a viewport that clips)', (kind) => {
+    const file = nameMarkFile(kind);
+    expect(file).toContain('<g id="n">');
+    expect(file).not.toMatch(/<symbol|<clipPath|overflow/);
+  });
+  it('the CSS sets both sides from the drawing\'s ratio, and the wordmark cannot shrink', () => {
+    const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
+    const rule = css.match(/\.name-mark-art \{([^}]*)\}/)?.[1] ?? '';
+    const zh = nameMarkBox('zh'), en = nameMarkBox('en');
+    expect(rule).toContain(`aspect-ratio: ${zh.width} / ${zh.height}`);
+    expect(rule).toContain(`--nm-w: ${zh.width}; --nm-r: ${zh.height}`);
+    expect(rule).toMatch(/height: var\(--nm-h\); width: calc\(var\(--nm-h\) \* var\(--nm-w\) \/ var\(--nm-r\)\)/);
+    expect(rule).toContain('flex: none');
+    expect(rule).toContain('overflow: visible');
+    expect(rule).toContain('max-width: none');
+    expect(css).toContain(`.name-mark-en .name-mark-art { --nm-w: ${en.width}; --nm-r: ${en.height}; aspect-ratio: ${en.width} / ${en.height}; }`);
+    expect(css.match(/\.name-mark \{([^}]*)\}/)?.[1]).toContain('flex: none');
+  });
+});
+
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const built = existsSync(dist);
 const page = (p: string) => parseHTML(readFileSync(dist + p, 'utf8')).document;
 
 /** The wordmark inside `el`: its picture is hidden from screen readers and its text is `text`. */
 function expectMark(el: Element | null, text: string, where: string, data: typeof NAME_MARK | typeof NAME_MARK_EN = NAME_MARK) {
-  const INK = `${data.ink.x} ${data.ink.y} ${data.ink.width} ${data.ink.height}`;
+  const box = nameMarkBox(data === NAME_MARK ? 'zh' : 'en');
+  const INK = `${box.x} ${box.y} ${box.width} ${box.height}`;
   expect(el, where).not.toBeNull();
   const mark = el!.querySelector('.name-mark');
   expect(mark, `${where}: no wordmark`).not.toBeNull();
@@ -55,7 +133,7 @@ function expectMark(el: Element | null, text: string, where: string, data: typeo
   expect(svg.getAttribute('viewBox'), where).toBe(INK);
   // No stretch: the shown box has the proportions of the ink box.
   expect(Number(svg.getAttribute('width')) / Number(svg.getAttribute('height')), where)
-    .toBeCloseTo(data.ink.width / data.ink.height, 5);
+    .toBeCloseTo(box.width / box.height, 5);
   expect(svg.querySelector('title, text, image, filter'), where).toBeNull();
   expect(mark!.querySelector('.sr-only')?.textContent, where).toBe(text);
   return svg;
@@ -66,14 +144,16 @@ describe.skipIf(!built)('the wordmark file', () => {
     const svg = readFileSync(`${dist}name-mark.svg`, 'utf8');
     expect(svg.match(/<path /g)).toHaveLength(3);
     for (const d of NAME_MARK.paths) expect(svg).toContain(`d="${d}"`);
-    expect(svg).toContain('<symbol id="n"');
+    expect(svg).toContain('<g id="n"');
+    expect(svg).not.toContain('<symbol');
     expect(svg).not.toMatch(/fill=|<style|class=|<script|<!--|xlink/);
   });
   it('/name-mark-en.svg holds the two outlines, even-odd, and no colour, style or script', () => {
     const svg = readFileSync(`${dist}name-mark-en.svg`, 'utf8');
     expect(svg.match(/<path /g)).toHaveLength(2);
     for (const d of NAME_MARK_EN.paths) expect(svg).toContain(`<path fill-rule="evenodd" d="${d}"/>`);
-    expect(svg).toContain('<symbol id="n"');
+    expect(svg).toContain('<g id="n"');
+    expect(svg).not.toContain('<symbol');
     expect(svg).not.toMatch(/fill=|<style|class=|<script|<!--|xlink/);
   });
 });
