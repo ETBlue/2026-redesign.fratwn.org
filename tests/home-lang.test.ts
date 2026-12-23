@@ -75,8 +75,8 @@ describe.skipIf(!built)('home hero has no member list', () => {
       // `table` starts inside the opening tag, so drop the rest of that tag first.
       const text = table.slice(table.indexOf('>') + 1).replace(/<[^>]+>/g, ' ');
       expect(text.trim()).toBe('');
-      // The link to the members is one of the hero's two buttons.
-      expect(intro).toMatch(/class="home-links">[\s\S]*?href="[^"]*\/about\/roster\/?"/);
+      // The hero's two buttons lead to 保守價值 and 關於本會.
+      expect(intro).toMatch(/class="home-links">[\s\S]*?href="[^"]*\/conservative-values\/"[\s\S]*?href="[^"]*\/about\/"/);
     });
     it(`${locale}: the hero has no guests line and no founding line`, () => {
       expect(intro).not.toContain('home-guest-fact');

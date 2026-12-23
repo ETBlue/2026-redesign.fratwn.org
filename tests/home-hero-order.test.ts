@@ -215,7 +215,10 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     for (const gone of ['摘自本會', '本会「保守的価値」より', 'From our page on conservative values', 'draft translation',
       '2018.12.10', '福和會宣布創立記者會', '座上賓來自', 'からの来賓', 'Our guests come from']) expect(text, gone).not.toContain(gone);
     const hrefs = [...hero.querySelectorAll('a')].map((a) => a.getAttribute('href')!);
-    expect(hrefs.some((h) => /conservative-values/.test(h) || h.startsWith('#guests'))).toBe(false);
+    // No source link under the table: the only link to 保守價值 is the first button.
+    expect(hrefs.filter((h) => /conservative-values/.test(h))).toHaveLength(1);
+    expect(hero.querySelector('.home-stage a')).toBeNull();
+    expect(hrefs.some((h) => h.startsWith('#guests'))).toBe(false);
     // What is left to click: the two buttons.
     expect(hrefs).toHaveLength(2);
     // The guests section further down the page keeps its own text.
@@ -247,11 +250,13 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
 describe.skipIf(!existsSync(dist))('the hero\'s links', () => {
   for (const locale of LOCALES) {
     const doc = () => parseHTML(readFileSync(`${dist}${locale}/index.html`, 'utf8')).document;
-    it(`${locale}: one primary and one secondary button, in one row: about, then the members`, () => {
+    it(`${locale}: one primary and one secondary button, in one row: the values, then about, with the main menu's labels`, () => {
       const hero = doc().querySelector('.home-intro')!;
       expect(hero.querySelectorAll('.home-links')).toHaveLength(1);
       const buttons = [...hero.querySelectorAll('.home-links a')];
-      expect(buttons.map((a) => a.getAttribute('href')!.replace(/^.*\/(zh-tw|ja|en)\//, ''))).toEqual(['about/', 'about/roster/']);
+      expect(buttons.map((a) => a.getAttribute('href')!.replace(/^.*\/(zh-tw|ja|en)\//, ''))).toEqual(['conservative-values/', 'about/']);
+      const menu = [...doc().querySelectorAll('.site-nav a')].map((a) => a.textContent!.trim());
+      for (const b of buttons) expect(menu).toContain(b.textContent!.trim());
       // No other button-shaped link in the hero.
       expect(hero.querySelector('.rt-more')).toBeNull();
     });
