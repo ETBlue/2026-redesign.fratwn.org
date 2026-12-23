@@ -12,18 +12,18 @@
 //
 // It does not read the people data. The seat count is fixed (HOME_SEATS), so
 // the home page never changes when the members change. The picture is
-// aria-hidden; one plain link under it leads to the roster.
+// aria-hidden. The link to the roster is one of the hero's buttons.
+//
+// `ties`: six of the seats hold the six value points, which the home page
+// sets beside the table as place cards. A hairline runs from each of those
+// seats towards its card (HOME_CARD_SEATS; the CSS places the cards).
 //
 // The drawing is kept quiet on purpose: one soft gradient per surface, thin
 // inlay lines, shadows that touch what casts them.
-import { getRelativeLocaleUrl } from 'astro:i18n';
-import { TAB_LABEL, TAB_PATH } from '../lib/about-tabs';
-import { seatAngles, HOME_SEATS } from '../lib/round-table';
+import { seatAngles, HOME_SEATS, HOME_CARD_SEATS } from '../lib/round-table';
 import { globeParts } from '../lib/globe';
-import type { Locale } from '../lib/locale';
-
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props { ties?: boolean }
+const { ties = false } = Astro.props;
 
 // An 800 × 520 box. The table top is an ellipse centred on (CX, CY).
 const CX = 400;
@@ -43,8 +43,18 @@ const seats = seatAngles(HOME_SEATS).map((deg, i) => {
   const r = 6.5 + 5.5 * depth;
   const x = CX + SX * Math.cos(rad);
   const y = CY + SY * sin;
-  return { i, front: sin > 0, cx: f(x), cy: f(y - r * 0.8), r: f(r), sy: f(y + r * 0.2), srx: f(r * 1.15), sry: f(r * 0.32) };
+  return { i, deg, front: sin > 0, cx: f(x), cy: f(y - r * 0.8), r: f(r), sy: f(y + r * 0.2), srx: f(r * 1.15), sry: f(r * 0.32) };
 });
+// The seats that hold a card: three on the left, three on the right. The
+// hairline starts at the seat and runs TIE units outwards, level.
+const TIE = 32;
+const held = ties
+  ? HOME_CARD_SEATS.map((deg) => {
+      const s = seats.find((x) => Math.abs(((x.deg - deg + 540) % 360) - 180) < 0.01)!;
+      const dir = s.cx < CX ? -1 : 1;
+      return { x1: f(s.cx + dir * (s.r + 5)), x2: f(s.cx + dir * (s.r + 5 + TIE)), y: s.cy };
+    })
+  : [];
 const back = seats.filter((s) => !s.front);
 const front = seats.filter((s) => s.front);
 // The ring itself, as two arcs: the back half goes behind the table.
@@ -140,9 +150,9 @@ const globe = globeParts();
           <circle class="rt-seat" cx={s.cx} cy={s.cy} r={s.r} />
         </g>
       ))}
+
+      {/* The hairlines from the six seats that hold a card. */}
+      {held.map((t) => <path class="ht-tie" d={`M${t.x1} ${t.y}H${t.x2}`} />)}
     </svg>
   </div>
-  <p class="rt-more home-table-link">
-    <a href={getRelativeLocaleUrl(locale, TAB_PATH.roster)}>{TAB_LABEL.roster[locale]}</a>
-  </p>
 </div>

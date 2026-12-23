@@ -261,22 +261,48 @@ img { max-width: 100%; height: auto; }
 .home-intro-inner {
   position: relative; z-index: 1;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
-  grid-template-areas: "head" "art" "body";
-  padding-top: 40px; padding-bottom: 48px;
+  padding-top: 36px; padding-bottom: 44px;
 }
+/* The hero has three parts, in reading order: the head (slogan, values,
+   name, mission line), the stage (the table and the six value points at it),
+   the foot (one meta row, two buttons).
+   - under 720 px: one column. The table runs past the side margins, whole.
+   - 720 to 1199 px: the head beside the table, the points under both in two
+     columns of three, then the foot.
+   - from 1200 px: the head and the foot on the left, the stage on the right,
+     with the points around the table as place cards. */
 .home-intro-head { grid-area: head; }
-.home-intro-body { grid-area: body; }
-.home-table { grid-area: art; }
-@media (min-width: 1024px) {
+.home-stage { grid-area: stage; min-width: 0; }
+.home-intro-foot { grid-area: foot; }
+.home-intro-inner { grid-template-areas: "head" "stage" "foot"; }
+.home-table-art { width: min(118vw, 600px); left: 50%; transform: translateX(-50%); margin: 12px 0 0; }
+@media (min-width: 720px) {
   .home-intro-inner {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "head art" "body art";
-    grid-template-rows: auto 1fr; column-gap: 32px;
-    padding-top: 72px; padding-bottom: 80px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px;
+    grid-template-areas: "head art" "pts pts" "foot foot";
+    align-items: center;
   }
-  .home-table { align-self: center; margin-right: calc(-1 * var(--gutter)); }
-  .home-table-art { width: calc(100% + 48px); max-width: 880px; margin-left: -24px; }
-  .home-table-link { margin-top: -8px; }
+  .home-stage { display: contents; }
+  .home-table { grid-area: art; }
+  .home-table-art { width: calc(100% + 40px); left: -8px; transform: none; margin: 0; }
+  .home-quote, .home-stage-link { grid-area: pts; }
+}
+@media (min-width: 1200px) {
+  .home-intro-inner {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); column-gap: 40px;
+    grid-template-areas: "head stage" "foot stage";
+    grid-template-rows: auto auto; align-content: center;
+    padding-top: 36px; padding-bottom: 40px;
+  }
+  .home-intro-head { align-self: end; }
+  .home-intro-foot { align-self: start; }
+  /* The left edge stays on the page's own line. The stage runs out to the
+     right, up to the window's gutter, so the table grows on wide screens. */
+  .home-stage {
+    display: block; align-self: center; position: relative; container-type: inline-size;
+    margin-right: calc((min(var(--wrap), 100vw) - 100vw) / 2);
+  }
+  .home-table-art { width: min(100%, 900px); left: auto; margin: 0 auto; }
 }
 .home-name {
   margin: 0 0 20px; color: var(--ink);
@@ -285,44 +311,90 @@ img { max-width: 100%; height: auto; }
 }
 /* The hero's left column reads as two pairs. First the statement: the slogan,
    large and light, with the four values under it. Then, under a thin rule,
-   who says it: the name as the wordmark, with the mission line under it. */
-.home-intro .slogan-headline { margin: 0; max-width: none; font-size: clamp(36px, 3.6vw, 50px); line-height: 1.25; font-weight: 300; letter-spacing: .04em; color: var(--ink); }
+   who says it: the name as the wordmark, with the mission line under it.
+   Five type sizes in the hero: the slogan, the mission line (22 px),
+   the values (16 px), the points and the buttons (15 px), the meta row and the source link (13.5 px). */
+.home-intro .slogan-headline { margin: 0; max-width: none; font-size: clamp(38px, 4.3vw, 68px); line-height: 1.18; font-weight: 300; letter-spacing: .04em; color: var(--ink); }
 .slogan-headline:lang(ja) { word-break: auto-phrase; text-wrap: balance; }
-.home-intro .slogan-headline:lang(ja) { font-size: clamp(27px, 2.5vw, 35px); line-height: 1.4; letter-spacing: .02em; }
-.home-intro .slogan-headline:lang(en) { font-size: clamp(28px, 2.6vw, 37px); line-height: 1.2; letter-spacing: -.01em; }
+.home-intro .slogan-headline:lang(ja) { font-size: clamp(26px, 2.2vw, 28px); line-height: 1.35; letter-spacing: .02em; }
+.home-intro .slogan-headline:lang(en) { font-size: clamp(30px, 2.9vw, 46px); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
 .home-intro .slogan-headline strong { font-weight: 500; color: var(--ink); }
 .home-intro .slogan-rest { color: var(--ink-2); font-weight: 300; }
-.home-intro:lang(en) .slogan-rest { display: block; margin-top: 12px; font-size: 17px; line-height: 1.55; letter-spacing: 0; }
-.home-intro .slogan-values { margin-top: 18px; color: var(--metal); font-size: 16px; }
+/* From 720 px the head is a narrow column, so the slogan stands on two lines:
+   保守價值, then 並非守舊. */
+@media (min-width: 720px) { .home-intro:lang(zh) .slogan-rest { display: block; } }
+.home-intro:lang(en) .slogan-rest { display: block; margin-top: 12px; font-size: 16px; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; }
+.home-intro .slogan-values { margin-top: 16px; color: var(--metal); font-size: 16px; }
 .home-intro .slogan-values li::before { background: var(--seat); width: 5px; height: 5px; }
 /* The name. 魏碑體 is a heavy brush face, so a moderate size is enough for it
    to read as the organisation's name under the light slogan. */
-h1.home-name.home-name-mark { margin: 30px 0 0; padding-top: 30px; border-top: 1px solid var(--rule); font-size: 0; line-height: 0; letter-spacing: 0; }
-h1.home-name-mark .name-mark-art { --nm-h: clamp(52px, 4.9vw, 70px); margin-left: calc(var(--nm-h) * -2 / 90); }
+h1.home-name.home-name-mark { margin: 26px 0 0; padding-top: 26px; border-top: 1px solid var(--rule); font-size: 0; line-height: 0; letter-spacing: 0; }
+h1.home-name-mark .name-mark-art { --nm-h: clamp(52px, 4.6vw, 76px); margin-left: calc(var(--nm-h) * -2 / 90); }
 /* The English name: two lines of blackletter. */
 h1.home-name-mark .name-mark-en { display: block; }
-h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 380px); max-width: 100%; margin-left: -1px; }
-.home-mission { margin-top: 16px; }
-.home-mission p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--ink); }
-.home-intro-body { padding-top: 8px; }
-@media (max-width: 1023px) { .home-table { margin-top: 16px; } .home-intro-body { padding-top: 0; } }
+h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 400px); max-width: 100%; margin-left: -1px; }
+.home-mission { margin-top: 14px; }
+.home-mission p { margin: 0; font-size: 22px; line-height: 1.45; font-weight: 300; color: var(--ink); text-wrap: balance; }
+.home-mission:lang(ja) p { word-break: auto-phrase; }
+.home-mission:lang(en) p { font-size: 18px; line-height: 1.5; font-weight: 400; text-wrap: wrap; }
+
+/* The six value points. Real text, quoted: a list in the source's order. */
 .home-quote { margin: 20px 0 0; padding-left: 18px; border-left: 2px solid var(--metal); }
 .home-quote blockquote { margin: 0; }
-.home-points { list-style: none; margin: 0; padding: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.75; color: var(--ink); }
-.home-points li { padding: 1px 0; }
+.home-points { list-style: none; margin: 0; padding: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.7; color: var(--ink); }
+.home-points li { padding: 2px 0; text-wrap: pretty; }
+.home-points:lang(ja) li { word-break: auto-phrase; }
 .home-points strong { font-weight: 600; }
-.home-quote p { margin: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.9; color: var(--ink); }
-.home-quote figcaption { margin-top: 6px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.home-quote figcaption { margin-top: 6px; font-size: 13.5px; }
 .home-quote figcaption a { color: var(--ink-2); }
-.home-quote-original { color: var(--ink-2); letter-spacing: .02em; }
-.home-guest-fact { margin: 18px 0 0; font-size: 15px; }
-.home-guest-fact a { color: var(--accent); }
-.home-founding { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
-.home-founding-date { margin-right: .8em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.home-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.home-stage-link { margin: 4px 0 0; text-align: center; font-size: 13.5px; }
+.home-stage-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+@media (max-width: 719px) { .home-quote { margin-top: -8px; } }
+@media (min-width: 720px) {
+  .home-quote { margin-top: 28px; }
+  .home-points { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 4px 40px; }
+}
+/* From 1200 px the points stand around the table as place cards: 1 to 3 on
+   the left from back to front, 4 to 6 on the right. Each card stands level
+   with one seat, at the end of that seat's hairline (HOME_CARD_SEATS and
+   HomeTable.astro). The picture is 800 × 520 units and --a wide; a card is
+   placed in those units, so it keeps its seat at every width. */
+.ht-tie { display: none; fill: none; stroke: var(--metal); stroke-opacity: .7; stroke-width: 1; }
+@media (min-width: 1200px) {
+  .home-stage.has-points { --card: 11em; --side: 9.8em; --a: min(100cqw - 2 * var(--side), 840px); --x0: calc((100cqw - var(--a)) / 2); padding-bottom: 8px; }
+  .home-stage.has-points .home-table-art { width: var(--a); }
+  .has-points .ht-tie { display: inline; }
+  .has-points .home-quote { margin: 0; padding: 0; border: 0; }
+  .has-points .home-points { display: block; font-size: 15px; line-height: 1.5; }
+  .has-points .home-points li {
+    position: absolute; width: var(--card); padding: 0; text-wrap: balance;
+    top: calc(var(--a) * var(--y) / 800); transform: translateY(-50%);
+  }
+  .has-points .home-points li:nth-child(-n+3) { right: calc(100cqw - var(--x0) - var(--a) * var(--x) / 800); text-align: right; }
+  .has-points .home-points li:nth-child(n+4) { left: calc(var(--x0) + var(--a) * var(--x) / 800); }
+  .has-points .home-points li:nth-child(1) { --x: 118; --y: 70; }
+  .has-points .home-points li:nth-child(2) { --x: 22; --y: 231; }
+  .has-points .home-points li:nth-child(3) { --x: 116; --y: 391; }
+  .has-points .home-points li:nth-child(4) { --x: 682; --y: 70; }
+  .has-points .home-points li:nth-child(5) { --x: 778; --y: 231; }
+  .has-points .home-points li:nth-child(6) { --x: 684; --y: 391; }
+  .has-points .home-quote figcaption { position: absolute; left: 0; right: 0; top: calc(var(--a) * 498 / 800); margin: 0; text-align: center; }
+  .home-stage-link { margin-top: -12px; }
+}
+
+/* The foot: one quiet meta row, then the two buttons. */
+.home-intro-foot { margin-top: 22px; }
+.home-meta { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.home-meta p { margin: 0; text-wrap: pretty; }
+.home-meta:lang(ja) { word-break: auto-phrase; }
+.home-guest-fact a { display: inline-flex; align-items: center; min-height: 28px; color: var(--accent); }
+.home-founding { display: inline-flex; align-items: center; min-height: 28px; }
+.home-founding-date { margin-right: .7em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.home-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
 .home-links a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px;
   border: 1px solid var(--ink-2); color: var(--ink); text-decoration: none; font-size: 15px;
+  background: rgba(var(--sheet-rgb), .7);
 }
 .home-links a:first-child {
   color: #fff; font-weight: 500; border-color: var(--table);
@@ -333,8 +405,7 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 
 /* The table picture: one SVG, 800 × 520. The table top is a globe (an illustration, not the logo)
    laid flat (HomeTable.astro). */
-.home-table { display: grid; justify-items: center; }
-.home-table-art { position: relative; width: min(100%, 780px); aspect-ratio: 800 / 520; margin: 0; }
+.home-table-art { position: relative; aspect-ratio: 800 / 520; }
 .ht-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ht-globe-rim { fill: none; stroke: var(--inlay); stroke-opacity: .5; stroke-width: 1.2; }
 .ht-grid path { fill: none; stroke: var(--mark-grid); stroke-opacity: .5; stroke-width: 1; }
@@ -348,7 +419,6 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 .ht-rim { fill: none; stroke: var(--inlay); stroke-opacity: .25; stroke-width: 1; }
 .ht-seat-shadow { fill: var(--table); opacity: .18; }
 .ht-scene .rt-seat { fill: url(#ht-sphere); }
-.home-table-link { margin: 8px 0 0; }
 .rt-more { margin: 20px 0 0; text-align: center; }
 .rt-more a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
@@ -1031,13 +1101,4 @@ html { overflow-x: clip; }
 /* Small text links get a tap area of at least 24 px. */
 .card-more, .card-links a, .home-quote figcaption a, .home-see-all a, .home-work-links a {
   display: inline-flex; align-items: center; min-height: 28px;
-}
-
-/* en and ja home: a longer name and slogan than zh-tw. A smaller name and a
-   tighter list keep both hero buttons inside a 1440 × 900 first screen. */
-@media (min-width: 1024px) {
-  .home-name:lang(en) { font-size: clamp(56px, 5.6vw, 80px); }
-  .home-name:lang(ja) { font-size: clamp(56px, 6.6vw, 96px); }
-  .home-intro:is(:lang(en), :lang(ja)) .home-intro-inner { padding-top: 56px; }
-  .home-intro:is(:lang(en), :lang(ja)) .home-points { line-height: 1.6; }
 }

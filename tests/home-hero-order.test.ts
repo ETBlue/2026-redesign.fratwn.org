@@ -7,6 +7,8 @@ import { parseHTML } from 'linkedom';
 import { SLOGANS } from '../src/lib/slogan';
 import { NAME_MARK_EN } from '../src/lib/brand';
 import { LOCALES } from '../src/lib/locale';
+import { VALUE_POINTS } from '../src/lib/value-points';
+import { HOME_CARD_SEATS, HOME_SEATS, seatAngles } from '../src/lib/round-table';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
@@ -22,9 +24,10 @@ describe.skipIf(!existsSync(dist))('the home hero reads slogan, values, name, mi
       const kids = [...head.children].map((el) => `${el.tagName.toLowerCase()}.${el.className.split(' ')[0]}`);
       const expected = ['p.slogan-headline', ...(slogan.values ? ['ul.slogan-values'] : []), 'h1.home-name', 'div.home-mission'];
       expect(kids).toEqual(expected);
-      // The head is the first block of the hero, before the rest and the table.
+      // The hero's three parts, in reading order: the head, the stage (the
+      // table and the six points at it), the foot (meta row and buttons).
       const inner = doc().querySelector('.home-intro-inner')!;
-      expect([...inner.children].map((el) => el.className.split(' ')[0])).toEqual(['home-intro-head', 'home-intro-body', 'home-table']);
+      expect([...inner.children].map((el) => el.className.split(' ')[0])).toEqual(['home-intro-head', 'home-stage', 'home-intro-foot']);
     });
 
     it(`${locale}: the text reads in that order, with the site's own words`, () => {
@@ -41,11 +44,10 @@ describe.skipIf(!existsSync(dist))('the home hero reads slogan, values, name, mi
         expect(next, `"${part}" is missing or out of order`).toBeGreaterThan(at);
         at = next;
       }
-      // The rest of the column comes after the mission line.
+      // The mission line is in the head only.
       const d = doc();
-      const rest = d.querySelector('.home-intro-body')!;
-      expect(rest.querySelector('.home-quote'), 'the quoted value points').not.toBeNull();
-      expect(rest.querySelector('.home-mission'), 'the mission line is not in the rest').toBeNull();
+      expect(d.querySelectorAll('.home-intro .home-mission')).toHaveLength(1);
+      expect(d.querySelector('.home-stage .home-mission, .home-intro-foot .home-mission')).toBeNull();
     });
 
     it(`${locale}: one h1, the name; the slogan before it is a paragraph`, () => {
@@ -67,5 +69,84 @@ describe.skipIf(!existsSync(dist))('the home hero reads slogan, values, name, mi
       .filter(([, sel]) => /home-intro-head|slogan-headline|slogan-values|home-name|home-mission/.test(sel));
     expect(rules.length).toBeGreaterThan(5);
     for (const [, sel, body] of rules) expect(body, sel.trim()).not.toMatch(/(^|[;\s])order\s*:|-reverse/);
+  });
+
+  it('the CSS does not move the hero\'s three parts either', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => /home-stage|home-intro-foot|home-quote|home-points|home-links|home-meta/.test(sel));
+    expect(rules.length).toBeGreaterThan(8);
+    for (const [, sel, body] of rules) expect(body, sel.trim()).not.toMatch(/(^|[;\s])order\s*:|-reverse/);
+  });
+});
+
+// The six value points stand at the table. They are the NPO's own text.
+describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
+  const doc = (locale: string) => parseHTML(readFileSync(`${dist}${locale}/index.html`, 'utf8')).document;
+  const plain = (point: readonly (string | { strong: string })[]) => point.map((r) => (typeof r === 'string' ? r : r.strong)).join('');
+
+  it.each(['zh-tw', 'ja'] as const)('%s: a list of six, in the source\'s order and words, inside a quotation with its source link', (locale) => {
+    const stage = doc(locale).querySelector('.home-intro .home-stage')!;
+    expect(stage.classList.contains('has-points')).toBe(true);
+    const quote = stage.querySelector('figure.home-quote')!;
+    const items = [...quote.querySelectorAll('blockquote > ul.home-points > li')];
+    expect(items.map((li) => li.textContent!.trim())).toEqual(VALUE_POINTS[locale]!.map(plain));
+    expect(items).toHaveLength(6);
+    const source = quote.querySelectorAll('figcaption a');
+    expect(source).toHaveLength(1);
+    expect(source[0].getAttribute('href')).toMatch(/\/conservative-values\/$/);
+    // The page's own language: no other-language block.
+    expect(quote.querySelector('[lang]')).toBeNull();
+    // The picture comes first, then the points: the same order on a phone.
+    expect([...stage.children].map((el) => el.className.split(' ')[0])).toEqual(['home-table', 'home-quote']);
+  });
+
+  it.each(['zh-tw', 'ja'] as const)('%s: six seats of the table carry a hairline, one for each point', (locale) => {
+    expect(doc(locale).querySelectorAll('.home-table .ht-tie')).toHaveLength(6);
+  });
+
+  it('the six seats are real seats: three on the left, three on the right', () => {
+    const all = seatAngles(HOME_SEATS).map((a) => (a + 360) % 360);
+    expect(HOME_CARD_SEATS).toHaveLength(6);
+    for (const a of HOME_CARD_SEATS) expect(all, `${a}°`).toContain(a);
+    const side = HOME_CARD_SEATS.map((a) => Math.sign(Math.round(Math.cos((a * Math.PI) / 180) * 1000)));
+    expect(side).toEqual([-1, -1, -1, 1, 1, 1]);
+  });
+
+  it('en: no TW Mandarin block in the hero; the table stands alone, with one link to the values page', () => {
+    const hero = doc('en').querySelector('.home-intro')!;
+    expect(hero.querySelector('.home-quote, .home-points, blockquote')).toBeNull();
+    expect(hero.querySelector('.home-stage')!.classList.contains('has-points')).toBe(false);
+    expect(hero.querySelectorAll('.ht-tie')).toHaveLength(0);
+    for (const point of VALUE_POINTS['zh-tw']!) expect(hero.textContent).not.toContain(plain(point));
+    // Nothing in the hero is marked as TW Mandarin except the founding line, if it has no English.
+    for (const el of hero.querySelectorAll('[lang|="zh"]')) expect(el.closest('.home-founding, .home-name'), el.textContent!).not.toBeNull();
+    const links = [...hero.querySelectorAll('a')].filter((a) => /\/conservative-values\/$/.test(a.getAttribute('href')!));
+    expect(links).toHaveLength(1);
+    expect(links[0].closest('.home-stage-link')).not.toBeNull();
+  });
+});
+
+describe.skipIf(!existsSync(dist))('the hero\'s links', () => {
+  for (const locale of LOCALES) {
+    const doc = () => parseHTML(readFileSync(`${dist}${locale}/index.html`, 'utf8')).document;
+    it(`${locale}: one primary and one secondary button, in one row: about, then the members`, () => {
+      const hero = doc().querySelector('.home-intro')!;
+      expect(hero.querySelectorAll('.home-links')).toHaveLength(1);
+      const buttons = [...hero.querySelectorAll('.home-links a')];
+      expect(buttons.map((a) => a.getAttribute('href')!.replace(/^.*\/(zh-tw|ja|en)\//, ''))).toEqual(['about/', 'about/roster/']);
+      // No other button-shaped link in the hero.
+      expect(hero.querySelector('.rt-more')).toBeNull();
+    });
+    it(`${locale}: every page is linked once from the hero`, () => {
+      const hrefs = [...doc().querySelectorAll('.home-intro a')].map((a) => a.getAttribute('href'));
+      expect(new Set(hrefs).size).toBe(hrefs.length);
+    });
+    it(`${locale}: the founding date and the guests line share one meta row`, () => {
+      const meta = doc().querySelector('.home-intro-foot .home-meta')!;
+      expect(meta.querySelector('.home-guest-fact a')!.getAttribute('href')).toBe('#guests');
+      expect(doc().querySelectorAll('.home-intro .home-guest-fact')).toHaveLength(1);
+    });
+  }
+  it('the first button is the primary one in the CSS', () => {
+    expect(css).toMatch(/\.home-links a:first-child \{[^}]*background: linear-gradient/);
   });
 });

@@ -13,6 +13,14 @@ export function seatAngles(n: number): number[] {
   return Array.from({ length: n }, (_, i) => +(-90 + (i * 360) / n).toFixed(4));
 }
 
+/**
+ * The six seats of the home table that hold the six value points, as angles
+ * (0° is the right side, 90° the front). In reading order: the left side from
+ * back to front, then the right side from back to front. Each must be one of
+ * seatAngles(HOME_SEATS).
+ */
+export const HOME_CARD_SEATS = [225, 180, 135, 315, 0, 45] as const;
+
 /** The id of a person's card on the roster page, which a seat links to. */
 export function personAnchor(id: string): string {
   return `person-${id}`;

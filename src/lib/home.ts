@@ -164,18 +164,12 @@ export const QUOTE_SOURCE: Record<Locale, string> = {
   en: 'From our page on conservative values',
 };
 
-/** Shown beside the quotation when it is the TW Mandarin original on a ja or en page. */
-export const QUOTE_ORIGINAL: Record<Locale, string> = {
-  'zh-tw': '',
-  ja: '原文（台湾華語）',
-  en: 'Original in Taiwanese Mandarin',
-};
-
 /**
  * What the home hero quotes: the six value points of the 保守價值 page, in the
  * NPO's own words (src/lib/value-points.ts). zh-tw and ja have their own
- * wording. English has none, so it quotes the TW Mandarin original, with
- * `lang` so the page can label it as such. Quoted, never rewritten.
+ * wording. English has none, so it gets the TW Mandarin original, with
+ * `lang` to say so. The home hero shows the points only when there is no
+ * `lang`: in English it shows the table alone. Quoted, never rewritten.
  */
 export function heroValuePoints(locale: Locale): { points: readonly ValuePoint[]; lang?: string } {
   const own = VALUE_POINTS[locale];
