@@ -1,4 +1,4 @@
-// The 台美日 section of the home page (src/lib/alliance.ts): three columns,
+// The 國際夥伴交流 section of the home page (src/lib/alliance.ts): three columns,
 // filled from the `alliance` field of each event.yaml.
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { eventSchema } from '../src/content/schema';
 import {
-  ALLIANCE_KEYS, ALLIANCE_ITEMS, ALLIANCE_HEADING, ALLIANCE_LEDE, ALLIANCE_NAME, ALLIANCE_HEAD, ALLIANCE_COUNT,
+  ALLIANCE_KEYS, ALLIANCE_ITEMS, ALLIANCE_HEADING, ALLIANCE_MORE, ALLIANCE_LEDE, ALLIANCE_NAME, ALLIANCE_HEAD, ALLIANCE_COUNT,
   allianceColumns,
 } from '../src/lib/alliance';
 import { LOCALES } from '../src/lib/locale';
@@ -113,8 +113,14 @@ describe.skipIf(!built)('dist/: the section on the home page', () => {
         expect(cols[i].match(/<li class="ally-item/g)).toHaveLength(ALLIANCE_ITEMS);
       });
     });
+    it(`${locale}: the lede links to the full international list, and the list exists`, () => {
+      expect(section).toContain(`/${locale}/international/"`);
+      expect(section).toContain(ALLIANCE_MORE[locale]);
+      expect(existsSync(`${dist}/${locale}/international/index.html`)).toBe(true);
+    });
     it(`${locale}: every item links to an event page that exists`, () => {
-      const hrefs = [...section.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+      // The lede's link to the full list is not an item; the test above checks it.
+      const hrefs = [...section.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.endsWith(`/${locale}/international/`));
       expect(hrefs.length).toBeGreaterThanOrEqual(9);
       for (const href of hrefs) {
         const path = href.slice(href.indexOf(`/${locale}/events/`));

@@ -1,7 +1,7 @@
 ---
 // src/components/HomeAlliance.astro
 //
-// The 台美日 section of the home page: 福和會's work with partners in Taiwan,
+// The 國際夥伴交流 section of the home page: 福和會's work with partners in Taiwan,
 // the United States and Japan, in three columns (one on a phone).
 //
 // Each column is a place at the table: a seat on the table's edge, the
@@ -21,6 +21,7 @@ import { loadImage } from '../lib/images';
 import { eventPath } from '../lib/slugs';
 import {
   ALLIANCE_HEADING, ALLIANCE_LEDE, ALLIANCE_NAME, ALLIANCE_HEAD, ALLIANCE_COUNT, ALLIANCE_FALLBACK,
+  ALLIANCE_MORE,
   allianceColumns,
 } from '../lib/alliance';
 
@@ -56,7 +57,7 @@ const anyFallback = columns.some((c) => c.items.some((i) => i.lang));
 ---
 <section class="home-alliance" aria-labelledby="home-alliance">
   <h2 class="block-title" id="home-alliance">{ALLIANCE_HEADING[locale]}</h2>
-  <p class="block-lede">{ALLIANCE_LEDE[locale]}</p>
+  <p class="block-lede">{ALLIANCE_LEDE[locale]} <a href={getRelativeLocaleUrl(locale, 'international/')}>{ALLIANCE_MORE[locale]}</a></p>
   {anyFallback && <p class="ally-note">{ALLIANCE_FALLBACK[locale]}</p>}
   <ul class="ally-cols" role="list">
     {columns.map((col) => (

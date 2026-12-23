@@ -64,7 +64,7 @@
 
 | 檔案 | 內容 |
 |---|---|
-| [`compare-home.png`](compare-home.png) | 首頁上方、台美日交流、頁尾 |
+| [`compare-home.png`](compare-home.png) | 首頁上方、國際夥伴交流、頁尾 |
 | [`compare-inner.png`](compare-inner.png) | 活動頁、福和會成員頁 |
 | [`compare-phone.png`](compare-phone.png) | 手機上的首頁 |
 
@@ -81,7 +81,7 @@
 | 畫面 | 寬度 | green | blue | teal |
 |---|---|---|---|---|
 | 首頁上方 | 1440 px | [green-home](green-home.webp) | [blue-home](blue-home.webp) | [teal-home](teal-home.webp) |
-| 台美日交流 | 1440 px | [green-alliance](green-alliance.webp) | [blue-alliance](blue-alliance.webp) | [teal-alliance](teal-alliance.webp) |
+| 國際夥伴交流 | 1440 px | [green-alliance](green-alliance.webp) | [blue-alliance](blue-alliance.webp) | [teal-alliance](teal-alliance.webp) |
 | 活動頁上方 | 1440 px | [green-event](green-event.webp) | [blue-event](blue-event.webp) | [teal-event](teal-event.webp) |
 | 福和會成員頁上方 | 1440 px | [green-members](green-members.webp) | [blue-members](blue-members.webp) | [teal-members](teal-members.webp) |
 | 頁尾 | 1440 px | [green-footer](green-footer.webp) | [blue-footer](blue-footer.webp) | [teal-footer](teal-footer.webp) |
