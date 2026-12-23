@@ -2,6 +2,35 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (fourth): the reading order of the home hero
+
+The left column of the home hero now reads in the order of the earlier
+website's slogan banner. Before, the name came first.
+
+| Order | What | Element | Type |
+|---|---|---|---|
+| 1 | The slogan: 保守價值 並非守舊 | `p.slogan-headline` | 36 to 50 px (`clamp(36px, 3.6vw, 50px)`), light; 保守價值 at weight 500 in ink, 並非守舊 at weight 300 in the second ink. ja: 27 to 35 px. en: 28 to 37 px, with its second sentence at 17 px under it |
+| 2 | The four values: 穩健 務實 傳承 發展 | `ul.slogan-values` | 16 px, in the metal colour, 18 px under the slogan. English has no values line |
+| | A thin rule | the top border of the `h1` | 30 px above it and 30 px under it |
+| 3 | The name: 福和會 | `h1.home-name` | The 魏碑體 wordmark, 52 to 70 px high (was 65 to 105 px). en: the English wordmark, 380 px wide at most |
+| 4 | The mission line: 台灣與全球保守價值的聯繫橋樑 | `div.home-mission` | 17 px, 16 px under the name |
+
+- **Two pairs.** The slogan and its values are the statement. Under the
+  rule, the name and the mission line say who makes it. The rule used to
+  stand above the mission line; it now stands between the two pairs.
+- **The `h1` is still the name.** The name is the page's subject. The slogan
+  before it is a paragraph, not a heading, so the page keeps one `h1` and no
+  heading stands before it.
+- **The markup has the same order as the eye.** Slogan, values, name and
+  mission line are the four children of `.home-intro-head`, in that order,
+  and no CSS `order` moves them. A screen reader reads them the same way.
+- **After the four.** As before: the six quoted value points, the guests
+  line, the founding date, the two buttons. On a phone the table comes after
+  the mission line and before the quoted points.
+- **Words.** The texts are those of `src/lib/slogan.ts`, not changed. ja and
+  en have the same order with their own texts.
+- **Checks.** `tests/home-hero-order.test.ts`.
+
 ## Note, 2026-12-23 (third): two more schemes, and a fix for the header name
 
 ### `warm-green`
@@ -586,7 +615,7 @@ alternative behind the same switch.
 | Page | What it does |
 |---|---|
 | Header | A raised sheet: the registered logo, the name, the four sections, the three languages in plain words. On a phone: logo, languages and a menu button. Escape or a tap outside closes the menu; Escape puts focus back on the button. |
-| Home | 1. The room: name, slogan, mission, the six value points of 保守價值 (quoted, with the source link; en quotes the TW Mandarin original), founding date, and the table in perspective with a link to the members. On a phone the table comes right after the slogan. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
+| Home | 1. The room: slogan, values, name, mission line (in this order since 2026-12-23), the six value points of 保守價值 (quoted, with the source link; en quotes the TW Mandarin original), founding date, and the table in perspective with a link to the members. On a phone the table comes right after the slogan. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
 | Section listing and year pages | Large title on the lacquer band, a count line, the year row, then agenda rows. |
 | Event page | Date and title, a wide cover photo as a print, the report in serif. Beside it: 在座來賓 on a place card, 相關報導 (printed once), and a link to the photos. Then the gallery. |
 | 關於本會 | Slogan, tabs, then the milestones as a timeline with a seat on each date. |
