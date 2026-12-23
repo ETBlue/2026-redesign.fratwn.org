@@ -264,14 +264,17 @@ img { max-width: 100%; height: auto; }
   padding-top: 36px; padding-bottom: 44px;
 }
 /* The hero has three parts, in reading order: the head (slogan, values,
-   name, mission line), the stage (the table and the six items at it), the
-   foot (one meta row, two buttons). Every part stays inside the page grid,
-   so the hero's edges agree with the header and the sections under it.
+   name, mission line), the stage (the table and the six value points at
+   it), the foot (one meta row, two buttons). Every part stays inside the
+   page grid, so the hero's edges agree with the header and the sections
+   under it.
    - under 720 px: one column. The table is as wide as the screen allows.
-   - 720 to 999 px: the head beside the table, the six items under both as
-     a numbered list in two columns, then the foot.
-   - from 1000 px: the head and the foot on the left, the stage on the right,
-     with the six items around the table as place cards. */
+   - from 720 px: the head beside the table, the six points under both as a
+     numbered list in two columns, then the foot.
+   - cards mode: the head and the foot on the left, the stage on the right,
+     with the six points around the table as place cards. zh-tw from
+     1000 px. ja and en from 1200 px: their lines are longer, and under
+     1200 px their cards do not fit beside the text. */
 .home-intro-head { grid-area: head; }
 .home-stage { grid-area: stage; min-width: 0; }
 .home-intro-foot { grid-area: foot; }
@@ -288,35 +291,9 @@ img { max-width: 100%; height: auto; }
   }
   .home-stage { display: contents; }
   .home-table { grid-area: art; }
-  .home-table-art { width: calc(100% + 24px); left: 0; transform: none; margin: 0; }
+  .home-table-art { width: min(100% + 24px, 540px); left: 0; transform: none; margin: 0; }
   .home-cards { grid-area: pts; }
 }
-@media (min-width: 1000px) {
-  .home-intro-inner {
-    --head-w: 320px;
-    grid-template-columns: var(--head-w) minmax(0, 1fr); column-gap: 32px;
-    grid-template-areas: "head stage" "foot stage";
-    grid-template-rows: auto auto; align-content: center;
-    padding-top: 36px; padding-bottom: 40px;
-  }
-  .home-intro-head { align-self: end; }
-  .home-intro-foot { align-self: start; }
-  .home-stage { display: block; align-self: center; position: relative; container-type: inline-size; }
-  .home-table-art { width: min(100%, 720px); left: auto; margin: 0 auto; }
-}
-/* ja and en, 1000 to 1199 px: their cards have up to three lines each and
-   need a larger table than fits beside the text. So the text and the foot
-   share the first row, and the table with its cards takes the full width
-   under them. */
-@media (min-width: 1000px) and (max-width: 1199px) {
-  .home-intro:is(:lang(ja), :lang(en)) .home-intro-inner {
-    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head foot" "stage stage";
-  }
-  .home-intro:is(:lang(ja), :lang(en)) .home-intro-foot { align-self: end; max-width: 26em; }
-  .home-intro:is(:lang(ja), :lang(en)) .home-stage { margin-top: 28px; }
-}
-/* English: a wider text column, so each mission line stays on one line. */
-@media (min-width: 1200px) { .home-intro:lang(en) .home-intro-inner { --head-w: 360px; } }
 .home-name {
   margin: 0 0 20px; color: var(--ink);
   font-size: clamp(60px, 8.6vw, 124px); font-weight: 200; line-height: 1; letter-spacing: .14em;
@@ -327,12 +304,19 @@ img { max-width: 100%; height: auto; }
    who says it: the name as the wordmark, with the mission line under it.
    Five type sizes in the hero: the slogan, the mission line (22 px),
    the values (16 px), the points and the buttons (15 px), the meta row and the source link (13.5 px). */
-.home-intro .slogan-headline { margin: 0; max-width: none; font-size: clamp(38px, 4.3vw, 68px); line-height: 1.18; font-weight: 300; letter-spacing: .04em; color: var(--ink); }
+/* --sl-fs and --sl-lh: the slogan's size and line height. The cards'
+   caption uses them too, to stand on the baseline of the slogan's first line. */
+.home-intro { --sl-fs: clamp(38px, 4.3vw, 68px); --sl-lh: 1.18; }
+.home-intro:lang(ja) { --sl-fs: 30px; --sl-lh: 1.32; }
+.home-intro:lang(en) { --sl-fs: clamp(30px, 2.9vw, 46px); --sl-lh: 1.15; }
+/* ja: the slogan stands on two lines by phrase. 30 to 40 px beside the
+   table; 34 px in the 384 px column of cards mode. */
+@media (min-width: 720px) { .home-intro:lang(ja) { --sl-fs: clamp(30px, 3.7vw, 40px); } }
+@media (min-width: 1200px) { .home-intro:lang(ja) { --sl-fs: 34px; } }
+.home-intro .slogan-headline { margin: 0; max-width: none; font-size: var(--sl-fs); line-height: var(--sl-lh); font-weight: 300; letter-spacing: .04em; color: var(--ink); }
 .slogan-headline:lang(ja) { word-break: auto-phrase; text-wrap: balance; }
-.home-intro .slogan-headline:lang(ja) { font-size: 30px; line-height: 1.32; letter-spacing: .02em; }
-/* ja from 720 px: 40 px, on three lines by phrase in the narrow column. */
-@media (min-width: 720px) { .home-intro .slogan-headline:lang(ja) { font-size: 40px; } }
-.home-intro .slogan-headline:lang(en) { font-size: clamp(30px, 2.9vw, 46px); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+.home-intro .slogan-headline:lang(ja) { letter-spacing: 0; }
+.home-intro .slogan-headline:lang(en) { letter-spacing: -.01em; text-wrap: balance; }
 .home-intro .slogan-headline strong { font-weight: 500; color: var(--ink); }
 .home-intro .slogan-rest { color: var(--ink-2); font-weight: 300; }
 /* From 720 px the head is a narrow column, so the slogan stands on two lines:
@@ -367,56 +351,111 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 .home-points:lang(ja) li { word-break: auto-phrase; }
 .home-points strong { font-weight: 600; }
 .home-points:lang(en) { font-family: var(--sans); }
-/* The numbered list (under 1000 px). Each item carries the number of its
-   seat; the same number stands on that seat in the picture (.ht-num). */
+/* The numbered list (every width without cards). Each item carries the
+   number of its seat; the same number stands on that seat in the picture
+   (.ht-num). */
 .ht-num, .home-points li::before {
   display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
   border: 1px solid var(--metal); background: var(--sheet); color: var(--ink);
   font: 500 11.5px/1 var(--sans); font-variant-numeric: tabular-nums;
 }
 .ht-num { position: absolute; transform: translate(-50%, -50%); box-shadow: 0 2px 5px -2px rgba(var(--shade-rgb), .5); }
-@media (max-width: 999px) {
-  .home-points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 32px; }
-  .home-points li { counter-increment: seat; position: relative; padding-left: 30px; }
-  .home-points li::before { content: counter(seat); position: absolute; left: 0; top: .15em; }
-}
-@media (min-width: 720px) and (max-width: 999px) {
+.ht-tie { display: none; fill: none; stroke: var(--metal); stroke-opacity: .7; stroke-width: 1; }
+.home-points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 32px; }
+.home-points li { counter-increment: seat; position: relative; padding-left: 30px; }
+.home-points li::before { content: counter(seat); position: absolute; left: 0; top: .15em; }
+@media (min-width: 720px) {
   .home-cards { margin-top: 20px; }
   .home-points { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; }
 }
-/* From 1000 px the six stand around the table as place cards: 1 to 3 on the
+/* Cards mode. The six stand around the table as place cards: 1 to 3 on the
    left from back to front, 4 to 6 on the right. Each card stands level with
    one seat, at the end of that seat's hairline (HOME_CARD_SEATS and
    HomeTable.astro). The picture is 800 × 520 units and --a wide; a card is
-   placed in those units, so it keeps its seat at every width. --side is the
-   room a card needs outside the picture. The caption stands over the table,
-   between the two columns of cards. */
-.ht-tie { display: none; fill: none; stroke: var(--metal); stroke-opacity: .7; stroke-width: 1; }
+   placed in those units, so it keeps its seat at every width.
+   --side and --side-r are the room the cards need outside the picture, left
+   and right. --card-mid is the width of the two middle cards, which stand
+   furthest out. The caption stands over the table, on the baseline of the
+   slogan's first line (--cap-top). */
+.home-intro { --head-w: 320px; --card: 10.2em; --card-mid: var(--card); --side: 7em; --side-r: var(--side); --card-fs: 15px; --card-lh: 1.5; }
+/* ja: two lines a card; the two middle cards are narrower and may take three. */
+.home-intro:lang(ja) { --head-w: 384px; --card: 14.2em; --card-mid: 10.4em; --side: 10.3em; --side-r: 9.2em; }
+/* en: 14 px, two lines a card; the two middle cards are narrower and take three. */
+.home-intro:lang(en) { --head-w: 360px; --card: 14.4em; --card-mid: 10.6em; --side: 9.9em; --side-r: 8.4em; --card-fs: 14px; --card-lh: 1.4; }
+/* The two blocks below are the same rules. Only the first line differs: who
+   gets cards mode, and from which width. Keep them the same
+   (tests/home-hero-order.test.ts compares them). */
 @media (min-width: 1000px) {
-  .home-stage.has-cards { --card: 10.2em; --side: 7em; --side-r: var(--side); --top: 40px; --a: min(100cqw - var(--side) - var(--side-r), 720px); --x0: calc((100cqw - var(--a) - var(--side) - var(--side-r)) / 2 + var(--side)); padding-top: var(--top); font-size: 15px; }
-  .home-stage.has-cards:lang(ja) { --card: 10.5em; --side: 9.8em; }
-  /* en: longer lines. The longest card (2) is on the left, so the left side gets more room. */
-  .home-stage.has-cards:lang(en) { --card: 13em; --side: 12.4em; --side-r: 9.8em; }
-  .has-cards:lang(en) .home-points { line-height: 1.4; }
-  .home-stage.has-cards .home-table-art { width: var(--a); margin-left: var(--x0); }
-  .has-cards .ht-tie { display: inline; }
-  .has-cards .ht-num { display: none; }
-  .has-cards .home-cards { margin: 0; }
-  .has-cards .home-points { font-size: 1em; line-height: 1.5; }
-  .has-cards .home-points li {
-    position: absolute; width: var(--card); text-wrap: balance;
+  .home-intro:lang(zh) .home-intro-inner {
+    grid-template-columns: var(--head-w) minmax(0, 1fr); column-gap: 32px;
+    grid-template-areas: "head stage" "foot stage";
+    grid-template-rows: auto auto; align-content: center; align-items: start;
+    padding-top: 36px; padding-bottom: 40px;
+  }
+  .home-intro:lang(zh) .home-stage {
+    display: block; position: relative; container-type: inline-size; font-size: var(--card-fs);
+    --a: min(100cqw - var(--side) - var(--side-r), 720px);
+    --x0: calc((100cqw - var(--a) - var(--side) - var(--side-r)) / 2 + var(--side));
+    --cap-top: calc(var(--sl-fs) * (var(--sl-lh) / 2 + .36) - 18.5px);
+    --top: calc(var(--cap-top) + 52px);
+    padding-top: var(--top);
+  }
+  .home-intro:lang(zh) .home-table-art { width: var(--a); left: auto; margin: 0 0 0 var(--x0); }
+  .home-intro:lang(zh) .ht-tie { display: inline; }
+  .home-intro:lang(zh) .ht-num { display: none; }
+  .home-intro:lang(zh) .home-cards { margin: 0; }
+  .home-intro:lang(zh) .home-cards-cap { position: absolute; left: var(--x0); width: var(--a); top: var(--cap-top); margin: 0; justify-content: center; white-space: nowrap; }
+  .home-intro:lang(zh) .home-cards-cap::before, .home-intro:lang(zh) .home-cards-cap::after { content: ""; flex: none; width: 36px; height: 1px; background: var(--metal); opacity: .7; }
+  .home-intro:lang(zh) .home-points { display: block; font-size: 1em; line-height: var(--card-lh); }
+  .home-intro:lang(zh) .home-points li {
+    position: absolute; width: var(--card); padding: 0; text-wrap: balance;
     top: calc(var(--top) + var(--a) * var(--y) / 800); transform: translateY(-50%);
   }
-  .has-cards .home-points li:nth-child(-n+3) { right: calc(100cqw - var(--x0) - var(--a) * var(--x) / 800); text-align: right; }
-  .has-cards .home-points li:nth-child(n+4) { left: calc(var(--x0) + var(--a) * var(--x) / 800); }
-  .has-cards .home-points li:nth-child(1) { --x: 118; --y: 70; }
-  .has-cards .home-points li:nth-child(2) { --x: 22; --y: 231; }
-  .has-cards .home-points li:nth-child(3) { --x: 116; --y: 391; }
-  .has-cards .home-points li:nth-child(4) { --x: 682; --y: 70; }
-  .has-cards .home-points li:nth-child(5) { --x: 778; --y: 231; }
-  .has-cards .home-points li:nth-child(6) { --x: 684; --y: 391; }
-  .has-cards .home-cards-cap { position: absolute; left: var(--x0); width: var(--a); top: 0; margin: 0; justify-content: center; white-space: nowrap; }
-  .has-cards .home-cards-cap::before, .has-cards .home-cards-cap::after { content: ""; flex: none; width: 36px; height: 1px; background: var(--metal); opacity: .7; }
+  .home-intro:lang(zh) .home-points li::before { content: none; }
+  .home-intro:lang(zh) .home-points li:nth-child(-n+3) { right: calc(100cqw - var(--x0) - var(--a) * var(--x) / 800); text-align: right; }
+  .home-intro:lang(zh) .home-points li:nth-child(n+4) { left: calc(var(--x0) + var(--a) * var(--x) / 800); }
+  .home-intro:lang(zh) .home-points li:nth-child(1) { --x: 118; --y: 70; }
+  .home-intro:lang(zh) .home-points li:nth-child(2) { --x: 22; --y: 231; width: var(--card-mid); }
+  .home-intro:lang(zh) .home-points li:nth-child(3) { --x: 116; --y: 391; }
+  .home-intro:lang(zh) .home-points li:nth-child(4) { --x: 682; --y: 70; }
+  .home-intro:lang(zh) .home-points li:nth-child(5) { --x: 778; --y: 231; width: var(--card-mid); }
+  .home-intro:lang(zh) .home-points li:nth-child(6) { --x: 684; --y: 391; }
+}
+@media (min-width: 1200px) {
+  .home-intro:not(:lang(zh)) .home-intro-inner {
+    grid-template-columns: var(--head-w) minmax(0, 1fr); column-gap: 32px;
+    grid-template-areas: "head stage" "foot stage";
+    grid-template-rows: auto auto; align-content: center; align-items: start;
+    padding-top: 36px; padding-bottom: 40px;
+  }
+  .home-intro:not(:lang(zh)) .home-stage {
+    display: block; position: relative; container-type: inline-size; font-size: var(--card-fs);
+    --a: min(100cqw - var(--side) - var(--side-r), 720px);
+    --x0: calc((100cqw - var(--a) - var(--side) - var(--side-r)) / 2 + var(--side));
+    --cap-top: calc(var(--sl-fs) * (var(--sl-lh) / 2 + .36) - 18.5px);
+    --top: calc(var(--cap-top) + 52px);
+    padding-top: var(--top);
+  }
+  .home-intro:not(:lang(zh)) .home-table-art { width: var(--a); left: auto; margin: 0 0 0 var(--x0); }
+  .home-intro:not(:lang(zh)) .ht-tie { display: inline; }
+  .home-intro:not(:lang(zh)) .ht-num { display: none; }
+  .home-intro:not(:lang(zh)) .home-cards { margin: 0; }
+  .home-intro:not(:lang(zh)) .home-cards-cap { position: absolute; left: var(--x0); width: var(--a); top: var(--cap-top); margin: 0; justify-content: center; white-space: nowrap; }
+  .home-intro:not(:lang(zh)) .home-cards-cap::before, .home-intro:not(:lang(zh)) .home-cards-cap::after { content: ""; flex: none; width: 36px; height: 1px; background: var(--metal); opacity: .7; }
+  .home-intro:not(:lang(zh)) .home-points { display: block; font-size: 1em; line-height: var(--card-lh); }
+  .home-intro:not(:lang(zh)) .home-points li {
+    position: absolute; width: var(--card); padding: 0; text-wrap: balance;
+    top: calc(var(--top) + var(--a) * var(--y) / 800); transform: translateY(-50%);
+  }
+  .home-intro:not(:lang(zh)) .home-points li::before { content: none; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(-n+3) { right: calc(100cqw - var(--x0) - var(--a) * var(--x) / 800); text-align: right; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(n+4) { left: calc(var(--x0) + var(--a) * var(--x) / 800); }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(1) { --x: 118; --y: 70; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(2) { --x: 22; --y: 231; width: var(--card-mid); }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(3) { --x: 116; --y: 391; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(4) { --x: 682; --y: 70; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(5) { --x: 778; --y: 231; width: var(--card-mid); }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(6) { --x: 684; --y: 391; }
 }
 
 /* The foot: one quiet meta row, then the two buttons. */

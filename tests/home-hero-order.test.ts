@@ -157,9 +157,28 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     expect(values).not.toContain('Oppose radicalism and subversion');
   });
 
-  it('ja: the slogan is 40 px from 720 px, and breaks by phrase', () => {
-    expect(css).toMatch(/@media \(min-width: 720px\) \{ \.home-intro \.slogan-headline:lang\(ja\) \{ font-size: 40px; \} \}/);
+  it('ja: the slogan is 30 to 40 px on two lines, and breaks by phrase', () => {
+    expect(css).toContain('@media (min-width: 720px) { .home-intro:lang(ja) { --sl-fs: clamp(30px, 3.7vw, 40px); } }');
+    expect(css).toContain('@media (min-width: 1200px) { .home-intro:lang(ja) { --sl-fs: 34px; } }');
+    expect(css).toMatch(/\.home-intro:lang\(ja\) \{ --head-w: 384px;/);
     expect(css).toMatch(/\.slogan-headline:lang\(ja\) \{ word-break: auto-phrase; text-wrap: balance; \}/);
+  });
+
+  it('cards mode is one set of rules, given to zh-tw from 1000 px and to ja and en from 1200 px', () => {
+    const block = (media: string) => {
+      const at = css.indexOf(`@media (min-width: ${media}) {\n  .home-intro`);
+      expect(at, media).toBeGreaterThan(-1);
+      return css.slice(at, css.indexOf('\n}\n', at)).split('\n').slice(1).join('\n');
+    };
+    const zh = block('1000px');
+    const others = block('1200px');
+    expect(zh).toContain('.home-intro:lang(zh) .home-points li:nth-child(6)');
+    expect(others.replaceAll('.home-intro:not(:lang(zh))', '.home-intro:lang(zh)')).toBe(zh);
+  });
+
+  it('the caption of the cards stands on the slogan\'s first line: both use --sl-fs and --sl-lh', () => {
+    expect(css).toContain('font-size: var(--sl-fs); line-height: var(--sl-lh);');
+    expect(css).toContain('--cap-top: calc(var(--sl-fs) * (var(--sl-lh) / 2 + .36) - 18.5px);');
   });
 
   it('the hero stays inside the page grid: no rule pulls the stage out to the window\'s edge', () => {
