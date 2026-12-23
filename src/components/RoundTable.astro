@@ -20,8 +20,9 @@ import logo from '../images/logo/FRAlogo.png';
 import { logoSize } from '../lib/brand';
 import { resolveProse } from '../lib/translation';
 import { TAB_LABEL } from '../lib/about-tabs';
-import { seatAngles, personAnchor, nameLang, LATE_LABEL } from '../lib/round-table';
+import { seatAngles, personAnchor, nameLang, LATE_LABEL, SEAT_COUNT } from '../lib/round-table';
 import type { Locale } from '../lib/locale';
+import { rosterGroup, groupRuns } from '../lib/roster-groups';
 
 interface Props {
   locale: Locale;
@@ -51,6 +52,7 @@ const seats = people.map((person, i) => {
     lang: r.state === 'fallback' ? r.lang : undefined,
     nameLang: nameLang(entry.data.name, locale) ?? (r.state === 'fallback' ? r.lang : undefined),
     died: Boolean(person.data.died),
+    group: rosterGroup(proseById.get(`${person.id}/zh-tw`)!.data.role, Boolean(person.data.died)),
     angle: angles[i],
   };
 });
@@ -59,17 +61,26 @@ const seatHref = (id: string) =>
   `#${personAnchor(id)}`;
 
 const label = TAB_LABEL.roster[locale];
-const SEATS: Record<Locale, (n: number) => string> = {
-  'zh-tw': (n) => `${n} 個座位`,
-  ja: (n) => `${n} 席`,
-  en: (n) => `${n} seats`,
-};
 
 // SVG geometry, in a 600 × 600 box. Seat dots sit on R_SEAT; the names, placed
 // with CSS, sit further out.
 const C = 300;
 const R_TABLE = 176;
 const R_SEAT = 206;
+// One arc for each group of neighbours with the same role, between the table
+// and the seats. The arcs end a little before the first and after the last
+// seat of the group, so a gap shows where one group ends and the next begins.
+const R_ARC = 191;
+const STEP = 360 / Math.max(seats.length, 1);
+const arcPoint = (deg: number) => {
+  const rad = (deg * Math.PI) / 180;
+  return `${(C + R_ARC * Math.cos(rad)).toFixed(2)} ${(C + R_ARC * Math.sin(rad)).toFixed(2)}`;
+};
+const arcs = groupRuns(seats.map((s) => s.group)).map(([group, first, last]) => {
+  const from = seats[first].angle - STEP * 0.32;
+  const to = seats[last].angle + STEP * 0.32;
+  return { group, d: `M${arcPoint(from)}A${R_ARC} ${R_ARC} 0 ${to - from > 180 ? 1 : 0} 1 ${arcPoint(to)}` };
+});
 const dot = (deg: number) => {
   const rad = (deg * Math.PI) / 180;
   return { x: +(C + R_SEAT * Math.cos(rad)).toFixed(2), y: +(C + R_SEAT * Math.sin(rad)).toFixed(2) };
@@ -96,12 +107,13 @@ const dot = (deg: number) => {
       <circle class="rt-top" cx={C} cy={C} r={R_TABLE} />
       <circle class="rt-inlay" cx={C} cy={C} r={R_TABLE - 22} />
       <circle class="rt-orbit" cx={C} cy={C} r={R_SEAT} />
+      {arcs.map((a) => <path class:list={['rt-arc', `rt-arc-${a.group}`]} d={a.d} />)}
       {seats.map((s, i) => {
         const p = dot(s.angle);
         return (
           <circle
             class:list={['rt-seat', { 'rt-seat-empty': s.died }]}
-            cx={p.x} cy={p.y} r="6.5" style={`--i:${i}`}
+            cx={p.x} cy={p.y} r="6.5" style={`--i:${i}`} data-seat={s.id}
           />
         );
       })}
@@ -113,13 +125,13 @@ const dot = (deg: number) => {
         <img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} />
       </span>
       <p class="rt-centre-label">{label}</p>
-      <p class="rt-centre-count">{SEATS[locale](seats.length)}</p>
+      <p class="rt-centre-count">{SEAT_COUNT[locale](seats.length)}</p>
     </div>
     <ol class="rt-seats" role="list" aria-label={label}>
       {seats.map((s, i) => (
         <li
           class:list={['rt-name', { 'rt-name-empty': s.died }]}
-          style={`--a:${s.angle}deg; --i:${i}`}
+          style={`--a:${s.angle}deg; --i:${i}`} data-seat={s.id}
         >
           <a href={seatHref(s.id)}>
             <span class="rt-person" lang={s.nameLang}>{s.name}</span>

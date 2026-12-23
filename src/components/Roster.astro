@@ -4,21 +4,22 @@
 // tab, ordered by `order`, with each person's own prose independently falling
 // back to zh-tw.
 //
-// The section's heading IS the page's h1 — 福和會成員, the tab's own label — and
-// each person's name is an h2. Both levels are fixed here rather than passed
-// in: this component has one call site, src/pages/[locale]/about/roster.astro,
-// and a headingLevel prop would only be a way to end up with two h1s or none.
-// The names are h2, so the headings run in order under the one title.
+// The section's heading IS the page's h1 — 福和會成員, the tab's own label.
+// Under the table the people stand in groups by role (src/lib/roster-groups.ts):
+// each group's name is an h2 and each person's name an h3.
+//
+// A click on a seat of the table opens that person's card (`:target`). The
+// card is then marked, and so is the seat: the <style> below holds one rule
+// for each person, because CSS cannot compare an id with an attribute.
 import { getCollection, render } from 'astro:content';
-import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
-import TranslationNotice from './TranslationNotice.astro';
 import { formatEventDate, type Locale } from '../lib/locale';
 import { resolveProse } from '../lib/translation';
 import { loadImage } from '../lib/images';
-import { TAB_LABEL, TAB_PATH } from '../lib/about-tabs';
+import { TAB_LABEL } from '../lib/about-tabs';
 import { personAnchor, nameLang } from '../lib/round-table';
 import RoundTable from './RoundTable.astro';
+import { ROSTER_GROUPS, ROSTER_GROUP_LABEL, rosterGroup } from '../lib/roster-groups';
 
 interface Props {
   locale: Locale;
@@ -37,7 +38,9 @@ const roster = await Promise.all(
     const entry = proseById.get(resolved.entryId)!;
     const { Content } = await render(entry);
     const portrait = person.data.image ? await loadImage(person.data.image) : undefined;
-    return { person, entry, resolved, Content, portrait };
+    // The group comes from the TW Mandarin role, whatever the page's language.
+    const group = rosterGroup(proseById.get(`${person.id}/zh-tw`)!.data.role, Boolean(person.data.died));
+    return { person, entry, resolved, Content, portrait, group };
   }),
 );
 
@@ -46,40 +49,62 @@ const DIED_LABEL: Record<Locale, string> = {
   ja: '逝去',
   en: 'd.',
 };
+
+/** A small mark in place of a notice box, where one card is in TW Mandarin. */
+const ORIGINAL: Record<Locale, string> = {
+  'zh-tw': '',
+  ja: '台湾華語',
+  en: 'In Taiwanese Mandarin',
+};
+
+const groups = ROSTER_GROUPS
+  .map((id) => ({ id, people: roster.filter((r) => r.group === id) }))
+  .filter((g) => g.people.length > 0);
+
+const seatRules = roster
+  .map(({ person }) => `.roster:has(#${personAnchor(person.id)}:target) [data-seat="${person.id}"]`)
+  .join(',');
 ---
 <section class="roster">
   {/* The heading doubles as the tab's label, so both read the one record. The
       words are the legacy page's — 福和會成員 / 会員 / Board Members. */}
   <h1 class="page-title">{TAB_LABEL.roster[locale]}</h1>
   <RoundTable locale={locale} variant="roster" />
-  <div class="roster-cards">
-  {roster.map(({ person, entry, resolved, Content, portrait }) => {
-    const isFallback = resolved.state === 'fallback';
-    const lang = isFallback ? resolved.lang : undefined;
-    return (
-      <article id={personAnchor(person.id)} class={person.data.died ? 'person person-deceased' : 'person'}>
-        {portrait && (
-          <Image class="person-portrait" src={portrait} alt="" width={96} height={96} loading="lazy" />
-        )}
-        <h2 class="person-name" lang={lang}>
-          {entry.data.prefix && <span class="person-prefix">{entry.data.prefix} </span>}<span lang={lang ? undefined : nameLang(entry.data.name, locale)}>{entry.data.name}</span>
-          {person.data.died && (
-            <span class="person-dates">
-              {' '}({DIED_LABEL[locale]} {formatEventDate(person.data.died, locale)})
-            </span>
-          )}
-        </h2>
-        <p class="person-role" lang={lang}>{entry.data.role}</p>
-        <TranslationNotice
-          state={resolved.state}
-          locale={locale}
-          href={getRelativeLocaleUrl('zh-tw', TAB_PATH.roster)}
-        />
-        <div class="person-credentials" lang={lang}>
-          <Content />
-        </div>
-      </article>
-    );
-  })}
-  </div>
+  <style is:inline set:html={`${seatRules}{--seat-on:1}`}></style>
+  {groups.map((g) => (
+    <section class:list={['roster-group', `roster-group-${g.id}`]} aria-labelledby={`group-${g.id}`}>
+      <h2 class="roster-group-title" id={`group-${g.id}`}>
+        {ROSTER_GROUP_LABEL[g.id][locale]}
+        <span class="roster-group-count">{g.people.length}</span>
+      </h2>
+      <div class="roster-cards">
+        {g.people.map(({ person, entry, resolved, Content, portrait }) => {
+          const isFallback = resolved.state === 'fallback';
+          const lang = isFallback ? resolved.lang : undefined;
+          return (
+            <article id={personAnchor(person.id)} class={person.data.died ? 'person person-deceased' : 'person'}>
+              {portrait && (
+                <Image class="person-portrait" src={portrait} alt="" width={112} height={112} loading="lazy" />
+              )}
+              <h3 class="person-name" lang={lang}>
+                {entry.data.prefix && <span class="person-prefix">{entry.data.prefix} </span>}<span lang={lang ? undefined : nameLang(entry.data.name, locale)}>{entry.data.name}</span>
+                {person.data.died && (
+                  <span class="person-dates">
+                    {' '}({DIED_LABEL[locale]} {formatEventDate(person.data.died, locale)})
+                  </span>
+                )}
+              </h3>
+              <p class="person-role">
+                <span lang={lang}>{entry.data.role}</span>
+                {isFallback && <span class="person-original">{ORIGINAL[locale]}</span>}
+              </p>
+              <div class="person-credentials" lang={lang}>
+                <Content />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  ))}
 </section>

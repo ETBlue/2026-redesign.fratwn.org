@@ -98,3 +98,107 @@ export const publicationUrl = (file: string): string => {
   }
   return url;
 };
+
+// ---------------------------------------------------------------------------
+// What each publication is. PUBLICATIONS above stays the earlier page's list
+// of file and title; the page groups and describes the items with the table
+// below. Nothing here is a new fact:
+//
+//   kind   from the document's own first page (會刊 is printed on the four
+//          newsletter issues; 座談文集, 論壇 and 大會議程 on the forum papers),
+//   year   from the file name (20190317.pdf) or the date printed on the cover,
+//   pages  and bytes from the PDF itself (src/lib/publication-meta.json, made
+//          by scripts/make-publication-covers.mjs).
+import type { Locale } from './locale';
+import pubMeta from './publication-meta.json';
+
+export const PUBLICATION_KINDS = ['basic', 'magazine', 'forum'] as const;
+export type PublicationKind = (typeof PUBLICATION_KINDS)[number];
+
+export const PUBLICATION_KIND_LABEL: Record<PublicationKind, Record<Locale, string>> = {
+  basic: { 'zh-tw': '章程與觀點', ja: '定款・見解', en: 'Charter and position paper' },
+  magazine: { 'zh-tw': '會刊', ja: '会報', en: 'Newsletter' },
+  forum: { 'zh-tw': '論壇文集與手冊', ja: 'フォーラム資料', en: 'Forum papers and programmes' },
+};
+
+/** kind and year of each listed file. A year is left out where the document prints none. */
+export const PUBLICATION_DETAILS: Record<string, { kind: PublicationKind; year?: number }> = {
+  'FRAregulation2024.pdf': { kind: 'basic', year: 2024 },
+  'EnterpSpirit.pdf': { kind: 'basic' },
+  'P_OctoberE.pdf': { kind: 'magazine', year: 2019 },
+  'M_special2020.pdf': { kind: 'magazine', year: 2020 },
+  'MAG2020Nov.pdf': { kind: 'magazine', year: 2020 },
+  '20201219.pdf': { kind: 'magazine', year: 2020 },
+  '20190317.pdf': { kind: 'forum', year: 2019 },
+  '20191214manual.pdf': { kind: 'forum', year: 2019 },
+  '20201003F.pdf': { kind: 'forum', year: 2020 },
+  '20210425.pdf': { kind: 'forum', year: 2021 },
+  '20221022.pdf': { kind: 'forum', year: 2022 },
+  '20230408.pdf': { kind: 'forum', year: 2023 },
+  '20230701.pdf': { kind: 'forum', year: 2023 },
+  '20231028.pdf': { kind: 'forum', year: 2023 },
+  '20240413.pdf': { kind: 'forum', year: 2024 },
+  '20240907.pdf': { kind: 'forum', year: 2024 },
+};
+
+export interface PublicationItem extends Publication {
+  kind: PublicationKind;
+  year?: number;
+  pages: number;
+  bytes: number;
+  /** The id of the event this document belongs to: the date its file name starts with. */
+  eventId?: string;
+}
+
+/** "9.5 MB", "183 KB": the file size as a reader expects it. */
+export function fileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    const mb = bytes / (1024 * 1024);
+    return `${mb >= 10 ? Math.round(mb) : mb.toFixed(1)} MB`;
+  }
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
+export const PAGE_COUNT: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `${n} 頁`,
+  ja: (n) => `${n} ページ`,
+  en: (n) => (n === 1 ? '1 page' : `${n} pages`),
+};
+
+/**
+ * The publications in groups by kind, newest year first inside a group (items
+ * of one year keep the list's order; an item with no year comes last).
+ * `eventIds` are the ids of the event pages that exist.
+ */
+export function publicationGroups(eventIds: ReadonlySet<string>): { kind: PublicationKind; items: PublicationItem[] }[] {
+  const items = PUBLICATIONS.map((p, index): PublicationItem & { index: number } => {
+    const details = PUBLICATION_DETAILS[p.file];
+    const m = (pubMeta as Record<string, { pages: number; bytes: number }>)[p.file];
+    if (!details || !m) {
+      throw new Error(`Publication "${p.file}" has no entry in PUBLICATION_DETAILS or in publication-meta.json. Add it, and run \`npm run publications:covers\`.`);
+    }
+    const date = p.file.match(/^(\d{8})/)?.[1];
+    return { ...p, ...details, ...m, eventId: date && eventIds.has(date) ? date : undefined, index };
+  });
+  return PUBLICATION_KINDS.map((kind) => ({
+    kind,
+    items: items
+      .filter((i) => i.kind === kind)
+      .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.index - b.index)
+      .map(({ index: _index, ...rest }) => rest),
+  }));
+}
+
+/** The language of the documents. All sixteen are in TW Mandarin. */
+export const PUBLICATION_LANGUAGE: Record<Locale, string> = {
+  'zh-tw': '台灣華語',
+  ja: '台湾華語',
+  en: 'Taiwanese Mandarin',
+};
+
+/** The link from a document to the page of its event. */
+export const EVENT_PAGE_LABEL: Record<Locale, string> = {
+  'zh-tw': '活動紀錄',
+  ja: '活動の記録',
+  en: 'Event page',
+};

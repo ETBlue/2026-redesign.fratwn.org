@@ -1,0 +1,230 @@
+// The three pages of 關於本會, as built: the introduction and the timeline,
+// the roster in groups, the publications in groups.
+// Reads dist/, so run `npm run build` first.
+import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseHTML } from 'linkedom';
+import { LOCALES, type Locale } from '../src/lib/locale';
+import { SLOGANS } from '../src/lib/slogan';
+import { TAB_LABEL, ABOUT_SECTION_LABEL } from '../src/lib/about-tabs';
+import { TIMELINE_LABEL } from '../src/lib/about-timeline';
+import { ROSTER_GROUP_LABEL } from '../src/lib/roster-groups';
+import { PUBLICATIONS, PUBLICATION_KIND_LABEL, PUBLICATION_DETAILS, publicationGroups, fileSize } from '../src/lib/publications';
+import pubMeta from '../src/lib/publication-meta.json';
+import { EMAIL } from '../src/lib/contact';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const assets = fileURLToPath(new URL('../src/assets/', import.meta.url));
+const BASE = '/2026-redesign.fratwn.org';
+const built = existsSync(`${dist}zh-tw/about/index.html`);
+const doc = (path: string) => parseHTML(readFileSync(`${dist}${path}index.html`, 'utf8')).document;
+const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+const pageExists = (href: string) => existsSync(`${dist}${href.replace(BASE, '').replace(/^\//, '').split('#')[0]}index.html`);
+
+describe('publications as data', () => {
+  it('every listed PDF has its kind, its page count, its size and a cover', () => {
+    for (const p of PUBLICATIONS) {
+      expect(PUBLICATION_DETAILS[p.file], p.file).toBeDefined();
+      const m = (pubMeta as Record<string, { pages: number; bytes: number }>)[p.file];
+      expect(m.pages, p.file).toBeGreaterThan(0);
+      const pdf = `${assets}publications/${p.file}`;
+      // The JSON is made from the PDF. A replaced PDF needs `npm run publications:covers` again.
+      expect(m.bytes, `${p.file}: size in publication-meta.json`).toBe(readFileSync(pdf).length);
+      expect(existsSync(`${assets}publication-covers/${p.file.replace(/\.pdf$/, '.jpg')}`), `${p.file} cover`).toBe(true);
+    }
+    expect(Object.keys(PUBLICATION_DETAILS).sort()).toEqual(PUBLICATIONS.map((p) => p.file).sort());
+  });
+  it('three groups, newest year first, an item with no year last', () => {
+    const groups = publicationGroups(new Set(['20190317', '20240907']));
+    expect(groups.map((g) => [g.kind, g.items.length])).toEqual([['basic', 2], ['magazine', 4], ['forum', 10]]);
+    expect(groups[0].items.map((i) => i.year)).toEqual([2024, undefined]);
+    const years = groups[2].items.map((i) => i.year!);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    expect(groups[2].items.find((i) => i.file === '20190317.pdf')!.eventId).toBe('20190317');
+    // Only an event that exists gets a link.
+    expect(groups[2].items.find((i) => i.file === '20230701.pdf')!.eventId).toBeUndefined();
+    expect(groups[1].items.every((i) => i.eventId === undefined)).toBe(true);
+  });
+  it('writes a file size as a reader expects it', () => {
+    expect(fileSize(182610)).toBe('178 KB');
+    expect(fileSize(2269514)).toBe('2.2 MB');
+    expect(fileSize(14319395)).toBe('14 MB');
+  });
+});
+
+describe.skipIf(!built)('關於本會: the head of the three pages', () => {
+  const paths = ['about/', 'about/roster/', 'about/publications/'] as const;
+  it.each(LOCALES.map((l) => [l]))('%s: each page has the trail, the three tabs, then one h1', (locale) => {
+    for (const path of paths) {
+      const d = doc(`${locale}/${path}`);
+      const main = d.querySelector('main')!;
+      const kids = [...main.children].map((e) => e.className.split(' ')[0]);
+      expect(kids.slice(0, 2), `${locale}/${path}`).toEqual(['breadcrumb', 'tab-strip']);
+      expect([...d.querySelectorAll('.tab-strip a')].map(text)).toEqual([TAB_LABEL.milestones[locale], TAB_LABEL.roster[locale], TAB_LABEL.publications[locale]]);
+      expect(d.querySelectorAll('h1')).toHaveLength(1);
+      expect(d.querySelector('.tab-strip a[aria-current="page"]')!.textContent).toBe(text(d.querySelector('h1')));
+    }
+  });
+  it('the first tab and its page carry the name of the section, in each language', () => {
+    for (const locale of LOCALES) {
+      expect(TAB_LABEL.milestones[locale]).toBe(ABOUT_SECTION_LABEL[locale]);
+      const d = doc(`${locale}/about/`);
+      expect(text(d.querySelector('h1'))).toBe(ABOUT_SECTION_LABEL[locale]);
+      expect(d.querySelector('title')!.textContent).toBe(`${ABOUT_SECTION_LABEL[locale]} — 福和會`);
+    }
+    expect(TAB_LABEL.milestones.en).not.toBe('Events');
+  });
+});
+
+describe.skipIf(!built)('關於本會: the introduction', () => {
+  it.each(LOCALES.map((l) => [l]))('%s: the name, the mission line and the six points, from the site\'s own data', (locale) => {
+    const d = doc(`${locale}/about/`);
+    const intro = d.querySelector('.about-intro')!;
+    expect(intro.querySelector('.about-name .name-mark')).not.toBeNull();
+    expect([...intro.querySelectorAll('.about-mission p')].map(text)).toEqual([...SLOGANS[locale].bridge]);
+    expect(intro.querySelectorAll('.about-points li')).toHaveLength(6);
+    expect(intro.querySelector('.about-more a')!.getAttribute('href')).toBe(`${BASE}/${locale}/conservative-values/`);
+  });
+  it.each(LOCALES.map((l) => [l]))('%s: the facts link to the pages that hold them', (locale) => {
+    const d = doc(`${locale}/about/`);
+    const facts = [...d.querySelectorAll('.about-fact')];
+    expect(facts).toHaveLength(8);
+    expect(text(facts[0].querySelector('dt'))).toBe('2018.12.10');
+    expect(facts[0].querySelector('time')!.getAttribute('datetime')).toBe('2018-12-10');
+    expect(facts[0].querySelector('a')!.getAttribute('href')).toBe(`${BASE}/${locale}/events/2018-12-10-founding-press-conference/`);
+    expect(facts[1].querySelector('a')!.getAttribute('href')).toBe(`${BASE}/${locale}/about/roster/#person-01`);
+    expect(text(facts[2])).toContain('22');
+    expect(text(facts[3])).toContain('56');
+    expect(text(facts[4])).toContain(String(PUBLICATIONS.length));
+    for (const a of d.querySelectorAll('.about-facts a[href^="/"]')) expect(pageExists(a.getAttribute('href')!), a.getAttribute('href')!).toBe(true);
+    expect(d.querySelector(`.about-facts a[href="mailto:${EMAIL}"]`)).not.toBeNull();
+    expect(d.querySelector('.about-facts a[href^="tel:+886"]')).not.toBeNull();
+  });
+  it('the chairman in the facts is the first person of the roster', () => {
+    const d = doc('zh-tw/about/');
+    const roster = doc('zh-tw/about/roster/');
+    const fact = d.querySelectorAll('.about-fact')[1];
+    expect(text(fact.querySelector('dd'))).toBe(text(roster.querySelector('#person-01 .person-name')));
+    expect(text(fact.querySelector('dt'))).toBe(text(roster.querySelector('#person-01 .person-role')));
+  });
+  it('the page never says what kind of body the organisation is or is not', () => {
+    for (const locale of LOCALES) {
+      const t = text(doc(`${locale}/about/`).querySelector('.about-intro'));
+      expect(t).not.toMatch(/政黨|政党|political party/i);
+    }
+  });
+});
+
+describe.skipIf(!built)('關於本會: the timeline', () => {
+  const COUNT: Record<Locale, number> = { 'zh-tw': 45, ja: 45, en: 46 };
+  const FALLBACK: Record<Locale, number> = { 'zh-tw': 0, ja: 14, en: 9 };
+  it.each(LOCALES.map((l) => [l]))('%s: by year, newest first, with a link to each year', (locale) => {
+    const d = doc(`${locale}/about/`);
+    expect(text(d.querySelector('.timeline h2'))).toBe(TIMELINE_LABEL[locale]);
+    const years = [...d.querySelectorAll('.tl-year')].map((s) => text(s.querySelector('.tl-year-num')));
+    expect(years).toEqual(['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018']);
+    expect([...d.querySelectorAll('.tl-years a')].map((a) => a.getAttribute('href'))).toEqual(years.map((y) => `#y${y}`));
+    for (const y of years) expect(d.querySelector(`#y${y}`)).not.toBeNull();
+    for (const section of d.querySelectorAll('.tl-year')) {
+      const days = [...section.querySelectorAll('.tl-entry time')].map((t) => t.getAttribute('datetime')!);
+      // en writes one entry under another day than the full list; its place is the full list's.
+      if (locale !== 'en') expect(days).toEqual([...days].sort().reverse());
+      for (const day of days) expect(day.slice(0, 4)).toBe(text(section.querySelector('.tl-year-num')));
+    }
+  });
+  it.each(LOCALES.map((l) => [l]))('%s: every entry of the full list, in TW Mandarin with lang where the page has no wording', (locale) => {
+    const d = doc(`${locale}/about/`);
+    expect(d.querySelectorAll('.tl-entry')).toHaveLength(COUNT[locale]);
+    expect(d.querySelectorAll('.tl-text[lang="zh-Hant"]')).toHaveLength(FALLBACK[locale]);
+    expect(d.querySelectorAll('.tl-original')).toHaveLength(FALLBACK[locale]);
+  });
+  it.each(LOCALES.map((l) => [l]))('%s: 42 entries link to their event page, with its photograph; the two about a chairman link to the roster', (locale) => {
+    const d = doc(`${locale}/about/`);
+    const links = [...d.querySelectorAll('.tl-text a')].map((a) => a.getAttribute('href')!);
+    const events = links.filter((h) => h.includes('/events/'));
+    expect(events).toHaveLength(42);
+    expect(new Set(events).size).toBe(42);
+    for (const h of events) expect(pageExists(h), h).toBe(true);
+    expect(links.filter((h) => h.endsWith('/about/roster/'))).toHaveLength(2);
+    expect(d.querySelectorAll('.tl-pic img')).toHaveLength(42);
+    for (const pic of d.querySelectorAll('.tl-pic')) {
+      // The picture repeats the text link, so it is out of the tab order and of the accessibility tree.
+      expect(pic.getAttribute('tabindex')).toBe('-1');
+      expect(pic.getAttribute('aria-hidden')).toBe('true');
+      expect(pic.getAttribute('href')).toBe(pic.parentElement!.querySelector('.tl-text a')!.getAttribute('href'));
+    }
+    expect(d.querySelectorAll('.tl-org')).toHaveLength(3);
+  });
+  it('en: the entry dated 2026.01.07 stands in the place of 2026.01.17 and links to that event', () => {
+    const d = doc('en/about/');
+    const entry = [...d.querySelectorAll('#y2026 .tl-entry')].pop()!;
+    expect(text(entry.querySelector('time'))).toBe('01.07');
+    expect(entry.querySelector('.tl-text a')!.getAttribute('href')).toContain('/events/2026-01-17-');
+  });
+});
+
+describe.skipIf(!built)('關於本會: the roster', () => {
+  it.each(LOCALES.map((l) => [l]))('%s: six groups by role, 22 people, each card short', (locale) => {
+    const d = doc(`${locale}/about/roster/`);
+    const groups = [...d.querySelectorAll('.roster-group')];
+    expect(groups.map((g) => text(g.querySelector('h2')).replace(/\s*\d+$/, ''))).toEqual(
+      (['chair', 'vice', 'executive', 'director', 'supervisor', 'memory'] as const).map((g) => ROSTER_GROUP_LABEL[g][locale]));
+    expect(groups.map((g) => g.querySelectorAll('.person').length)).toEqual([2, 2, 3, 10, 3, 2]);
+    expect(groups.map((g) => text(g.querySelector('.roster-group-count')))).toEqual(['2', '2', '3', '10', '3', '2']);
+    expect(d.querySelectorAll('h3.person-name')).toHaveLength(22);
+    // A card holds one person: the longest list on the earlier pages has 6 lines.
+    for (const card of d.querySelectorAll('.person')) expect(card.querySelectorAll('li').length, card.id).toBeLessThanOrEqual(8);
+    expect(d.querySelectorAll('#person-22 li')).toHaveLength(1);
+    expect(text(d.querySelector('.roster'))).not.toContain(EMAIL);
+    for (const g of groups.slice(-1)) for (const p of g.querySelectorAll('.person')) expect(p.className).toContain('person-deceased');
+  });
+  it('the table: 22 seats in six arcs, and a rule that marks the seat of the open card', () => {
+    const d = doc('zh-tw/about/roster/');
+    expect(d.querySelectorAll('.rt-seat[data-seat]')).toHaveLength(22);
+    expect(d.querySelectorAll('.rt-arc')).toHaveLength(6);
+    const rule = d.querySelector('.roster style')!.textContent!;
+    expect(rule.match(/:target/g)).toHaveLength(22);
+    expect(rule).toContain('.roster:has(#person-05:target) [data-seat="05"]');
+    expect(rule.endsWith('{--seat-on:1}')).toBe(true);
+    for (const a of d.querySelectorAll('.rt-seats a')) expect(d.querySelector(a.getAttribute('href')!)).not.toBeNull();
+  });
+  it('en: a title stands before the name; no notice box, a small mark on the card in TW Mandarin', () => {
+    const d = doc('en/about/roster/');
+    expect(text(d.querySelector('#person-01 .person-name'))).toBe('Dr. Jason Chen');
+    expect(text(d.querySelector('#person-01 .person-role'))).toBe('Chairman of the Board');
+    expect(d.querySelectorAll('.roster .translation-notice')).toHaveLength(0);
+    expect(d.querySelectorAll('.person-original')).toHaveLength(1);
+    expect(d.querySelector('#person-04 .person-credentials')!.getAttribute('lang')).toBe('zh-Hant');
+  });
+});
+
+describe.skipIf(!built)('關於本會: the publications', () => {
+  it.each(LOCALES.map((l) => [l]))('%s: three groups; each item has a cover, year, pages, size, language', (locale) => {
+    const d = doc(`${locale}/about/publications/`);
+    const groups = [...d.querySelectorAll('.pub-group')];
+    expect(groups.map((g) => text(g.querySelector('h2')).replace(/\s*\d+$/, ''))).toEqual(
+      (['basic', 'magazine', 'forum'] as const).map((k) => PUBLICATION_KIND_LABEL[k][locale]));
+    expect(groups.map((g) => g.querySelectorAll('.pub').length)).toEqual([2, 4, 10]);
+    const items = [...d.querySelectorAll('.pub')];
+    expect(items).toHaveLength(PUBLICATIONS.length);
+    for (const item of items) {
+      const link = item.querySelector('a.pub-link')!;
+      expect(link.getAttribute('href')).toMatch(/\.pdf$/);
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(item.querySelector('.pub-cover img')).not.toBeNull();
+      expect(text(item.querySelector('.pub-meta'))).toMatch(/\d+.*PDF [\d.]+ (KB|MB)/);
+      expect(item.querySelector('.pub-title')!.getAttribute('lang')).toBe(locale === 'zh-tw' ? null : 'zh-Hant');
+    }
+    expect(new Set(items.map((i) => text(i.querySelector('.pub-title')))).size).toBe(16);
+  });
+  it('a document named by an event date links to that event page', () => {
+    const d = doc('zh-tw/about/publications/');
+    const links = [...d.querySelectorAll('.pub-event a')].map((a) => a.getAttribute('href')!);
+    expect(links).toHaveLength(11);
+    for (const h of links) expect(pageExists(h), h).toBe(true);
+    const item = [...d.querySelectorAll('.pub')].find((i) => i.querySelector('a.pub-link')!.getAttribute('href')!.includes('20190317'))!;
+    expect(item.querySelector('.pub-event a')!.getAttribute('href')).toContain('/events/2019-03-17-');
+  });
+});

@@ -29,7 +29,8 @@ import {
   VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_TABLE, VALUES_TAB_PATH,
   type ValuesTab,
 } from '../../lib/values-tabs';
-import { valuesBreadcrumb } from '../../lib/breadcrumb';
+import { aboutBreadcrumb, valuesBreadcrumb } from '../../lib/breadcrumb';
+import AboutOverview from '../../components/AboutOverview.astro';
 import { QUIZ_SPLIT_HEADING, splitAtHeading } from '../../lib/prose-split';
 
 /**
@@ -148,7 +149,11 @@ const headingLang = !isAbout && !isValues && isFallback ? resolved.lang : undefi
 // A breadcrumb only on the pages below the top level. `about/` and
 // `conservative-values/` are section landing pages, so they get none; the two
 // other 保守價值 tabs are one level down, so they do.
-const crumbs = valuesTab && !isValues ? valuesBreadcrumb(locale, valuesTab) : undefined;
+// 關於本會 is the exception: all three of its tabs carry the trail, so the
+// head band stands at the same height on each of them.
+const crumbs = isAbout
+  ? aboutBreadcrumb(locale, 'milestones')
+  : valuesTab && !isValues ? valuesBreadcrumb(locale, valuesTab) : undefined;
 
 // Two of the eleven prose files hold nothing but their front matter:
 // conservative-values/ja.md and conservative-values/en.md. Their content is in
@@ -187,17 +192,7 @@ const proseLang = isFallback ? resolved.lang : undefined;
   {isAbout && (
     <Fragment>
       <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
-      <article class="event about-timeline">
-        <h1>{heading}</h1>
-        <TranslationNotice
-          state={resolved.state}
-          locale={locale}
-          href={getRelativeLocaleUrl('zh-tw', path)}
-        />
-        {hasProse && (
-          <div class="event-body" lang={proseLang}><Content /></div>
-        )}
-      </article>
+      <AboutOverview locale={locale} />
     </Fragment>
   )}
 
