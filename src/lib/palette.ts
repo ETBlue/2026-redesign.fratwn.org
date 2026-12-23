@@ -1,20 +1,20 @@
 // src/lib/palette.ts
-// The six colour schemes of 圓桌: green (default), blue, teal, warm,
-// warm-green and classic.
+// The three colour schemes of 圓桌: teal (default), warm and classic. All
+// three have the organisation's standard teal as the primary colour.
 // The colours live in src/styles/tokens.css, one block per scheme, selected
 // by `data-palette` on <html>. See docs/design/roundtable.md and
 // docs/design/palettes/.
 
-export const PALETTES = ['green', 'blue', 'teal', 'warm', 'warm-green', 'classic'] as const;
+export const PALETTES = ['teal', 'warm', 'classic'] as const;
 export type Palette = (typeof PALETTES)[number];
-export const DEFAULT_PALETTE: Palette = 'green';
+export const DEFAULT_PALETTE: Palette = 'teal';
 
-/** The scheme a build uses: FRA_PALETTE, or green for nothing or an unknown value. */
+/** The scheme a build uses: FRA_PALETTE, or teal for nothing or an unknown value. */
 export function resolvePalette(value: string | undefined): Palette {
   return (PALETTES as readonly string[]).includes(value ?? '') ? (value as Palette) : DEFAULT_PALETTE;
 }
 
-/** The value of `data-palette` on <html>. Green is the base block, so it needs none. */
+/** The value of `data-palette` on <html>. Teal is the base block, so it needs none. */
 export function paletteAttr(palette: Palette): Palette | undefined {
   return palette === DEFAULT_PALETTE ? undefined : palette;
 }

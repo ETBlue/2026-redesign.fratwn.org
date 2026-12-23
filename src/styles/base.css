@@ -101,7 +101,7 @@ img { max-width: 100%; height: auto; }
    the band instead of standing on it as a white disc. The logo itself is not
    changed. */
 .logo-plate { display: grid; place-items: center; flex: none; width: var(--plate, 44px); aspect-ratio: 1; border-radius: 50%;
-  background: var(--sheet); background: color-mix(in srgb, var(--sheet) 60%, var(--table-2));
+  background: var(--sheet); background: color-mix(in srgb, var(--sheet) 85%, var(--table-2));
   box-shadow: 0 0 0 1px rgba(var(--rim-rgb), .28), 0 6px 14px -6px rgba(0, 0, 0, .6); }
 .logo-plate img { width: 72%; height: auto; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
