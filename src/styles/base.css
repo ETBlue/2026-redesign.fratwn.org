@@ -414,12 +414,12 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
   .home-intro:lang(zh) .home-points li::before { content: none; }
   .home-intro:lang(zh) .home-points li:nth-child(-n+3) { right: calc(100cqw - var(--x0) - var(--a) * var(--x) / 800); text-align: right; }
   .home-intro:lang(zh) .home-points li:nth-child(n+4) { left: calc(var(--x0) + var(--a) * var(--x) / 800); }
-  .home-intro:lang(zh) .home-points li:nth-child(1) { --x: 118; --y: 70; }
-  .home-intro:lang(zh) .home-points li:nth-child(2) { --x: 22; --y: 231; width: var(--card-mid); }
-  .home-intro:lang(zh) .home-points li:nth-child(3) { --x: 116; --y: 391; }
-  .home-intro:lang(zh) .home-points li:nth-child(4) { --x: 682; --y: 70; }
-  .home-intro:lang(zh) .home-points li:nth-child(5) { --x: 778; --y: 231; width: var(--card-mid); }
-  .home-intro:lang(zh) .home-points li:nth-child(6) { --x: 684; --y: 391; }
+  .home-intro:lang(zh) .home-points li:nth-child(1) { --x: 189; --y: 33; }
+  .home-intro:lang(zh) .home-points li:nth-child(2) { --x: 23; --y: 229; width: var(--card-mid); }
+  .home-intro:lang(zh) .home-points li:nth-child(3) { --x: 184; --y: 425; }
+  .home-intro:lang(zh) .home-points li:nth-child(4) { --x: 611; --y: 33; }
+  .home-intro:lang(zh) .home-points li:nth-child(5) { --x: 777; --y: 229; width: var(--card-mid); }
+  .home-intro:lang(zh) .home-points li:nth-child(6) { --x: 616; --y: 425; }
 }
 @media (min-width: 1200px) {
   .home-intro:not(:lang(zh)) .home-intro-inner {
@@ -450,12 +450,12 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
   .home-intro:not(:lang(zh)) .home-points li::before { content: none; }
   .home-intro:not(:lang(zh)) .home-points li:nth-child(-n+3) { right: calc(100cqw - var(--x0) - var(--a) * var(--x) / 800); text-align: right; }
   .home-intro:not(:lang(zh)) .home-points li:nth-child(n+4) { left: calc(var(--x0) + var(--a) * var(--x) / 800); }
-  .home-intro:not(:lang(zh)) .home-points li:nth-child(1) { --x: 118; --y: 70; }
-  .home-intro:not(:lang(zh)) .home-points li:nth-child(2) { --x: 22; --y: 231; width: var(--card-mid); }
-  .home-intro:not(:lang(zh)) .home-points li:nth-child(3) { --x: 116; --y: 391; }
-  .home-intro:not(:lang(zh)) .home-points li:nth-child(4) { --x: 682; --y: 70; }
-  .home-intro:not(:lang(zh)) .home-points li:nth-child(5) { --x: 778; --y: 231; width: var(--card-mid); }
-  .home-intro:not(:lang(zh)) .home-points li:nth-child(6) { --x: 684; --y: 391; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(1) { --x: 189; --y: 33; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(2) { --x: 23; --y: 229; width: var(--card-mid); }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(3) { --x: 184; --y: 425; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(4) { --x: 611; --y: 33; }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(5) { --x: 777; --y: 229; width: var(--card-mid); }
+  .home-intro:not(:lang(zh)) .home-points li:nth-child(6) { --x: 616; --y: 425; }
 }
 
 /* The foot: one quiet meta row, then the two buttons. */

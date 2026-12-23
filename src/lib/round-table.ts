@@ -14,12 +14,12 @@ export function seatAngles(n: number): number[] {
 }
 
 /**
- * The six seats of the home table that hold the six value points, as angles
- * (0° is the right side, 90° the front). In reading order: the left side from
- * back to front, then the right side from back to front. Each must be one of
- * seatAngles(HOME_SEATS).
+ * The seats of the home table, as angles (0° is the right side, 90° the
+ * front). There are six, one for each of the six value points, and they stand
+ * evenly around the table, 60° apart. In the order of the points: the left
+ * side from back to front, then the right side from back to front.
  */
-export const HOME_CARD_SEATS = [225, 180, 135, 315, 0, 45] as const;
+export const HOME_CARD_SEATS = [240, 180, 120, 300, 0, 60] as const;
 
 /** The id of a person's card on the roster page, which a seat links to. */
 export function personAnchor(id: string): string {
@@ -38,10 +38,11 @@ export const LATE_LABEL = {
 } as const;
 
 /**
- * Seats drawn around the table in the home hero. Fixed on purpose: the hero
- * is a picture, not the member list, so it must not change with the roster.
+ * Seats drawn around the table in the home hero: one for each value point.
+ * Fixed on purpose: the hero is a picture, not the member list, so it must
+ * not change with the roster.
  */
-export const HOME_SEATS = 16;
+export const HOME_SEATS = HOME_CARD_SEATS.length;
 
 /**
  * The `lang` a person's name needs on a page in `locale`. A name written only

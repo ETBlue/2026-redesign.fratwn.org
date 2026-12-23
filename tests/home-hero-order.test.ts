@@ -9,7 +9,7 @@ import { NAME_MARK_EN } from '../src/lib/brand';
 import { LOCALES } from '../src/lib/locale';
 import { VALUE_POINTS, VALUE_POINTS_EN_DRAFT } from '../src/lib/value-points';
 import { QUOTE_SOURCE, QUOTE_DRAFT_NOTE } from '../src/lib/home';
-import { HOME_CARD_SEATS, HOME_SEATS, seatAngles } from '../src/lib/round-table';
+import { HOME_CARD_SEATS, HOME_SEATS } from '../src/lib/round-table';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
@@ -114,12 +114,45 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     expect(css).toMatch(/\.home-points li::before \{ content: counter\(seat\)/);
   });
 
-  it('the six seats are real seats: three on the left, three on the right', () => {
-    const all = seatAngles(HOME_SEATS).map((a) => (a + 360) % 360);
-    expect(HOME_CARD_SEATS).toHaveLength(6);
-    for (const a of HOME_CARD_SEATS) expect(all, `${a}°`).toContain(a);
+  it('the table has six seats, one for each value point, and no other seat', () => {
+    expect(HOME_SEATS).toBe(6);
+    expect(HOME_CARD_SEATS).toHaveLength(HOME_SEATS);
+    for (const locale of ['zh-tw', 'ja'] as const) expect(VALUE_POINTS[locale], locale).toHaveLength(HOME_SEATS);
+    expect(VALUE_POINTS_EN_DRAFT).toHaveLength(HOME_SEATS);
+    for (const locale of LOCALES) {
+      const d = doc(locale);
+      // Every seat in the picture has one hairline, one number and one list item.
+      expect(d.querySelectorAll('.home-table .rt-seat'), locale).toHaveLength(HOME_SEATS);
+      expect(d.querySelectorAll('.home-table .ht-tie'), locale).toHaveLength(HOME_SEATS);
+      expect(d.querySelectorAll('.home-table-art .ht-num'), locale).toHaveLength(HOME_SEATS);
+      expect(d.querySelectorAll('.home-stage .home-points > li'), locale).toHaveLength(HOME_SEATS);
+    }
+  });
+
+  it('the six seats stand evenly around the table: three on the left, three on the right', () => {
+    const sorted = [...HOME_CARD_SEATS].sort((a, b) => a - b);
+    sorted.forEach((a, i) => expect((sorted[(i + 1) % 6] - a + 360) % 360, `after ${a}°`).toBe(60));
     const side = HOME_CARD_SEATS.map((a) => Math.sign(Math.round(Math.cos((a * Math.PI) / 180) * 1000)));
     expect(side).toEqual([-1, -1, -1, 1, 1, 1]);
+    // On each side, in reading order, from the back of the table to the front.
+    const depth = HOME_CARD_SEATS.map((a) => Math.round(Math.sin((a * Math.PI) / 180) * 1000));
+    expect(depth.slice(0, 3)).toEqual([...depth.slice(0, 3)].sort((a, b) => a - b));
+    expect(depth.slice(3)).toEqual([...depth.slice(3)].sort((a, b) => a - b));
+  });
+
+  it('a seat nearer the viewer is drawn larger, and each number stands on its seat', () => {
+    const d = doc('zh-tw');
+    const seats = [...d.querySelectorAll('.home-table .rt-seat')].map((c) => ({
+      x: Number(c.getAttribute('cx')), y: Number(c.getAttribute('cy')), r: Number(c.getAttribute('r')),
+    }));
+    const byDepth = [...seats].sort((a, b) => a.y - b.y);
+    for (let i = 1; i < byDepth.length; i++) expect(byDepth[i].r).toBeGreaterThanOrEqual(byDepth[i - 1].r);
+    expect(byDepth[5].r).toBeGreaterThan(byDepth[0].r);
+    const nums = [...d.querySelectorAll('.home-table-art .ht-num')].map((n) => {
+      const m = n.getAttribute('style')!.match(/left:([\d.]+)%;top:([\d.]+)%/)!;
+      return { x: (Number(m[1]) / 100) * 800, y: (Number(m[2]) / 100) * 520 };
+    });
+    for (const n of nums) expect(seats.some((s) => Math.abs(s.x - n.x) < 1 && Math.abs(s.y - n.y) < 1), JSON.stringify(n)).toBe(true);
   });
 
   it('en: the six points are the draft translation, in order, and the caption says so', () => {

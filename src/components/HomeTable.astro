@@ -7,23 +7,24 @@
 // a globe (src/lib/globe.ts) laid flat and seen at an angle: the
 // meridians and the dashed Tropic of Cancer inlaid in the pine lacquer, and
 // Taiwan, 澎湖, 綠島 and 蘭嶼 in pewter at the centre.
-// Around it, a ring of places, each the site's own seat mark (a small pewter
-// sphere), smaller at the back and larger at the front.
+// Around it, on a dotted ring, six places, each the site's own seat mark (a
+// pewter sphere), smaller at the back and larger at the front. The dotted
+// ring stays: it joins the six seats into one circle around the table.
 //
 // It does not read the people data. The seat count is fixed (HOME_SEATS), so
 // the home page never changes when the members change. The picture is
 // aria-hidden. The link to the roster is one of the hero's buttons.
 //
-// `ties`: six of the seats hold the six items the home page sets at the
-// table (HOME_CARD_SEATS). Each of those seats gets two marks, and the CSS
-// shows one of them:
+// `ties`: the six seats hold the six value points the home page sets at the
+// table (HOME_CARD_SEATS). No seat is empty. Each seat gets two marks, and
+// the CSS shows one of them:
 // - a hairline towards its place card, where the items stand around the table;
 // - a small number on the seat, where the items are a numbered list under the
 //   table. The list items carry the same numbers.
 //
 // The drawing is kept quiet on purpose: one soft gradient per surface, thin
 // inlay lines, shadows that touch what casts them.
-import { seatAngles, HOME_SEATS, HOME_CARD_SEATS } from '../lib/round-table';
+import { HOME_CARD_SEATS } from '../lib/round-table';
 import { globeParts } from '../lib/globe';
 interface Props { ties?: boolean }
 const { ties = false } = Astro.props;
@@ -39,21 +40,21 @@ const SX = 326;
 const SY = SX * (RY / RX);
 
 const f = (n: number) => +n.toFixed(1);
-const seats = seatAngles(HOME_SEATS).map((deg, i) => {
+const seats = HOME_CARD_SEATS.map((deg, i) => {
   const rad = (deg * Math.PI) / 180;
   const sin = Math.sin(rad);
   const depth = (sin + 1) / 2; // 0 at the back, 1 at the front
-  const r = 6.5 + 5.5 * depth;
+  const r = 8.5 + 6 * depth;
   const x = CX + SX * Math.cos(rad);
   const y = CY + SY * sin;
   return { i, deg, front: sin > 0, cx: f(x), cy: f(y - r * 0.8), r: f(r), sy: f(y + r * 0.2), srx: f(r * 1.15), sry: f(r * 0.32) };
 });
-// The seats that hold a card: three on the left, three on the right. The
-// hairline starts at the seat and runs TIE units outwards, level.
-const TIE = 32;
+// The mark of each seat: three on the left, three on the right. The hairline
+// starts at the seat and runs TIE units outwards, level. The card positions
+// in base.css (--x, --y) follow these numbers.
+const TIE = 28;
 const held = ties
-  ? HOME_CARD_SEATS.map((deg) => {
-      const s = seats.find((x) => Math.abs(((x.deg - deg + 540) % 360) - 180) < 0.01)!;
+  ? seats.map((s) => {
       const dir = s.cx < CX ? -1 : 1;
       return { x1: f(s.cx + dir * (s.r + 5)), x2: f(s.cx + dir * (s.r + 5 + TIE)), y: s.cy, left: f((s.cx / 800) * 100), top: f((s.cy / 520) * 100) };
     })
