@@ -2,6 +2,22 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (nineteenth): the banner's stripes have the cloth's proportions
+
+Measured on the cloth banner in the photograph of 2026-05-02, as shares of
+the banner's height (estimates from a photograph):
+
+| | Cloth | Home hero (88 px high) |
+|---|---|---|
+| Stripe width | about 9 % | 8 px (9 %) |
+| Gap between stripes | about 5 to 6 % | 5 px (6 %) |
+| Stripes in a corner | 5, the last one cut by the corner | 4, and a small teal tip in the corner |
+| Reach along the edge | about 0.8 to 0.9 of the height | 74 px (0.84) |
+| Where | bottom left and top right | bottom left and top right |
+
+The stripes were 6 px with 7 px gaps before. On the en page each corner has
+two stripes of the same width, because the English name is long.
+
 ## Note, 2026-12-24 (eighteenth): the banner's stripes are cut out
 
 The 45 degree stripes of the name row are no longer white. They are cut out
