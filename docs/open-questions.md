@@ -14,6 +14,7 @@ what is still open.
 | Q6 | The repeated press-link labels | 福和會 | Not blocking. No deadline. |
 | Q7 | The English text of the six value points on the home page | 福和會 | Not blocking. No deadline. |
 | Q8 | Dates and spellings in the 關於本會 timeline and roster; one year in 出版品 | 福和會 | Not blocking. No deadline. |
+| Q9 | The introduction text on 關於本會 | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -214,3 +215,14 @@ changed on the site; each needs the organisation's answer.
 **Until then.** The timeline ties each entry to the event it describes
 (`ENTRY_EVENT` and `SAME_ENTRY` in `src/lib/about-timeline.ts`) and shows the
 date as the list writes it.
+
+---
+
+## Q9. The introduction text on 關於本會
+
+**What.** The first page of 關於本會 has a short introduction in five parts,
+in TW Mandarin, Japanese and English. It is a draft made from the
+organisation's published texts. It waits for the organisation's check.
+
+**Where.** `src/lib/about-intro.ts` holds the three texts.
+
