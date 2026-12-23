@@ -1,4 +1,4 @@
-// The colours of 圓桌 (src/styles/tokens.css): four schemes, green, blue, teal and warm.
+// The colours of 圓桌 (src/styles/tokens.css): six schemes, green, blue, teal, warm, warm-green and classic.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ function tokens(selector: string): Record<string, string> {
   return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 }
 const t = tokens(':root');
-// The four schemes. Green is the base block; blue, teal and warm are the blocks
+// The six schemes. Green is the base block; the others are the blocks
 // that `data-palette` on <html> selects. A colour token is any token whose
 // value holds a colour (not a font, a width or a length).
 const isColour = (v: string) => /#[0-9a-f]{3,8}\b|rgba?\(|^\d+, \d+, \d+$|^url\(/i.test(v);
@@ -23,6 +23,8 @@ const SCHEMES: Record<string, Record<string, string>> = {
   blue: tokens(':root[data-palette="blue"]'),
   teal: tokens(':root[data-palette="teal"]'),
   warm: tokens(':root[data-palette="warm"]'),
+  'warm-green': tokens(':root[data-palette="warm-green"]'),
+  classic: tokens(':root[data-palette="classic"]'),
 };
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -61,13 +63,13 @@ for (const [name, p] of Object.entries(SCHEMES)) {
   });
 }
 
-describe('the four schemes together', () => {
+describe('the six schemes together', () => {
   it('green is the default: the base block has no attribute', () => {
     expect(css.match(/^:root \{$/m)).not.toBeNull();
     expect(css).not.toContain('data-palette="green"');
-    expect(css.match(/--table:/g)).toHaveLength(4);
+    expect(css.match(/--table:/g)).toHaveLength(6);
   });
-  for (const name of ['blue', 'teal', 'warm']) {
+  for (const name of ['blue', 'teal', 'warm', 'warm-green', 'classic']) {
     it(`${name} sets every colour token that green sets, and nothing else`, () => {
       expect(Object.keys(SCHEMES[name]).sort()).toEqual(Object.keys(green).sort());
     });
@@ -75,8 +77,8 @@ describe('the four schemes together', () => {
       for (const k of Object.keys(SCHEMES[name])) expect(k).not.toMatch(/^(sans|serif|tw-|wrap|gutter|measure)/);
     });
   }
-  it('the four lacquers are four different colours', () => {
-    expect(new Set(Object.values(SCHEMES).map((p) => p.table)).size).toBe(4);
+  it('the six lacquers are six different colours', () => {
+    expect(new Set(Object.values(SCHEMES).map((p) => p.table)).size).toBe(6);
   });
 });
 
@@ -171,6 +173,76 @@ describe('the hue of blue and teal', () => {
         if (sat(r, g, b) < 0.04 || Math.max(r, g, b) - Math.min(r, g, b) < 6) continue;
         const x = hue(r, g, b);
         expect((x >= 30 && x <= 55) || (x >= 195 && x <= 225), `--${k}: ${r}, ${g}, ${b} (hue ${x})`).toBe(true);
+      }
+    });
+  });
+  // warm-green: warm's paper and brass, with the green of the logo's island
+  // as the primary colour.
+  describe('warm-green', () => {
+    const w = SCHEMES['warm-green'];
+    const h = (k: string) => hue(...hex(w[k]));
+    const ISLAND = hue(...hex('#347138'));
+    const ISLAND_DARK = hue(...hex('#1b532c'));
+    const BRASS = hue(...hex('#a9842f'));
+    it('the lacquer has a hue between the island\'s two greens', () => {
+      for (const k of ['table', 'table-2', 'sv-top-1', 'sv-lacquer-2']) {
+        expect(h(k), k).toBeGreaterThanOrEqual(ISLAND - 2);
+        expect(h(k), k).toBeLessThanOrEqual(ISLAND_DARK + 2);
+      }
+    });
+    it('the lacquer is warmer and richer than the green scheme\'s', () => {
+      expect(h('table')).toBeLessThanOrEqual(hue(...hex(SCHEMES.green.table)) - 8);
+      expect(sat(...hex(w.table))).toBeGreaterThan(sat(...hex(SCHEMES.green.table)) - 0.1);
+      expect(w.table).not.toBe(SCHEMES.green.table);
+    });
+    it('links are the dark green of the logo\'s island', () => expect(w.accent).toBe('#1b532c'));
+    it('the paper and the brass are those of warm', () => {
+      for (const k of ['paper', 'sheet', 'linen', 'metal', 'mark-tropic', 'sv-sphere-1']) expect(w[k], k).toBe(SCHEMES.warm[k]);
+      expect(Math.abs(h('inlay') - BRASS)).toBeLessThanOrEqual(8);
+    });
+    it('brass light on the lacquer is AA', () => {
+      for (const k of ['inlay', 'mark-tropic']) expect(contrast(w[k], w.table), k).toBeGreaterThanOrEqual(4.5);
+    });
+    it('no blue or teal is left', () => {
+      for (const [k, r, g, b] of colours(w)) {
+        if (sat(r, g, b) < 0.04 || Math.max(r, g, b) - Math.min(r, g, b) < 6) continue;
+        const x = hue(r, g, b);
+        expect((x >= 30 && x <= 60) || (x >= 85 && x <= 142), `--${k}: ${r}, ${g}, ${b} (hue ${x})`).toBe(true);
+      }
+    });
+  });
+
+  // classic: the colours of the first version of the site.
+  describe('classic', () => {
+    const c = SCHEMES.classic;
+    it('keeps the first version\'s own colours', () => {
+      expect(c.sheet).toBe('#faf9f6');
+      expect(c.ink).toBe('#12161c');
+      expect(c.accent).toBe('#8c2f24');
+      expect(c.rule).toBe('#d8d4cb');
+      expect(c['rule-hair']).toBe('#e6e2d9');
+      expect(c['notice-border']).toBe('#c9b458');
+      expect(c.inlay).toBe('#c9b458');
+    });
+    it('the dark band is the ink, lifted: nearly neutral, never red', () => {
+      for (const k of ['table', 'table-2', 'table-edge', 'lacquer-band-end', 'lacquer-footer-end', 'sv-top-1', 'sv-lacquer-2']) {
+        expect(sat(...hex(c[k])), k).toBeLessThan(0.3);
+        expect(Math.abs(hue(...hex(c[k])) - hue(...hex('#12161c'))), k).toBeLessThanOrEqual(12);
+      }
+    });
+    it('brick red is AA as link text on paper, sheet and linen', () => {
+      for (const bg of ['paper', 'sheet', 'linen']) expect(contrast(c.accent, c[bg]), bg).toBeGreaterThanOrEqual(4.5);
+    });
+    it('gold on the dark band is AA', () => {
+      for (const k of ['inlay', 'mark-tropic']) expect(contrast(c[k], c.table), k).toBeGreaterThanOrEqual(4.5);
+    });
+    it('no green, teal or strong blue is left', () => {
+      for (const [k, r, g, b] of colours(c)) {
+        if (sat(r, g, b) < 0.04 || Math.max(r, g, b) - Math.min(r, g, b) < 6) continue;
+        const x = hue(r, g, b);
+        const warmHue = x <= 62 || x >= 350;
+        const inkFamily = x >= 205 && x <= 230 && sat(r, g, b) < 0.3;
+        expect(warmHue || inkFamily, `--${k}: ${r}, ${g}, ${b} (hue ${x})`).toBe(true);
       }
     });
   });
