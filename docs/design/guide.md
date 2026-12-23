@@ -90,8 +90,9 @@ Where the globe is used today:
 
 | Rule | Why | Where |
 |---|---|---|
-| Marks and plates have no drop shadow: seats, the logo plate, the banner. | One flat style. | `tests/palette.test.ts` |
-| The table picture has one floor shadow under the table and one small shadow under each seat. | They say that the table and the seats stand on the same floor. | `.ht-floor`, `.ht-foot-shadow`, `.ht-seat-shadow` |
+| Elements of the interface are flat. No drop shadow on a globe used as a bullet, on a mark in a menu or a list, on a column head, on the logo plate, on the banner. | The interface is flat; a shadow on a small mark is noise. | `tests/palette.test.ts` |
+| Inside the table picture, shadows are part of the drawing: the floor shadow under the table, the small shadow under each seat, the shadow of the number badges, the soft shadow under the roster's table. Keep them. | The picture shows objects that stand on a floor. Without shadows they would float. | `.ht-floor`, `.ht-foot-shadow`, `.ht-seat-shadow`, `.ht-num`, `.rt-ring` |
+| A globe in the table picture has the same flat shading as a globe in the interface. Only the shadow differs. | One globe, two settings. | `#ht-sphere`, `#rt-pewter`, `--seat` |
 | Photographs, publication covers and cards may have the soft print shadow. | They are sheets of paper on the ground, not marks. | `--shadow-print`, `--shadow-card` |
 
 ## 6. The table picture
