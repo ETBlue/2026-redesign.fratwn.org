@@ -202,13 +202,6 @@ export const MORE_LABEL: Record<Locale, (n: number) => string> = {
   en: (n) => (n === 1 ? '1 more entry' : `${n} more entries`),
 };
 
-/** The link back to the head of the page. */
-export const TOP_LABEL: Record<Locale, string> = {
-  'zh-tw': '回到頁首',
-  ja: 'ページの先頭へ',
-  en: 'Back to top',
-};
-
 /** One line under the heading, on a page that shows some entries in TW Mandarin. */
 export const ORIGINAL_NOTE: Record<Locale, string> = {
   'zh-tw': '',

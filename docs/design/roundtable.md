@@ -2,6 +2,29 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (twenty-third): 大事紀, the row of years
+
+- The row of years stands directly under the head band, with no space
+  between them. The line about TW Mandarin wording (ja, en) stands under
+  the row. The row has the same height at rest and stuck to the window's
+  top (44 px and its 2 px lower edge).
+- The link back to the top of the page is removed.
+- **The active year.** The row had no active state before: its items were
+  plain links into the page. Now the year whose entries are under the row
+  is marked while the page scrolls, and a clicked year at once
+  (`aria-current="location"`). At the top of the page the newest year is
+  active; at the end the oldest one, even if its section is short. Folded
+  years count like open ones. The rule is `activeIndex()` in
+  `src/lib/year-row.ts`; the script is in `AboutTimeline.astro`. With no
+  script the row works as plain links and no year is marked.
+- **The mark.** This row is the third level of navigation (the main menu,
+  the submenu, then the years inside one page), so its mark is quieter:
+  the ink colour, weight 600 and a thin underline in the accent colour.
+  No seat. Each link keeps the width of its heavy form, so the row does
+  not move when the mark moves.
+- `npm run test:phone` checks after each jump that one year is marked, and
+  that it is the right one.
+
 ## Note, 2026-12-24 (twenty-second): the home hero's two buttons
 
 The two buttons of the home hero are 保守價值 (the primary, dark one) and
