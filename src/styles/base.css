@@ -32,12 +32,14 @@ body {
    sets its own family (a serif block) still wins, with the TW serif. */
 [lang|="zh"] { font-family: var(--zh-face, var(--sans)); }
 
-/* Display text: the slogan, titles, headings, large numerals. --display is
-   the sans by default (tokens.css), so this rule changes nothing then. A
-   TW Mandarin passage inside display text takes the TW display face. */
+/* Display text: the slogan, titles, headings, event titles, the six value
+   points, quotations, large numerals. --display is the web serif
+   (tokens.css). A TW Mandarin passage inside display text takes the TW
+   display face. integrations/display-text.mjs repeats this list, to know
+   which characters the font files must hold; a test compares the two. */
 :is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .slogan-headline, .home-mission p,
   .home-work-title, .ally-name, .ally-title, .hero-title, .card-title, .card-date-day, .cta-headline, .person-name,
-  .event-body h2, .event-body h3, .event-body h4) {
+  .home-points, .values-quote p, .event-body h2, .event-body h3, .event-body h4) {
   font-family: var(--display); --zh-face: var(--tw-display);
 }
 
@@ -321,15 +323,15 @@ img { max-width: 100%; height: auto; }
    into it: 保守價值, 保守的な価値は, Conservative. */
 .home-intro { --sl-fs: clamp(38px, 4.3vw, 62px); --sl-lh: 1.18; }
 .home-intro:lang(ja) { --sl-fs: 30px; --sl-lh: 1.32; }
-.home-intro:lang(en) { --sl-fs: clamp(30px, 2.9vw, 41px); --sl-lh: 1.15; }
+.home-intro:lang(en) { --sl-fs: clamp(30px, 2.7vw, 37px); --sl-lh: 1.15; }
 /* ja: two lines by phrase on a phone; three in the text column, at 36 px. */
 @media (min-width: 720px) { .home-intro:lang(ja) { --sl-fs: 36px; } }
-.home-intro .slogan-headline { margin: 0; max-width: none; font-size: var(--sl-fs); line-height: var(--sl-lh); font-weight: 300; letter-spacing: .04em; color: var(--ink); }
+.home-intro .slogan-headline { margin: 0; max-width: none; font-size: var(--sl-fs); line-height: var(--sl-lh); font-weight: 400; letter-spacing: .02em; color: var(--ink); }
 .slogan-headline:lang(ja) { word-break: auto-phrase; text-wrap: balance; }
 .home-intro .slogan-headline:lang(ja) { letter-spacing: 0; }
-.home-intro .slogan-headline:lang(en) { letter-spacing: -.01em; text-wrap: balance; }
-.home-intro .slogan-headline strong { font-weight: 500; color: var(--ink); }
-.home-intro .slogan-rest { color: var(--ink-2); font-weight: 300; }
+.home-intro .slogan-headline:lang(en) { letter-spacing: 0; text-wrap: balance; }
+.home-intro .slogan-headline strong { font-weight: 700; color: var(--ink); }
+.home-intro .slogan-rest { color: var(--ink-2); font-weight: 400; }
 /* From 720 px the head is a narrow column, so the slogan stands on two lines:
    保守價值, then 並非守舊. */
 @media (min-width: 720px) { .home-intro:lang(zh) .slogan-rest { display: block; } }
@@ -353,11 +355,10 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 
 /* The six value points at the table: real text, a list in the source's order. */
 .home-cards { margin: 8px 0 0; }
-.home-points { list-style: none; margin: 0; padding: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.6; color: var(--ink); counter-reset: seat; }
+.home-points { list-style: none; margin: 0; padding: 0; font-size: 15.5px; line-height: 1.6; color: var(--ink); counter-reset: seat; }
 .home-points li { text-wrap: pretty; }
 .home-points:lang(ja) li { word-break: auto-phrase; }
-.home-points strong { font-weight: 600; }
-.home-points:lang(en) { font-family: var(--sans); }
+.home-points strong { font-weight: 400; }
 /* The numbered list (every width without cards). Each item carries the
    number of its seat; the same number stands on that seat in the picture
    (.ht-num). */
@@ -871,8 +872,8 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* On the three 關於本會 tabs. */
 .slogan { padding-top: 28px; }
 .slogan-headline { margin: 0; max-width: 34em; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; font-weight: 400; text-wrap: pretty; }
-.slogan-headline strong { font-weight: 500; color: var(--accent); }
-.slogan-rest { color: var(--ink-2); font-weight: 300; }
+.slogan-headline strong { font-weight: 700; color: var(--accent); }
+.slogan-rest { color: var(--ink-2); font-weight: 400; }
 .slogan:lang(en) .slogan-rest { display: block; font-size: .7em; margin-top: 4px; }
 .slogan-values { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0;
   font-size: 15px; letter-spacing: .16em; color: var(--ink-2); }
@@ -894,7 +895,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .values-points strong { font-weight: 500; }
 .values-quote { margin: 20px 0 0; padding-left: 20px; border-left: 2px solid var(--metal); }
 .values-quote blockquote { margin: 0; }
-.values-quote p { margin: 0; font-family: var(--serif); font-size: 19px; line-height: 1.7; font-style: italic; }
+.values-quote p { margin: 0; font-size: 19px; line-height: 1.7; font-style: italic; }
 .values-quote figcaption { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 .values-quote a { color: inherit; }
 .values-hero .event-body { margin-top: 20px; }
@@ -908,7 +909,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .person:target { background: var(--sheet); box-shadow: 0 0 0 14px var(--sheet), 0 0 0 15px var(--rule); }
 .person-portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; float: right; margin: 0 0 8px 12px; box-shadow: 0 4px 10px -2px rgba(var(--shade-rgb), .35); }
 .person-name { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: .04em; line-height: 1.4; }
-.person-dates { font-weight: 400; font-size: 14px; color: var(--ink-2); letter-spacing: 0; }
+.person-dates { font-family: var(--sans); font-weight: 400; font-size: 14px; color: var(--ink-2); letter-spacing: 0; }
 .person-role { margin: 4px 0 0; font-size: 14.5px; color: var(--metal); font-weight: 500; }
 .person-credentials { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
 .person-credentials ul { margin: 0; padding: 0; list-style: none; }
@@ -1138,25 +1139,18 @@ html { overflow-x: clip; }
   display: inline-flex; align-items: center; min-height: 28px;
 }
 
-/* ------------------------------------------------- the serif type trial */
-/* TEMPORARY (src/lib/type.ts). With `data-type="serif"` the display text is
-   a serif. The sans headings are very light and widely spaced; a serif
-   needs other weights and less spacing. Two weights exist: 400 and 700. */
-:root[data-type="serif"] :is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .card-date-day) {
+/* ------------------------------------------------- display type: weights */
+/* Display text is a serif (see the top of this file). The font files hold
+   two weights, 400 and 700, so display text uses only these two. */
+:is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .card-date-day) {
   font-weight: 400; letter-spacing: .02em; font-variant-numeric: lining-nums tabular-nums;
 }
-:root[data-type="serif"] :is(.home-work-title, .ally-title, .card-title, .cta-headline, .person-name, .event-body h2, .event-body h3, .event-body h4) {
+:is(.home-work-title, .ally-title, .card-title, .cta-headline, .person-name, .event-body h2, .event-body h3, .event-body h4) {
   font-weight: 700; letter-spacing: .01em;
 }
-/* The slogan keeps its two tones: the first clause heavy, the rest regular. */
-:root[data-type="serif"] .slogan-headline { font-weight: 400; letter-spacing: .02em; }
-:root[data-type="serif"] .slogan-headline strong { font-weight: 700; }
-:root[data-type="serif"] .slogan-rest { font-weight: 400; }
-:root[data-type="serif"] .home-mission p { font-weight: 400; }
-/* The six value points: the same family in every locale, and one weight. */
-:root[data-type="serif"] .home-points:lang(en) { font-family: var(--serif); }
-:root[data-type="serif"] .home-points strong { font-weight: 400; }
-/* en: Spectral is set loosely already, so no extra spacing. Its bold is wider
-   than the sans bold, so the slogan is a little smaller to keep two lines. */
-:root[data-type="serif"] :is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .slogan-headline):lang(en) { letter-spacing: 0; }
-:root[data-type="serif"] .home-intro:lang(en) { --sl-fs: clamp(30px, 2.7vw, 37px); }
+/* The slogan has two tones: the first clause heavy, the rest regular. */
+.slogan-headline { font-weight: 400; letter-spacing: .02em; }
+.home-mission p { font-weight: 400; }
+.values-quote p { font-weight: 400; }
+/* en: Spectral is set loosely already, so no extra spacing. */
+:is(.block-title, .page-title, .listing-title, .event h1, .about-timeline h1, .day-date, .ally-name, .hero-title, .slogan-headline):lang(en) { letter-spacing: 0; }

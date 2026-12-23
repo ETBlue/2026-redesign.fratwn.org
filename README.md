@@ -66,7 +66,7 @@ Everyday commands:
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
-| `npm run build` | Production build into `dist/` |
+| `npm run build` | Production build into `dist/`. Its last step makes the display font files in `dist/fonts/` from the built pages (`integrations/display-fonts.mjs`) |
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm test` | Vitest unit tests (721 at time of writing) |
 | `npm run test:tz` | The same tests under two timezones — **see below** |

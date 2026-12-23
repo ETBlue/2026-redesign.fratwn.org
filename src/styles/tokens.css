@@ -255,34 +255,22 @@
 
 /* ── Display type ────────────────────────────────────────────────────────
    --display is the face of display text: the slogan, titles, headings,
-   large numerals. It is the sans by default, so the page looks as before.
+   event titles, the six value points, quotations, large numerals. It is a
+   web serif: Noto Serif TC, Noto Serif JP and Spectral, under the CSS names
+   'FRA Display TC', 'FRA Display JP' and 'FRA Display Latin'. The build
+   cuts each font down to the characters that display text uses, and links
+   the files from each page (integrations/display-fonts.mjs). The serif
+   faces of the reader's device stand behind them, for the time before a
+   file arrives.
+   Reading text and controls use --sans. Long reading text (an event's body,
+   a day of 十分鐘知天下) uses --serif, a serif of the reader's device.
    Stated on the same elements as --sans above, so each takes its own
    language's face. --tw-display is the TW face of a TW Mandarin passage
    inside display text on a ja or en page. */
-:root, :lang(ja), :lang(en), [lang|="zh"] { --display: var(--sans); }
-:root { --tw-display: var(--tw-sans); }
-
-/* TEMPORARY: the serif type trial (src/lib/type.ts). `data-type="serif"` on
-   <html> sets display text, and the blocks that were already serif, in
-   Noto Serif TC, Noto Serif JP and Spectral. The fonts are self-hosted
-   (src/pages/fonts/) and a page links them only when the serif is on. The
-   system serif faces stay behind them, for the time before a font arrives.
-   Reading text and controls keep --sans. */
-:root[data-type="serif"] {
-  --tw-serif: 'Noto Serif TC', 'Songti TC', 'Noto Serif CJK TC', 'PMingLiU', serif;
-  --tw-display: var(--tw-serif);
-  --serif: var(--tw-serif);
-  --display: var(--tw-serif);
+:root {
+  --tw-display: 'FRA Display TC', 'FRA Display JP', 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'PMingLiU', serif;
+  --display: var(--tw-display);
 }
-:root[data-type="serif"]:lang(ja), :root[data-type="serif"] :lang(ja) {
-  --serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --display: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-}
-:root[data-type="serif"]:lang(en), :root[data-type="serif"] :lang(en) {
-  --serif: 'Spectral', 'Iowan Old Style', Georgia, 'Noto Serif TC', 'Songti TC', serif;
-  --display: 'Spectral', 'Iowan Old Style', Georgia, 'Noto Serif TC', 'Songti TC', serif;
-}
-:root[data-type="serif"] [lang|="zh"] {
-  --serif: var(--tw-serif);
-  --display: var(--tw-serif);
-}
+:lang(ja) { --display: 'FRA Display JP', 'FRA Display TC', 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', serif; }
+:lang(en) { --display: 'FRA Display Latin', 'FRA Display TC', 'FRA Display JP', 'Iowan Old Style', Georgia, 'Songti TC', 'PMingLiU', serif; }
+[lang|="zh"] { --display: var(--tw-display); }

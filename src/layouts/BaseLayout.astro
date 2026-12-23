@@ -7,7 +7,6 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import { htmlLang, type Locale } from '../lib/locale';
 import type { Crumb } from '../lib/breadcrumb';
 import { resolvePalette, paletteAttr, PALETTE_PREVIEW_SCRIPT } from '../lib/palette';
-import { resolveType, typeAttr, serifSets, typePreviewScript } from '../lib/type';
 import '../styles/base.css';
 
 interface Props {
@@ -40,19 +39,15 @@ const SKIP: Record<Locale, string> = {
   ja: '本文へ移動',
   en: 'Skip to main content',
 };
-// TEMPORARY: the serif type trial. FRA_TYPE=sans|serif, sans when unset. See src/lib/type.ts.
-const type = typeAttr(resolveType(process.env.FRA_TYPE));
-const serifHrefs = serifSets(locale).map((set) => `${BASE}/fonts/${set}.css`);
 ---
 <!doctype html>
-<html lang={htmlLang(locale)} data-palette={palette} data-type={type}>
+<html lang={htmlLang(locale)} data-palette={palette}>
   <head>
     <meta charset="utf-8" />
     {/* TEMPORARY: the ?palette= preview switch. Remove it when one colour scheme is chosen. See src/lib/palette.ts. */}
     <script is:inline set:html={PALETTE_PREVIEW_SCRIPT} />
-    {/* TEMPORARY: the ?type= preview switch of the serif type trial. See src/lib/type.ts. */}
-    <script is:inline set:html={typePreviewScript(serifHrefs, type === 'serif')} />
-    {type === 'serif' && serifHrefs.map((href) => <link rel="stylesheet" href={href} />)}
+    {/* The build puts the links to the display fonts here (integrations/display-fonts.mjs). */}
+    <meta name="display-fonts" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
