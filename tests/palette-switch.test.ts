@@ -1,18 +1,20 @@
-// The four colour schemes and the temporary preview switch (src/lib/palette.ts).
+// The six colour schemes and the temporary preview switch (src/lib/palette.ts).
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PALETTES, DEFAULT_PALETTE, resolvePalette, paletteAttr, PALETTE_PREVIEW_SCRIPT } from '../src/lib/palette';
 
 describe('the build-time scheme', () => {
-  it('knows four schemes, green first', () => {
-    expect(PALETTES).toEqual(['green', 'blue', 'teal', 'warm']);
+  it('knows six schemes, green first', () => {
+    expect(PALETTES).toEqual(['green', 'blue', 'teal', 'warm', 'warm-green', 'classic']);
     expect(DEFAULT_PALETTE).toBe('green');
   });
   it('reads FRA_PALETTE', () => {
     expect(resolvePalette('blue')).toBe('blue');
     expect(resolvePalette('teal')).toBe('teal');
     expect(resolvePalette('warm')).toBe('warm');
+    expect(resolvePalette('warm-green')).toBe('warm-green');
+    expect(resolvePalette('classic')).toBe('classic');
     expect(resolvePalette('green')).toBe('green');
   });
   it('falls back to green for nothing or an unknown value', () => {
@@ -64,7 +66,7 @@ describe('the preview switch (temporary)', () => {
     expect(second.attrs['data-palette']).toBe('green');
     expect(Object.values(second.store)).toEqual(['green']);
   });
-  it('applies ?palette=warm', () => expect(run('?palette=warm').attrs['data-palette']).toBe('warm'));
+  it.each(['warm', 'warm-green', 'classic'])('applies ?palette=%s', (p) => expect(run(`?palette=${p}`).attrs['data-palette']).toBe(p));
   it('ignores unknown values', () => {
     const r = run('?palette=red');
     expect(r.attrs).toEqual({});
@@ -79,7 +81,7 @@ describe('the preview switch (temporary)', () => {
     expect(run('?palette=blue', {}, { noStorage: true }).attrs['data-palette']).toBe('blue');
     expect(run('', {}, { noStorage: true }).attrs).toEqual({});
   });
-  it('is small', () => expect(PALETTE_PREVIEW_SCRIPT.length).toBeLessThan(450));
+  it('is small', () => expect(PALETTE_PREVIEW_SCRIPT.length).toBeLessThan(480));
 });
 
 // Reads dist/, so run `npm run build` first.

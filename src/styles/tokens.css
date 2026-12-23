@@ -91,7 +91,7 @@
 
 /* ── The three colour schemes ────────────────────────────────────────────
    The block above is `green`, the default. The blocks below are `blue`,
-   `teal` and `warm`. `data-palette` on <html> selects one (src/lib/palette.ts):
+   `teal`, `warm`, `warm-green` and `classic`. `data-palette` on <html> selects one (src/lib/palette.ts):
    FRA_PALETTE sets it at build time, and the temporary ?palette= preview
    switch sets it in the browser. Each block sets every colour token of the
    green block, role for role, and keeps the same lightness steps, so every
@@ -295,6 +295,148 @@
   --sv-pewter-0: #f6ecd2;
   --sv-pewter-1: #c2a05a;
   --sv-pewter-2: #6e5420;
+}
+
+/* warm-green: the same idea as warm (橋樑's ivory paper and brass, blended
+   with the logo), but the primary colour is the green of Taiwan in the logo
+   (island #347138, dark parts #1b532c), not navy.
+   - Green lacquer (--table): hue 126°, between the island's two greens. It
+     is 10° warmer than the lacquer of the green scheme, and richer.
+   - Links (--accent): the island's dark green itself.
+   - Paper, brass, seats, the tropic: as in warm. */
+:root[data-palette="warm-green"] {
+  --paper: #f3efe4;
+  --sheet: #fbf9f3;
+  --linen: #e9e3d3;
+  --ink: #16211a;
+  --ink-2: #4a5546;
+  --rule: #d6cfbd;
+  --rule-hair: #e4decd;
+
+  --table: #1e4622;
+  --table-2: #2f6535;
+  --table-edge: #0b1f0e;
+  --rim: #e0d9c8;
+  --rim-2: #c2b89e;
+
+  --accent: #1b532c;
+  --metal: #6f5318;
+  --accent-soft: rgba(27, 83, 44, .28);
+  --notice-border: #a89a78;
+  --notice-bg: rgba(169, 132, 47, .07);
+
+  --shadow-print: 0 1px 1px rgba(18, 34, 20, .10), 0 12px 28px -12px rgba(18, 34, 20, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(18, 34, 20, .08), 0 18px 40px -24px rgba(18, 34, 20, .45);
+  --seat: radial-gradient(circle at 34% 30%, #f6ecd2 0, #c2a05a 38%, #6e5420 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .11 0 0 0 0 .05 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --shade-rgb: 18, 34, 20;
+  --glow-rgb: 86, 140, 84;
+  --rim-rgb: 224, 217, 200;
+  --inlay: #d2b066;
+  --inlay-rgb: 210, 176, 102;
+  --sheet-rgb: 251, 249, 243;
+  --floor-1: #f8f5ec;
+  --floor-2: #ebe6d8;
+  --lacquer-guests-end: #112a15;
+  --lacquer-footer-end: #0b1c0e;
+  --lacquer-band-end: #112a15;
+  --lacquer-gap: #112a15;
+  --mark-grid: #ab985e;
+  --mark-tropic: #e3c27a;
+  --sv-top-0: #2f6535;
+  --sv-top-1: #1f4823;
+  --sv-top-2: #143117;
+  --sv-side-0: #0a1a0c;
+  --sv-side-1: #214a25;
+  --sv-side-2: #071209;
+  --sv-land-0: #f6ecd2;
+  --sv-land-1: #dcc188;
+  --sv-land-2: #ab8c47;
+  --sv-sphere-0: #f8efd8;
+  --sv-sphere-1: #c9a862;
+  --sv-sphere-2: #755a22;
+  --sv-lacquer-0: #3a7340;
+  --sv-lacquer-1: #24522a;
+  --sv-lacquer-2: #1e4622;
+  --sv-lacquer-3: #102813;
+  --sv-pewter-0: #f6ecd2;
+  --sv-pewter-1: #c2a05a;
+  --sv-pewter-2: #6e5420;
+}
+
+/* classic: the colours of the first version of this site, before 圓桌:
+   paper #faf9f6, ink #12161c, brick red #8c2f24, rules #d8d4cb and #e6e2d9,
+   notice gold #c9b458. That version had no dark band, no table and no seat,
+   so those roles are filled from the same family:
+   - Sheet is the first version's paper; the page (--paper) is one step
+     deeper, so a raised sheet still shows.
+   - Ink lacquer (--table): the ink, lifted a little. It is the dark bands,
+     the table top and the buttons.
+   - Links (--accent): the brick red itself. It is the only red on the page,
+     with a faint brick light at the top of the dark bands.
+   - Gold is the metal: the seats, the inlay lines, the tropic. Small gold
+     text (--metal) is a dark gold, which is AA on paper.
+   - Taiwan on the table is a paper inlay. */
+:root[data-palette="classic"] {
+  --paper: #f3f1eb;
+  --sheet: #faf9f6;
+  --linen: #e9e6dd;
+  --ink: #12161c;
+  --ink-2: #4e545c;
+  --rule: #d8d4cb;
+  --rule-hair: #e6e2d9;
+
+  --table: #1a1f27;
+  --table-2: #2c333e;
+  --table-edge: #0a0c10;
+  --rim: #e2ddd2;
+  --rim-2: #b4ad9f;
+
+  --accent: #8c2f24;
+  --metal: #6e5c1c;
+  --accent-soft: rgba(140, 47, 36, .28);
+  --notice-border: #c9b458;
+  --notice-bg: rgba(201, 180, 88, .10);
+
+  --shadow-print: 0 1px 1px rgba(18, 22, 28, .10), 0 12px 28px -12px rgba(18, 22, 28, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(18, 22, 28, .08), 0 18px 40px -24px rgba(18, 22, 28, .45);
+  --seat: radial-gradient(circle at 34% 30%, #f4eecf 0, #c9b458 38%, #72621f 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --shade-rgb: 18, 22, 28;
+  --glow-rgb: 122, 52, 42;
+  --rim-rgb: 226, 221, 210;
+  --inlay: #c9b458;
+  --inlay-rgb: 201, 180, 88;
+  --sheet-rgb: 250, 249, 246;
+  --floor-1: #fbfaf7;
+  --floor-2: #eeebe4;
+  --lacquer-guests-end: #0f1217;
+  --lacquer-footer-end: #0a0c10;
+  --lacquer-band-end: #0f1217;
+  --lacquer-gap: #0f1217;
+  --mark-grid: #8f8a78;
+  --mark-tropic: #dccb7c;
+  --sv-top-0: #2e3541;
+  --sv-top-1: #1b2028;
+  --sv-top-2: #11141a;
+  --sv-side-0: #07090c;
+  --sv-side-1: #1e242d;
+  --sv-side-2: #050608;
+  --sv-land-0: #fbfaf6;
+  --sv-land-1: #dbd6c8;
+  --sv-land-2: #a59f8e;
+  --sv-sphere-0: #f6f0d4;
+  --sv-sphere-1: #cdb95f;
+  --sv-sphere-2: #766522;
+  --sv-lacquer-0: #353d4a;
+  --sv-lacquer-1: #20262f;
+  --sv-lacquer-2: #1a1f27;
+  --sv-lacquer-3: #0c0e12;
+  --sv-pewter-0: #f4eecf;
+  --sv-pewter-1: #c9b458;
+  --sv-pewter-2: #72621f;
 }
 
 /* The TW faces, kept apart so a TW Mandarin passage on a ja or en page can

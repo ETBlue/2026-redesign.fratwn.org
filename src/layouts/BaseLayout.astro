@@ -31,7 +31,7 @@ interface Props {
   crumbs?: readonly Crumb[];
 }
 const { locale, title, description, path, image, section, crumbs } = Astro.props;
-// The colour scheme of this build: FRA_PALETTE=green|blue|teal|warm, green when unset.
+// The colour scheme of this build: FRA_PALETTE=green|blue|teal|warm|warm-green|classic, green when unset.
 const palette = paletteAttr(resolvePalette(process.env.FRA_PALETTE));
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const SKIP: Record<Locale, string> = {
