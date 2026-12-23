@@ -12,7 +12,7 @@
      (136°). It is the table, the 座上賓 band and the footer.
    - Links (--accent): the island's dark green itself, #1b532c.
    - Paper, sheet, pewter: light greys with a little of the same green.
-   - The globe's blue stays in the logo only. Mid blue and bright green are
+   - In this scheme the globe's blue stays in the logo only. Mid blue and bright green are
      left out of the page on purpose: in Taiwan they read as the colours of
      the two big parties.
    Every text pair is WCAG AA or better (tests/palette.test.ts). */
@@ -88,6 +88,143 @@
 
 @media (min-width: 720px) { :root { --gutter: 32px; } }
 @media (min-width: 1280px) { :root { --gutter: 48px; } }
+
+/* ── The three colour schemes ────────────────────────────────────────────
+   The block above is `green`, the default. The two blocks below are `blue`
+   and `teal`. `data-palette` on <html> selects one (src/lib/palette.ts):
+   FRA_PALETTE sets it at build time, and the temporary ?palette= preview
+   switch sets it in the browser. Each block sets every colour token of the
+   green block, role for role, and keeps the same lightness steps, so every
+   text pair has the same contrast in all three (tests/palette.test.ts).
+   The logo, the favicon and the share image are the same in every scheme. */
+
+/* blue: the blues of the globe in the logo. Sampled: deep navy #032d46,
+   mid blue #1b6890, light blue #5195c2 (hue 201° to 204°).
+   - Sea lacquer (--table): the globe's deep navy, a little lighter and
+     calmer, so the logo's own dark edge still reads on the plate.
+   - Links (--accent): the globe's mid blue, made deeper for small text.
+   - The tropic (--mark-tropic): the globe's light blue, made pale. */
+:root[data-palette="blue"] {
+  --paper: #eaeef0;
+  --sheet: #f7f8fa;
+  --linen: #dfe5e8;
+  --ink: #122028;
+  --ink-2: #475760;
+  --rule: #c6ccd0;
+  --rule-hair: #dce1e5;
+  --table: #0e3146;
+  --table-2: #1b4b69;
+  --table-edge: #031826;
+  --rim: #c8d0d5;
+  --rim-2: #9db0bb;
+  --accent: #114d71;
+  --metal: #50606b;
+  --accent-soft: rgba(17, 77, 113, .28);
+  --notice-border: #8a9ba5;
+  --notice-bg: rgba(17, 77, 113, .05);
+  --shadow-print: 0 1px 1px rgba(7, 36, 53, .10), 0 12px 28px -12px rgba(7, 36, 53, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(7, 36, 53, .08), 0 18px 40px -24px rgba(7, 36, 53, .45);
+  --seat: radial-gradient(circle at 34% 30%, #eaeef0 0, #8d9fa9 38%, #3e4e57 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .1 0 0 0 0 .18 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shade-rgb: 7, 36, 53;
+  --glow-rgb: 55, 122, 164;
+  --rim-rgb: 200, 208, 213;
+  --inlay: #bec8ce;
+  --inlay-rgb: 190, 200, 206;
+  --sheet-rgb: 247, 248, 250;
+  --floor-1: #f0f3f4;
+  --floor-2: #e3e8ea;
+  --lacquer-guests-end: #07202f;
+  --lacquer-footer-end: #06151f;
+  --lacquer-band-end: #07202f;
+  --lacquer-gap: #07202f;
+  --mark-grid: #91aaba;
+  --mark-tropic: #a9d0ea;
+  --sv-top-0: #1d4d6c;
+  --sv-top-1: #0e344b;
+  --sv-top-2: #092536;
+  --sv-side-0: #03131e;
+  --sv-side-1: #12364c;
+  --sv-side-2: #030f15;
+  --sv-land-0: #e9edf0;
+  --sv-land-1: #b6c1c7;
+  --sv-land-2: #8195a2;
+  --sv-sphere-0: #eff1f3;
+  --sv-sphere-1: #95a4ae;
+  --sv-sphere-2: #41535f;
+  --sv-lacquer-0: #285977;
+  --sv-lacquer-1: #123950;
+  --sv-lacquer-2: #0e3146;
+  --sv-lacquer-3: #061c2a;
+  --sv-pewter-0: #eaeef0;
+  --sv-pewter-1: #8d9fa9;
+  --sv-pewter-2: #3e4e57;
+}
+
+/* teal: the main colour of the earlier 福和會 website. Its header is
+   `darkcyan` (#008b8b) and its menu hover is `teal` (#008080), hue 180°.
+   That teal is too bright for a wide dark band and too light for small
+   text on paper, so it is used as a hue, not as a flat fill.
+   - Teal lacquer (--table): the same hue, made deep.
+   - Links (--accent): the teal itself, darkened until it is AA on paper.
+   - The tropic (--mark-tropic): a pale aquamarine, after the old site's
+     `mediumaquamarine`. */
+:root[data-palette="teal"] {
+  --paper: #e9eeee;
+  --sheet: #f7f9f9;
+  --linen: #dee5e5;
+  --ink: #102829;
+  --ink-2: #45585a;
+  --rule: #c5cdce;
+  --rule-hair: #dae2e2;
+  --table: #093c3e;
+  --table-2: #155c5f;
+  --table-edge: #011f21;
+  --rim: #c6d1d2;
+  --rim-2: #96b2b4;
+  --accent: #00696b;
+  --metal: #4d6264;
+  --accent-soft: rgba(10, 94, 98, .28);
+  --notice-border: #859c9e;
+  --notice-bg: rgba(10, 94, 98, .05);
+  --shadow-print: 0 1px 1px rgba(4, 44, 47, .10), 0 12px 28px -12px rgba(4, 44, 47, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(4, 44, 47, .08), 0 18px 40px -24px rgba(4, 44, 47, .45);
+  --seat: radial-gradient(circle at 34% 30%, #e9edee 0, #88a0a2 38%, #405c5e 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .14 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shade-rgb: 4, 44, 47;
+  --glow-rgb: 51, 126, 130;
+  --rim-rgb: 198, 209, 210;
+  --inlay: #bcc9ca;
+  --inlay-rgb: 188, 201, 202;
+  --sheet-rgb: 247, 249, 249;
+  --floor-1: #eff3f3;
+  --floor-2: #e1e7e8;
+  --lacquer-guests-end: #042829;
+  --lacquer-footer-end: #041c1d;
+  --lacquer-band-end: #042829;
+  --lacquer-gap: #042829;
+  --mark-grid: #87aeb0;
+  --mark-tropic: #a3dcd0;
+  --sv-top-0: #165e62;
+  --sv-top-1: #0a3f42;
+  --sv-top-2: #052d30;
+  --sv-side-0: #02191b;
+  --sv-side-1: #0d4144;
+  --sv-side-2: #021313;
+  --sv-land-0: #e8edee;
+  --sv-land-1: #b3c1c2;
+  --sv-land-2: #7b989a;
+  --sv-sphere-0: #eef1f2;
+  --sv-sphere-1: #91a6a8;
+  --sv-sphere-2: #3e5556;
+  --sv-lacquer-0: #206b6f;
+  --sv-lacquer-1: #0d4548;
+  --sv-lacquer-2: #093c3e;
+  --sv-lacquer-3: #042526;
+  --sv-pewter-0: #e9edee;
+  --sv-pewter-1: #88a0a2;
+  --sv-pewter-2: #405c5e;
+}
 
 /* The TW faces, kept apart so a TW Mandarin passage on a ja or en page can
    take them back. */
