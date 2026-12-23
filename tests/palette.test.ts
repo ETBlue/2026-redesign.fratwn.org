@@ -230,3 +230,22 @@ describe('classic', () => {
     }
   });
 });
+
+describe('the seats and the logo plate are flat', () => {
+  const css = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+
+  it('no seat has a drop shadow, and only the seat on the header has a ring (the header\'s own colour)', () => {
+    const seats = rules.filter((r) => r.body.includes('background: var(--seat)'));
+    expect(seats.length).toBeGreaterThan(5);
+    const withShadow = seats.filter((r) => r.body.includes('box-shadow'));
+    expect(withShadow.map((r) => r.sel.split('\n').pop())).toEqual(['.site-nav a[aria-current="page"]::after']);
+    expect(withShadow[0].body).toContain('box-shadow: 0 0 0 3px var(--sheet);');
+    expect(withShadow[0].body).toContain('clip-path: path(');
+  });
+
+  it('the logo plate has no shadow and no rim', () => {
+    const plate = rules.find((r) => r.sel.endsWith('.logo-plate'))!;
+    expect(plate.body).not.toContain('box-shadow');
+  });
+});

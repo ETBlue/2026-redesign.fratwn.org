@@ -2,6 +2,39 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (twenty-first): seats without outline and shadow; a flat logo plate
+
+One rule for a seat (the small globe) that sits on a line: a gap separates
+it from the line, and the ground shows in the gap. No seat has a light
+outline. No seat has a shadow. The seat keeps its flat shading.
+
+| Seat | Before | Now |
+|---|---|---|
+| Heads of the three columns of 國際夥伴交流 | ring in `--paper`, shadow | no ring, no shadow; the column's top edge starts 5 px after the seat (`border-image`) |
+| Timeline marks | ring in `--paper` | no ring; the line stops 4 px before the seat and starts again 4 px after it |
+| Roster cards | small shadow | no shadow |
+| Current item of the main menu | ring in `--sheet` all round | ring in `--sheet` only on the header's rule and above it (`clip-path`) |
+| Submenu, tab strip, year row, lists | no ring, no shadow | the same |
+
+The page's ground is `--paper` with the grain over it, so a ring in plain
+`--paper` was lighter than the ground and read as an outline. A line that
+stops before the seat needs no colour, so it is right in every scheme.
+
+The seat of the main menu is across two grounds: the header above the rule,
+and the light strip or the hero under it. The ring has the header's colour
+and exists only on the rule and above it. Under the rule the seat stands on
+the lower ground with no ring.
+
+The seat's main tone against the page (`--sv-pewter-1` on `--paper`) is
+2.0:1 in `teal`, 2.2:1 in `warm` and 7.1:1 in `classic`; its dark edge
+(`--sv-pewter-2`) is 4.3:1, 4.3:1 and 16:1. These numbers are the same as
+before: the ring and the shadow did not add contrast. The current item is
+also marked by its colour and weight.
+
+The plate around the logo (`.logo-plate`, footer and roster) has no drop
+shadow and no rim line. The plate's colour alone is 3:1 on the band. The
+logo is not changed.
+
 ## Note, 2026-12-24 (twentieth): the lead event of 最新活動 reads like the rows
 
 - The words beside the large photograph start at the photograph's top.
