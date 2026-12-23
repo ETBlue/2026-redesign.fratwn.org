@@ -11,7 +11,8 @@ import {
   type ValuesTab,
 } from '../src/lib/values-tabs';
 import { ABOUT_TAB_TABLE } from '../src/lib/about-tabs';
-import { VALUE_POINTS, VALUE_QUOTE } from '../src/lib/value-points';
+import { VALUE_POINTS, VALUE_POINTS_EN_DRAFT, VALUE_QUOTE } from '../src/lib/value-points';
+import { HOME_SEATS } from '../src/lib/round-table';
 import { SLOGANS } from '../src/lib/slogan';
 import type { TabTable } from '../src/lib/tab-strip';
 import { SITE_NAV, SECTION_PATHS, isCurrentSection } from '../src/lib/site-nav';
@@ -194,15 +195,19 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(trail).toContain(`>${VALUES_SECTION_LABEL[locale]}</a>`);
   });
 
-  /** The rendered bullets, one string per <li>, with the <strong> tags removed. */
+  /** The six points at the table, one string per <li>, with the <strong> tags removed. */
   const heroPoints = (html: string) => {
-    const list = html.match(/<ul class="values-points"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    const list = html.match(/<ul class="home-points"[\s\S]*?<\/ul>/)?.[0] ?? '';
     return [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
   };
 
-  /** What VALUE_POINTS says those lines are, as plain text. */
+  /**
+   * What the data says those lines are, as plain text: the organisation's own
+   * wording in zh-tw and ja, the draft translation in en (Q7 in
+   * docs/open-questions.md).
+   */
   const expectedPoints = (locale: Locale) =>
-    (VALUE_POINTS[locale] ?? []).map((point) =>
+    (VALUE_POINTS[locale] ?? VALUE_POINTS_EN_DRAFT).map((point) =>
       point.map((run) => (typeof run === 'string' ? run : run.strong)).join(''),
     );
 
@@ -297,18 +302,45 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * English has no such list at all — legacy/ConserveEN.html carries the Barry
-   * Goldwater quotation instead, and inventing six English bullets would be
-   * putting words in the organisation's mouth. So English gets no empty <ul>;
-   * it gets the quotation in that slot.
+   * The first tab shows the table of the home hero, from the same component
+   * (ValueTable.astro): one picture, six seats, six points, in every locale.
+   * It stands under the h1, inside the hero, and before the prose.
    */
-  it('gives the English hero the quotation and no bullet list', () => {
+  it.each(LOCALES)('%s: the first tab has the table with six seats and six points, the same block as the home hero', (locale) => {
+    const html = readFileSync(pageFor(locale, 'values'), 'utf8');
+    const block = (page: string) => page.match(/<div class="home-stage has-cards"[\s\S]*?<\/ul>\s*<\/div>\s*<\/div>/)?.[0] ?? '';
+    const here = block(html);
+    expect(here, 'no table block').not.toBe('');
+    expect(html.match(/class="home-stage has-cards"/g)).toHaveLength(1);
+    expect(here.match(/class="rt-seat"/g)).toHaveLength(HOME_SEATS);
+    expect(here.match(/class="ht-tie"/g)).toHaveLength(HOME_SEATS);
+    expect(here.match(/class="ht-num"/g)).toHaveLength(HOME_SEATS);
+    expect(heroPoints(html)).toHaveLength(HOME_SEATS);
+    // The same markup as on the home page, but for the block's accessible name.
+    const strip = (x: string) => x.replace(/ role="group" aria-label="[^"]*"/, '').replace(/ data-astro-[a-z0-9-]+(="[^"]*")?/g, '');
+    const home = block(readFileSync(`${distDir}${locale}/index.html`, 'utf8'));
+    expect(strip(here)).toBe(strip(home));
+    expect(here).toMatch(/^<div class="home-stage has-cards" role="group" aria-label="[^"]+"/);
+    // Order: the h1, the table, then the prose or the quotation (ja has neither), then the list of 保守觀點.
+    const at = html.indexOf('class="values-table"');
+    expect(at).toBeGreaterThan(html.search(/<h1[ >]/));
+    expect(at).toBeLessThan(html.search(/class="event-body"|class="values-quote"|<section class="opinions"/));
+    // The old plain list is gone.
+    expect(html).not.toContain('class="values-points"');
+  });
+
+  /**
+   * The organisation wrote no English list: legacy/ConserveEN.html carries the
+   * Barry Goldwater quotation. The English page keeps the quotation, and its
+   * table shows the draft translation of the six points.
+   */
+  it('gives the English hero the quotation, and the draft points at the table', () => {
     expect(VALUE_POINTS.en).toBeUndefined();
     expect(VALUE_QUOTE.en).toBeDefined();
     const html = readFileSync(pageFor('en', 'values'), 'utf8');
     expect(html).toContain('class="values-hero"');
-    expect(html).not.toContain('class="values-points"');
     expect(html).toContain('class="values-quote"');
+    expect(heroPoints(html)).toEqual(VALUE_POINTS_EN_DRAFT.map((p) => p.map((r) => (typeof r === 'string' ? r : r.strong)).join('')));
   });
 
   /**

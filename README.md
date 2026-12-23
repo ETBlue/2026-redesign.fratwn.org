@@ -449,14 +449,14 @@ inside that page's own hero (`src/components/ValuesHero.astro`, decision 31):
 
 | Page | Its hero holds |
 |---|---|
-| `conservative-values/` | the `h1` 保守價值, then one block that differs by language — the six value bullets in Chinese and Japanese, the Barry Goldwater quotation in English (`src/lib/value-points.ts`) — then the 全球保守政黨與組織 prose |
+| `conservative-values/` | the `h1` 保守價值, then the table with the six value points (`ValueTable.astro`, the same block as in the home hero; English shows the draft translation, Q7 in `docs/open-questions.md`), in English also the Barry Goldwater quotation (`src/lib/value-points.ts`), then the 全球保守政黨與組織 prose |
 | `left-or-right/` | 你是左派還是右派？大測驗, the introduction, and the 什麼是左膠? section |
 | `daily-news/` | 十分鐘知天下, the `DailyNews1.jpg` banner, and its one-line introduction |
 
-English has no bullets because the legacy English page has no such list, and the
-quotation was its prose. Those bullets are on the landing page only: a section
-introduces itself once, and the header and breadcrumb already say which one you
-are in. Nothing in a hero below its `h1` is a heading, so the one `h1` per page
+The legacy English page has no list of the six points; the quotation was its
+prose. So the English table shows a draft translation, and the quotation stays.
+The table is on the landing page only: a section introduces itself once, and the
+header and the submenu already say which one you are in. Nothing in a hero below its `h1` is a heading, so the one `h1` per page
 still holds — and `ValuesHero.astro` throws at build time if any of the three
 pages is given no heading or an empty one, because that is the way to end up with
 a page that has no `h1` at all. The year and day pages of 十分鐘知天下 carry no

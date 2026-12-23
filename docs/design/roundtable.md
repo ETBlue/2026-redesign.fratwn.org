@@ -2,6 +2,36 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (seventeenth): the table on the first tab of 保守價值
+
+The first tab of 保守價值 (`conservative-values/`) shows the table of the
+home hero with the six value points at it. The page is where the six points
+come from, so the table is its subject.
+
+- **One component.** `ValueTable.astro` holds the picture (`HomeTable.astro`)
+  and the list of the points. The home hero and this page both use it, so
+  the geometry, the seats and the list are written once. The home hero looks
+  as before.
+- **Layout.** The head band is the same as on the other two tabs: the title
+  only, the same height. The table stands under it, centred, on the page's
+  light ground, so the teal table is not on the teal band. The picture is up
+  to 660 px wide here (600 px in the home hero). No slogan column and no
+  banner stand beside it. At 1440 × 900 the title and the whole table are on
+  the first screen. The prose (and on the en page the quotation) follows.
+- **The plain list is gone.** The six points stood as a plain list under the
+  title on this tab. The table takes its place. The other two tabs never had
+  the list, so they are unchanged.
+- **Under 1000 px** the points are a numbered list under the picture and the
+  seats carry the same numbers, as in the home hero. On a phone the picture
+  runs to the screen's edges.
+- **The cards are not links.** The page's text is one part (全球保守政黨與
+  組織) and then the list of 保守觀點. It has no part for each of the six
+  points, so a card has nothing of its own to lead to.
+- **en.** The organisation wrote no English list. The table shows the draft
+  translation that the home page uses (`VALUE_POINTS_EN_DRAFT`, Q7 in
+  `docs/open-questions.md`). The Barry Goldwater quotation stays, under the
+  table.
+
 ## Note, 2026-12-24 (sixteenth): the submenu in the light strip; 關於本會 in four pages
 
 ### The light strip under the header

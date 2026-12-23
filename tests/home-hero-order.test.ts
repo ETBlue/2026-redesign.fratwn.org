@@ -196,10 +196,15 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     for (const el of hero.querySelectorAll('[lang|="zh"]')) expect(el.closest('.home-name'), el.textContent!).not.toBeNull();
   });
 
-  it('the draft is kept apart: VALUE_POINTS has no en, and the 保守價值 page does not use it', () => {
+  it('the draft is kept apart: VALUE_POINTS has no en; the draft shows at the table only, on the home page and on the first 保守價值 tab', () => {
     expect(VALUE_POINTS.en).toBeUndefined();
-    const values = readFileSync(`${dist}en/conservative-values/index.html`, 'utf8');
-    expect(values).not.toContain('Oppose radicalism and subversion');
+    for (const page of ['en/index.html', 'en/conservative-values/index.html']) {
+      const html = readFileSync(`${dist}${page}`, 'utf8');
+      expect(html.split('Oppose radicalism and subversion').length - 1, page).toBe(1);
+    }
+    for (const page of ['en/conservative-values/left-or-right/index.html', 'en/conservative-values/daily-news/index.html']) {
+      expect(readFileSync(`${dist}${page}`, 'utf8'), page).not.toContain('Oppose radicalism and subversion');
+    }
   });
 
   // Removed from the hero: the caption of the points, the founding line, the guests line.
@@ -272,7 +277,7 @@ describe('section headings', () => {
   it('the seat still marks the current item of a menu and a list item', () => {
     expect(css).toContain('.tab-strip a[aria-current="page"]::before { background: var(--seat); }');
     expect(css).toContain('.site-menu > nav a[aria-current="page"]::before { background: var(--seat); }');
-    expect(css).toMatch(/\.values-points li::before \{[^}]*var\(--seat\)/);
+    expect(css).toMatch(/\.about-points li::before \{[^}]*var\(--seat\)/);
   });
 
   it('the name row is the banner: white name, 45 degree stripes in two corners, no logo, and no switch', () => {
