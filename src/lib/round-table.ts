@@ -45,7 +45,7 @@ export const HOME_TABLE = (() => {
  *
  * `soft` is the blur of a shadow for each unit of the height it falls from.
  */
-export const HOME_LIGHT = { dx: 0.5, dy: 0.45, soft: 0.5 } as const;
+export const HOME_LIGHT = { dx: 0.9, dy: 0.6, soft: 0.5 } as const;
 
 /** The id of a person's card on the roster page, which a seat links to. */
 export function personAnchor(id: string): string {

@@ -8,6 +8,18 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (thirtieth): the table's shadow is as clear as a seat's
+
+The table's shadow is one flat ellipse, like a seat's: the table's bottom
+ellipse moved by `HOME_LIGHT`, in `--table-edge` at .24, with a blur of
+1.75 (a seat: 1.5). The light is lower than in the twenty-ninth note:
+`dx: 0.9`, `dy: 0.6`, so the table's shadow is 12.6 to the right and 8.4
+lower, and a seat's shadow 10.8 and 7.2. The roster table's shadow and the
+number badges keep the same direction. The wide soft
+shadow and the close shadow at the wall are removed. The shadow shows as a
+narrow crescent at the table's lower right; it stays inside the ring and
+does not reach a seat.
+
 ## Note, 2026-12-24 (twenty-ninth): one light for the table picture
 
 `HOME_LIGHT` in `src/lib/round-table.ts` is the picture's one light:
