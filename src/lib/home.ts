@@ -157,9 +157,9 @@ export const GUEST_FACT: Record<Locale, (places: string[]) => string> = {
   },
 };
 
-/** The source line under the quotation. */
+/** The caption of the quoted points: where they are quoted from. */
 export const QUOTE_SOURCE: Record<Locale, string> = {
-  'zh-tw': '本會〈保守價值〉',
+  'zh-tw': '摘自本會〈保守價值〉',
   ja: '本会「保守的価値」より',
   en: 'From our page on conservative values',
 };

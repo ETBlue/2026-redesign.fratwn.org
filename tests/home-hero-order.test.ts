@@ -8,6 +8,8 @@ import { SLOGANS } from '../src/lib/slogan';
 import { NAME_MARK_EN } from '../src/lib/brand';
 import { LOCALES } from '../src/lib/locale';
 import { VALUE_POINTS } from '../src/lib/value-points';
+import { QUOTE_SOURCE } from '../src/lib/home';
+import { guestsByPlace, PLACE_LABEL, HOME_GUESTS_HEADING } from '../src/lib/at-the-table';
 import { HOME_CARD_SEATS, HOME_SEATS, seatAngles } from '../src/lib/round-table';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -85,22 +87,30 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
 
   it.each(['zh-tw', 'ja'] as const)('%s: a list of six, in the source\'s order and words, inside a quotation with its source link', (locale) => {
     const stage = doc(locale).querySelector('.home-intro .home-stage')!;
-    expect(stage.classList.contains('has-points')).toBe(true);
+    expect(stage.classList.contains('has-cards')).toBe(true);
     const quote = stage.querySelector('figure.home-quote')!;
     const items = [...quote.querySelectorAll('blockquote > ul.home-points > li')];
     expect(items.map((li) => li.textContent!.trim())).toEqual(VALUE_POINTS[locale]!.map(plain));
     expect(items).toHaveLength(6);
-    const source = quote.querySelectorAll('figcaption a');
+    // The caption says where the six are quoted from, links there, and comes
+    // before the list, so it is read together with the points.
+    const source = quote.querySelectorAll('figcaption.home-cards-cap a');
     expect(source).toHaveLength(1);
     expect(source[0].getAttribute('href')).toMatch(/\/conservative-values\/$/);
+    expect(source[0].textContent).toBe(QUOTE_SOURCE[locale]);
+    expect([...quote.children].map((el) => el.tagName)).toEqual(['FIGCAPTION', 'BLOCKQUOTE']);
     // The page's own language: no other-language block.
     expect(quote.querySelector('[lang]')).toBeNull();
     // The picture comes first, then the points: the same order on a phone.
     expect([...stage.children].map((el) => el.className.split(' ')[0])).toEqual(['home-table', 'home-quote']);
   });
 
-  it.each(['zh-tw', 'ja'] as const)('%s: six seats of the table carry a hairline, one for each point', (locale) => {
+  it.each(LOCALES)('%s: six seats of the table carry a hairline and a number, one for each item', (locale) => {
     expect(doc(locale).querySelectorAll('.home-table .ht-tie')).toHaveLength(6);
+    const nums = [...doc(locale).querySelectorAll('.home-table-art .ht-num')];
+    expect(nums.map((n) => n.textContent)).toEqual(['1', '2', '3', '4', '5', '6']);
+    // The list items take the same numbers from a CSS counter, in the same order.
+    expect(css).toMatch(/\.home-points li::before \{ content: counter\(seat\)/);
   });
 
   it('the six seats are real seats: three on the left, three on the right', () => {
@@ -111,17 +121,40 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     expect(side).toEqual([-1, -1, -1, 1, 1, 1]);
   });
 
-  it('en: no TW Mandarin block in the hero; the table stands alone, with one link to the values page', () => {
-    const hero = doc('en').querySelector('.home-intro')!;
-    expect(hero.querySelector('.home-quote, .home-points, blockquote')).toBeNull();
-    expect(hero.querySelector('.home-stage')!.classList.contains('has-points')).toBe(false);
-    expect(hero.querySelectorAll('.ht-tie')).toHaveLength(0);
+  it('en: no TW Mandarin block in the hero; the six seats hold the places the guests come from', () => {
+    const d = doc('en');
+    const hero = d.querySelector('.home-intro')!;
+    expect(hero.querySelector('.home-quote, blockquote')).toBeNull();
     for (const point of VALUE_POINTS['zh-tw']!) expect(hero.textContent).not.toContain(plain(point));
     // Nothing in the hero is marked as TW Mandarin except the founding line, if it has no English.
     for (const el of hero.querySelectorAll('[lang|="zh"]')) expect(el.closest('.home-founding, .home-name'), el.textContent!).not.toBeNull();
-    const links = [...hero.querySelectorAll('a')].filter((a) => /\/conservative-values\/$/.test(a.getAttribute('href')!));
-    expect(links).toHaveLength(1);
-    expect(links[0].closest('.home-stage-link')).not.toBeNull();
+
+    const stage = hero.querySelector('.home-stage')!;
+    expect(stage.classList.contains('has-cards')).toBe(true);
+    const places = guestsByPlace().map((g) => g.place);
+    expect(places).toHaveLength(6);
+    const links = [...stage.querySelectorAll('.home-places ul.home-points > li > a')];
+    // The site's own labels, in the order of the guests section.
+    expect(links.map((a) => a.textContent)).toEqual(places.map((p) => PLACE_LABEL[p].en));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(places.map((p) => `#guests-${p}`));
+    // Each link leads to a group that is on the page.
+    for (const p of places) expect(d.getElementById(`guests-${p}`), p).not.toBeNull();
+    const cap = stage.querySelectorAll('.home-cards-cap a');
+    expect(cap).toHaveLength(1);
+    expect(cap[0].getAttribute('href')).toBe('#guests');
+    expect(cap[0].textContent).toBe(HOME_GUESTS_HEADING.en);
+    // The places stand at the table, so the meta row does not repeat them.
+    expect(hero.querySelector('.home-guest-fact')).toBeNull();
+  });
+
+  it('ja: the slogan is 40 px from 720 px, and breaks by phrase', () => {
+    expect(css).toMatch(/@media \(min-width: 720px\) \{ \.home-intro \.slogan-headline:lang\(ja\) \{ font-size: 40px; \} \}/);
+    expect(css).toMatch(/\.slogan-headline:lang\(ja\) \{ word-break: auto-phrase; text-wrap: balance; \}/);
+  });
+
+  it('the hero stays inside the page grid: no rule pulls the stage out to the window\'s edge', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => /\.home-stage/.test(sel));
+    for (const [, sel, body] of rules) expect(body, sel.trim()).not.toMatch(/margin-(right|left|inline)[^;]*100vw/);
   });
 });
 
@@ -142,6 +175,8 @@ describe.skipIf(!existsSync(dist))('the hero\'s links', () => {
     });
     it(`${locale}: the founding date and the guests line share one meta row`, () => {
       const meta = doc().querySelector('.home-intro-foot .home-meta')!;
+      // en shows the guests' places at the table instead (see above).
+      if (locale === 'en') return expect(meta.querySelector('.home-founding')).not.toBeNull();
       expect(meta.querySelector('.home-guest-fact a')!.getAttribute('href')).toBe('#guests');
       expect(doc().querySelectorAll('.home-intro .home-guest-fact')).toHaveLength(1);
     });

@@ -38,7 +38,7 @@ describe.skipIf(!built)('TW Mandarin on ja and en pages', () => {
     expect(page('/ja/index.html')).not.toContain('原文（台湾華語）');
     expect(page('/ja/index.html')).toContain('穏健な姿勢で、現実的に課題を解決する。');
     // en has no wording of its own. Its hero does not show the TW Mandarin text.
-    expect(page('/en/index.html')).not.toContain('class="home-points"');
+    expect(page('/en/index.html')).not.toContain('<blockquote');
     expect(page('/en/index.html')).not.toContain('Original in Taiwanese Mandarin');
     expect(page('/zh-tw/index.html')).not.toContain('home-quote-original');
   });
@@ -77,7 +77,14 @@ describe.skipIf(!built)('home hero has no member list', () => {
       // The link to the members is one of the hero's two buttons.
       expect(intro).toMatch(/class="home-links">[\s\S]*?href="[^"]*\/about\/roster\/?"/);
     });
-    it(`${locale}: the guest line links to 座上賓 and has no number`, () => {
+    it(`${locale}: the guests are named by place only, with a link to 座上賓 and no number`, () => {
+      if (locale === 'en') {
+        // en: the places stand at the table as six links.
+        const places = [...intro.matchAll(/<li><a href="#guests-[a-z]+">([^<]+)<\/a><\/li>/g)].map((m) => m[1]);
+        expect(places).toHaveLength(6);
+        for (const p of places) expect(p).not.toMatch(/\d/);
+        return;
+      }
       const m = intro.match(/class="home-guest-fact"><a href="#guests">([^<]+)<\/a>/);
       expect(m).not.toBeNull();
       expect(m![1]).not.toMatch(/\d/);

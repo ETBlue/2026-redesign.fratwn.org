@@ -244,7 +244,7 @@ describe.skipIf(!existsSync(distDir))('dist/ home hero quote', () => {
     expect(hero('ja')).toContain('穏健な姿勢で、現実的に課題を解決する。');
   });
   it('en has no wording of its own, so its hero shows no points and no TW Mandarin block', () => {
-    expect(hero('en')).not.toContain('class="home-points"');
+    expect(hero('en')).not.toContain('home-quote');
     expect(hero('en')).not.toContain('blockquote');
     expect(hero('en')).not.toContain('穩健');
     for (const locale of LOCALES) expect(hero(locale), locale).not.toContain('home-quote-original');
