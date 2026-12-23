@@ -266,7 +266,7 @@ describe.skipIf(!existsSync(dist))('the hero\'s links', () => {
     });
   }
   it('the first button is the primary one in the CSS', () => {
-    expect(css).toMatch(/\.home-links a:first-child \{[^}]*background: linear-gradient/);
+    expect(css).toMatch(/\.home-links a:first-child \{[^}]*background: var\(--table\);/);
   });
 });
 

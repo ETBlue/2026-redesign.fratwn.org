@@ -97,8 +97,9 @@ img { max-width: 100%; height: auto; }
 }
 
 /* ---------------------------------------------------------------- header */
-.site-header { position: relative; z-index: 2; background: rgba(var(--sheet-rgb), .92); border-bottom: 1px solid var(--rule);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 6px 18px -14px rgba(var(--shade-rgb), .5); }
+/* The header scrolls away with the page, so it is not above other content:
+   it has a line as its lower edge and no shadow. */
+.site-header { position: relative; z-index: 2; background: rgba(var(--sheet-rgb), .92); border-bottom: 1px solid var(--rule); }
 .site-header-inner { display: flex; align-items: center; gap: 12px; min-height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; flex: none; }
 .brand-mark {
@@ -197,7 +198,7 @@ img { max-width: 100%; height: auto; }
   position: absolute; left: 0; right: 0; top: 100%; z-index: 10;
   display: flex; flex-direction: column;
   background: var(--sheet); border-bottom: 1px solid var(--rule);
-  padding: 6px var(--gutter) 14px; box-shadow: 0 16px 28px -12px rgba(var(--shade-rgb), .3);
+  padding: 6px var(--gutter) 14px; box-shadow: var(--shadow-float);
 }
 .site-menu > nav a {
   display: flex; align-items: center;
@@ -404,7 +405,7 @@ h1.home-name.home-name-mark:lang(en) {
   padding-inline: 24px;
 }
 .home-mission { margin-top: 16px; }
-.home-intro .home-links a:first-child { background: var(--ink); border-color: var(--ink); box-shadow: none; }
+.home-intro .home-links a:first-child { background: var(--ink); border-color: var(--ink); }
 @media (max-width: 719.98px) { h1.home-name-mark .name-mark-art { --nm-h: 58px; } }
 .home-mission p { margin: 0; font-size: 22px; line-height: 1.45; font-weight: 300; color: var(--ink); text-wrap: balance; }
 /* In the text column the TW Mandarin mission line stays on one line. */
@@ -498,8 +499,7 @@ h1.home-name.home-name-mark:lang(en) {
 .home-links:lang(ja) a { padding-inline: 18px; }
 .home-links a:first-child {
   color: #fff; font-weight: 500; border-color: var(--table);
-  background: linear-gradient(180deg, var(--table-2), var(--table));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 8px 18px -8px rgba(var(--shade-rgb), .6);
+  background: var(--table);
 }
 .home-links a:hover { text-decoration: underline; }
 
@@ -686,7 +686,7 @@ h1.home-name.home-name-mark:lang(en) {
 .ally-item-lead { padding-top: 0; border-top: 0; }
 .ally-photo { display: block; margin-bottom: 16px; }
 .ally-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px;
-  background: var(--linen); box-shadow: var(--shadow-print); }
+  background: var(--linen); }
 .ally-when { margin: 0; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .ally-title { margin: 4px 0 0; font-size: 17px; font-weight: 500; line-height: 1.55; }
 .ally-item-lead .ally-title { font-size: 19px; }
@@ -698,7 +698,12 @@ h1.home-name.home-name-mark:lang(en) {
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 48px; margin-bottom: 8px; }
 .hero-image { display: block; }
 .hero-image img, .card-thumb img, .gallery img, .event-cover img { background: var(--linen); }
-.hero-image img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; box-shadow: var(--shadow-print); }
+.hero-image img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; }
+/* A photograph lies flat on the page: no shadow. A 1 px line inside the
+   picture keeps a pale sky or a white wall apart from the paper. */
+.hero-image img, .card-thumb img, .ally-photo img, .event-cover img, .about-photo img, .tl-pic img, .opinion-thumb, .values-banner {
+  outline: 1px solid var(--photo-edge); outline-offset: -1px;
+}
 /* The words start at the top of the photograph and are as high as it. The
    date, the meta line, the guests and the coverage link are the same parts
    as in a listing row (.card-*). The last lines stand on the photograph's
@@ -748,7 +753,7 @@ h1.home-name.home-name-mark:lang(en) {
 .card-body { grid-area: body; min-width: 0; }
 .card-thumb { grid-area: thumb; display: block; margin-bottom: 12px; }
 @media (min-width: 720px) { .card-thumb { margin-bottom: 0; } }
-.card-thumb img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; box-shadow: var(--shadow-print); }
+.card-thumb img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; }
 .card-title { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.45; }
 .card-title a { color: var(--ink); text-decoration: none; }
 .card-title a:hover { color: var(--accent); text-decoration: underline; }
@@ -864,7 +869,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .year-more summary, .year-select summary { cursor: pointer; color: var(--accent); }
 .year-more-panel, .year-select-panel {
   position: absolute; z-index: 5; min-width: 150px; display: flex; flex-direction: column;
-  background: var(--sheet); border: 1px solid var(--rule); box-shadow: 0 16px 28px -12px rgba(var(--shade-rgb), .3);
+  background: var(--sheet); border: 1px solid var(--rule); box-shadow: var(--shadow-float);
 }
 .year-more-panel a, .year-select-panel a { padding: 9px 14px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-hair); }
 .year-more-panel a[aria-current="page"], .year-select-panel a[aria-current="page"] { color: var(--accent); font-weight: 500; }
@@ -901,14 +906,16 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .event-page > * { max-width: none; }
 .event-head { max-width: 52em; }
 .event-cover { margin-top: 32px; }
-.event-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; box-shadow: var(--shadow-print); }
+.event-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
 @media (min-width: 720px) { .event-cover img { aspect-ratio: 21 / 9; } }
 .event-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 8px; }
 @media (min-width: 1024px) { .event-layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 72px; } }
 .event-page .event-body { max-width: 36em; margin-top: 36px; }
 .event-aside { display: flex; flex-direction: column; gap: 36px; }
-/* Who sat at the table: a place card on the page, the one raised sheet. */
-.event-aside .event-guests { padding: 4px 22px 20px; background: var(--sheet); border-radius: 3px; box-shadow: var(--shadow-card);
+/* Who sat at the table: a place card on the page. A card is a sheet: the
+   sheet colour and a 1 px line, no shadow. The same for every card
+   (.event-guests, .cta-link, .about-facts). */
+.event-aside .event-guests { padding: 4px 21px 19px; background: var(--sheet); border-radius: 3px; border: 1px solid var(--rule);
   border-top: 3px solid var(--table); }
 .event-aside .event-guests .aside-heading { border-top: 0; }
 @media (min-width: 1024px) { .event-aside { margin-top: 40px; } }
@@ -940,8 +947,8 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* ------------------------------------------------------------ call to action */
 .call-to-action { padding-bottom: 40px; }
 .cta-link { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; max-width: 46em;
-  padding: 24px; color: inherit; text-decoration: none; background: var(--sheet); border-radius: 3px; box-shadow: var(--shadow-card); }
-.cta-link:hover { outline: 1px solid var(--accent); }
+  padding: 23px; color: inherit; text-decoration: none; background: var(--sheet); border-radius: 3px; border: 1px solid var(--rule); }
+.cta-link:hover { border-color: var(--accent); }
 .cta-image { width: 100%; max-width: 220px; height: auto; display: block; flex: none; margin: 0 auto; }
 .cta-text { flex: 1 1 15em; min-width: 0; }
 .cta-kicker { margin: 0; }
@@ -979,7 +986,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .values-hero { padding-top: 4px; }
 .values-hero > * { max-width: 44em; }
 .values-hero .page-title { margin-top: 32px; }
-.values-banner { display: block; width: 100%; height: auto; margin: 18px 0 0; border-radius: 2px; box-shadow: var(--shadow-print); }
+.values-banner { display: block; width: 100%; height: auto; margin: 18px 0 0; border-radius: 2px; }
 /* The first tab of 保守價值: the table with the six points (ValueTable.astro,
    the same block as in the home hero) is the page's subject. It stands
    centred under the band, on the page's light ground, as wide as the page
@@ -1032,7 +1039,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .person-credentials p { margin: 0 0 .5em; }
 .person-deceased .person-name { color: var(--ink-2); }
 /* The hollow seat means one thing on this site: a member who has died. */
-.person-deceased::before { background: var(--paper); border: 1.5px solid var(--metal); box-shadow: none; }
+.person-deceased::before { background: var(--paper); border: 1.5px solid var(--metal); }
 
 /* ------------------------------------------------------------- opinions */
 .opinions { padding-top: 8px; padding-bottom: 40px; }
@@ -1043,7 +1050,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 }
 .opinion { display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--rule); }
 .home-latest .opinion:first-child { border-top: 2px solid var(--table); }
-.opinion-thumb { flex: none; width: 96px; height: 64px; object-fit: cover; display: block; border-radius: 2px; box-shadow: 0 1px 1px rgba(var(--shade-rgb), .1), 0 6px 14px -8px rgba(var(--shade-rgb), .4); }
+.opinion-thumb { flex: none; width: 96px; height: 64px; object-fit: cover; display: block; border-radius: 2px; }
 .opinion-thumb { background: var(--linen); }
 .opinion-more { margin-top: 8px; border-top: 1px solid var(--rule); }
 .opinion-more > summary {
@@ -1125,8 +1132,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
    3 : 4 frame, cut from the top; a wide sheet is shown whole. */
 .pub-cover {
   display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #fff;
-  border: 1px solid var(--rule); box-shadow: 0 10px 18px -12px rgba(var(--shade-rgb), .5), 0 1px 2px rgba(var(--shade-rgb), .12);
-  transition: transform .2s ease, box-shadow .2s ease;
+  border: 1px solid var(--rule);
 }
 .pub-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 /* A cover in landscape format keeps its own shape. */
@@ -1142,8 +1148,8 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .pct-kind { margin-top: 11cqi; font-size: clamp(9.5px, 8cqi, 13px); line-height: 1.4; letter-spacing: .06em; color: var(--metal); }
 .pub-cover-text .pct-title { flex: 1; margin-top: 6cqi; overflow-wrap: anywhere; font-size: clamp(12px, 13.5cqi, 24px); line-height: 1.35; color: var(--ink); }
 .pct-year { margin-top: 6cqi; margin-bottom: 9cqi; padding-top: 5cqi; border-top: 1px solid var(--rule); font-size: clamp(10px, 9cqi, 14px); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.pub-link:hover .pub-cover { transform: translateY(-3px); box-shadow: 0 16px 22px -12px rgba(var(--shade-rgb), .55), 0 1px 2px rgba(var(--shade-rgb), .12); }
-@media (prefers-reduced-motion: reduce) { .pub-cover { transition: none; } .pub-link:hover .pub-cover { transform: none; } }
+/* Hover: the cover's line takes the accent colour. Nothing lifts. */
+.pub-link:hover .pub-cover { border-color: var(--accent); }
 .pub-title { display: block; margin-top: 14px; font-size: 17px; line-height: 1.4; }
 .pub-link:hover .pub-title { color: var(--accent); text-decoration: underline; }
 .pub-meta { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -1210,13 +1216,13 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .about-more { margin: 20px 0 0; font-size: 15px; }
 .about-photo { margin: 36px 0 0; max-width: 480px; }
 .about-photo a { display: block; }
-.about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 14px 24px -18px rgba(var(--shade-rgb), .6); }
+.about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .about-photo figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
 .about-photo figcaption time { margin-right: 10px; font-variant-numeric: tabular-nums; color: var(--metal); font-weight: 500; }
 .about-more a, .about-fact a { display: inline-flex; align-items: center; min-height: 28px; }
 .about-more a::after { content: '→'; margin-left: 6px; }
 /* The facts: a sheet with one line for each. */
-.about-facts { margin: 0; padding: 6px 24px 10px; background: var(--sheet); border-top: 3px solid var(--table); box-shadow: 0 14px 24px -18px rgba(var(--shade-rgb), .45); }
+.about-facts { margin: 0; padding: 6px 23px 9px; background: var(--sheet); border: 1px solid var(--rule); border-top: 3px solid var(--table); }
 .about-fact { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 16px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--rule-hair); }
 .about-fact:first-child { border-top: 0; }
 .about-fact:lang(en) { grid-template-columns: 10.5em minmax(0, 1fr); }
@@ -1242,14 +1248,20 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .about-timeline > .band-head { margin-bottom: 0; }
 .tl-years {
   position: sticky; top: 0; z-index: 3; display: flex; align-items: center;
-  /* One line only: a hairline as the row's lower edge, drawn inside the row,
-     so the active year's segment can lie exactly on it. */
-  background: linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat, var(--paper);
-  /* Its ground runs the full width of the window: a shadow, cut to the row's own height. Paint only, no width. */
-  box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax);
+  /* Its ground runs the full width of the window. Paint only, no width. */
+  background: var(--paper); border-image: linear-gradient(var(--paper), var(--paper)) fill 0 / 0 / 0 100vmax;
   font-size: 15px; font-variant-numeric: tabular-nums;
 }
-.tl-years-list { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-left: -9px; }
+/* One line only: a hairline as the row's lower edge, drawn inside the row,
+   so the active year's segment can lie exactly on it. */
+.tl-years::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rule); }
+/* Stuck to the window's top (the script sets data-stuck), the row is above
+   the list, so it has the short fade under it, the full width of the window. */
+.tl-years[data-stuck]::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 10px; pointer-events: none;
+  border-image: var(--float-edge) fill 0 / 0 / 0 100vmax;
+}
+.tl-years-list { position: relative; z-index: 1; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-left: -9px; }
 .tl-years-list::-webkit-scrollbar { display: none; }
 .tl-years a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .tl-years a:hover { color: var(--accent); }
@@ -1309,7 +1321,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 @media (max-width: 719.98px) { .tl-feature .tl-pic img { aspect-ratio: 16 / 9; } }
 /* A poster or a logo is shown whole. */
 .tl-pic.tl-pic-whole img { aspect-ratio: auto; width: auto; max-width: 100%; max-height: 56px; margin-inline: auto; object-fit: contain; }
-.tl-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 6px 12px -8px rgba(var(--shade-rgb), .5); }
+.tl-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 /* Wide: date, text, photograph. */
 @media (min-width: 720px) {
   .tl-entry { grid-template-columns: 6.2em minmax(0, 1fr) 84px; gap: 0 20px; padding-bottom: 14px; align-items: start; }
@@ -1388,7 +1400,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
    from the top left, with a thin pewter edge. */
 .site-footer { position: relative; margin-top: 80px; color: var(--rim); font-size: 14px; line-height: 1.8;
   background: radial-gradient(ellipse 60% 120% at 18% 0%, rgba(var(--glow-rgb), .4) 0, rgba(var(--glow-rgb), 0) 70%), linear-gradient(180deg, var(--table), var(--lacquer-footer-end));
-  box-shadow: 0 -1px 0 rgba(var(--inlay-rgb), .5), 0 -14px 30px -20px rgba(var(--shade-rgb), .6); }
+  box-shadow: 0 -1px 0 rgba(var(--inlay-rgb), .5); }
 .site-footer-inner {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 64px;
   grid-template-areas: "name" "contact" "social";
@@ -1444,10 +1456,10 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border-radius: 999px;
   color: #fff; text-decoration: none; font-size: 15px; font-weight: 500;
-  background: linear-gradient(180deg, var(--table-2), var(--table));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 8px 18px -8px rgba(var(--shade-rgb), .6);
+  background: var(--table);
 }
-.button:hover { text-decoration: underline; }
+/* A button is flat. Hover is a colour and the underline; nothing lifts. */
+.button:hover { background: var(--table-edge); text-decoration: underline; }
 
 /* Large headings: no single character left alone on the last line. */
 .event h1, .page-title, .listing-title, .hero-title, .day-date { text-wrap: balance; }

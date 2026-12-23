@@ -31,8 +31,16 @@
   --accent-soft: rgba(0, 102, 100, .28);
   --notice-border: #7fa3a2;
   --notice-bg: rgba(0, 102, 100, .05);
-  --shadow-print: 0 1px 1px rgba(0, 60, 58, .10), 0 12px 28px -12px rgba(0, 60, 58, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(0, 60, 58, .08), 0 18px 40px -24px rgba(0, 60, 58, .45);
+  /* Shadows. A shadow means "this is above other content": the open phone
+     menu, a panel that opens over the page. This is the one shadow token.
+     --float-edge is the same idea for a row that is stuck to the window's
+     top: a short fade under it, the full width of the window.
+     --photo-edge is the 1 px line inside a photograph, in place of a
+     shadow, so a pale sky does not run into the paper. All three follow the
+     scheme through --shade-rgb. */
+  --shadow-float: 0 16px 28px -12px rgba(var(--shade-rgb), .3);
+  --float-edge: linear-gradient(rgba(var(--shade-rgb), .16), rgba(var(--shade-rgb), 0));
+  --photo-edge: rgba(var(--shade-rgb), .16);
   /* The seat: flat shaded. A hard-edged highlight over a base with a hard-edged
      shade. Each scheme sets the three colours, not this token, and it sets
      them twice: --sv-pewter-* for light grounds (paper, sheet, the strip) and
@@ -128,8 +136,6 @@
   --accent-soft: rgba(0, 99, 92, .28);
   --notice-border: #a89a78;
   --notice-bg: rgba(169, 132, 47, .07);
-  --shadow-print: 0 1px 1px rgba(14, 42, 42, .10), 0 12px 28px -12px rgba(14, 42, 42, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(14, 42, 42, .08), 0 18px 40px -24px rgba(14, 42, 42, .45);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .11 0 0 0 0 .05 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --shade-rgb: 14, 42, 42;
   --glow-rgb: 0, 168, 156;
@@ -199,8 +205,6 @@
   --accent-soft: rgba(140, 47, 36, .28);
   --notice-border: #c9b458;
   --notice-bg: rgba(201, 180, 88, .10);
-  --shadow-print: 0 1px 1px rgba(18, 22, 28, .10), 0 12px 28px -12px rgba(18, 22, 28, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(18, 22, 28, .08), 0 18px 40px -24px rgba(18, 22, 28, .45);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --shade-rgb: 18, 22, 28;
   --glow-rgb: 0, 168, 156;

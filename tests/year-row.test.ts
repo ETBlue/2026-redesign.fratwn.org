@@ -34,8 +34,10 @@ describe('the active year of the row of years on 大事紀', () => {
     expect(segment).toContain('background: var(--accent)');
     // One line: the row has a hairline in the divider colour and no border of its own.
     const row = css.match(/\n\.tl-years \{([^}]*)\}/)![1];
-    expect(row).toContain('linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat');
     expect(row).not.toContain('border-bottom');
+    expect(css).toMatch(/\.tl-years::after \{[^}]*bottom: 0; height: 1px; background: var\(--rule\)/);
+    // Stuck, the row has the fade under it.
+    expect(css).toMatch(/\.tl-years\[data-stuck\]::before \{[^}]*var\(--float-edge\)/);
     expect(css).not.toMatch(/\.tl-years a\[aria-current\]::before/);
   });
 });
