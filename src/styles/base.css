@@ -283,22 +283,29 @@ img { max-width: 100%; height: auto; }
   font-size: clamp(60px, 8.6vw, 124px); font-weight: 200; line-height: 1; letter-spacing: .14em;
   margin-left: -.06em;
 }
-/* The name as the wordmark. 魏碑體 is a heavy brush face, so it is set smaller
-   than the light type it replaces, with more room before the slogan. */
-h1.home-name.home-name-mark { margin: 6px 0 30px; font-size: 0; line-height: 0; letter-spacing: 0; }
-h1.home-name-mark .name-mark-art { --nm-h: clamp(65px, 7.3vw, 105px); margin-left: calc(var(--nm-h) * -2 / 90); }
-/* The English name: two lines of blackletter, as wide as the text column. */
-h1.home-name-mark .name-mark-en { display: block; }
-h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 450px); max-width: 100%; margin-left: -1px; }
-.home-intro .slogan-headline { margin: 0; font-size: clamp(22px, 2.3vw, 30px); line-height: 1.45; font-weight: 400; color: var(--ink); }
+/* The hero's left column reads as two pairs. First the statement: the slogan,
+   large and light, with the four values under it. Then, under a thin rule,
+   who says it: the name as the wordmark, with the mission line under it. */
+.home-intro .slogan-headline { margin: 0; max-width: none; font-size: clamp(36px, 3.6vw, 50px); line-height: 1.25; font-weight: 300; letter-spacing: .04em; color: var(--ink); }
 .slogan-headline:lang(ja) { word-break: auto-phrase; text-wrap: balance; }
+.home-intro .slogan-headline:lang(ja) { font-size: clamp(27px, 2.5vw, 35px); line-height: 1.4; letter-spacing: .02em; }
+.home-intro .slogan-headline:lang(en) { font-size: clamp(28px, 2.6vw, 37px); line-height: 1.2; letter-spacing: -.01em; }
 .home-intro .slogan-headline strong { font-weight: 500; color: var(--ink); }
 .home-intro .slogan-rest { color: var(--ink-2); font-weight: 300; }
-.home-intro:lang(en) .slogan-rest { display: block; margin-top: 6px; font-size: .62em; line-height: 1.6; }
-.home-intro .slogan-values { color: var(--metal); }
+.home-intro:lang(en) .slogan-rest { display: block; margin-top: 12px; font-size: 17px; line-height: 1.55; letter-spacing: 0; }
+.home-intro .slogan-values { margin-top: 18px; color: var(--metal); font-size: 16px; }
 .home-intro .slogan-values li::before { background: var(--seat); width: 5px; height: 5px; }
-.home-mission { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
-.home-mission p { margin: 0; font-size: 16px; line-height: 1.8; color: var(--ink); }
+/* The name. 魏碑體 is a heavy brush face, so a moderate size is enough for it
+   to read as the organisation's name under the light slogan. */
+h1.home-name.home-name-mark { margin: 30px 0 0; padding-top: 30px; border-top: 1px solid var(--rule); font-size: 0; line-height: 0; letter-spacing: 0; }
+h1.home-name-mark .name-mark-art { --nm-h: clamp(52px, 4.9vw, 70px); margin-left: calc(var(--nm-h) * -2 / 90); }
+/* The English name: two lines of blackletter. */
+h1.home-name-mark .name-mark-en { display: block; }
+h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 380px); max-width: 100%; margin-left: -1px; }
+.home-mission { margin-top: 16px; }
+.home-mission p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--ink); }
+.home-intro-body { padding-top: 8px; }
+@media (max-width: 1023px) { .home-table { margin-top: 16px; } .home-intro-body { padding-top: 0; } }
 .home-quote { margin: 20px 0 0; padding-left: 18px; border-left: 2px solid var(--metal); }
 .home-quote blockquote { margin: 0; }
 .home-points { list-style: none; margin: 0; padding: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.75; color: var(--ink); }

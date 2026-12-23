@@ -350,7 +350,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    * follow as text, not headings. The lead event is still there, but under the
    * 最新活動 heading, so its title is an h3 and no longer the h1.
    */
-  it('gives every home page one h1, the name, followed by the slogan words', () => {
+  it('gives every home page one h1, the name, with the slogan words before it', () => {
     for (const locale of LOCALES) {
       const html = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
       expect(html.match(/<h1[ >]/g) ?? [], `${locale} home page h1 count`).toHaveLength(1);
