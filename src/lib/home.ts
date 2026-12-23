@@ -88,20 +88,6 @@ export function firstParagraph(body: string | undefined): string | undefined {
   return undefined;
 }
 
-/**
- * The first entry of the 關於本會 timeline — `- **2018.12.10** 福和會宣布創立記者會`
- * gives `{ date: '2018.12.10', text: '福和會宣布創立記者會' }`. The date stays in
- * the timeline's own form, as the page prints it.
- */
-export function firstTimelineEntry(
-  body: string | undefined,
-): { date: string; text: string } | undefined {
-  if (!body) return undefined;
-  const match = body.match(/^[-*] \*\*([^*]+)\*\*\s+(.+)$/m);
-  if (!match) return undefined;
-  return { date: match[1].trim(), text: plainText(match[2]) };
-}
-
 /** The `n` newest ISO dates, newest first. The input order does not matter. */
 export function newestDates(dates: readonly string[], n: number): string[] {
   return [...dates].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0)).slice(0, n);
@@ -145,33 +131,12 @@ export function firstSentence(text: string | undefined): string | undefined {
   return (m ? m[0] : text).trim();
 }
 
-/** "Our guests come from …", per locale. No count: the hero must not change
- * when one more guest is added. */
-export const GUEST_FACT: Record<Locale, (places: string[]) => string> = {
-  'zh-tw': (p) => `座上賓來自${p.slice(0, -1).join('、')}與${p[p.length - 1]}`,
-  ja: (p) => `${p.join('、')}からの来賓`,
-  en: (p) => {
-    const the = (x: string) => (/^(United|Philippines|Netherlands)/.test(x) ? `the ${x}` : x);
-    const q = p.map(the);
-    return `Our guests come from ${q.slice(0, -1).join(', ')} and ${q[q.length - 1]}`;
-  },
-};
-
-/** The caption of the quoted points: where they are quoted from. */
-export const QUOTE_SOURCE: Record<Locale, string> = {
-  'zh-tw': '摘自本會〈保守價值〉',
-  ja: '本会「保守的価値」より',
-  en: 'From our page on conservative values',
-};
-
-/** Added to the caption when the points shown are a draft translation. */
-export const QUOTE_DRAFT_NOTE = 'draft translation';
-
 /**
  * What the home hero quotes: the six value points of the 保守價值 page
  * (src/lib/value-points.ts). zh-tw and ja have the organisation's own
- * wording. English has none, so it gets the draft translation, with `draft`
- * so the caption can say so. Quoted, never rewritten.
+ * wording. English has none, so it gets the draft translation, marked with
+ * `draft` (nothing on the page marks it; see docs/open-questions.md, Q7).
+ * Quoted, never rewritten.
  */
 export function heroValuePoints(locale: Locale): { points: readonly ValuePoint[]; draft?: true } {
   const own = VALUE_POINTS[locale];

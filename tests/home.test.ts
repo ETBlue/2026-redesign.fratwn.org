@@ -10,7 +10,6 @@ import {
   OPINION_COUNT,
   plainText,
   firstParagraph,
-  firstTimelineEntry,
   newestDates,
   dateSpan,
   dayHeadline,
@@ -81,28 +80,6 @@ describe('firstParagraph', () => {
     const text = firstParagraph(body)!;
     expect(text.startsWith('台灣長年來政治只分藍綠')).toBe(true);
     expect(text).not.toContain('#');
-  });
-});
-
-describe('firstTimelineEntry', () => {
-  it('splits the date from the text', () => {
-    expect(firstTimelineEntry('- **2018.12.10** 福和會宣布創立記者會\n- **2019** x')).toEqual({
-      date: '2018.12.10',
-      text: '福和會宣布創立記者會',
-    });
-  });
-
-  it('is undefined when there is no timeline', () => {
-    expect(firstTimelineEntry(undefined)).toBeUndefined();
-    expect(firstTimelineEntry('Just text.')).toBeUndefined();
-  });
-
-  it('finds the founding line in all three real 關於本會 pages', () => {
-    for (const locale of LOCALES) {
-      const entry = firstTimelineEntry(page(`about/${locale}`));
-      expect(entry?.date, locale).toBe('2018.12.10');
-      expect(entry?.text.length, locale).toBeGreaterThan(0);
-    }
   });
 });
 
@@ -179,7 +156,7 @@ describe.skipIf(!existsSync(distDir))('dist/ home pages', () => {
   });
 });
 
-import { paragraphWith, firstSentence, GUEST_FACT } from '../src/lib/home';
+import { paragraphWith, firstSentence } from '../src/lib/home';
 
 describe('paragraphWith', () => {
   it('finds the first plain paragraph with the word, without Markdown', () => {
@@ -206,15 +183,6 @@ describe('firstSentence', () => {
   });
   it('returns the whole text when there is no end mark', () => {
     expect(firstSentence('no end')).toBe('no end');
-  });
-});
-
-describe('GUEST_FACT', () => {
-  it('lists the places, with no number', () => {
-    expect(GUEST_FACT['zh-tw'](['美國', '日本', '台灣'])).toBe('座上賓來自美國、日本與台灣');
-    expect(GUEST_FACT.ja(['アメリカ', '日本'])).toBe('アメリカ、日本からの来賓');
-    expect(GUEST_FACT.en(['Japan', 'Taiwan'])).toBe('Our guests come from Japan and Taiwan');
-    expect(GUEST_FACT.en(['United States', 'Philippines', 'Japan'])).toBe('Our guests come from the United States, the Philippines and Japan');
   });
 });
 

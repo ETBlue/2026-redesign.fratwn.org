@@ -41,11 +41,10 @@ import { VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../../lib/values-tabs';
 import { dayPath } from '../../lib/daily-news';
 import {
   HOME_HEADING, EVENTS_LABEL, SEE_ALL, EVENT_COUNT, DAY_COUNT, OPINION_COUNT,
-  firstParagraph, firstTimelineEntry, newestDates, dateSpan, dayHeadline,
-  firstSentence, GUEST_FACT, QUOTE_SOURCE, QUOTE_DRAFT_NOTE, heroValuePoints,
+  firstParagraph, newestDates, dateSpan, dayHeadline,
+  firstSentence, heroValuePoints,
 } from '../../lib/home';
 import HomeSupport from '../../components/HomeSupport.astro';
-import { guestsByPlace, PLACE_LABEL } from '../../lib/at-the-table';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -66,14 +65,11 @@ const pageText = <T,>(id: string, pick: (body?: string) => T | undefined) => {
   const value = pick(pageById.get(r.entryId)?.body);
   return value === undefined ? undefined : { value, lang: langOf(r.lang) };
 };
-const founding = pageText('about', firstTimelineEntry);
 const dailyNewsIntro = pageText('daily-news', firstParagraph);
 const quizIntro = pageText('left-or-right', (b) => firstSentence(firstParagraph(b)));
 // The six value points of the 保守價值 page, in the NPO's own words: the
 // values themselves, quoted, with the source link (heroValuePoints).
 const heroPoints = heroValuePoints(locale);
-const guestGroups = guestsByPlace();
-const guestFact = GUEST_FACT[locale](guestGroups.map((g) => PLACE_LABEL[g.place][locale]));
 
 const slogan = SLOGANS[locale];
 const heroName = slogan.name ?? '福和會';
@@ -147,7 +143,7 @@ const work: WorkItem[] = [
   {/* 1. The table. The organisation says who it is on the left; on the
       right, the table itself, its top a globe with Taiwan at the centre, with
       the six value points at it. The markup is in reading order: the four
-      opening lines, the table and its points, then the meta row and the buttons. */}
+      opening lines, the table and its points, then the two buttons. */}
   <section class="home-intro" aria-labelledby="home-name">
     <div class="home-intro-inner">
       {/* The reading order follows the earlier website's slogan banner:
@@ -177,45 +173,25 @@ const work: WorkItem[] = [
         </div>
       </div>
       {/* The table, and the six value points of 保守價值 at it, each on one
-          seat (HOME_CARD_SEATS). They are quoted (never reworded), a list in
-          the source's order. The caption comes first: it says where they are
-          quoted from and links there. zh-tw and ja show the organisation's
-          own wording. en shows a draft translation, and its caption says so.
+          seat (HOME_CARD_SEATS). A list in the source's order, never
+          reworded. zh-tw and ja show the organisation's own wording; en
+          shows a draft translation (docs/open-questions.md, Q7).
           From 1000 px the points stand around the table as place cards, three
           on each side, each tied to its seat by a hairline. Under that they
           are a numbered list after the table, and the six seats carry the
           same numbers. */}
       <div class="home-stage has-cards">
         <HomeTable ties />
-        <figure class="home-quote home-cards">
-          <figcaption class="home-cards-cap">
-            <span>
-              <a href={url(VALUES_TAB_PATH.values)}>{QUOTE_SOURCE[locale]}</a>
-              {heroPoints.draft && <span class="home-cards-draft"> · {QUOTE_DRAFT_NOTE}</span>}
-            </span>
-          </figcaption>
-          <blockquote>
-            <ul class="home-points" role="list">
-              {heroPoints.points.map((point) => (
-                <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
-              ))}
-            </ul>
-          </blockquote>
-        </figure>
-      </div>
-      <div class="home-intro-foot">
-        {/* One quiet row: the founding date, and the line on the guests. */}
-        <div class="home-meta">
-          {founding && (
-            <p class="home-founding">
-              <span class="home-founding-date">{founding.value.date}</span>
-              <span lang={founding.lang}>{founding.value.text}</span>
-            </p>
-          )}
-          <p class="home-guest-fact"><a href="#guests">{guestFact}</a></p>
+        <div class="home-cards">
+          <ul class="home-points" role="list">
+            {heroPoints.points.map((point) => (
+              <li>{point.map((run) => (typeof run === 'string' ? run : <strong>{run.strong}</strong>))}</li>
+            ))}
+          </ul>
         </div>
-        {/* One primary and one secondary button. The values page is reached
-            from the quotation's source link. */}
+      </div>
+      {/* One primary and one secondary button. */}
+      <div class="home-intro-foot">
         <p class="home-links">
           <a href={url('about/')}>{navLabel('about/')}</a>
           <a href={url(TAB_PATH.roster)}>{TAB_LABEL.roster[locale]}</a>

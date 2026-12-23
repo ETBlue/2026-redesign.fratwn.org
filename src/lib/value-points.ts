@@ -39,8 +39,7 @@
 //          quotation is VALUE_QUOTE below. Writing six English bullets into
 //          VALUE_POINTS would be inventing copy for the organisation, the same
 //          reason `Slogan.values` is absent in English. The draft translation
-//          for the home page is kept apart, in VALUE_POINTS_EN_DRAFT, and is
-//          marked as a draft where it is shown.
+//          for the home page is kept apart, in VALUE_POINTS_EN_DRAFT.
 import type { Locale } from './locale';
 
 /**
@@ -88,8 +87,8 @@ export const VALUE_POINTS: Partial<Record<Locale, readonly ValuePoint[]>> = {
  *
  * This is a translation of the TW Mandarin bullets above, made for the home
  * page. It is not the organisation's own wording, and it waits for the
- * organisation's review (docs/open-questions.md, Q7). Where it is shown, the
- * caption says it is a draft translation.
+ * organisation's review (docs/open-questions.md, Q7). Nothing on the page
+ * marks it as a draft; this comment and that question are the record.
  *
  * It is not in VALUE_POINTS on purpose: VALUE_POINTS holds only what 福和會
  * itself wrote, and the 保守價值 page's English hero keeps the quotation.
