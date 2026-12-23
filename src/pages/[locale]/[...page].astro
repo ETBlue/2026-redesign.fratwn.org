@@ -184,6 +184,10 @@ const proseLang = isFallback ? resolved.lang : undefined;
 ---
 <BaseLayout locale={locale} title={`${title} — 福和會`} path={path}>
   <TabStrip slot="subnav" locale={locale} table={subnav.table} current={subnav.current} />
+  {/* An old address of a year (about/#y2020, from when 大事紀 was this page)
+      goes to the same year on 大事紀. It runs before the page is drawn, and
+      does nothing with any other hash or with none. */}
+  {isAbout && <script is:inline>if (/^#y\d{4}$/.test(location.hash)) location.replace('timeline/' + location.hash);</script>}
   {isAbout && <AboutOverview locale={locale} />}
 
   {/* 保守價值: header, the submenu, this page's own hero, which holds its h1,
