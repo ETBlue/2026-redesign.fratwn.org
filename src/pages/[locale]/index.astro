@@ -45,9 +45,6 @@ import {
   firstSentence, heroValuePoints,
 } from '../../lib/home';
 import HomeSupport from '../../components/HomeSupport.astro';
-import { getImage } from 'astro:assets';
-import logo from '../../images/logo/FRAlogo.png';
-import { logoSize } from '../../lib/brand';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -142,10 +139,6 @@ const work: WorkItem[] = [
   },
 ];
 
-// TEMPORARY (src/lib/hero-variant.ts): the registered logo for ?hero=banner-b,
-// the same unchanged file as in the header.
-const bannerLogo = await getImage({ src: logo, width: 156, format: 'png' });
-const BANNER_LOGO = logoSize(52);
 ---
 <BaseLayout locale={locale} title="福和會" path="">
   {/* 1. The table. The organisation says who it is on the left; on the
@@ -173,10 +166,10 @@ const BANNER_LOGO = logoSize(52);
         )}
         {/* The name stands as a wordmark: 福和會 (and 福和会) in 魏碑體, the English
             name in blackletter. Each carries the name as text too. */}
-        {/* TEMPORARY (src/lib/hero-variant.ts): the logo shows only in the form
-            ?hero=banner-b. It is the registered logo's own file, unchanged. */}
+        {/* The name row is the organisation's printed banner: the name in
+            white on the banner's teal, with its white 45 degree stripes in two
+            corners (base.css). */}
         <h1 class="home-name home-name-mark" id="home-name">
-          <img class="home-banner-logo" src={bannerLogo.src} alt="" width={BANNER_LOGO.width} height={BANNER_LOGO.height} />
           {locale === 'en' ? <NameMark kind="en" inline /> : <NameMark text={heroName} inline />}
         </h1>
         <div class="home-mission">

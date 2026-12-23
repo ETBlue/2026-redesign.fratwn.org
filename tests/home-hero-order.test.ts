@@ -274,4 +274,18 @@ describe('section headings', () => {
     expect(css).toContain('.site-menu > nav a[aria-current="page"]::before { background: var(--seat); }');
     expect(css).toMatch(/\.values-points li::before \{[^}]*var\(--seat\)/);
   });
+
+  it('the name row is the banner: white name, 45 degree stripes in two corners, no logo, and no switch', () => {
+    const css = readFileSync('src/styles/base.css', 'utf8');
+    const rule = css.match(/\nh1\.home-name\.home-name-mark \{[^}]*\}/)![0];
+    expect(rule).toContain('linear-gradient(45deg, var(--bn-stripes)), linear-gradient(225deg, var(--bn-stripes)), var(--banner)');
+    expect(rule).toContain('color: #fff');
+    expect(css).not.toMatch(/data-hero/);
+    for (const locale of LOCALES) {
+      const html = readFileSync(`dist/${locale}/index.html`, 'utf8');
+      expect(html).not.toContain('fra-hero');
+      const h1 = parseHTML(html).document.querySelector('h1.home-name')!;
+      expect(h1.querySelector('img')).toBeNull();
+    }
+  });
 });

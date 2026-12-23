@@ -340,59 +340,35 @@ img { max-width: 100%; height: auto; }
 .home-intro:lang(en) .slogan-rest { display: block; margin-top: 12px; font-size: 16px; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; }
 .home-intro .slogan-values { margin-top: 16px; color: var(--metal); font-size: 16px; }
 .home-intro .slogan-values li::before { background: var(--seat); width: 5px; height: 5px; }
-/* The name. 魏碑體 is a heavy brush face, so a moderate size is enough for it
-   to read as the organisation's name under the light slogan. */
-h1.home-name.home-name-mark { margin: 26px 0 0; padding-top: 26px; border-top: 1px solid var(--rule); font-size: 0; line-height: 0; letter-spacing: 0; }
-h1.home-name-mark .name-mark-art { --nm-h: clamp(52px, 4.6vw, 76px); margin-left: calc(var(--nm-h) * -2 / 90); }
-/* The English name: two lines of blackletter. */
-h1.home-name-mark .name-mark-en { display: block; }
-h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 400px); max-width: 100%; margin-left: -1px; }
-.home-mission { margin-top: 14px; }
-
-/* TEMPORARY (src/lib/hero-variant.ts): the name row as the organisation's
-   printed banner, to compare with the row above. ?hero=banner-a is a plain
-   block of the banner teal with the name in white, centred. ?hero=banner-b
-   adds what the printed banner has: the registered logo (the unchanged
-   file), white stripes at the right end and a hem line.
-   A banner is flat cloth: square corners, no shadow, no gradient that
-   would make it look raised. The mission line stays under it, in the
-   column's own alignment. The primary button turns dark, so the banner is
-   the only teal block in the column. */
-.home-banner-logo { display: none; }
-/* The teal of the printed banner, a little darker so the white name is 3:1.
-   The same in every scheme, so it is not a scheme token. */
-:root[data-hero^="banner"] { --banner: #00a397; }
-:root[data-hero^="banner"] h1.home-name.home-name-mark {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 12px;
-  margin-top: 24px; padding: 19px 14px; border-top: 0; min-height: 88px;
-  background: var(--banner); color: #fff;
+/* The name row is the organisation's printed banner in digital form: the
+   name in white 魏碑體 on the banner's teal, centred in the whole block. As
+   on the cloth, white stripes at 45 degrees fill two corners, the bottom
+   left and the top right, and run down to the right. A banner is flat
+   cloth: square corners, no shadow, no gradient that would make it look
+   raised. The teal is the printed #00a89c one step darker, so the white
+   name is 3:1 on it. It is the same in every scheme, so it is not a scheme
+   token. The primary button under it is dark, so the banner is the only
+   teal block in the column. */
+.home-intro { --banner: #00a397; --bn-w: 6px; --bn-gap: 7px; }
+h1.home-name.home-name-mark {
+  --p: calc(var(--bn-w) + var(--bn-gap));
+  --bn-stripes: #fff 0 var(--bn-w), transparent var(--bn-w) var(--p),
+    #fff var(--p) calc(var(--p) + var(--bn-w)), transparent calc(var(--p) + var(--bn-w)) calc(var(--p) * 2),
+    #fff calc(var(--p) * 2) calc(var(--p) * 2 + var(--bn-w)), transparent calc(var(--p) * 2 + var(--bn-w)) calc(var(--p) * 3),
+    #fff calc(var(--p) * 3) calc(var(--p) * 3 + var(--bn-w)), transparent calc(var(--p) * 3 + var(--bn-w));
+  display: flex; align-items: center; justify-content: center;
+  margin: 24px 0 0; padding: 19px 14px; min-height: 88px;
+  font-size: 0; line-height: 0; letter-spacing: 0; color: #fff;
+  background: linear-gradient(45deg, var(--bn-stripes)), linear-gradient(225deg, var(--bn-stripes)), var(--banner);
 }
-:root[data-hero^="banner"] h1.home-name-mark .name-mark-art { --nm-h: 50px; margin-left: 0; }
-:root[data-hero^="banner"] h1.home-name-mark .name-mark-en { flex: 0 1 auto; min-width: 0; }
-:root[data-hero^="banner"] h1.home-name-mark .name-mark-en .name-mark-art { width: 100%; max-width: 330px; margin-left: 0; }
-:root[data-hero^="banner"] .home-mission { margin-top: 16px; }
-:root[data-hero^="banner"] .home-links a:first-child { background: var(--ink); border-color: var(--ink); box-shadow: none; }
-/* banner-b. The stripes run to the right edge, as on the cloth. The hem is
-   one fine line inside the top and the bottom edge. */
-:root[data-hero="banner-b"] h1.home-name.home-name-mark { justify-content: flex-start; padding-right: 58px; }
-:root[data-hero="banner-b"] h1.home-name-mark .name-mark { margin-inline: auto; }
-:root[data-hero="banner-b"] h1.home-name-mark .name-mark-art { --nm-h: 44px; }
-:root[data-hero="banner-b"] .home-banner-logo { display: block; flex: none; width: 44px; height: auto; }
-:root[data-hero="banner-b"] h1.home-name.home-name-mark::after {
-  content: ''; position: absolute; inset: 0 0 0 auto; width: 44px;
-  background: repeating-linear-gradient(118deg, rgba(255, 255, 255, .9) 0 5px, transparent 5px 14px);
-}
-:root[data-hero="banner-b"] h1.home-name.home-name-mark::before {
-  content: ''; position: absolute; inset: 5px 52px 5px 0; pointer-events: none;
-  border-block: 1px solid rgba(255, 255, 255, .34);
-}
-/* en: the wordmark is long. In the narrow column the logo would leave it too small, so it shows on a wide row only. */
-@media (min-width: 720px) { :root[data-hero="banner-b"] :lang(en) .home-banner-logo { display: none; } }
-@media (max-width: 719.98px) {
-  :root[data-hero^="banner"] h1.home-name-mark .name-mark-art { --nm-h: 58px; }
-  :root[data-hero="banner-b"] h1.home-name-mark .name-mark-art { --nm-h: 52px; }
-  :root[data-hero="banner-b"] .home-banner-logo { width: 52px; }
-}
+h1.home-name-mark .name-mark-art { --nm-h: 50px; margin-left: 0; }
+/* The English name: two lines of blackletter. It is long, so its stripes are finer. */
+h1.home-name-mark .name-mark-en { display: block; flex: 0 1 auto; min-width: 0; }
+h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: 100%; max-width: 330px; margin-left: 0; }
+h1.home-name.home-name-mark:lang(en) { --bn-w: 3px; --bn-gap: 4px; padding-inline: 24px; }
+.home-mission { margin-top: 16px; }
+.home-intro .home-links a:first-child { background: var(--ink); border-color: var(--ink); box-shadow: none; }
+@media (max-width: 719.98px) { h1.home-name-mark .name-mark-art { --nm-h: 58px; } }
 .home-mission p { margin: 0; font-size: 22px; line-height: 1.45; font-weight: 300; color: var(--ink); text-wrap: balance; }
 /* In the text column the TW Mandarin mission line stays on one line. */
 @media (min-width: 720px) { .home-mission:lang(zh) p { font-size: 18.5px; line-height: 1.6; font-weight: 400; } }
