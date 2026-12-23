@@ -83,7 +83,7 @@ What changed on this date:
 | The redesigned mark | Withdrawn and removed from the code. Its description is kept below under "History: the proposed mark" so the reasons are not lost. |
 | The globe table | Stays on the home page as an illustration only. It never stands in a logo's place and never carries the letters FRA. |
 | Colours | One palette, green, tuned to colours sampled from the logo. The navy colourway and the `FRA_PALETTE` switch are removed. See "Colour". (Changed on 2026-12-23: see the note above.) |
-| Home page | A new section, 台美日交流, after the newest events. See "The alliance section". |
+| Home page | A new section, 國際夥伴交流, after the newest events. See "The alliance section". |
 
 Where this note and an older paragraph disagree, this note is right.
 
@@ -111,7 +111,7 @@ Where this note and an older paragraph disagree, this note is right.
 
 ## The alliance section
 
-台美日交流 on the home page shows 福和會's real work with partners in Taiwan,
+國際夥伴交流 on the home page shows 福和會's real work with partners in Taiwan,
 the United States and Japan. The idea comes from the 橋樑 concept (the three
 columns under its bridge). Here it is drawn in the 圓桌 language: each column
 is a place at the table. The line on top is the table's edge, a seat sits on
@@ -429,7 +429,7 @@ alternative behind the same switch.
 | Page | What it does |
 |---|---|
 | Header | A raised sheet: the registered logo, the name, the four sections, the three languages in plain words. On a phone: logo, languages and a menu button. Escape or a tap outside closes the menu; Escape puts focus back on the button. |
-| Home | 1. The room: name, slogan, mission, the six value points of 保守價值 (quoted, with the source link; en quotes the TW Mandarin original), founding date, and the table in perspective with a link to the members. On a phone the table comes right after the slogan. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 台美日交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
+| Home | 1. The room: name, slogan, mission, the six value points of 保守價值 (quoted, with the source link; en quotes the TW Mandarin original), founding date, and the table in perspective with a link to the members. On a phone the table comes right after the slogan. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
 | Section listing and year pages | Large title on the lacquer band, a count line, the year row, then agenda rows. |
 | Event page | Date and title, a wide cover photo as a print, the report in serif. Beside it: 在座來賓 on a place card, 相關報導 (printed once), and a link to the photos. Then the gallery. |
 | 關於本會 | Slogan, tabs, then the milestones as a timeline with a seat on each date. |

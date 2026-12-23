@@ -31,7 +31,7 @@ export const eventSchema = z
       .array(z.object({ url: z.string().url(), source: z.string().min(1) }))
       .default([]),
     /**
-     * The column of the home page's 台美日 section this event belongs to, if
+     * The column of the home page's 國際夥伴交流 section this event belongs to, if
      * any: `tw` (in Taiwan, with guests from several partner countries), `us`
      * or `jp`. One value only, so no event is shown twice. See
      * src/lib/alliance.ts.

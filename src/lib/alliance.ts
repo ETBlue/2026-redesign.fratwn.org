@@ -1,6 +1,6 @@
 // src/lib/alliance.ts
 //
-// The 台美日 section of the home page: three columns that show 福和會's work
+// The 國際夥伴交流 section of the home page: three columns that show 福和會's work
 // with partners in Taiwan, the United States and Japan.
 //
 // **How an event gets into a column.** One optional line in its event.yaml:
@@ -50,15 +50,22 @@ export function allianceColumns<E extends { data: { date: string; alliance?: All
 type Labels = Record<Locale, string>;
 
 export const ALLIANCE_HEADING: Labels = {
-  'zh-tw': '台美日交流',
-  ja: '台湾・米国・日本の交流',
-  en: 'Taiwan, the United States and Japan',
+  'zh-tw': '國際夥伴交流',
+  ja: '国際パートナーとの交流',
+  en: 'With our partners',
 };
 
 export const ALLIANCE_LEDE: Labels = {
-  'zh-tw': '福和會與台灣、美國、日本的夥伴一起做的事，取自本會的活動紀錄。',
-  ja: '福和会が台湾・米国・日本のパートナーとともに行ってきた活動です。福和会の活動記録から。',
-  en: 'What FRA has done with partners in Taiwan, the United States and Japan, from its own event reports.',
+  'zh-tw': '福和會與各國夥伴一起做的事，取自本會的活動紀錄。這裡列出在台灣，以及與美國、日本夥伴的交流。',
+  ja: '福和会が各国のパートナーとともに行ってきた活動です。ここでは台湾での活動と、米国・日本のパートナーとの交流を紹介します。',
+  en: 'What FRA has done with partners in many countries, from its own event reports. This selection shows work in Taiwan and with partners from the United States and Japan.',
+};
+
+/** The link under the lede, to the full 國際交流 list. The partners are not only these three. */
+export const ALLIANCE_MORE: Labels = {
+  'zh-tw': '所有國際交流',
+  ja: '国際交流の一覧',
+  en: 'All international exchanges',
 };
 
 export const ALLIANCE_NAME: Record<AllianceKey, Labels> = {
