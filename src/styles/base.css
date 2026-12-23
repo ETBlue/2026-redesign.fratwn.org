@@ -471,8 +471,8 @@ h1.home-name.home-name-mark:lang(en) { --bn-w: 3px; --bn-gap: 4px; padding-inlin
 .ht-tropic { fill: none; stroke: var(--mark-tropic); stroke-opacity: .9; stroke-width: 1.8; stroke-dasharray: 7 5; }
 .ht-tropic-land { stroke: var(--table); stroke-opacity: .8; }
 .ht-island-gap { fill: none; stroke: var(--lacquer-gap); stroke-width: 2.4; stroke-linejoin: round; }
-.ht-floor { fill: var(--table-edge); opacity: .42; }
-.ht-foot-shadow { fill: var(--table-edge); opacity: .4; }
+.ht-floor { fill: var(--table-edge); opacity: .2; }
+.ht-foot-shadow { fill: var(--table-edge); opacity: .26; }
 .ht-orbit { fill: none; stroke: var(--metal); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 2 6; }
 .ht-lip { fill: none; stroke: #fff; stroke-opacity: .22; stroke-width: 1.2; }
 .ht-rim { fill: none; stroke: var(--inlay); stroke-opacity: .25; stroke-width: 1; }

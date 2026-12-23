@@ -33,7 +33,9 @@
   --notice-bg: rgba(0, 102, 100, .05);
   --shadow-print: 0 1px 1px rgba(0, 60, 58, .10), 0 12px 28px -12px rgba(0, 60, 58, .35);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(0, 60, 58, .08), 0 18px 40px -24px rgba(0, 60, 58, .45);
-  --seat: radial-gradient(circle at 34% 30%, #f0f5f5 0, #9bafb0 38%, #476061 100%);
+  /* The seat: flat shaded. A hard-edged highlight over a base with a hard-edged
+     shade. Each scheme sets the three colours (--sv-pewter-*), not this token. */
+  --seat: radial-gradient(13% 13% at 31% 27%, var(--sv-pewter-0) 0 78%, transparent 100%), radial-gradient(55% 55% at 39% 35%, var(--sv-pewter-1) 0 93%, var(--sv-pewter-2) 100%);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .14 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --shade-rgb: 0, 60, 58;
   --glow-rgb: 0, 168, 156;
@@ -58,16 +60,16 @@
   --sv-land-0: #ffffff;
   --sv-land-1: #e6f3f1;
   --sv-land-2: #bcd9d6;
-  --sv-sphere-0: #f3f7f7;
-  --sv-sphere-1: #a1b3b4;
-  --sv-sphere-2: #4a6263;
+  --sv-sphere-0: #f0f5f5;
+  --sv-sphere-1: #9bafb0;
+  --sv-sphere-2: #5a7576;
   --sv-lacquer-0: #00a89c;
   --sv-lacquer-1: #008b8b;
   --sv-lacquer-2: #007b78;
   --sv-lacquer-3: #006260;
   --sv-pewter-0: #f0f5f5;
   --sv-pewter-1: #9bafb0;
-  --sv-pewter-2: #476061;
+  --sv-pewter-2: #5a7576;
 
   /* No web fonts. The system's own CJK faces: a sans for the voice of the
      site (headings, names, navigation), a serif only for long reading. */
@@ -120,7 +122,6 @@
   --notice-bg: rgba(169, 132, 47, .07);
   --shadow-print: 0 1px 1px rgba(14, 42, 42, .10), 0 12px 28px -12px rgba(14, 42, 42, .35);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(14, 42, 42, .08), 0 18px 40px -24px rgba(14, 42, 42, .45);
-  --seat: radial-gradient(circle at 34% 30%, #f6ecd2 0, #c2a05a 38%, #6e5420 100%);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .11 0 0 0 0 .05 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --shade-rgb: 14, 42, 42;
   --glow-rgb: 0, 168, 156;
@@ -145,16 +146,16 @@
   --sv-land-0: #fdf3d6;
   --sv-land-1: #ecd59c;
   --sv-land-2: #c9a85e;
-  --sv-sphere-0: #f8efd8;
-  --sv-sphere-1: #c9a862;
-  --sv-sphere-2: #755a22;
+  --sv-sphere-0: #f6ecd2;
+  --sv-sphere-1: #c2a05a;
+  --sv-sphere-2: #8a6b2b;
   --sv-lacquer-0: #00a89c;
   --sv-lacquer-1: #008b8b;
   --sv-lacquer-2: #007a71;
   --sv-lacquer-3: #00645d;
   --sv-pewter-0: #f6ecd2;
   --sv-pewter-1: #c2a05a;
-  --sv-pewter-2: #6e5420;
+  --sv-pewter-2: #8a6b2b;
 }
 
 /* classic: the colours of the first version of this site, before 圓桌
@@ -189,7 +190,6 @@
   --notice-bg: rgba(201, 180, 88, .10);
   --shadow-print: 0 1px 1px rgba(18, 22, 28, .10), 0 12px 28px -12px rgba(18, 22, 28, .35);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(18, 22, 28, .08), 0 18px 40px -24px rgba(18, 22, 28, .45);
-  --seat: radial-gradient(circle at 34% 30%, #c9ced6 0, #4a515c 38%, #12161c 100%);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --shade-rgb: 18, 22, 28;
   --glow-rgb: 0, 168, 156;

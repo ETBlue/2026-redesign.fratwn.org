@@ -2,7 +2,9 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
-## Note, 2026-12-23 (fifteenth): the name row is the banner
+## Note, 2026-12-23 (fifteenth): the name row is the banner; flat seats; a lighter shadow
+
+### The name row of the home hero
 
 The name row is the organisation's printed banner in digital form, in all
 locales and schemes. The trial switch (`?hero=`) and its two other forms
@@ -26,6 +28,36 @@ are removed.
 - **The primary button** is dark (`--ink`), so the banner is the only teal
   block in the column.
 - The row is still the page's `h1`, with the same name as its text.
+
+### The seat is flat shaded
+
+The small globe (the seat) is drawn the same way everywhere: bullets,
+current-item marks in the menu and the tabs, timeline marks, roster seats,
+guests, and the six seats of the hero table.
+
+| Part | How |
+|---|---|
+| Base | one flat colour |
+| Shade | one darker crescent at the lower right, with a hard edge |
+| Highlight | one small light disc at the upper left, with a hard edge |
+| Ground shadow | hero table only: one flat ellipse, no blur |
+
+The light comes from the upper left, as on the table. In CSS it is the
+token `--seat` (two `radial-gradient` layers with hard stops). In the two
+SVG pictures it is one `radialGradient` with a focal point and paired
+stops. The three colours are `--sv-pewter-0/1/2` (and `--sv-sphere-0/1/2`
+in the hero): pewter in `teal`, brass in `warm`, ink in `classic`. At 5 px
+the highlight is less than one pixel, so the seat reads as two tones.
+
+### The table's shadow
+
+| Shadow | Before | Now |
+|---|---|---|
+| Soft floor shadow (`.ht-floor`) | opacity .42, blur 6 | opacity .2, blur 9 |
+| Shadow at the foot (`.ht-foot-shadow`) | opacity .4, blur 3 | opacity .26, blur 4 |
+
+Both still lie on the floor ellipse under the table, so the ring looks
+even around it.
 
 ## Note, 2026-12-23 (fourteenth): 出版品 covers and the 會刊 row; folded years
 
