@@ -1,10 +1,10 @@
 // docs/design/palettes/shoot.mjs
-// Screenshots of the six colour schemes, and the three comparison sheets.
+// Screenshots of the three colour schemes, and the three comparison sheets.
 // Build first (`npm run build`), then:
 //   node docs/design/palettes/shoot.mjs
 // It serves dist/ on SERVE_PORT (4601), drives headless Chrome on CDP_PORT
 // (9601), opens each page with ?palette=<scheme>, and writes into this folder:
-//   <scheme>-<view>.webp   36 files
+//   <scheme>-<view>.webp   18 files
 //   compare-home.png, compare-inner.png, compare-phone.png
 // The method is the one of docs/concepts/tools/shoot.mjs.
 import { spawn } from 'node:child_process';

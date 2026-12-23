@@ -2,6 +2,87 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (seventh): a trial of serif display type
+
+A trial, to compare with the current type. The current type (system sans)
+stays the default. The whole trial is marked TEMPORARY in the code
+(`src/lib/type.ts` lists what to remove).
+
+### The rule: serif for display text, sans for reading text
+
+| Serif (`--display`) | Stays sans |
+|---|---|
+| Slogan, mission line | Body paragraphs |
+| Page titles, block titles, headings in a body | Menus, buttons, breadcrumb |
+| Event titles (cards, lists, event pages) | Dates, counts, meta |
+| The six value points, quotations, event bodies (already serif: now the same family) | Lists such as 十分鐘知天下, tables |
+| Large numerals (card dates, day pages) | Footer contact lines |
+
+The 魏碑體 name and the blackletter English name are drawings. They do not change.
+
+### Fonts
+
+| Text | Family | Styles | Package |
+|---|---|---|---|
+| TW Mandarin | Noto Serif TC | 400, 700 | `@fontsource/noto-serif-tc` |
+| Japanese | Noto Serif JP | 400, 700 | `@fontsource/noto-serif-jp` |
+| Latin | Spectral | 400, 400 italic, 700 | `@fontsource/spectral` |
+
+- **Licence.** All three are under the SIL Open Font License 1.1, which
+  allows use, embedding and self-hosting. A test reads the licence field of
+  the three packages.
+- **Self-hosted.** The build copies the woff2 files into `/fonts/` of the
+  site (`src/pages/fonts/`). No page asks another host for a font.
+- **Split by unicode-range.** Each CJK family is about 110 to 125 small files
+  for each weight. A browser downloads only the files that hold characters
+  on the page. `font-display: swap`; the system serif shows until a file
+  arrives.
+- **Loaded only with the serif.** `base.css` holds no `@font-face`. The font
+  stylesheets (`/fonts/tc.css`, `/fonts/jp.css`, `/fonts/latin.css`) are
+  linked only when the serif is on. With the current type a page downloads no
+  font file and no font stylesheet. Its only cost is the inline switch, about
+  0.6 kB.
+- Spectral is the Latin face of 橋樑. It sits well under the blackletter
+  name: both have strong contrast between thick and thin strokes.
+
+### The switch
+
+- `FRA_TYPE=serif npm run build` sets `data-type="serif"` on `<html>` and
+  links the font stylesheets. Nothing or an unknown value gives the sans.
+- `?type=serif` previews the serif in one browser tab; `?type=sans` goes
+  back. It works together with `?palette=`. No visible control.
+
+### Tuning for the serif
+
+| Item | Sans (current) | Serif |
+|---|---|---|
+| Large titles, block titles | weight 200 to 300, spacing .03 to .08em | weight 400, spacing .02em (en: 0) |
+| Slogan | 500 and 300 | 700 and 400, spacing .02em |
+| Titles of cards, people, small headings | weight 400 to 500 | weight 700 |
+| Numerals | tabular | lining and tabular |
+| en slogan | up to 41 px | up to 37 px, to keep two lines in the 268 px column |
+| The six value points | keywords in weight 600 | one weight |
+
+The home hero with the serif fits the first screen. Lower edge of the
+buttons: zh-tw 478 / 504 / 527 px, ja 544 / 550 / 558 px, en 540 / 551 /
+556 px at 1100 × 800 / 1280 × 720 / 1440 × 900. The slogan keeps two lines
+in zh-tw and en, and three in ja, as with the sans.
+
+### Download cost
+
+First visit to a home page at 1440 px, measured in Chrome
+(`node docs/design/type/shoot.mjs measure`):
+
+| Home page | Sans | Serif | Of which fonts |
+|---|---|---|---|
+| zh-tw | 0.60 MB, 16 requests | 2.30 MB, 49 requests | 32 files, 1.50 MB; font stylesheet 0.21 MB (0.07 MB as gzip) |
+| ja | 0.59 MB, 16 requests | 3.10 MB, 104 requests | 86 files, 2.10 MB; font stylesheets 0.41 MB (0.13 MB as gzip) |
+| en | 0.63 MB, 17 requests | 2.01 MB, 46 requests | 27 files, 1.17 MB; font stylesheets 0.22 MB (0.07 MB as gzip) |
+
+The site grows by 480 font files, about 15 MB.
+
+Comparison sheets: `docs/design/type/`.
+
 ## Note, 2026-12-23 (sixth): the organisation's teal is the primary colour
 
 ### The fact
