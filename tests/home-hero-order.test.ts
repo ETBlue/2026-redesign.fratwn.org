@@ -280,10 +280,14 @@ describe('section headings', () => {
     expect(css).toMatch(/\.about-points li::before \{[^}]*var\(--seat\)/);
   });
 
-  it('the name row is the banner: white name, 45 degree stripes in two corners, no logo, and no switch', () => {
+  it('the name row is the banner: white name, 45 degree stripes cut out of two corners, no logo, and no switch', () => {
     const css = readFileSync('src/styles/base.css', 'utf8');
     const rule = css.match(/\nh1\.home-name\.home-name-mark \{[^}]*\}/)![0];
-    expect(rule).toContain('linear-gradient(45deg, var(--bn-stripes)), linear-gradient(225deg, var(--bn-stripes)), var(--banner)');
+    // The stripes are cut out of the block: a mask of two layers, one for each corner. No stripe has a colour of its own.
+    expect(rule).toContain('mask-image: linear-gradient(45deg, var(--bn-cut)), linear-gradient(225deg, var(--bn-cut));');
+    expect(rule).toContain('mask-composite: intersect;');
+    expect(rule).toContain('background: var(--banner);');
+    expect(rule.match(/#fff/g)).toHaveLength(1);
     expect(rule).toContain('color: #fff');
     expect(css).not.toMatch(/data-hero/);
     for (const locale of LOCALES) {
