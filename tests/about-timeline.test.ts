@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseTimeline, mergeTimeline, timelineYears, eventIdFor, dayOfYear, ENTRY_EVENT, ORGANISATION_ENTRIES, SAME_ENTRY } from '../src/lib/about-timeline';
+import { parseTimeline, mergeTimeline, timelineYears, eventIdFor, dayOfYear, ENTRY_EVENT, ORGANISATION_ENTRIES, SAME_ENTRY , yearParts, OPEN_YEARS, MORE_LABEL } from '../src/lib/about-timeline';
 
 const md = (locale: string) => readFileSync(fileURLToPath(new URL(`../src/content/pages/about/${locale}.md`, import.meta.url)), 'utf8');
 const eventDir = fileURLToPath(new URL('../src/content/events/', import.meta.url));
@@ -109,5 +109,44 @@ describe('dayOfYear', () => {
     expect(dayOfYear('2019.02.27~03.02')).toBe('02.27~03.02');
     expect(dayOfYear('2020.2.10')).toBe('02.10');
     expect(dayOfYear('2025.4.26~27')).toBe('04.26~27');
+  });
+});
+
+describe('one year of the timeline: the lead entry and the fold', () => {
+  const e = (key: string, extra: Record<string, unknown> = {}) => ({ key, ...extra });
+  const year = [e('a'), e('b', { picture: 1 }), e('c', { org: 'chair' }), e('d', { picture: 1 }), e('e'), e('f')];
+  it('the lead is the newest entry with a photograph that is not about the organisation itself', () => {
+    expect(yearParts(year, true).lead?.key).toBe('b');
+    expect(yearParts([e('x', { org: 'founding', picture: 1 }), e('y', { picture: 1 })], true).lead?.key).toBe('y');
+    expect(yearParts([e('x')], true).lead).toBeUndefined();
+    // A year with nothing else: the entry about the organisation leads.
+    expect(yearParts([e('x', { org: 'founding', picture: 1 })], true).lead?.key).toBe('x');
+  });
+  it('an open year shows every entry in its order', () => {
+    const p = yearParts(year, true);
+    expect(p.shown.map((x) => x.key)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    expect(p.folded).toEqual([]);
+  });
+  it('a folded year shows the lead and the entries about the organisation; the rest waits, in its order', () => {
+    const p = yearParts(year, false);
+    expect(p.shown.map((x) => x.key)).toEqual(['b', 'c']);
+    expect(p.folded.map((x) => x.key)).toEqual(['a', 'd', 'e', 'f']);
+  });
+  it('no entry is lost or shown twice', () => {
+    for (const open of [true, false]) {
+      const p = yearParts(year, open);
+      expect([...p.shown, ...p.folded].map((x) => x.key).sort()).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    }
+  });
+  it('a year with fewer than three entries to fold is shown whole', () => {
+    const p = yearParts([e('a', { picture: 1 }), e('b'), e('c')], false);
+    expect(p.shown.map((x) => x.key)).toEqual(['a', 'b', 'c']);
+    expect(p.folded).toEqual([]);
+  });
+  it('the two newest years are open', () => {
+    expect(OPEN_YEARS).toBe(2);
+    expect(MORE_LABEL['zh-tw'](7)).toBe('其餘 7 則');
+    expect(MORE_LABEL.en(1)).toBe('1 more entry');
+    expect(MORE_LABEL.en(7)).toBe('7 more entries');
   });
 });

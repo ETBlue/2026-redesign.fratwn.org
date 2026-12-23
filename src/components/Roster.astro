@@ -57,9 +57,21 @@ const ORIGINAL: Record<Locale, string> = {
   en: 'In Taiwanese Mandarin',
 };
 
+/** The accessible name of the row of group links. */
+const GROUPS_LABEL: Record<Locale, string> = { 'zh-tw': '職務', ja: '役職', en: 'Roles' };
+
 const groups = ROSTER_GROUPS
   .map((id) => ({ id, people: roster.filter((r) => r.group === id) }))
   .filter((g) => g.people.length > 0);
+
+// While a seat's name or a group link has the pointer or the focus, the
+// table lights that group's arc and names the group in its centre.
+const on = (g: string) => `.roster:has(a[data-group="${g}"]:is(:hover,:focus-visible),.rt-name[data-group="${g}"] a:is(:hover,:focus-visible))`;
+const groupRules = [
+  `${ROSTER_GROUPS.map((g) => `${on(g)} .rt-arc[data-group="${g}"]`).join(',')}{stroke:var(--table);stroke-opacity:1;stroke-width:3.5}`,
+  `${ROSTER_GROUPS.map((g) => `${on(g)} .rt-centre-group[data-group="${g}"]`).join(',')}{display:block}`,
+  `${ROSTER_GROUPS.map((g) => `${on(g)} .rt-centre-count`).join(',')}{display:none}`,
+].join('');
 
 const seatRules = roster
   .map(({ person }) => `.roster:has(#${personAnchor(person.id)}:target) [data-seat="${person.id}"]`)
@@ -68,9 +80,18 @@ const seatRules = roster
 <section class="roster">
   {/* The heading doubles as the tab's label, so both read the one record. The
       words are the legacy page's — 福和會成員 / 会員 / Board Members. */}
-  <h1 class="page-title">{TAB_LABEL.roster[locale]}</h1>
+  <header class="band-head">
+    <h1 class="page-title">{TAB_LABEL.roster[locale]}</h1>
+    {/* The groups, with a link to each. On a narrow screen the table shows
+        no names, so these links are the way to the people. */}
+    <nav class="band-line roster-jump" aria-label={GROUPS_LABEL[locale]}>
+      {groups.map((g) => (
+        <a href={`#group-${g.id}`} data-group={g.id}>{ROSTER_GROUP_LABEL[g.id][locale]}<span class="roster-jump-count">{g.people.length}</span></a>
+      ))}
+    </nav>
+  </header>
   <RoundTable locale={locale} variant="roster" />
-  <style is:inline set:html={`${seatRules}{--seat-on:1}`}></style>
+  <style is:inline set:html={`${groupRules}${seatRules}{--seat-on:1}`}></style>
   {groups.map((g) => (
     <section class:list={['roster-group', `roster-group-${g.id}`]} aria-labelledby={`group-${g.id}`}>
       <h2 class="roster-group-title" id={`group-${g.id}`}>

@@ -86,7 +86,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
     const h1s = html.match(/<h1[ >][\s\S]*?<\/h1>/g) ?? [];
     expect(h1s, `${locale}/${TAB_PATH[tab]} h1 count`).toHaveLength(1);
-    expect(text(h1s[0]), `${locale}/${TAB_PATH[tab]} h1`).toBe(TAB_LABEL[tab][locale]);
+    // The first tab's h1 is the section's name, then the organisation's name as the drawing.
+    const heading = text(h1s[0]).replace(/\s+/g, ' ');
+    if (tab === 'milestones') expect(heading.startsWith(`${TAB_LABEL[tab][locale]} — `), heading).toBe(true);
+    else expect(heading, `${locale}/${TAB_PATH[tab]} h1`).toBe(TAB_LABEL[tab][locale]);
   });
 
   /**

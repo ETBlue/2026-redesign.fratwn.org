@@ -63,14 +63,22 @@ describe.skipIf(!built)('關於本會: the head of the three pages', () => {
       expect(kids.slice(0, 2), `${locale}/${path}`).toEqual(['breadcrumb', 'tab-strip']);
       expect([...d.querySelectorAll('.tab-strip a')].map(text)).toEqual([TAB_LABEL.milestones[locale], TAB_LABEL.roster[locale], TAB_LABEL.publications[locale]]);
       expect(d.querySelectorAll('h1')).toHaveLength(1);
-      expect(d.querySelector('.tab-strip a[aria-current="page"]')!.textContent).toBe(text(d.querySelector('h1')));
+      expect(text(d.querySelector('h1')).split(' — ')[0]).toBe(d.querySelector('.tab-strip a[aria-current="page"]')!.textContent);
+      // The title and one line of content stand in the band, on every tab.
+      const head = d.querySelector('.band-head')!;
+      expect(head.querySelector('h1.page-title')).not.toBeNull();
+      expect(text(head.querySelector('.band-line')).length).toBeGreaterThan(4);
     }
   });
   it('the first tab and its page carry the name of the section, in each language', () => {
     for (const locale of LOCALES) {
       expect(TAB_LABEL.milestones[locale]).toBe(ABOUT_SECTION_LABEL[locale]);
       const d = doc(`${locale}/about/`);
-      expect(text(d.querySelector('h1'))).toBe(ABOUT_SECTION_LABEL[locale]);
+      const name = { 'zh-tw': '福和會', ja: '福和会', en: 'Formosa Republican Association' }[locale];
+      expect(text(d.querySelector('h1'))).toBe(`${ABOUT_SECTION_LABEL[locale]} — ${name}`);
+      // One title: the name is drawn once on the page, in the band.
+      expect(d.querySelectorAll('main .name-mark')).toHaveLength(1);
+      expect(d.querySelector('h1 .name-mark')).not.toBeNull();
       expect(d.querySelector('title')!.textContent).toBe(`${ABOUT_SECTION_LABEL[locale]} — 福和會`);
     }
     expect(TAB_LABEL.milestones.en).not.toBe('Events');
@@ -81,8 +89,9 @@ describe.skipIf(!built)('關於本會: the introduction', () => {
   it.each(LOCALES.map((l) => [l]))('%s: the name, the mission line and the six points, from the site\'s own data', (locale) => {
     const d = doc(`${locale}/about/`);
     const intro = d.querySelector('.about-intro')!;
-    expect(intro.querySelector('.about-name .name-mark')).not.toBeNull();
-    expect([...intro.querySelectorAll('.about-mission p')].map(text)).toEqual([...SLOGANS[locale].bridge]);
+    expect([...d.querySelectorAll('.about-band .about-mission p')].map(text)).toEqual([...SLOGANS[locale].bridge]);
+    // The founding photograph has a source for a screen of twice the density.
+    expect(intro.querySelector('.about-photo img')!.getAttribute('srcset')).toMatch(/ 2x$/);
     expect(intro.querySelectorAll('.about-points li')).toHaveLength(6);
     expect(intro.querySelector('.about-more a')!.getAttribute('href')).toBe(`${BASE}/${locale}/conservative-values/`);
   });
@@ -124,13 +133,29 @@ describe.skipIf(!built)('關於本會: the timeline', () => {
     expect(text(d.querySelector('.timeline h2'))).toBe(TIMELINE_LABEL[locale]);
     const years = [...d.querySelectorAll('.tl-year')].map((s) => text(s.querySelector('.tl-year-num')));
     expect(years).toEqual(['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018']);
-    expect([...d.querySelectorAll('.tl-years a')].map((a) => a.getAttribute('href'))).toEqual(years.map((y) => `#y${y}`));
+    expect([...d.querySelectorAll('.tl-years a')].map((a) => a.getAttribute('href'))).toEqual([...years.map((y) => `#y${y}`), '#top']);
     for (const y of years) expect(d.querySelector(`#y${y}`)).not.toBeNull();
     for (const section of d.querySelectorAll('.tl-year')) {
-      const days = [...section.querySelectorAll('.tl-entry time')].map((t) => t.getAttribute('datetime')!);
-      // en writes one entry under another day than the full list; its place is the full list's.
-      if (locale !== 'en') expect(days).toEqual([...days].sort().reverse());
-      for (const day of days) expect(day.slice(0, 4)).toBe(text(section.querySelector('.tl-year-num')));
+      for (const list of section.querySelectorAll('.tl-list')) {
+        const days = [...list.querySelectorAll('.tl-entry time')].map((t) => t.getAttribute('datetime')!);
+        // en writes one entry under another day than the full list; its place is the full list's.
+        if (locale !== 'en') expect(days).toEqual([...days].sort().reverse());
+        for (const day of days) expect(day.slice(0, 4)).toBe(text(section.querySelector('.tl-year-num')));
+      }
+      // One lead entry with the large photograph in each year.
+      expect(section.querySelectorAll('.tl-feature'), section.id).toHaveLength(1);
+      expect(section.querySelector('.tl-feature .tl-pic img')!.getAttribute('width')).toBe('320');
+      expect(section.querySelector('.tl-feature .tl-pic img')!.getAttribute('srcset')).toMatch(/ 2x$/);
+    }
+    // The two newest years are whole. An older year keeps the rest in a <details>, in the HTML.
+    const folds = [...d.querySelectorAll('.tl-year')].map((s) => s.querySelectorAll('details.tl-more .tl-entry').length);
+    expect(folds.slice(0, 2)).toEqual([0, 0]);
+    expect(folds.slice(2).filter((n) => n >= 3).length).toBeGreaterThanOrEqual(4);
+    for (const more of d.querySelectorAll('details.tl-more')) {
+      expect(more.hasAttribute('open')).toBe(false);
+      expect(text(more.querySelector('summary'))).toMatch(new RegExp(`\\b${more.querySelectorAll('.tl-entry').length}\\b`));
+    }
+    {
     }
   });
   it.each(LOCALES.map((l) => [l]))('%s: every entry of the full list, in TW Mandarin with lang where the page has no wording', (locale) => {
@@ -189,6 +214,23 @@ describe.skipIf(!built)('關於本會: the roster', () => {
     expect(rule.endsWith('{--seat-on:1}')).toBe(true);
     for (const a of d.querySelectorAll('.rt-seats a')) expect(d.querySelector(a.getAttribute('href')!)).not.toBeNull();
   });
+  it.each(LOCALES.map((l) => [l]))('%s: the band links to each group; a seat or a link of a group lights its arc and names the group on the table', (locale) => {
+    const d = doc(`${locale}/about/roster/`);
+    const links = [...d.querySelectorAll('.band-head .roster-jump a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['chair', 'vice', 'executive', 'director', 'supervisor', 'memory'].map((g) => `#group-${g}`));
+    for (const a of links) expect(d.querySelector(a.getAttribute('href')!)).not.toBeNull();
+    expect(links.map((a) => text(a.querySelector('.roster-jump-count')))).toEqual(['2', '2', '3', '10', '3', '2']);
+    const rule = d.querySelector('.roster style')!.textContent!;
+    for (const g of ['chair', 'vice', 'executive', 'director', 'supervisor', 'memory']) {
+      expect(d.querySelectorAll(`.rt-arc[data-group="${g}"]`).length, g).toBeGreaterThanOrEqual(1);
+      expect(d.querySelectorAll(`.rt-centre-group[data-group="${g}"]`), g).toHaveLength(1);
+      expect(rule).toContain(`.rt-name[data-group="${g}"] a:is(:hover,:focus-visible)) .rt-arc[data-group="${g}"]`);
+      expect(rule).toContain(`.rt-centre-group[data-group="${g}"]`);
+    }
+    expect(d.querySelectorAll('.rt-name[data-group]')).toHaveLength(22);
+    // The words on the table are the headings below: a screen reader gets them there.
+    for (const p of d.querySelectorAll('.rt-centre-group')) expect(p.getAttribute('aria-hidden')).toBe('true');
+  });
   it('en: a title stands before the name; no notice box, a small mark on the card in TW Mandarin', () => {
     const d = doc('en/about/roster/');
     expect(text(d.querySelector('#person-01 .person-name'))).toBe('Dr. Jason Chen');
@@ -215,9 +257,13 @@ describe.skipIf(!built)('關於本會: the publications', () => {
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
       expect(item.querySelector('.pub-cover img')).not.toBeNull();
       expect(text(item.querySelector('.pub-meta'))).toMatch(/\d+.*PDF [\d.]+ (KB|MB)/);
+      // The language is said once, in the band, not on each card.
+      expect(text(item)).not.toMatch(/Taiwanese Mandarin|台湾華語|台灣華語/);
+      expect(item.querySelector('.pub-cover img')!.getAttribute('srcset')).toMatch(/ 2x$/);
       expect(item.querySelector('.pub-title')!.getAttribute('lang')).toBe(locale === 'zh-tw' ? null : 'zh-Hant');
     }
     expect(new Set(items.map((i) => text(i.querySelector('.pub-title')))).size).toBe(16);
+    expect(text(d.querySelector('.band-head .band-line')).match(/Taiwanese Mandarin|台湾華語|台灣華語/g)).toHaveLength(1);
   });
   it('a document named by an event date links to that event page', () => {
     const d = doc('zh-tw/about/publications/');
