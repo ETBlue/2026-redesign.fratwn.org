@@ -210,12 +210,9 @@ const work: WorkItem[] = [
     <h2 class="block-title" id="home-events">{HOME_HEADING.events[locale]}</h2>
     {lead && (
       <Hero
-        as="h3"
-        locale={locale} path={eventPath({ id: lead.slug, ...lead.data })} title={lead.prose.title}
-        date={lead.data.date} dateEnd={lead.data.dateEnd}
-        photoCount={lead.data.gallery.length} image={lead.heroImage}
-        lang={lead.resolved.state === 'fallback' ? lead.resolved.lang : undefined}
-        event={lead.slug} summary={lead.prose.summary}
+        locale={locale} slug={lead.slug} data={lead.data}
+        prose={lead.prose} state={lead.resolved.state} lang={lead.resolved.lang}
+        heroImage={lead.heroImage}
       />
     )}
     <div class="listing">

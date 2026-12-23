@@ -1,0 +1,14 @@
+---
+// src/components/EventMeta.astro
+// The meta line of an event entry: the photo count, and the full date for
+// screen readers (they skip the large date of EventDate.astro).
+import { formatEventDateRange, type Locale } from '../lib/locale';
+import { photosLabel } from '../lib/events';
+
+interface Props { locale: Locale; date: string; dateEnd?: string; photoCount: number }
+const { locale, date, dateEnd, photoCount } = Astro.props;
+---
+<p class="card-meta">
+  <time class="sr-only" datetime={date}>{formatEventDateRange(date, dateEnd, locale)}</time>
+  <span class="card-photos">{photosLabel(locale, photoCount)}</span>
+</p>
