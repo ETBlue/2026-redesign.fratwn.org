@@ -29,7 +29,7 @@ const HEIGHT = 844;
 
 // One page of each kind, in the three locales.
 const KINDS = ['', 'about/', 'about/timeline/', 'about/roster/', 'about/publications/', 'domestic/', 'domestic/2025/', 'international/',
-  'conservative-values/', 'conservative-values/left-or-right/', 'conservative-values/daily-news/', 'conservative-values/daily-news/2025/', 'conservative-values/daily-news/2024-05-10/',
+  'conservative-values/', 'conservative-values/opinions/', 'conservative-values/left-or-right/', 'conservative-values/daily-news/', 'conservative-values/daily-news/2025/', 'conservative-values/daily-news/2024-05-10/',
   'events/2019-08-31-j-cpac/'];
 const PAGES = ['zh-tw', 'ja', 'en'].flatMap((l) => KINDS.map((k) => `/${l}/${k}`));
 
@@ -103,10 +103,10 @@ try {
     if (m.scroll !== WIDTH || m.inner !== WIDTH || m.height !== HEIGHT) faults.push(`${path}: scrollWidth ${m.scroll}, window ${m.inner} × ${m.height} (must be ${WIDTH} × ${HEIGHT})`);
   }
 
-  // 2. The year links of the timeline.
-  for (const locale of ['zh-tw', 'ja', 'en']) {
+  // 2. The year links of the two pages that have a row of years inside the page.
+  for (const page of ['about/timeline/', 'conservative-values/opinions/']) for (const locale of ['zh-tw', 'ja', 'en']) {
     for (const unfold of [false, true]) {
-      await open(`/${locale}/about/timeline/`);
+      await open(`/${locale}/${page}`);
       const result = await value(`(async () => {
         const out = [];
         if (${unfold}) document.querySelectorAll('details.tl-more').forEach((d) => { d.open = true; });
@@ -143,7 +143,7 @@ try {
         return { faults: out, links: links.length };
       })()`);
       report.jumps += result.links;
-      for (const f of result.faults) faults.push(`/${locale}/about/timeline/ (${unfold ? 'unfolded' : 'folded'}): ${f}`);
+      for (const f of result.faults) faults.push(`/${locale}/${page} (${unfold ? 'unfolded' : 'folded'}): ${f}`);
     }
   }
   ws.close();

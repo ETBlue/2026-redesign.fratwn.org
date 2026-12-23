@@ -148,13 +148,9 @@ describe('the trail each kind of page gets', () => {
     expect(text(valuesBreadcrumb('zh-tw', 'leftOrRight'))).toBe('首頁 › 保守價值 › 左右大測驗');
   });
 
-  /**
-   * An article hangs off the section's first tab, not off a tab of its own: the
-   * 保守觀點 list that links to it is on the conservative-values page, which is
-   * also why the article's tab strip marks 保守價值.
-   */
-  it('builds an article trail with no tab in the middle', () => {
-    expect(text(articleBreadcrumb('zh-tw', '美國政策不變'))).toBe('首頁 › 保守價值 › 美國政策不變');
+  /** An article is reached from the 保守觀點 list, so its trail leads back to that page. */
+  it('builds an article trail through 保守觀點', () => {
+    expect(text(articleBreadcrumb('zh-tw', '美國政策不變'))).toBe('首頁 › 保守價值 › 保守觀點 › 美國政策不變');
   });
 
   it('translates every trail, and gives every locale the same shape', () => {
@@ -216,12 +212,14 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(trail(page)).toEqual(expected);
   });
 
-  it('an article has the trail back to 保守價值', () => {
+  it('an article has the trail back to 保守觀點', () => {
     const dir = `${distDir}zh-tw/conservative-values/articles/`;
     const first = readdirSync(dir).sort()[0];
     const t = trail(`zh-tw/conservative-values/articles/${first}/index.html`)!;
-    expect(t.slice(0, 2)).toEqual(['首頁', '保守價值']);
-    expect(t).toHaveLength(3);
+    expect(t.slice(0, 3)).toEqual(['首頁', '保守價值', '保守觀點']);
+    expect(t).toHaveLength(4);
+    const html = readFileSync(`${distDir}zh-tw/conservative-values/articles/${first}/index.html`, 'utf8');
+    expect(html).toContain('href="/2026-redesign.fratwn.org/zh-tw/conservative-values/opinions/">保守觀點</a>');
   });
 
   /**

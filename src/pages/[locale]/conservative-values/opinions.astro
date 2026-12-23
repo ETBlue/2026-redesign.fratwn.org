@@ -1,0 +1,21 @@
+---
+// src/pages/[locale]/conservative-values/opinions.astro
+//
+// 保守觀點: the list of the organisation's opinion pieces, the second page of
+// the 保守價值 section. It is an item of the section's submenu, so it shows
+// the submenu and has no breadcrumb.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TabStrip from '../../../components/TabStrip.astro';
+import OpinionArchive from '../../../components/OpinionArchive.astro';
+import { LOCALES, type Locale } from '../../../lib/locale';
+import { VALUES_TAB_LABEL, VALUES_TAB_PATH, VALUES_TAB_TABLE } from '../../../lib/values-tabs';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+const { locale } = Astro.params as { locale: Locale };
+---
+<BaseLayout locale={locale} title={`${VALUES_TAB_LABEL.opinions[locale]} — 福和會`} path={VALUES_TAB_PATH.opinions}>
+  <TabStrip slot="subnav" locale={locale} table={VALUES_TAB_TABLE} current="opinions" />
+  <OpinionArchive locale={locale} />
+</BaseLayout>

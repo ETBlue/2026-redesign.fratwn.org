@@ -8,6 +8,30 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (thirty-first): 保守價值 and 保守觀點 are two pages
+
+The 保守價值 section has four pages, and each tab's label is its page's
+title:
+
+| Tab | Path | Holds |
+|---|---|---|
+| 保守價值 | `conservative-values/` | The table with the six points, the text about the values, and a closing row of links to the other three pages |
+| 保守觀點 | `conservative-values/opinions/` | The list of opinion pieces |
+| 左右大測驗 | `conservative-values/left-or-right/` | unchanged |
+| 十分鐘知天下 | `conservative-values/daily-news/` | unchanged |
+
+- **保守觀點** has the page pattern of 大事紀: a head band with the title and
+  the count, a row of years inside the page, one section per year. An item
+  goes to the group of its year. The first item with no date, and all items
+  after it, go to one last group (更早). A group shows 12 items; one control
+  opens the rest of the group.
+- **保守價值** closes with the row of links in all three locales. The row
+  shows what the home page's 本會工作 shows for the same pages.
+- The home page's 保守觀點 links and the trail of an article page lead to the
+  new page. The old site's `Conserve*` addresses still lead to
+  `conservative-values/`.
+- The row of years and its script are one component (`YearRow.astro`).
+
 ## Note, 2026-12-24 (thirtieth): the table's shadow is as clear as a seat's
 
 The table's shadow is one flat ellipse, like a seat's: the table's bottom

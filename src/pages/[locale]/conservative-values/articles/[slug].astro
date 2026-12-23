@@ -81,7 +81,7 @@ const ogImage = firstOwn ? new URL(firstOwn.src, Astro.site).href : undefined;
   crumbs={articleBreadcrumb(locale, entry.data.title)}
 >
   {/* An article is not an item of the 保守價值 submenu, so it carries the
-      breadcrumb, which leads back to 保守價值. */}
+      breadcrumb, which leads back to 保守觀點. */}
   <article class="event">
     <p class="event-date">
       <time datetime={article.data.date}>{formatEventDate(article.data.date, locale)}</time>

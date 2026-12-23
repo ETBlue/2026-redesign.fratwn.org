@@ -45,6 +45,7 @@ import {
   firstSentence, heroValuePoints,
 } from '../../lib/home';
 import HomeSupport from '../../components/HomeSupport.astro';
+import WorkList, { type WorkItem } from '../../components/WorkList.astro';
 
 export async function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -109,12 +110,6 @@ const zhLang = langOf(htmlLang('zh-tw'));
 // --- 保守觀點 ---
 const opinions = (await getCollection('opinions')).find((e) => e.id === locale)!;
 
-interface WorkItem {
-  title: string;
-  text?: { value: string; lang?: string };
-  fact?: string;
-  links: { href: string; label: string }[];
-}
 const work: WorkItem[] = [
   {
     title: EVENTS_LABEL[locale],
@@ -128,9 +123,9 @@ const work: WorkItem[] = [
     links: [{ href: url(VALUES_TAB_PATH.dailyNews), label: VALUES_TAB_LABEL.dailyNews[locale] }],
   },
   {
-    title: VALUES_TAB_LABEL.values[locale],
+    title: VALUES_TAB_LABEL.opinions[locale],
     fact: OPINION_COUNT[locale](opinions.data.items.length),
-    links: [{ href: url(VALUES_TAB_PATH.values), label: VALUES_TAB_LABEL.values[locale] }],
+    links: [{ href: url(VALUES_TAB_PATH.opinions), label: VALUES_TAB_LABEL.opinions[locale] }],
   },
   {
     title: VALUES_TAB_LABEL.leftOrRight[locale],
@@ -191,18 +186,7 @@ const work: WorkItem[] = [
   {/* 2. What the table works on. */}
   <section class="home-work" aria-labelledby="home-work">
     <h2 class="block-title" id="home-work">{HOME_HEADING.work[locale]}</h2>
-    <ul class="home-work-list" role="list">
-      {work.map((w) => (
-        <li class="home-work-item">
-          <h3 class="home-work-title">{w.title}</h3>
-          {w.text && <p class="home-work-text" lang={w.text.lang}>{w.text.value}</p>}
-          {w.fact && <p class="home-work-fact">{w.fact}</p>}
-          <p class="home-work-links">
-            {w.links.map((l) => <a href={l.href}>{l.label}</a>)}
-          </p>
-        </li>
-      ))}
-    </ul>
+    <WorkList items={work} />
   </section>
 
   {/* 3. The newest meetings. */}
@@ -254,9 +238,9 @@ const work: WorkItem[] = [
     </section>
 
     <section class="home-latest-col" aria-labelledby="home-opinions">
-      <h2 class="block-title" id="home-opinions">{VALUES_TAB_LABEL.values[locale]}</h2>
+      <h2 class="block-title" id="home-opinions">{VALUES_TAB_LABEL.opinions[locale]}</h2>
       <OpinionList locale={locale} limit={4} />
-      <p class="home-see-all"><a href={url(VALUES_TAB_PATH.values)}>{SEE_ALL[locale]}</a></p>
+      <p class="home-see-all"><a href={url(VALUES_TAB_PATH.opinions)}>{SEE_ALL[locale]}</a></p>
     </section>
   </div>
 </BaseLayout>
