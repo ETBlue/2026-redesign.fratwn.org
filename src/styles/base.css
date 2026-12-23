@@ -95,10 +95,14 @@ img { max-width: 100%; height: auto; }
 }
 /* The registered logo, as it is: no frame, no shadow, no filter. */
 .brand-mark img { width: 40px; height: auto; display: block; }
-/* On a dark band the logo sits on a light round plate, because the dark edge
-   of its globe would be lost there. The logo itself is not changed. */
+/* On a dark band the logo sits on a round plate, because the dark edge of its
+   globe would be lost there. The plate is the sheet colour tinted with the
+   band's own colour (PLATE_MIX in tests/palette.test.ts), so it belongs to
+   the band instead of standing on it as a white disc. The logo itself is not
+   changed. */
 .logo-plate { display: grid; place-items: center; flex: none; width: var(--plate, 44px); aspect-ratio: 1; border-radius: 50%;
-  background: var(--sheet); box-shadow: 0 0 0 1px rgba(var(--rim-rgb), .55), 0 0 0 4px rgba(var(--rim-rgb), .12), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+  background: var(--sheet); background: color-mix(in srgb, var(--sheet) 60%, var(--table-2));
+  box-shadow: 0 0 0 1px rgba(var(--rim-rgb), .28), 0 6px 14px -6px rgba(0, 0, 0, .6); }
 .logo-plate img { width: 72%; height: auto; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .brand-name { font-size: 18px; font-weight: 500; letter-spacing: .14em; }

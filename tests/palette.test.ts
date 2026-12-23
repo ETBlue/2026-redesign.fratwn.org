@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const css = readFileSync(fileURLToPath(new URL('../src/styles/tokens.css', import.meta.url)), 'utf8');
+/** The share of --sheet in the logo plate on dark bands; the rest is --table-2. base.css uses the same number. */
+const PLATE_MIX = 0.6;
 
 /** The custom properties declared in the first block that matches `selector`. */
 function tokens(selector: string): Record<string, string> {
@@ -55,7 +57,14 @@ for (const [name, p] of Object.entries(SCHEMES)) {
     }
     it('white text on the lacquer is AA', () => expect(contrast('#ffffff', p.table)).toBeGreaterThanOrEqual(4.5));
     it('white text on the lit lacquer is AA', () => expect(contrast('#ffffff', p['table-2'])).toBeGreaterThanOrEqual(4.5));
-    it('the logo plate stands out from the lacquer', () => expect(contrast(p.sheet, p.table)).toBeGreaterThanOrEqual(7));
+    it('the logo plate (sheet tinted 40% with the lit lacquer) still stands out from the lacquer, 4.5:1', () => {
+      const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+      const plate = '#' + [0, 1, 2].map((i) => Math.round(ch(p.sheet, i) * PLATE_MIX + ch(p['table-2'], i) * (1 - PLATE_MIX)).toString(16).padStart(2, '0')).join('');
+      expect(contrast(plate, p.table)).toBeGreaterThanOrEqual(4.5);
+    });
+    it('base.css mixes the plate in the same share', () => {
+      expect(readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8')).toContain(`color-mix(in srgb, var(--sheet) ${PLATE_MIX * 100}%, var(--table-2))`);
+    });
     it('the focus ring and the seats (--metal, --accent) are seen on paper and sheet, 3:1', () => {
       for (const c of ['metal', 'accent']) for (const bg of ['paper', 'sheet']) expect(contrast(p[c], p[bg]), `${c} on ${bg}`).toBeGreaterThanOrEqual(3);
     });
