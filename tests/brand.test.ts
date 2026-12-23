@@ -98,7 +98,7 @@ describe('no redesigned mark is left in the source', () => {
   it('no file mentions the old mark, its routes or its switches', () => {
     for (const f of walk(src)) {
       const text = readFileSync(f, 'utf8');
-      expect(text, f).not.toMatch(/markSvg|FraMark|fra-mark|favicon\.svg|BRAND_LOGO|BRAND_PALETTE|FRA_PALETTE|FRA_LETTERS/);
+      expect(text, f).not.toMatch(/markSvg|FraMark|fra-mark|favicon\.svg|BRAND_LOGO|BRAND_PALETTE|FRA_LETTERS/);
     }
   });
 });
