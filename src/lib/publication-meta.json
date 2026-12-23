@@ -1,7 +1,8 @@
 {
   "20190317.pdf": {
     "pages": 52,
-    "bytes": 9931313
+    "bytes": 9931313,
+    "plain": true
   },
   "20191214manual.pdf": {
     "pages": 2,
@@ -9,7 +10,8 @@
   },
   "20201003F.pdf": {
     "pages": 84,
-    "bytes": 2269514
+    "bytes": 2269514,
+    "plain": true
   },
   "20201219.pdf": {
     "pages": 8,
@@ -17,7 +19,8 @@
   },
   "20210425.pdf": {
     "pages": 118,
-    "bytes": 4954448
+    "bytes": 4954448,
+    "plain": true
   },
   "20221022.pdf": {
     "pages": 40,

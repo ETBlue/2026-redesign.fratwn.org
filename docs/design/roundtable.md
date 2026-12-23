@@ -2,6 +2,26 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (fourteenth): 出版品 covers and the 會刊 row; folded years
+
+- **會刊 row, 1000 px and wider.** The four issues share one grid:
+  `340px repeat(3, minmax(0, 1fr))`. The large cover stands at the left. Its
+  title, details and link stand at the top right, and the three other issues
+  stand under them, spread over the three columns. No part of the row is empty.
+- **Text covers.** The first page of three papers (`20190317.pdf`,
+  `20201003F.pdf`, `20210425.pdf`) is a title page on white paper. At the size
+  of a cover it looked like a missing picture. `npm run publications:covers`
+  now measures each cover (mean grey, 0 to 255) and writes `plain: true` into
+  `src/lib/publication-meta.json` from 244 up. For these the page shows a text
+  cover: a line in the table colour, the kind, the title and the year, all from
+  the item's own data. It is hidden from screen readers, because the title
+  follows as the link's text.
+- **A cover in landscape format** keeps its own shape and has no white band.
+- **Folded years in the timeline.** The lead photograph is 216 px wide while
+  the year is folded (320 px when open), so less is empty under the lead title.
+- **企業精神治國** prints no year, so the page shows none. Q8 in
+  `docs/open-questions.md` asks for it.
+
 ## Note, 2026-12-23 (thirteenth): the band on a phone, lead pictures, 出版品 by year
 
 ### No page is wider than the screen

@@ -1065,9 +1065,18 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 }
 @media (min-width: 1000px) {
   /* The lead takes the left half; the other three issues stand in a row at the right, at the foot. */
-  .pub-feature { grid-template-columns: minmax(0, 1fr) repeat(3, 140px); gap: 0 32px; align-items: end; }
-  .pub-lead { grid-column: 1; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 0 32px; align-self: stretch; }
-  .pub-lead .pub-title { font-size: clamp(24px, 2.4vw, 30px); }
+  /* One grid for the four issues: the large cover at the left over two
+     rows, its details at the top right, the other three issues under them. */
+  .pub-feature { grid-template-columns: 340px repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; gap: 0 40px; }
+  .pub-lead { grid-column: 1 / -1; grid-row: 1 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; gap: 0 40px; }
+  .pub-lead .pub-cover { grid-column: 1; grid-row: 1 / -1; align-self: start; }
+  .pub-lead .pub-title { grid-column: 2 / -1; grid-row: 1; margin-top: 0; }
+  .pub-lead .pub-meta { grid-column: 2 / -1; grid-row: 2; }
+  .pub-lead .pub-event { grid-column: 2 / -1; grid-row: 3; }
+  .pub-feature > .pub:not(.pub-lead) { grid-row: 4; align-self: end; max-width: 190px; margin-top: 32px; }
+  .pub-feature > .pub:nth-child(2) { grid-column: 2; }
+  .pub-feature > .pub:nth-child(3) { grid-column: 3; }
+  .pub-feature > .pub:nth-child(4) { grid-column: 4; }
 }
 .pub-link { display: block; color: var(--ink); text-decoration: none; }
 /* The first page of the PDF, as a printed sheet: every cover in the same
@@ -1078,8 +1087,19 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   transition: transform .2s ease, box-shadow .2s ease;
 }
 .pub-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.pub-cover-wide { display: grid; align-items: center; background: var(--sheet); }
-.pub-cover-wide img { height: auto; object-fit: contain; }
+/* A cover in landscape format keeps its own shape. */
+.pub-cover-wide { aspect-ratio: auto; align-self: start; }
+.pub-cover-wide img { height: auto; }
+/* A text cover, where the PDF's first page is a nearly white title page:
+   the kind, the title and the year, from the item's own data. */
+.pub-cover-text {
+  container-type: inline-size; display: flex; flex-direction: column;
+  padding: 0; background: var(--sheet); border-top: 5px solid var(--table);
+}
+.pub-cover-text > * { margin-inline: 10cqi; }
+.pct-kind { margin-top: 11cqi; font-size: clamp(9.5px, 8cqi, 13px); line-height: 1.4; letter-spacing: .06em; color: var(--metal); }
+.pub-cover-text .pct-title { flex: 1; margin-top: 6cqi; overflow-wrap: anywhere; font-size: clamp(12px, 13.5cqi, 24px); line-height: 1.35; color: var(--ink); }
+.pct-year { margin-top: 6cqi; margin-bottom: 9cqi; padding-top: 5cqi; border-top: 1px solid var(--rule); font-size: clamp(10px, 9cqi, 14px); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .pub-link:hover .pub-cover { transform: translateY(-3px); box-shadow: 0 16px 22px -12px rgba(var(--shade-rgb), .55), 0 1px 2px rgba(var(--shade-rgb), .12); }
 @media (prefers-reduced-motion: reduce) { .pub-cover { transition: none; } .pub-link:hover .pub-cover { transform: none; } }
 .pub-title { display: block; margin-top: 14px; font-size: 17px; line-height: 1.4; }
@@ -1217,7 +1237,9 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   .tl-pic { display: block; grid-column: 3; grid-row: 1; width: 84px; margin-top: 3px; }
   .tl-feature { grid-template-columns: 6.2em minmax(0, 1fr) min(320px, 40%); padding-bottom: 30px; }
   /* A folded year that ends with its lead entry: the control stands beside the photograph, under the text. */
-  .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) { margin-top: -86px; }
+  /* The photograph is smaller while the year is folded, so little is empty under the title. */
+  .tl-year:has(.tl-more:not([open])) .tl-feature { grid-template-columns: 6.2em minmax(0, 1fr) 216px; padding-bottom: 24px; }
+  .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) { margin-top: -74px; }
   .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) summary { margin-left: calc(37px + 6.2em + 20px); }
   .tl-feature .tl-pic { grid-column: 3; width: 100%; max-width: none; margin: 4px 0 0; }
   .tl-org:not(.tl-feature) .tl-text { grid-column: 2 / -1; max-width: 30em; padding-bottom: 6px; }

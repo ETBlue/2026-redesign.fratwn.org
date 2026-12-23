@@ -145,6 +145,8 @@ export interface PublicationItem extends Publication {
   kind: PublicationKind;
   year?: number;
   pages: number;
+  /** The first page is nearly all white paper: the page shows a text cover in its place. */
+  plain?: boolean;
   bytes: number;
   /** The id of the event this document belongs to: the date its file name starts with. */
   eventId?: string;
@@ -174,7 +176,7 @@ export const PAGE_COUNT: Record<Locale, (n: number) => string> = {
 export function publicationGroups(eventIds: ReadonlySet<string>): { kind: PublicationKind; items: PublicationItem[] }[] {
   const items = PUBLICATIONS.map((p, index): PublicationItem & { index: number } => {
     const details = PUBLICATION_DETAILS[p.file];
-    const m = (pubMeta as Record<string, { pages: number; bytes: number }>)[p.file];
+    const m = (pubMeta as Record<string, { pages: number; bytes: number; plain?: boolean }>)[p.file];
     if (!details || !m) {
       throw new Error(`Publication "${p.file}" has no entry in PUBLICATION_DETAILS or in publication-meta.json. Add it, and run \`npm run publications:covers\`.`);
     }
