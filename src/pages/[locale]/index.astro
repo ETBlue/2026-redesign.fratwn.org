@@ -149,14 +149,14 @@ const work: WorkItem[] = [
       stays last, as it is a picture with one link. */}
   <section class="home-intro" aria-labelledby="home-name">
     <div class="home-intro-inner">
+      {/* The reading order follows the earlier website's slogan banner:
+          1. the slogan, 2. the four values (the statement),
+          3. the name, 4. the mission line (who says it).
+          The markup is in this order too, so a screen reader reads it the same way. */}
       <div class="home-intro-head">
-        {/* The name stands as a wordmark: 福和會 (and 福和会) in 魏碑體, the English
-            name in blackletter. Each carries the name as text too. */}
-        {locale === 'en'
-          ? <h1 class="home-name home-name-mark" id="home-name"><NameMark kind="en" inline /></h1>
-          : <h1 class="home-name home-name-mark" id="home-name"><NameMark text={heroName} inline /></h1>}
         {/* The slogan's words, from src/lib/slogan.ts. A <p>, not a heading: the
-            h1 above is the page's subject, and this is what the organisation says. */}
+            h1 below, the name, is the page's subject, and this is what the
+            organisation says. */}
         <p class="slogan-headline">
           <strong>{slogan.headline.emphasis}</strong>{slogan.headline.separator}<span
             class="slogan-rest">{slogan.headline.rest}</span>
@@ -166,11 +166,16 @@ const work: WorkItem[] = [
             {slogan.values.map((v) => <li>{v}</li>)}
           </ul>
         )}
-      </div>
-      <div class="home-intro-body">
+        {/* The name stands as a wordmark: 福和會 (and 福和会) in 魏碑體, the English
+            name in blackletter. Each carries the name as text too. */}
+        {locale === 'en'
+          ? <h1 class="home-name home-name-mark" id="home-name"><NameMark kind="en" inline /></h1>
+          : <h1 class="home-name home-name-mark" id="home-name"><NameMark text={heroName} inline /></h1>}
         <div class="home-mission">
           {slogan.bridge.map((line) => <p>{line}</p>)}
         </div>
+      </div>
+      <div class="home-intro-body">
         <figure class="home-quote">
           <blockquote lang={heroPoints.lang}>
             <ul class="home-points" role="list">
