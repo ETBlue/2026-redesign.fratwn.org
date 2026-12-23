@@ -15,8 +15,8 @@ const ALLOWED: Record<string, { why: 'float' | 'picture' | 'line'; value: string
   '.site-menu > nav': { why: 'float', value: FLOAT },
   '.year-more-panel, .year-select-panel': { why: 'float', value: FLOAT },
   // Parts of the round-table picture.
-  '.ht-num': { why: 'picture', value: '0 2px 5px -2px rgba(var(--shade-rgb), .5)' },
-  '.rt-ring': { why: 'picture', value: 'drop-shadow(0 18px 22px rgba(var(--shade-rgb), .28))' },
+  '.ht-num': { why: 'picture', value: '2px 2px 4px -2px rgba(var(--shade-rgb), .5)' },
+  '.rt-ring': { why: 'picture', value: 'drop-shadow(9px 14px 20px rgba(var(--shade-rgb), .24))' },
   // Lines and rings with no blur: they are drawn with box-shadow, but they are not shadows.
   '.rt-name[data-seat] .rt-person': { why: 'line', value: '0 calc(var(--seat-on, 0) * 2px) 0 var(--table)' },
   '.home-guests': { why: 'line', value: '0 1px 0 rgba(255, 255, 255, .5), 0 -1px 0 rgba(var(--shade-rgb), .15)' },

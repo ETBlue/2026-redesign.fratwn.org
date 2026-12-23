@@ -34,6 +34,19 @@ export const HOME_TABLE = (() => {
   return { CX, CY, RX, RY, EDGE, RING_RX, RING_RY: RING_RX * (RY / RX), RING_CY: CY + EDGE } as const;
 })();
 
+/**
+ * The one light of the table picture. It stands high, to the left and behind
+ * the viewer's left shoulder, so every shadow falls to the right and a
+ * little towards the viewer. A point that is `h` above the floor has its
+ * shadow `h × dx` to the right and `h × dy` lower in the picture. The
+ * table's floor shadow, the seats' shadows and the number badges' shadows
+ * all come from these two numbers; so do the highlight at the top left of
+ * each seat and the darker right end of the table's wall.
+ *
+ * `soft` is the blur of a shadow for each unit of the height it falls from.
+ */
+export const HOME_LIGHT = { dx: 0.5, dy: 0.45, soft: 0.5 } as const;
+
 /** The id of a person's card on the roster page, which a seat links to. */
 export function personAnchor(id: string): string {
   return `person-${id}`;

@@ -8,6 +8,26 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (twenty-ninth): one light for the table picture
+
+`HOME_LIGHT` in `src/lib/round-table.ts` is the picture's one light:
+`dx: 0.5`, `dy: 0.45` (a point `h` above the floor has its shadow `h × dx`
+to the right and `h × dy` lower), and `soft: 0.5` (blur for each unit of
+height). The light stands high at the upper left.
+
+| Part | Before | Now |
+|---|---|---|
+| Table's floor shadow | centred, 14 units lower, blur 9 | 7 to the right and 6.3 lower (the wall is 14 high), blur 7, same size as the table's bottom |
+| Close shadow at the wall | centred, 6 lower, blur 4 | a third of the fall, blur 3.2 |
+| Seat shadow | a thin ellipse straight under the seat, `--table`, no blur | the ball's outline on the floor: 12 × 8.4 (the ring's ratio), 6 to the right and 5.4 lower, `--table-edge`, blur 1.5 |
+| Number badge | shadow straight down | to the right and down |
+| Roster table | shadow straight down, 18 px | 9 px to the right and 14 px down, lighter |
+| Table top | lighter towards the front | lighter towards the front left |
+
+The highlight of each seat (upper left) and the wall (dark at its right
+end) already agreed with this light and are not changed. The ring keeps
+equal space behind and in front of the table's bottom.
+
 ## Note, 2026-12-24 (twenty-eighth): one rule for shadows
 
 A shadow means "this is above other content". Nothing else has one. The
