@@ -1,0 +1,139 @@
+// scripts/check-phone-width.mjs
+// Checks the built site on a phone, in headless Chrome with phone emulation
+// (390 × 844, mobile mode). Build first (`npm run build`), then:
+//   node scripts/check-phone-width.mjs          prints one JSON line; exit 1 on a fault
+// It serves dist/ on SERVE_PORT (4605) and drives Chrome on CDP_PORT (9605).
+//
+// 1. No page is wider than the screen. A phone browser sizes its layout
+//    window to the widest thing on the page, even when `overflow: clip`
+//    hides it. Sticky rows and links to a place on the page then work
+//    against that larger window and miss. For each page of the sample it
+//    reads `document.documentElement.scrollWidth` and `window.innerWidth`:
+//    both must be 390.
+// 2. On the first 關於本會 page every year link lands on its year, with the
+//    older years folded and unfolded, and every year link is on the screen.
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile, stat, mkdtemp, rm } from 'node:fs/promises';
+import { join, extname, normalize } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const BASE = '/2026-redesign.fratwn.org';
+const SERVE = Number(process.env.SERVE_PORT || 4605);
+const CDP = Number(process.env.CDP_PORT || 9605);
+const WIDTH = 390;
+const HEIGHT = 844;
+
+// One page of each kind, in the three locales.
+const KINDS = ['', 'about/', 'about/roster/', 'about/publications/', 'domestic/', 'domestic/2025/', 'international/',
+  'conservative-values/', 'conservative-values/left-or-right/', 'conservative-values/daily-news/', 'conservative-values/daily-news/2024-05-10/',
+  'events/2019-08-31-j-cpac/'];
+const PAGES = ['zh-tw', 'ja', 'en'].flatMap((l) => KINDS.map((k) => `/${l}/${k}`));
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
+const server = createServer(async (req, res) => {
+  try {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (path.includes('..') || !path.startsWith(`${BASE}/`)) throw new Error('bad path');
+    let file = join(DIST, path.slice(BASE.length));
+    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    res.end(await readFile(file));
+  } catch { res.writeHead(404); res.end('not found'); }
+});
+await new Promise((ok) => server.listen(SERVE, '127.0.0.1', ok));
+
+const profile = await mkdtemp(join(tmpdir(), 'phone-'));
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const faults = [];
+const report = { pages: 0, widest: WIDTH, jumps: 0 };
+try {
+  let wsUrl;
+  for (let i = 0; i < 50 && !wsUrl; i++) {
+    await sleep(200);
+    try { wsUrl = (await (await fetch(`http://127.0.0.1:${CDP}/json/list`)).json()).find((t) => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* not up yet */ }
+  }
+  if (!wsUrl) throw new Error('Chrome did not start');
+  const ws = new WebSocket(wsUrl);
+  await new Promise((ok) => ws.addEventListener('open', ok, { once: true }));
+  let id = 0;
+  const waiting = new Map();
+  let loadFired = false;
+  ws.addEventListener('message', (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.id && waiting.has(msg.id)) { waiting.get(msg.id)(msg); waiting.delete(msg.id); }
+    else if (msg.method === 'Page.loadEventFired') loadFired = true;
+  });
+  const send = (method, params = {}) => new Promise((ok, fail) => {
+    const n = ++id;
+    waiting.set(n, (m) => (m.error ? fail(new Error(`${method}: ${m.error.message}`)) : ok(m.result)));
+    ws.send(JSON.stringify({ id: n, method, params }));
+  });
+  const value = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 2, mobile: true });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const open = async (path) => {
+    loadFired = false;
+    await send('Page.navigate', { url: `http://127.0.0.1:${SERVE}${BASE}${path}` });
+    for (let i = 0; i < 150 && !loadFired; i++) await sleep(100);
+    await sleep(250);
+  };
+
+  // 1. The width of every page of the sample.
+  for (const path of PAGES) {
+    await open(path);
+    const m = await value('({ title: document.title, scroll: document.documentElement.scrollWidth, inner: window.innerWidth, height: window.innerHeight })');
+    report.pages++;
+    report.widest = Math.max(report.widest, m.scroll, m.inner);
+    if (!m.title) faults.push(`${path}: the page did not load`);
+    if (m.scroll !== WIDTH || m.inner !== WIDTH || m.height !== HEIGHT) faults.push(`${path}: scrollWidth ${m.scroll}, window ${m.inner} × ${m.height} (must be ${WIDTH} × ${HEIGHT})`);
+  }
+
+  // 2. The year links of the timeline.
+  for (const locale of ['zh-tw', 'ja', 'en']) {
+    for (const unfold of [false, true]) {
+      await open(`/${locale}/about/`);
+      const result = await value(`(async () => {
+        const out = [];
+        if (${unfold}) document.querySelectorAll('details.tl-more').forEach((d) => { d.open = true; });
+        const nav = document.querySelector('.tl-years');
+        const links = [...nav.querySelectorAll('a[href^="#y"]')];
+        for (const a of links) {
+          const r = a.getBoundingClientRect();
+          const box = nav.getBoundingClientRect();
+          if (r.left < box.left - 4.5 || r.right > box.right + 0.5 || r.right > window.innerWidth + 0.5 || r.width < 30) out.push('the link ' + a.textContent + ' is off the screen (' + Math.round(r.left) + ' to ' + Math.round(r.right) + ')');
+        }
+        for (const a of links) {
+          location.hash = a.getAttribute('href');
+          await new Promise((r) => setTimeout(r, 120));
+          const target = document.querySelector(a.getAttribute('href'));
+          const top = target.getBoundingClientRect().top;
+          const bar = nav.getBoundingClientRect().bottom;
+          const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+          // The year starts just under the row of years (or the page has ended).
+          if (!atEnd && (top < bar - 2 || top > bar + 24)) out.push(a.textContent + ' lands ' + Math.round(top - bar) + ' px from the row of years');
+        }
+        return { faults: out, links: links.length };
+      })()`);
+      report.jumps += result.links;
+      for (const f of result.faults) faults.push(`/${locale}/about/ (${unfold ? 'unfolded' : 'folded'}): ${f}`);
+    }
+  }
+  ws.close();
+} catch (error) {
+  faults.push(String(error));
+} finally {
+  chrome.kill();
+  server.close();
+  await sleep(300);
+  await rm(profile, { recursive: true, force: true }).catch(() => {});
+}
+console.log(JSON.stringify({ ...report, faults }));
+process.exit(faults.length ? 1 : 0);
