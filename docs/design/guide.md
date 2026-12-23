@@ -70,9 +70,9 @@ The small globe stands for a seat at the table.
 | Flat shading: a base tone, a hard-edged shade, a small hard-edged highlight. | The other drawings on the site are flat. | `--seat`, `#ht-sphere`, `#rt-pewter` |
 | Two sets of tones in each scheme: `--sv-pewter-*` for light grounds, `--sv-pewter-dark-*` for dark grounds. A dark container swaps the sets, so you never pick one by hand. | The base tone must be 3:1 on its ground. | `.home-guests, .site-footer, .band-head` in `base.css` |
 | A new dark container must be added to that rule. | Else its seats keep the tones for light grounds. | same rule |
-| No ring in a colour, no shadow. Where a seat sits on a line, the line stops a few pixels before the seat, so the ground shows in the gap. | A ring in a flat colour never matches the ground with its grain. | `border-image` on `.ally-col`, `.tl-entry` |
+| No ring in a colour, no shadow. Where a seat sits on a line that passes it (大事紀), the line stops a few pixels before the seat, so the ground shows in the gap. Where a seat heads its own line (國際夥伴交流), it touches that line, and the line ends before the next seat. | A ring in a flat colour never matches the ground with its grain. | `border-image` on `.ally-col`, `.tl-entry` |
 
-![A seat on a line: the line stops before the seat](guide/seat-on-line.webp)
+![A seat at the head of its own line: they touch, and the line ends before the next seat](guide/seat-on-line.webp)
 
 ![Seats on a dark ground take the light tones](guide/seat-dark-ground.webp)
 
@@ -115,7 +115,7 @@ Three levels, three active marks:
 |---|---|---|---|
 | 1 | Main menu | a 3 px bar in `--accent` on the header's bottom edge, as wide as the text. Phone: the bar at the row's left side. | `.site-nav`, `.site-menu` |
 | 2 | Submenu in the light strip, tab strips, year rows of the lists | the globe before the text, accent colour | `TabStrip.astro`, `YearNav.astro` |
-| 3 | Row of years inside 大事紀 | weight 600 and a thin underline | `.tl-years`, `src/lib/year-row.ts` |
+| 3 | Row of years inside 大事紀 | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `.tl-years`, `src/lib/year-row.ts` |
 
 ![The three levels on 大事紀](guide/navigation-levels.webp)
 

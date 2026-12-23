@@ -8,6 +8,22 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (twenty-sixth): column heads of 國際夥伴交流; one line in the row of years
+
+- **國際夥伴交流.** Each column head is a seat and its own line. The line
+  starts under the seat's centre, so the two touch. It ends where the space
+  between two columns starts (`--ally-gap`: 40 px, 56 px from 1080 px), so
+  it does not reach the next column's seat. Stacked on a phone, each line
+  runs to the column's end. This replaces the gap after the seat of the
+  twenty-first note. No other place has a seat at the head of a line in a
+  row of columns.
+- **大事紀, the row of years.** The row has one line: a hairline in the
+  divider colour (`--rule`) as its lower edge, drawn inside the row. The
+  active year is the heavier weight and a 2 px segment in `--accent` that
+  lies on the hairline, as wide as the year's text. There is no underline
+  under the text and no teal border. The row is 44 px high at rest and
+  stuck. This replaces the mark of the twenty-third note.
+
 ## Note, 2026-12-24 (twenty-fifth): two sets of tones for the seat
 
 Each scheme sets the seat's three tones twice: `--sv-pewter-0/1/2` for

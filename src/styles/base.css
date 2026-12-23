@@ -1242,7 +1242,9 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .about-timeline > .band-head { margin-bottom: 0; }
 .tl-years {
   position: sticky; top: 0; z-index: 3; display: flex; align-items: center;
-  background: var(--paper); border-bottom: 2px solid var(--table);
+  /* One line only: a hairline as the row's lower edge, drawn inside the row,
+     so the active year's segment can lie exactly on it. */
+  background: linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat, var(--paper);
   /* Its ground runs the full width of the window: a shadow, cut to the row's own height. Paint only, no width. */
   box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax);
   font-size: 15px; font-variant-numeric: tabular-nums;
@@ -1254,19 +1256,23 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* The active year (set by the script in AboutTimeline.astro). This row is the
    third level of navigation, inside one page, so its mark is quieter than
    the main menu's bar and the submenu's seat: the ink colour, a heavier
-   weight and a thin underline close to the digits. No seat: the entries
-   under the row use seats as their marks. The weight does not move the
-   other years: every link keeps the width of its heavy form (::after). */
-.tl-years-list a { flex-direction: column; justify-content: center; }
+   weight, and a 2 px segment in the accent colour that lies on the row's
+   hairline, as wide as the year's text. So the row has one line with one
+   marked part. No seat: the entries under the row use seats as their marks.
+   The weight does not move the other years: every link keeps the width of
+   its heavy form (::after, which is also the segment of the active year). */
+.tl-years-list a { position: relative; flex-direction: column; justify-content: center; }
 .tl-years-list a::after { content: attr(data-year); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
-.tl-years a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.tl-years a[aria-current] { color: var(--ink); font-weight: 600; }
+.tl-years a[aria-current]::after { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 2px; visibility: visible; color: transparent; background: var(--accent); }
 /* Narrow: all nine years stand in the row, each with the same share of the width. */
 @media (max-width: 599.98px) {
   .tl-years { font-size: 13px; letter-spacing: 0; }
   .tl-years-list { flex: 1; margin-left: -4px; overflow: visible; }
   .tl-years-list a { flex: 1 1 0; align-items: center; padding: 0; }
 }
-.tl-year { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 28px; scroll-margin-top: 46px; }
+/* A year link lands with the section's top rule under the row's hairline (the row is 44 px high). */
+.tl-year { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 28px; scroll-margin-top: 43px; }
 .tl-year + .tl-year { margin-top: 16px; border-top: 1px solid var(--rule); }
 .tl-year-num { margin: 0 0 14px; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--ink); align-self: start; }
 @media (min-width: 900px) {
