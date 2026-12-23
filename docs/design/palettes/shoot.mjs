@@ -1,10 +1,10 @@
 // docs/design/palettes/shoot.mjs
-// Screenshots of the four colour schemes, and the three comparison sheets.
+// Screenshots of the six colour schemes, and the three comparison sheets.
 // Build first (`npm run build`), then:
 //   node docs/design/palettes/shoot.mjs
 // It serves dist/ on SERVE_PORT (4601), drives headless Chrome on CDP_PORT
 // (9601), opens each page with ?palette=<scheme>, and writes into this folder:
-//   <scheme>-<view>.webp   24 files
+//   <scheme>-<view>.webp   36 files
 //   compare-home.png, compare-inner.png, compare-phone.png
 // The method is the one of docs/concepts/tools/shoot.mjs.
 import { spawn } from 'node:child_process';
@@ -26,7 +26,9 @@ const SCHEMES = [
   { id: 'green', label: '松綠 green' },
   { id: 'blue', label: '海藍 blue' },
   { id: 'teal', label: '青綠 teal' },
-  { id: 'warm', label: '暖金 warm' },
+  { id: 'warm', label: '暖藍 warm' },
+  { id: 'warm-green', label: '暖綠 warm-green' },
+  { id: 'classic', label: '初版 classic' },
 ];
 // view → page, width, and the part of the page to cut out (`el`), or the first screen.
 const VIEWS = [
@@ -137,9 +139,9 @@ try {
   </style><h1>${title}</h1><div class="cols">${SCHEMES.map((s) => `<div><h2>${s.label}</h2>${
     rows.map((r) => `<img src="/__palettes/${s.id}-${r}.webp">`).join('')}</div>`).join('')}</div></html>`;
   const SHEETS = [
-    ['compare-home', '福和會網站配色方案：首頁', ['home', 'alliance', 'footer'], 800, 2],
-    ['compare-inner', '福和會網站配色方案：活動頁、福和會成員', ['event', 'members'], 800, 2],
-    ['compare-phone', '福和會網站配色方案：手機首頁', ['home-phone'], 390, 4],
+    ['compare-home', '福和會網站配色方案：首頁', ['home', 'alliance', 'footer'], 720, 3],
+    ['compare-inner', '福和會網站配色方案：活動頁、福和會成員', ['event', 'members'], 720, 3],
+    ['compare-phone', '福和會網站配色方案：手機首頁', ['home-phone'], 390, 6],
   ];
   for (const [name, title, rows, col, cols] of SHEETS) {
     await writeFile(join(OUT, `${name}.html`), sheet(title, rows, col, cols));
