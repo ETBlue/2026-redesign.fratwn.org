@@ -271,13 +271,22 @@ Cards mode starts at 1000 px in every locale. The CSS holds its rules once.
   the ring and the back seats pass behind the table, the front ones in
   front; every shadow falls the same way; the side wall shows the table's
   thickness.
-- **The ring is centred on the visible table.** The table's side wall drops
-  14 units (`EDGE`) below the table top. So the ring's centre is the table
-  top's centre plus `EDGE / 2` (`HOME_TABLE.RING_CY`), and the gap between
-  the ring and the table's outline is the same above and below: 26.1 px and
-  26.1 px at 1440 px, 19.1 px and 19.1 px at 768 px, 20.6 px and 20.6 px at
-  390 px. The seats, their shadows, hairlines, numbers and cards sit on the
-  ring and moved with it.
+- **The ring lies on the floor.** The table's side wall drops 14 units
+  (`EDGE`) below the table top, so the table stands on an ellipse centred
+  at the table top's centre plus `EDGE`. The ring is centred on that bottom
+  ellipse (`HOME_TABLE.RING_CY`) and has the same proportions, so the two
+  are concentric. The seats, their shadows, hairlines, numbers and cards sit
+  on the ring and moved with it.
+  - Measured against the bottom ellipse, the floor between table and ring
+    is the same all round. On screen the table top hides 14 units of it at
+    the back. So the ring is 21.2 px from the table's top edge at the back
+    and 30.9 px from its bottom edge at the front at 1440 px (18.6 and
+    27.1 px at 1100 px, 16.8 and 24.4 px at 390 px).
+  - The table's shadow lies on the same plane and fills that difference:
+    a soft shadow (`.ht-floor`, blur 6, opacity .42, in `--table-edge`)
+    reaches 14 units below the table's bottom edge, and a close shadow
+    (`.ht-foot-shadow`) 6 units. The clear floor inside the ring then looks
+    about as wide at the front as at the back.
   `HomeTable.astro` gives each seat two marks, and the CSS shows one:
   - a hairline (`.ht-tie`, 28 units) towards the card, in cards mode;
   - a number in a small circle on the seat (`.ht-num`), in the other layouts. The
