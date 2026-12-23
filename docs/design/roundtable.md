@@ -24,9 +24,22 @@ the header and the sections under it at every width.
 | Width | Layout | The six points |
 |---|---|---|
 | under 720 px | One column: head, table, points, foot. The picture is wider than the column: its outer seats stand 18 px inside the screen's edges, and only its empty margin runs off the screen. 26 px above it. | A numbered list after the table |
-| 720 to 999 px | Two columns: the head on the left, the table on the right. Under both: the points, then the foot. | A numbered list in two columns of three |
-| from 1000 px | Head and foot on the left (320 px; en 360 px from 1200 px), the stage on the right. | Place cards around the table: 1 to 3 on the left from back to front, 4 to 6 on the right |
-| ja and en, 1000 to 1199 px | The head and the foot share the first row. The table with its cards takes the full width under them, because these cards have up to three lines. | Place cards |
+| from 720 px | Two columns: the head on the left, the table on the right. Under both: the points, then the foot. | A numbered list in two columns of three |
+| cards mode | Head and foot on the left, the stage on the right, both starting on the same top line. | Place cards around the table: 1 to 3 on the left from back to front, 4 to 6 on the right |
+
+Cards mode starts at 1000 px for zh-tw and at 1200 px for ja and en. The ja
+and en lines are longer, and under 1200 px their cards do not fit beside the
+text. The CSS holds the cards-mode rules twice, once for each group; a test
+checks that the two blocks are the same.
+
+| Locale | Text column in cards mode | Picture width at 1440 px |
+|---|---|---|
+| zh-tw | 320 px | 542 px |
+| ja | 384 px | 396 px |
+| en | 360 px | 456 px |
+
+The page grid is 1104 px wide from 1280 px up, so these widths do not grow on
+wider screens.
 
 ### The six points at the table
 
@@ -35,23 +48,25 @@ the header and the sections under it at every width.
   `blockquote`. Only the CSS places them.
 - **The caption comes first** (`figcaption.home-cards-cap`): 摘自本會〈保守價值〉,
   a link to that page. As cards, it stands over the table, between the two
-  columns of cards, with a short rule on each side. As a list, it is the
-  list's heading line.
+  columns of cards, with a short rule on each side, on the baseline of the
+  slogan's first line (`--cap-top`, computed from the slogan's size and line
+  height, `--sl-fs` and `--sl-lh`). As a list, it is the list's heading line.
 - **Each point has a seat.** `HOME_CARD_SEATS` in `src/lib/round-table.ts`
   names six of the sixteen seats (225°, 180°, 135°, 315°, 0°, 45°).
   `HomeTable.astro` gives each of them two marks, and the CSS shows one:
-  - a hairline (`.ht-tie`, 32 units) towards the card, from 1000 px;
-  - a number in a small circle on the seat (`.ht-num`), under 1000 px. The
+  - a hairline (`.ht-tie`, 32 units) towards the card, in cards mode;
+  - a number in a small circle on the seat (`.ht-num`), in the other layouts. The
     list items carry the same numbers in the same circle (a CSS counter).
 - **Placement of a card.** In the units of the picture (800 × 520), scaled by
   the picture's width, so a card keeps its seat at every width. Left cards
-  are right-aligned, right cards left-aligned. 15 px.
+  are right-aligned, right cards left-aligned. The two middle cards stand
+  furthest out, so in ja and en they are narrower.
 
-  | Locale | Card width | Room outside the picture, left / right |
-  |---|---|---|
-  | zh-tw | 10.2 em | 7 em / 7 em |
-  | ja | 10.5 em | 9.8 em / 9.8 em |
-  | en | 13 em | 12.4 em / 9.8 em (the longest card, 2, is on the left) |
+  | Locale | Type | Card width (middle cards) | Room outside the picture, left / right | Lines a card |
+  |---|---|---|---|---|
+  | zh-tw | 15 px | 10.2 em | 7 em / 7 em | 1 or 2 |
+  | ja | 15 px | 14.2 em (10.4 em) | 10.3 em / 9.2 em | 2 (card 2: 3) |
+  | en | 14 px | 14.4 em (10.6 em) | 9.9 em / 8.4 em | 2 (card 2: 3) |
 
 - **en.** 福和會 wrote no English version of the six points. The English home
   page shows a draft translation (`VALUE_POINTS_EN_DRAFT` in
@@ -64,7 +79,7 @@ the header and the sections under it at every width.
 
 | Item | Type |
 |---|---|
-| Slogan | `clamp(38px, 4.3vw, 68px)`, on two lines from 720 px (保守價值, then 並非守舊). ja: 40 px from 720 px, on three lines by phrase in the 320 px column (保守的な価値は / 時代遅れでは / ありません); 30 px on two lines under 720 px. en: 30 to 46 px, its second sentence at 16 px |
+| Slogan | `clamp(38px, 4.3vw, 68px)`, on two lines from 720 px (保守價值, then 並非守舊). ja: on two lines by phrase (保守的な価値は / 時代遅れではありません): 30 px under 720 px, 30 to 40 px beside the table, 34 px in the 384 px column of cards mode. en: 30 to 46 px, its second sentence at 16 px |
 | Values | 16 px |
 | Name | the wordmark, 52 to 76 px high. en: 400 px wide at most |
 | Mission line | 22 px, light (was 17 px). en: 18 px |
@@ -83,13 +98,13 @@ the header and the sections under it at every width.
 Measured in Chrome, with the 68 px header. The number is the lower edge of
 the lowest item in the hero (the buttons).
 
-| Locale | 1280 × 720 | 1440 × 900 |
-|---|---|---|
-| zh-tw | 578 px | 601 px |
-| ja | 653 px | 661 px |
-| en | 611 px | 624 px |
+| Locale | 1100 × 800 | 1280 × 720 | 1440 × 900 |
+|---|---|---|---|
+| zh-tw | 553 px | 578 px | 601 px |
+| ja | 699 px | 553 px | 560 px |
+| en | 699 px | 611 px | 624 px |
 
-No page scrolls sideways at 320, 390, 768, 1024, 1200, 1280, 1440 or 1920 px.
+No page scrolls sideways at 320, 390, 768, 1024, 1100, 1200, 1280, 1440 or 1920 px.
 
 ### Checks
 
@@ -98,7 +113,8 @@ points are a list in the source's order; the caption comes before the list
 and has one link to the values page; six hairlines and the numbers 1 to 6 on
 six real seats, three on each side; the English hero has exactly the six
 draft lines and the draft note, and no TW Mandarin block; `VALUE_POINTS` has
-no English; the ja slogan size; no rule pulls the stage out of the page grid;
+no English; the ja slogan size and column; the two cards-mode blocks are the
+same; the caption uses the slogan's size; no rule pulls the stage out of the page grid;
 one primary and one secondary button.
 
 ## Note, 2026-12-23 (fourth): the reading order of the home hero
