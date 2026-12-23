@@ -7,7 +7,6 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import { htmlLang, type Locale } from '../lib/locale';
 import type { Crumb } from '../lib/breadcrumb';
 import { resolvePalette, paletteAttr, PALETTE_PREVIEW_SCRIPT } from '../lib/palette';
-import { HERO_PREVIEW_SCRIPT } from '../lib/hero-variant';
 import '../styles/base.css';
 
 interface Props {
@@ -47,8 +46,6 @@ const SKIP: Record<Locale, string> = {
     <meta charset="utf-8" />
     {/* TEMPORARY: the ?palette= preview switch. Remove it when one colour scheme is chosen. See src/lib/palette.ts. */}
     <script is:inline set:html={PALETTE_PREVIEW_SCRIPT} />
-    {/* TEMPORARY: the ?hero= switch for the name row of the home hero. See src/lib/hero-variant.ts. */}
-    <script is:inline set:html={HERO_PREVIEW_SCRIPT} />
     {/* The build puts the links to the display fonts here (integrations/display-fonts.mjs). */}
     <meta name="display-fonts" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
