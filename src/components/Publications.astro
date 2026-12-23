@@ -26,10 +26,11 @@ import { Image } from 'astro:assets';
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
 import {
-  publicationGroups, publicationUrl, fileSize,
-  PUBLICATION_KIND_LABEL, PAGE_COUNT, PUBLICATION_LANGUAGE, EVENT_PAGE_LABEL,
+  PUBLICATIONS, publicationGroups, publicationUrl, fileSize,
+  PUBLICATION_KIND_LABEL, PAGE_COUNT, EVENT_PAGE_LABEL,
 } from '../lib/publications';
 import { TAB_LABEL } from '../lib/about-tabs';
+import { DOCUMENT_COUNT } from '../lib/about-timeline';
 import { eventPath } from '../lib/slugs';
 
 interface Props {
@@ -38,7 +39,7 @@ interface Props {
 const { locale } = Astro.props;
 
 const NOTE: Record<Locale, string> = {
-  'zh-tw': '以下文件為 PDF，將另開新視窗。',
+  'zh-tw': '以下文件為台灣華語 PDF，將另開新視窗。',
   ja: '以下は PDF ファイルです。新しいタブで開きます。台湾華語のみ。',
   en: 'These are PDF documents in Taiwanese Mandarin. Each opens in a new tab.',
 };
@@ -59,11 +60,14 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
 ---
 <section class="publications">
   {/* The heading doubles as the tab's label, so both read the one record. */}
-  <h1 class="page-title">{TAB_LABEL.publications[locale]}</h1>
-  <p class="publications-note">{NOTE[locale]}</p>
+  <header class="band-head">
+    <h1 class="page-title">{TAB_LABEL.publications[locale]}</h1>
+    {/* The count, and once for all sixteen: the format and the language. */}
+    <p class="band-line">{DOCUMENT_COUNT[locale](PUBLICATIONS.length)}<span class="band-sep"> · </span>{NOTE[locale]}</p>
+  </header>
 
   {groups.map((group) => (
-    <section class="pub-group" aria-labelledby={`pub-${group.kind}`}>
+    <section class:list={['pub-group', `pub-group-${group.kind}`]} aria-labelledby={`pub-${group.kind}`}>
       <h2 class="block-title" id={`pub-${group.kind}`}>
         {PUBLICATION_KIND_LABEL[group.kind][locale]}
         <span class="pub-count">{group.items.length}</span>
@@ -78,7 +82,7 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
             <li class="pub">
               <a class="pub-link" href={publicationUrl(p.file)} target="_blank" rel="noopener noreferrer">
                 <span class:list={['pub-cover', { 'pub-cover-wide': picture.width > picture.height }]}>
-                  <Image src={picture} alt="" width={240} loading="lazy" />
+                  <Image src={picture} alt="" width={240} densities={[1, 2]} loading="lazy" />
                 </span>
                 <span class="pub-title" lang={lang}>{p.title}<ExternalIcon /></span>
               </a>
@@ -89,7 +93,6 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
                 </span>
                 <span class="pub-meta-row">
                   <span>PDF {fileSize(p.bytes)}</span>
-                  <span>{PUBLICATION_LANGUAGE[locale]}</span>
                 </span>
               </p>
               {event && (

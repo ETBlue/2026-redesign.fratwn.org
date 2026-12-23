@@ -22,7 +22,7 @@ import { resolveProse } from '../lib/translation';
 import { TAB_LABEL } from '../lib/about-tabs';
 import { seatAngles, personAnchor, nameLang, LATE_LABEL, SEAT_COUNT } from '../lib/round-table';
 import type { Locale } from '../lib/locale';
-import { rosterGroup, groupRuns } from '../lib/roster-groups';
+import { rosterGroup, groupRuns, ROSTER_GROUPS, ROSTER_GROUP_LABEL } from '../lib/roster-groups';
 
 interface Props {
   locale: Locale;
@@ -107,7 +107,7 @@ const dot = (deg: number) => {
       <circle class="rt-top" cx={C} cy={C} r={R_TABLE} />
       <circle class="rt-inlay" cx={C} cy={C} r={R_TABLE - 22} />
       <circle class="rt-orbit" cx={C} cy={C} r={R_SEAT} />
-      {arcs.map((a) => <path class:list={['rt-arc', `rt-arc-${a.group}`]} d={a.d} />)}
+      {arcs.map((a) => <path class:list={['rt-arc', `rt-arc-${a.group}`]} d={a.d} data-group={a.group} />)}
       {seats.map((s, i) => {
         const p = dot(s.angle);
         return (
@@ -126,12 +126,17 @@ const dot = (deg: number) => {
       </span>
       <p class="rt-centre-label">{label}</p>
       <p class="rt-centre-count">{SEAT_COUNT[locale](seats.length)}</p>
+      {/* The name of a group, shown in place of the count while a seat or a
+          link of that group has the pointer or the focus (rules in
+          Roster.astro). The same words are the headings below, so a screen
+          reader does not need them here. */}
+      {ROSTER_GROUPS.map((g) => <p class="rt-centre-group" data-group={g} aria-hidden="true">{ROSTER_GROUP_LABEL[g][locale]}</p>)}
     </div>
     <ol class="rt-seats" role="list" aria-label={label}>
       {seats.map((s, i) => (
         <li
           class:list={['rt-name', { 'rt-name-empty': s.died }]}
-          style={`--a:${s.angle}deg; --i:${i}`} data-seat={s.id}
+          style={`--a:${s.angle}deg; --i:${i}`} data-seat={s.id} data-group={s.group}
         >
           <a href={seatHref(s.id)}>
             <span class="rt-person" lang={s.nameLang}>{s.name}</span>

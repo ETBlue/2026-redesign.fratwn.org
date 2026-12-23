@@ -2,6 +2,63 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (twelfth): 關於本會, second pass
+
+This note changes parts of the ninth note. Where the two differ, this one holds.
+
+### The head band
+
+- The band of all three tabs is lower, and each carries its title and one
+  line of content (`.band-head`, `.band-line`).
+
+| Tab | Title in the band | Line in the band |
+|---|---|---|
+| 關於本會 | the name, drawn in 魏碑體 (en: blackletter), white | the mission line |
+| 福和會成員 | 福和會成員 | the six role groups with their counts, each a link to its group |
+| 出版品 | 出版品 | the count of documents, the format and the language, said once |
+
+- The first tab has one title: the name. Its `h1` reads "關於本會 — 福和會"
+  (the first part for a screen reader only). The label 關於本會 is on the
+  page in the breadcrumb and the tab. The name is not drawn a second time.
+- From 900 px the title and the line of the other two tabs share one row.
+
+### 關於本會
+
+- The six points have a seat as their bullet, not numbers: nothing on the
+  page refers to a number.
+- The founding photograph is shown at 480 px at most (the file is 960 px
+  wide), with a source for screens of twice the density.
+- **The row of years stays at the top of the window** while the timeline
+  scrolls. At its right end is a link back to the top of the page.
+- **One lead entry in each year**: the newest entry with a photograph. It
+  has a 320 px photograph and its text in the serif. The other rows are
+  compact: date and section at the left, text, a small photograph at the
+  right (no photograph on a narrow screen).
+- **The two newest years are shown whole.** An older year shows its lead
+  entry and the entries about the organisation itself; the rest is in a
+  `<details>` ("其餘 5 則"). The entries are in the HTML, so a search of the
+  page finds them and no script is needed (`yearParts` in
+  `src/lib/about-timeline.ts`).
+- en and ja: one line under the heading explains the small mark ("TW" /
+  「華語」) on an entry shown in TW Mandarin.
+- en, narrow: in the sheet of facts a value stands under its label, and
+  the e-mail address and the telephone number do not break.
+
+### 福和會成員
+
+- The role links in the band name the arcs of the table. While a role
+  link or a name on the table has the pointer or the focus, that group's
+  arc lights and the centre of the table shows the group's name (CSS
+  `:has()`, written into the page for the six groups).
+- Narrow: the table is a small mark (228 px) with no names. The role links
+  in the band and the cards carry the people.
+
+### 出版品
+
+- The two basic documents are wide rows (cover at the left). The cards do
+  not repeat the language. Covers have a source for screens of twice the
+  density.
+
 ## Note, 2026-12-23 (eleventh): the name row as a banner, to compare (temporary)
 
 Two other forms of the name row on the home hero can be opened with a

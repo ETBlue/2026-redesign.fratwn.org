@@ -260,7 +260,8 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
       // The three names, one per tab, in this locale.
       const headings = ABOUT_PAGES.map((path) =>
-        textOfFirstH1(readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8')).trim(),
+        // The first tab's h1 is the section's name and then the organisation's name.
+        textOfFirstH1(readFileSync(`${distDir}${locale}/${path}index.html`, 'utf8')).replace(/\s+/g, ' ').trim().split(' — ')[0],
       );
       expect(headings).toEqual([
         TAB_LABEL.milestones[locale],

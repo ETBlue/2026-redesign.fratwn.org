@@ -158,6 +158,50 @@ export const DOCUMENT_COUNT: Record<Locale, (n: number) => string> = {
 /** A small mark on an entry shown in TW Mandarin on a page in another language. */
 export const ORIGINAL_MARK: Record<Locale, string> = {
   'zh-tw': '',
-  ja: '台湾華語',
-  en: 'In Taiwanese Mandarin',
+  ja: '華語',
+  en: 'TW',
+};
+
+/** The newest years are shown whole. An older year shows its main entries; the rest opens on a click. */
+export const OPEN_YEARS = 2;
+/** A year is folded only when at least this many entries would wait. */
+const FOLD_MIN = 3;
+
+/**
+ * One year for the page.
+ * - `lead`: the newest entry with a photograph that is not about the
+ *   organisation itself (or, in a year with no such entry, the newest
+ *   entry with a photograph). It gets the large picture.
+ * - `shown`: the entries on the page at once.
+ * - `folded`: the entries inside the year's <details>. They are in the HTML,
+ *   so a search of the page and a reader without scripts get them.
+ * Both lists keep the year's order (newest first).
+ */
+export function yearParts<T extends { org?: unknown; picture?: unknown }>(entries: readonly T[], open: boolean): { lead?: T; shown: T[]; folded: T[] } {
+  const lead = entries.find((e) => e.picture && !e.org) ?? entries.find((e) => e.picture);
+  if (open) return { lead, shown: [...entries], folded: [] };
+  const folded = entries.filter((e) => e !== lead && !e.org);
+  if (folded.length < FOLD_MIN) return { lead, shown: [...entries], folded: [] };
+  return { lead, shown: entries.filter((e) => e === lead || e.org), folded };
+}
+
+/** The text of the control that opens the rest of a year. */
+export const MORE_LABEL: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `其餘 ${n} 則`,
+  ja: (n) => `ほか ${n} 件`,
+  en: (n) => (n === 1 ? '1 more entry' : `${n} more entries`),
+};
+
+/** The link back to the head of the page. */
+export const TOP_LABEL: Record<Locale, string> = {
+  'zh-tw': '回到頁首',
+  ja: 'ページの先頭へ',
+  en: 'Back to top',
+};
+
+/** One line under the heading, on a page that shows some entries in TW Mandarin. */
+export const ORIGINAL_NOTE: Record<Locale, string> = {
+  'zh-tw': '',
+  ja: '「華語」の印がある項目は、台湾華語の原文のまま掲載しています。',
+  en: 'Entries marked "TW" are shown in their Taiwanese Mandarin wording.',
 };

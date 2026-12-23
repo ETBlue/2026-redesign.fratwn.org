@@ -566,7 +566,7 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
   }
   .rt-name a {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
-    width: max-content; max-width: 7.5em; padding: 2px 4px; text-align: center; line-height: 1.3;
+    width: max-content; max-width: 7.5em; padding: 5px 6px; text-align: center; line-height: 1.3;
   }
   .rt-person { font-size: clamp(13px, 2.4cqi, 15px); }
   :lang(en) .rt-person { font-size: clamp(12px, 2.1cqi, 13px); font-weight: 400; letter-spacing: 0; }
@@ -587,6 +587,16 @@ h1.home-name-mark .name-mark-en .name-mark-art { height: auto; width: min(100%, 
 
 .round-table-roster { margin: 8px 0 24px; }
 /* One arc for each group of roles, between the table and the seats. */
+.rt-centre-group { display: none; margin: 0; font-size: 13px; color: var(--rim); }
+.rt-arc { transition: stroke .15s, stroke-width .15s, stroke-opacity .15s; }
+/* Narrow: the table is small. The role links in the band and the cards below carry the names. */
+@container (max-width: 499.98px) {
+  .round-table-roster { margin: 0 0 8px; }
+  .round-table-roster .rt-ring { width: min(100%, 228px); }
+  .round-table-roster .rt-logo { --plate: 50px; margin-bottom: 3px; }
+  .round-table-roster .rt-centre-label { font-size: 11.5px; }
+  .round-table-roster :is(.rt-centre-count, .rt-centre-group) { display: none !important; }
+}
 .rt-arc { fill: none; stroke: var(--metal); stroke-opacity: .55; stroke-width: 1.5; stroke-linecap: round; }
 .rt-arc-chair { stroke: var(--table); stroke-opacity: 1; stroke-width: 2.5; }
 /* The seat and the name of the person whose card is open. */
@@ -1011,13 +1021,22 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 
 /* --------------------------------------------------------- publications */
 .publications { padding-bottom: 56px; }
-.publications-note { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); max-width: 40em; }
 .pub-group { margin-top: 44px; }
+.pub-group:first-of-type { margin-top: 0; }
 .pub-group .block-title { margin-bottom: 24px; font-size: clamp(24px, 2.6vw, 32px); }
 .pub-count { margin-left: 10px; }
 .pub-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
 @media (min-width: 720px) { .pub-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 32px; } }
 @media (min-width: 1000px) { .pub-list { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* The two basic documents: wide rows, the cover at the left. */
+@media (min-width: 720px) {
+  .pub-group-basic .pub-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pub-group-basic .pub { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 28px; align-content: start; }
+  .pub-group-basic .pub-link { display: contents; }
+  .pub-group-basic .pub-cover { grid-row: 1 / span 4; }
+  .pub-group-basic .pub-title { grid-column: 2; margin-top: 6px; font-size: 22px; }
+  .pub-group-basic :is(.pub-meta, .pub-event) { grid-column: 2; }
+}
 .pub-link { display: block; color: var(--ink); text-decoration: none; }
 /* The first page of the PDF, as a printed sheet: every cover in the same
    3 : 4 frame, cut from the top; a wide sheet is shown whole. */
@@ -1042,32 +1061,34 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* --------------------------------------------------------- 關於本會: first page */
 /* Who the organisation is, then its timeline. */
 .about-overview { padding-bottom: 64px; }
-.about-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 16px; }
+.about-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 8px; }
 @media (min-width: 900px) { .about-intro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start; } }
-.about-name { margin: 0; line-height: 1; color: var(--ink); }
-.about-name .name-mark-art { display: block; height: 64px; width: auto; }
-.about-name .name-mark-en .name-mark-art { height: auto; width: min(100%, 420px); }
-.about-mission { margin-top: 20px; font-size: clamp(22px, 2.3vw, 28px); line-height: 1.45; color: var(--ink); }
+/* The head band of the first tab: the name is the title, the mission line
+   stands under it. */
+.about-title { line-height: 0; letter-spacing: 0; }
+.about-title .name-mark-art { display: block; height: clamp(46px, 4.6vw, 56px); width: auto; }
+.about-title .name-mark-en .name-mark-art { height: auto; width: min(100%, 440px); }
+.about-band .about-mission { margin-top: 14px; font-size: clamp(19px, 2vw, 24px); line-height: 1.45; color: #fff; }
 .about-mission p { margin: 0; text-wrap: balance; }
 .about-mission:lang(ja) p { word-break: auto-phrase; }
+/* The six points: a list, so each has a seat as its bullet. */
 .about-points {
-  list-style: none; margin: 32px 0 0; padding: 24px 0 0; border-top: 1px solid var(--rule);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 36px; counter-reset: seat;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 36px;
   font-size: 16.5px; line-height: 1.6; color: var(--ink);
 }
 @media (min-width: 560px) { .about-points { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; } }
-.about-points li { counter-increment: seat; position: relative; padding-left: 32px; text-wrap: pretty; }
+.about-points li { position: relative; padding-left: 24px; text-wrap: pretty; }
 .about-points:lang(ja) li { word-break: auto-phrase; }
 .about-points strong { font-weight: 400; }
 .about-points li::before {
-  content: counter(seat); position: absolute; left: 0; top: .2em; width: 21px; height: 21px; border-radius: 50%;
-  display: grid; place-items: center; border: 1px solid var(--metal); background: var(--sheet);
-  font-family: var(--sans); font-size: 12px; line-height: 1; color: var(--ink-2);
+  content: ''; position: absolute; left: 2px; top: .62em; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--seat);
 }
 .about-more { margin: 20px 0 0; font-size: 15px; }
-.about-photo { margin: 36px 0 0; }
+.about-photo { margin: 36px 0 0; max-width: 480px; }
 .about-photo a { display: block; }
-.about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; box-shadow: 0 14px 24px -18px rgba(var(--shade-rgb), .6); }
+.about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 14px 24px -18px rgba(var(--shade-rgb), .6); }
 .about-photo figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
 .about-photo figcaption time { margin-right: 10px; font-variant-numeric: tabular-nums; color: var(--metal); font-weight: 500; }
 .about-more a, .about-fact a { display: inline-flex; align-items: center; min-height: 28px; }
@@ -1082,52 +1103,91 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .about-fact-lead { display: block; padding: 14px 0 16px; }
 .about-fact-lead dt { font-family: var(--display); font-size: 34px; line-height: 1.1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .01em; }
 .about-fact-lead dd { margin-top: 4px; font-size: 16px; }
+.about-fact dd a:is([href^="mailto:"], [href^="tel:"]) { white-space: nowrap; }
+/* Narrow, en: the labels are long, so the value goes under its label. */
+@media (max-width: 480px) { .about-fact:lang(en) { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .about-fact-links { display: inline-flex; flex-wrap: wrap; gap: 0 14px; margin-left: 10px; font-size: 14px; }
 
 /* The timeline: one block for each year, the year at the left, its entries
-   on a line of seats, the event's photograph at the right. */
-.timeline { margin-top: 72px; }
-.timeline-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px; margin-bottom: 8px; }
-.timeline-head .block-title { margin-bottom: 0; }
-.tl-years { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
-.tl-years a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; color: var(--ink-2); text-decoration: none; }
-.tl-years a:hover { color: var(--accent); text-decoration: underline; }
-.tl-year { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 28px; margin-top: 12px; border-top: 2px solid var(--table); scroll-margin-top: 12px; }
-.tl-year-num { margin: 0 0 12px; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--ink); align-self: start; }
-@media (min-width: 900px) {
-  .tl-year { grid-template-columns: 216px minmax(0, 1fr); }
-  .tl-year-num { position: sticky; top: 24px; margin: 0; }
+   on a line of seats. Each year has one lead entry with a large photograph;
+   the other rows are compact. The two newest years are shown whole; an
+   older year keeps the rest of its entries in a <details>. */
+.timeline { margin-top: 64px; }
+.timeline > .block-title { margin-bottom: 12px; }
+.tl-note { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+/* The row of years stays at the top of the window while the list scrolls. */
+.tl-years {
+  position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  isolation: isolate; border-bottom: 2px solid var(--table);
+  font-size: 15px; font-variant-numeric: tabular-nums;
 }
+/* Its ground runs the full width of the window, so no row shows beside it. */
+.tl-years::before { content: ''; position: absolute; inset: 0 -100vmax; z-index: -1; background: var(--paper); }
+.tl-years-list { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-left: -9px; }
+.tl-years-list::-webkit-scrollbar { display: none; }
+.tl-years a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.tl-years a:hover { color: var(--accent); text-decoration: underline; }
+.tl-years .tl-top { flex: none; padding-right: 0; font-size: 13.5px; }
+.tl-top::before { content: '↑'; margin-right: 5px; }
+.tl-year { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 28px; scroll-margin-top: 46px; }
+.tl-year + .tl-year { margin-top: 16px; border-top: 1px solid var(--rule); }
+.tl-year-num { margin: 0 0 14px; font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--ink); align-self: start; }
+@media (min-width: 900px) {
+  .tl-year { grid-template-columns: 200px minmax(0, 1fr); }
+  .tl-year-num { position: sticky; top: 72px; margin: 0; }
+}
+.tl-year-body { min-width: 0; }
 .tl-list { list-style: none; margin: 0; padding: 0; }
 .tl-entry {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px;
-  padding: 0 0 22px 30px; border-left: 1px solid var(--rule); margin-left: 6px;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 20px;
+  padding: 0 0 16px 30px; border-left: 1px solid var(--rule); margin-left: 6px;
 }
-.tl-entry:last-child { border-left-color: transparent; padding-bottom: 8px; }
+.tl-list:last-child > .tl-entry:last-child { border-left-color: transparent; padding-bottom: 8px; }
 .tl-entry::before {
   content: ''; position: absolute; left: -6px; top: 6px; width: 11px; height: 11px; border-radius: 50%;
   background: var(--seat); box-shadow: 0 0 0 4px var(--paper);
 }
-.tl-org::before { left: -8px; top: 4px; width: 15px; height: 15px; background: var(--table); }
-.tl-date { grid-column: 1; font-size: 14px; line-height: 1.6; font-weight: 500; color: var(--metal); font-variant-numeric: tabular-nums; }
-.tl-body { grid-column: 1; min-width: 0; }
-.tl-text { margin: 0; font-size: 16.5px; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.tl-org::before, .tl-feature::before { left: -8px; top: 4px; width: 15px; height: 15px; }
+.tl-org::before { background: var(--table); }
+.tl-when { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.tl-date { font-size: 14px; font-weight: 500; color: var(--metal); font-variant-numeric: tabular-nums; }
+.tl-when .tl-original { margin-left: 0; align-self: center; }
+.tl-text { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }
 .tl-text a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .tl-text a:hover { color: var(--accent); text-decoration-color: currentColor; }
-.tl-lead { font-size: clamp(20px, 2vw, 24px); line-height: 1.45; }
-.tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 0; font-size: 12.5px; letter-spacing: .04em; color: var(--ink-2); }
-.tl-meta .tl-original { margin-left: 0; letter-spacing: 0; }
-.tl-pic { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: block; width: 96px; }
+.tl-lead { font-size: clamp(19px, 2vw, 23px); line-height: 1.45; }
+/* Narrow: only the lead entry of a year shows its photograph. */
+.tl-pic { display: none; }
+.tl-feature { padding-bottom: 24px; }
+.tl-feature .tl-pic { display: block; grid-row: 1; max-width: 320px; margin: 2px 0 8px; }
+@media (max-width: 719.98px) { .tl-feature .tl-pic img { aspect-ratio: 16 / 9; } }
 .tl-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 6px 12px -8px rgba(var(--shade-rgb), .5); }
-/* Wide: date, photograph, text. Every entry's text starts on the same line
-   down the page; an entry about the organisation itself starts further left. */
+/* Wide: date, text, photograph. */
 @media (min-width: 720px) {
-  .tl-entry { grid-template-columns: 6.2em 132px minmax(0, 1fr); gap: 0 24px; padding-bottom: 24px; min-height: 40px; }
-  .tl-date { font-size: 15px; line-height: 1.75; }
-  .tl-body { grid-column: 3; max-width: 34em; }
-  .tl-pic { grid-column: 2; grid-row: 1; width: 132px; }
-  .tl-org .tl-body { grid-column: 2 / -1; max-width: 30em; padding-bottom: 6px; }
+  .tl-entry { grid-template-columns: 6.2em minmax(0, 1fr) 84px; gap: 0 20px; padding-bottom: 14px; align-items: start; }
+  .tl-when { display: block; }
+  .tl-when > .tl-date { display: block; width: fit-content; }
+  .tl-when .tl-sec + .tl-original { margin-left: 6px; }
+  .tl-date { font-size: 15px; line-height: 1.7; }
+  .tl-text { grid-column: 2; max-width: 36em; }
+  .tl-pic { display: block; grid-column: 3; grid-row: 1; width: 84px; margin-top: 3px; }
+  .tl-feature { grid-template-columns: 6.2em minmax(0, 1fr) min(320px, 40%); padding-bottom: 30px; }
+  /* A folded year that ends with its lead entry: the control stands beside the photograph, under the text. */
+  .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) { margin-top: -86px; }
+  .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) summary { margin-left: calc(37px + 6.2em + 20px); }
+  .tl-feature .tl-pic { grid-column: 3; width: 100%; max-width: none; margin: 4px 0 0; }
+  .tl-org:not(.tl-feature) .tl-text { grid-column: 2 / -1; max-width: 30em; padding-bottom: 6px; }
 }
+/* The rest of an older year. */
+.tl-more summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 37px; padding: 0 2px;
+  list-style: none; cursor: pointer; font-size: 14.5px; color: var(--accent);
+}
+.tl-more summary::-webkit-details-marker { display: none; }
+.tl-more summary::after { content: '+'; font-size: 17px; line-height: 1; }
+.tl-more[open] summary::after { content: '\2212'; }
+.tl-more summary:hover span { text-decoration: underline; }
+.tl-more[open] summary { margin-bottom: 10px; }
 
 /* ---------------------------------------------------- 十分鐘知天下 archive */
 .daily-archive { padding-bottom: 48px; }
@@ -1295,6 +1355,30 @@ main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
 .tab-strip + :is(.roster, .publications, .about-overview, .day) > h1:first-child { margin-top: 0; padding-top: 22px; }
 .tab-strip:has(+ :is(.day, .roster, .publications, .about-overview)) :focus-visible, .tab-strip + :is(.roster, .publications, .about-overview) :focus-visible { outline-color: var(--rim); }
 .tab-strip:has(+ .roster) ~ * .round-table-roster { margin-top: 0; }
+/* The head of the three 關於本會 tabs: a low band with the title and one
+   line of real content (the mission line, the role groups, the count of
+   documents). */
+.band-head { position: relative; isolation: isolate; color: #fff; margin: 0 0 32px; padding: 14px 0 32px; }
+.band-head::before {
+  content: ''; position: absolute; inset: 0 -100vmax; z-index: -1;
+  background: linear-gradient(180deg, var(--table) 0%, var(--lacquer-band-end) 100%);
+  box-shadow: inset 0 -7px 0 var(--lacquer-band-end), inset 0 -8px 0 rgba(var(--inlay-rgb), .45);
+}
+.band-head .page-title { position: static; margin: 0; padding: 0; font-size: clamp(30px, 3.4vw, 42px); }
+.band-head .page-title::before { content: none; }
+.band-head .about-title { font-size: 0; }
+.band-line { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--rim); }
+.band-head :focus-visible { outline-color: var(--rim); }
+/* Wide: the title at the left, its line at the right, on one base line. The
+   first tab keeps the mission line under the name. */
+@media (min-width: 900px) {
+  .band-head:not(.about-band) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 40px; }
+  .band-head:not(.about-band) .band-line { margin-top: 0; }
+}
+.roster-jump { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
+.roster-jump a { display: inline-flex; align-items: baseline; gap: 6px; padding: 9px 0; color: var(--rim); text-decoration: none; }
+.roster-jump a:hover { color: #fff; text-decoration: underline; }
+.roster-jump-count { font-size: 13px; color: var(--rim-2); font-variant-numeric: tabular-nums; }
 html { overflow-x: clip; }
 
 /* Small text links get a tap area of at least 24 px. */
