@@ -90,8 +90,8 @@
 @media (min-width: 1280px) { :root { --gutter: 48px; } }
 
 /* ── The three colour schemes ────────────────────────────────────────────
-   The block above is `green`, the default. The two blocks below are `blue`
-   and `teal`. `data-palette` on <html> selects one (src/lib/palette.ts):
+   The block above is `green`, the default. The blocks below are `blue`,
+   `teal` and `warm`. `data-palette` on <html> selects one (src/lib/palette.ts):
    FRA_PALETTE sets it at build time, and the temporary ?palette= preview
    switch sets it in the browser. Each block sets every colour token of the
    green block, role for role, and keeps the same lightness steps, so every
@@ -224,6 +224,77 @@
   --sv-pewter-0: #e9edee;
   --sv-pewter-1: #88a0a2;
   --sv-pewter-2: #405c5e;
+}
+
+/* warm: the colours of the 橋樑 (Bridge) design direction, blended with the
+   colours of the logo. 橋樑 has an ivory page (#F7F5EE), a navy (#16233B),
+   navy-black ink (#121C2E) and brass (#A9842F, text #7D5E1C, light #C9A45A).
+   The logo's globe has a deep navy (#032d46) and a mid blue (#1b6890).
+   - Paper, sheet, linen: warm ivory.
+   - Navy lacquer (--table): between 橋樑's navy and the globe's navy.
+   - Links (--accent): the globe's mid blue, made deeper.
+   - Brass is the metal of this scheme: the seats, the inlay lines, the
+     meridians and the tropic on the table, and Taiwan as a brass inlay.
+     Small brass text (--metal) is the dark brass, which is AA on paper. */
+:root[data-palette="warm"] {
+  --paper: #f3efe4;
+  --sheet: #fbf9f3;
+  --linen: #e9e3d3;
+  --ink: #121c2e;
+  --ink-2: #4b5466;
+  --rule: #d6cfbd;
+  --rule-hair: #e4decd;
+
+  --table: #14263d;
+  --table-2: #234566;
+  --table-edge: #08111f;
+  --rim: #ddd6c4;
+  --rim-2: #b9ae93;
+
+  --accent: #17496b;
+  --metal: #6f5318;
+  --accent-soft: rgba(23, 73, 107, .28);
+  --notice-border: #a89a78;
+  --notice-bg: rgba(169, 132, 47, .07);
+
+  --shadow-print: 0 1px 1px rgba(14, 24, 40, .10), 0 12px 28px -12px rgba(14, 24, 40, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(14, 24, 40, .08), 0 18px 40px -24px rgba(14, 24, 40, .45);
+  --seat: radial-gradient(circle at 34% 30%, #f6ecd2 0, #c2a05a 38%, #6e5420 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .11 0 0 0 0 .05 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --shade-rgb: 14, 24, 40;
+  --glow-rgb: 52, 96, 138;
+  --rim-rgb: 221, 214, 196;
+  --inlay: #c9a45a;
+  --inlay-rgb: 201, 164, 90;
+  --sheet-rgb: 251, 249, 243;
+  --floor-1: #f8f5ec;
+  --floor-2: #ebe6d8;
+  --lacquer-guests-end: #0b1727;
+  --lacquer-footer-end: #070f1b;
+  --lacquer-band-end: #0b1727;
+  --lacquer-gap: #0b1727;
+  --mark-grid: #a48d55;
+  --mark-tropic: #e3c27a;
+  --sv-top-0: #27486a;
+  --sv-top-1: #15293f;
+  --sv-top-2: #0d1a2b;
+  --sv-side-0: #060d18;
+  --sv-side-1: #172c44;
+  --sv-side-2: #050a12;
+  --sv-land-0: #f6ecd2;
+  --sv-land-1: #dcc188;
+  --sv-land-2: #ab8c47;
+  --sv-sphere-0: #f8efd8;
+  --sv-sphere-1: #c9a862;
+  --sv-sphere-2: #755a22;
+  --sv-lacquer-0: #2c4f72;
+  --sv-lacquer-1: #183049;
+  --sv-lacquer-2: #14263d;
+  --sv-lacquer-3: #0a1422;
+  --sv-pewter-0: #f6ecd2;
+  --sv-pewter-1: #c2a05a;
+  --sv-pewter-2: #6e5420;
 }
 
 /* The TW faces, kept apart so a TW Mandarin passage on a ja or en page can
