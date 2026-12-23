@@ -184,8 +184,8 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<[^>]+>/g, '');
 
   /** The three 保守價值 pages, read from the tab table so a URL move updates both. */
-  // The three pages of the section that have the hero. 保守觀點 has a head band; tests/values-tabs.test.ts checks it.
-  const VALUES_PAGES = Object.values(VALUES_TAB_PATH).filter((p) => p !== VALUES_TAB_PATH.opinions);
+  // The two pages of the section that have the hero. 保守觀點 and 十分鐘知天下 have a head band; tests/values-tabs.test.ts checks them.
+  const VALUES_PAGES = [VALUES_TAB_PATH.values, VALUES_TAB_PATH.leftOrRight];
 
   /** The three 關於本會 tabs, read from the tab table so a URL move updates both. */
   const ABOUT_PAGES = Object.values(TAB_PATH);
@@ -328,7 +328,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         expect(strip, `${locale}/${path} has no tab strip`).toBeGreaterThan(-1);
         expect(hero, `${locale}/${path} h1 is not inside the hero`).toBeLessThan(h1);
         expect(strip, `${locale}/${path} the submenu is not above the hero`).toBeLessThan(hero);
-        const content = html.search(/<nav class="values-closing"|<article class="event quiz"|<section class="daily-archive">/);
+        const content = html.search(/<nav class="values-closing"|<article class="event quiz"/);
         expect(h1, `${locale}/${path} h1 is not above the main content`).toBeLessThan(content);
 
         // No heading below the h1 anywhere in the hero: an h2 in the hero's

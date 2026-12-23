@@ -26,8 +26,8 @@ describe.skipIf(!built || !existsSync(CHROME))('on a phone (390 px, Chrome phone
     const report = JSON.parse(run.stdout.trim().split('\n').pop() || '{"faults":["no report"]}');
     expect(report.faults).toEqual([]);
     expect(report.pages).toBe(45);
-    // The submenu links of the 24 pages that have tabs (關於本會: 4 pages of 4 links; 保守價值: 4 pages of 4), in three locales: all whole on the screen.
-    expect(report.tabs).toBe(96);
+    // The submenu links of the 27 pages that have tabs (關於本會: 4 pages of 4 links; 保守價值: 5 pages of 4, with a year of 十分鐘知天下), in three locales: all whole on the screen.
+    expect(report.tabs).toBe(108);
     expect(report.widest).toBe(390);
     // 大事紀: 9 years; 保守觀點: 4 groups. 3 locales, folded and unfolded.
     expect(report.jumps).toBe(78);

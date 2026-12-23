@@ -213,8 +213,8 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    */
   it.each(cases)('gives $locale $tab one hero of its own, under the submenu', ({ locale, tab }) => {
     const html = readFileSync(pageFor(locale, tab), 'utf8');
-    // 保守觀點 has a head band (title and one line) where the others have the hero.
-    const head = tab === 'opinions' ? 'class="band-head"' : 'class="values-hero"';
+    // 保守觀點 and 十分鐘知天下 have a head band (title and one line) where the others have the hero.
+    const head = tab === 'opinions' || tab === 'dailyNews' ? 'class="band-head"' : 'class="values-hero"';
     expect(html.split(head).length - 1, 'hero count').toBe(1);
     expect(html.indexOf('<nav class="tab-strip"'), 'the submenu is not above the hero')
       .toBeLessThan(html.indexOf(head));
@@ -256,7 +256,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    */
   const halves = (html: string) => {
     // The hero ends where the page's main content starts.
-    const at = html.search(/<nav class="values-closing"|<article class="event quiz"|<section class="daily-archive">/);
+    const at = html.search(/<nav class="values-closing"|<article class="event quiz"/);
     expect(at, 'no main content').toBeGreaterThan(-1);
     return { above: html.slice(0, at), after: html.slice(at) };
   };
@@ -309,16 +309,49 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
   });
 
-  it('puts the 十分鐘知天下 banner and its line in the hero, the archive under the strip', () => {
-    for (const locale of LOCALES) {
-      const { above, after } = halves(readFileSync(pageFor(locale, 'dailyNews'), 'utf8'));
-      expect(above, `${locale} hero has no banner`).toContain('class="values-banner"');
-      expect(above, `${locale} hero has no intro line`).toContain('十分鐘知天下，每天十分鐘，洞悉國際脈動。');
-      // The banner was an image in the Markdown until decision 31. One copy only.
-      expect(after, `${locale} shows the banner twice`).not.toContain('class="values-banner"');
-      expect(after.startsWith('<section class="daily-archive">'), `${locale} archive start`)
-        .toBe(true);
-    }
+  /**
+   * 十分鐘知天下: the index and a year page have the head band, then the row
+   * of years with one year marked as the current page, then the dates by
+   * month. The index also shows the newest day under the four area globes.
+   * The old banner picture and the description above the years are gone.
+   */
+  it.each(LOCALES)('%s: the 十分鐘知天下 index has the band, the row of years, the newest day and the dates', (locale) => {
+    const html = readFileSync(pageFor(locale, 'dailyNews'), 'utf8');
+    const band = html.match(/<header class="band-head">[\s\S]*?<\/header>/)![0];
+    expect(band).toContain('>十分鐘知天下</h1>');
+    expect(band, 'the short sentence').toContain('每天十分鐘，洞悉國際脈動');
+    expect(html).not.toContain('values-banner');
+    expect(html).not.toContain('daily-note');
+    const row = html.match(/<nav class="tl-years"[\s\S]*?<\/nav>/)![0];
+    expect(html.indexOf('<nav class="tl-years"')).toBeGreaterThan(html.indexOf('</header>', html.indexOf('class="band-head"')));
+    expect(row.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(row).toMatch(/aria-current="page">2026</);
+    expect(row).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2023/"`);
+    // The newest day: four areas, each with its globe (two tints while the choice is open) and its name.
+    const lead = html.match(/<section class="dn-lead"[\s\S]*?<p class="home-see-all/)![0];
+    expect(lead.match(/class="day-area-head"/g)).toHaveLength(4);
+    expect(lead.match(/class="area-globe"/g)).toHaveLength(4);
+    // Empty alt text: the area's name stands beside the globe.
+    expect(lead.match(/<img[^>]* alt[ >][^>]*class="area-globe-green"/g)).toHaveLength(4);
+    expect(lead).toMatch(/srcset="[^"]+ 2x/);
+    expect(html).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2026-08-10/"`);
+    // The dates of the newest year, by month, the newest month first.
+    const months = [...html.matchAll(/<h3 class="dn-month-name">([^<]+)</g)].map((m) => m[1]);
+    expect(months[0]).toBe(locale === 'en' ? 'Aug' : '8月');
+    expect(months).toHaveLength(8);
+    if (locale !== 'zh-tw') expect(lead).toContain('lang="zh-Hant"');
+  });
+
+  it.each(LOCALES)('%s: a year page of 十分鐘知天下 has the submenu, the band with the year, and that year marked', (locale) => {
+    const html = readFileSync(`${distDir}${locale}/${yearPath(2023)}index.html`, 'utf8');
+    expect(stripOf(html)).toContain(`aria-current="page">${VALUES_TAB_LABEL.dailyNews[locale]}</a>`);
+    expect(html).not.toContain('<nav class="breadcrumb"');
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1].replace(/<[^>]+>/g, '')).toBe('十分鐘知天下 2023');
+    const row = html.match(/<nav class="tl-years"[\s\S]*?<\/nav>/)![0];
+    expect(row).toMatch(/aria-current="page">2023</);
+    expect(html).not.toContain('class="dn-lead"');
+    expect(html.match(/<h3 class="dn-month-name">/g)).toHaveLength(12);
   });
 
   /**
@@ -443,13 +476,11 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   });
 
   /**
-   * And the hero stops at the three tabs. A reader who opened one day's news
-   * must not have to scroll past the section's slogan to reach it, and the year
-   * pages are archives, not the section's front.
+   * And the hero stops at the tabs. A reader who opened one day's news must
+   * not have to scroll past the section's slogan to reach it.
    */
   const notHero = LOCALES.flatMap((locale) => [
     { locale, page: `${locale}/${dayPath('2026-08-10')}`, kind: 'a day page' },
-    { locale, page: `${locale}/${yearPath(2023)}`, kind: 'a year page' },
     {
       locale,
       page: `${locale}/${articlePath({ id: '20210121', date: '2021-01-21', slug: 'us-policy-unchanged' })}`,

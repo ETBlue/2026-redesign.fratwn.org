@@ -22,10 +22,12 @@ describe('the active year of the row of years on 大事紀', () => {
   it('the page marks no year without the script; the mark is a weight and a segment on the one line of the row, not a seat', () => {
     // The row and its script are one component, used by 大事紀 and 保守觀點.
     const page = readFileSync(new URL('../src/components/YearRow.astro', import.meta.url), 'utf8');
-    for (const user of ['AboutTimeline', 'OpinionArchive']) {
-      expect(readFileSync(new URL(`../src/components/${user}.astro`, import.meta.url), 'utf8')).toContain('<YearRow ');
+    for (const user of ['AboutTimeline', 'OpinionArchive', 'DailyNewsArchive']) {
+      expect(readFileSync(new URL(`../src/components/${user}.astro`, import.meta.url), 'utf8')).toContain('<YearRow');
     }
-    expect(page.slice(0, page.indexOf('<script'))).not.toContain('aria-current');
+    // The markup marks a year only where each year is a page of its own (十分鐘知天下): `current`.
+    expect(page.slice(page.indexOf('<nav'), page.indexOf('<script'))).toContain("aria-current={y.current ? 'page' : undefined}");
+    expect(readFileSync(new URL('../src/components/AboutTimeline.astro', import.meta.url), 'utf8')).not.toContain('current:');
     expect(page).toContain("from '../lib/year-row'");
     const css = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
     const rule = css.match(/\.tl-years a\[aria-current\] \{([^}]*)\}/)![1];

@@ -190,9 +190,11 @@ const proseLang = isFallback ? resolved.lang : undefined;
   {isAbout && <script is:inline>if (/^#y\d{4}$/.test(location.hash)) location.replace('timeline/' + location.hash);</script>}
   {isAbout && <AboutOverview locale={locale} />}
 
-  {/* 保守價值: header, the submenu, this page's own hero, which holds its h1,
-      then the page's main content. */}
-  {valuesTab && (
+  {/* 保守價值: header, the submenu, then the page. 十分鐘知天下 has the head
+      band, the row of years and its lists (DailyNewsArchive.astro); the other
+      two have their own hero, which holds the h1, then the main content. */}
+  {valuesTab === 'dailyNews' && <DailyNewsArchive locale={locale} />}
+  {valuesTab && valuesTab !== 'dailyNews' && (
     <Fragment>
       <ValuesHero locale={locale} tab={valuesTab} heading={heading} headingLang={headingLang}>
         <TranslationNotice
@@ -214,7 +216,6 @@ const proseLang = isFallback ? resolved.lang : undefined;
           <div class="event-body" lang={proseLang} set:html={quiz!.below} />
         </article>
       )}
-      {valuesTab === 'dailyNews' && <DailyNewsArchive locale={locale} />}
     </Fragment>
   )}
 </BaseLayout>

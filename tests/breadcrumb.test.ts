@@ -200,12 +200,10 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   const cases: Array<[string, string[]]> = [
     ['zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/index.html',
       ['首頁', '國內活動', '2026', '數位平台反詐欺治理國是論壇']],
-    ['zh-tw/conservative-values/daily-news/2023/index.html',
-      ['首頁', '保守價值', '十分鐘知天下', '2023']],
     ['zh-tw/conservative-values/daily-news/2026-08-10/index.html',
       ['首頁', '保守價值', '十分鐘知天下', '2026', '2026年8月10日']],
-    ['en/conservative-values/daily-news/2023/index.html',
-      ['Home', 'Values', '十分鐘知天下', '2023']],
+    ['en/conservative-values/daily-news/2026-08-10/index.html',
+      ['Home', 'Values', '十分鐘知天下', '2026', '10 August 2026']],
   ];
 
   it.each(cases)('%s shows %j', (page, expected) => {
@@ -231,6 +229,9 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     ['zh-tw/conservative-values/index.html', 'tab-strip'],
     ['zh-tw/conservative-values/left-or-right/index.html', 'tab-strip'],
     ['zh-tw/conservative-values/daily-news/index.html', 'tab-strip'],
+    // A year of 十分鐘知天下 is a third-level page of that submenu item.
+    ['zh-tw/conservative-values/daily-news/2023/index.html', 'tab-strip'],
+    ['en/conservative-values/daily-news/2023/index.html', 'tab-strip'],
     ['zh-tw/about/index.html', 'tab-strip'],
     ['zh-tw/about/timeline/index.html', 'tab-strip'],
     ['zh-tw/about/roster/index.html', 'tab-strip'],
@@ -279,7 +280,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   /** Ordered list inside a labelled nav, as the plan asks. */
   it('marks the trail up as a labelled nav around an ol', () => {
-    const html = readFileSync(`${distDir}zh-tw/conservative-values/daily-news/2023/index.html`, 'utf8');
+    const html = readFileSync(`${distDir}zh-tw/conservative-values/daily-news/2026-08-10/index.html`, 'utf8');
     expect(html).toMatch(/<nav class="breadcrumb" aria-label="目前位置"><ol>/);
   });
 });

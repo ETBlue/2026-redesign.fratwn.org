@@ -1,0 +1,70 @@
+---
+// src/components/DayAreas.astro
+//
+// The news items of one day in groups by world area: each group has its
+// area's globe and name at its head, then the items. The day page shows all
+// items; the index shows a few of each area for the newest day (`limit`).
+import ExternalIcon from './ExternalIcon.astro';
+import AreaGlobe from './AreaGlobe.astro';
+import { splitTail } from '../lib/text-tail';
+import type { Locale } from '../lib/locale';
+import { groupByArea, leadItems } from '../lib/daily-news';
+import type { DailyNewsItemData } from '../content/schema';
+
+interface Props {
+  locale: Locale;
+  items: DailyNewsItemData[];
+  /** At most this many items of an area. Left out: all of them. */
+  limit?: number;
+  /** The heading level of an area's name. */
+  level?: 2 | 3;
+}
+const { locale, items, limit, level = 2 } = Astro.props;
+const H = `h${level}`;
+
+// A group whose items name no country at all (the old page printed them
+// under the banner, before it named countries) drops the country column.
+const groups = groupByArea(items).map((group) => {
+  const shown = limit === undefined ? group.items : leadItems(group.items, limit);
+  return { ...group, items: shown, plain: !shown.some((item) => item.region) };
+});
+
+const FOCUS: Record<Locale, string> = { 'zh-tw': '焦點', ja: '焦点', en: 'Highlight' };
+// The items are in TW Mandarin on every locale.
+const proseLang = locale === 'zh-tw' ? undefined : 'zh-Hant';
+---
+<div class="day-body" lang={proseLang}>
+  {groups.map((group) => (
+    <section class="day-area">
+      {/* The last group holds the items that carry no world area (all from
+          2020 and 2021). They are printed with no head above them. */}
+      {group.area && (
+        <header class="day-area-head">
+          <AreaGlobe area={group.area} size={44} />
+          <H class="day-area-heading">{group.area}</H>
+        </header>
+      )}
+      {/* role="list" is not redundant: WebKit drops list semantics from a
+          list-style:none list. */}
+      <ul class:list={['day-items', { 'day-items-plain': group.plain }]} role="list">
+        {group.items.map((item) => (
+          <li class:list={['day-item', { 'is-focus': item.focus }]}>
+            {item.region && <span class="day-region">{item.region}</span>}
+            <span class="day-text">
+              {item.href ? (
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  {splitTail(item.text).head}<span class="nowrap">{splitTail(item.text).tail}<ExternalIcon /></span>
+                </a>
+              ) : (
+                item.text
+              )}
+              {item.focus && (
+                <span class="day-focus" role="img" aria-label={FOCUS[locale]}>★</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>

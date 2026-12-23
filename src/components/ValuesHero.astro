@@ -1,63 +1,30 @@
 ---
 // src/components/ValuesHero.astro
-// The hero of one 保守價值 page. It sits between the breadcrumb and the tab
-// strip, and it holds that page's own `h1`.
 //
-// **One hero per page, not one hero for the section** (owner decision 31,
-// 2026-09-25). Until then this was a single shared block: the section's name,
-// its slogan and its six value bullets, repeated on all three tabs. Every page
-// therefore opened by saying which section you were in — which the site header
-// and the breadcrumb already say — and then said it again on the next page.
-// Each page introduces itself now.
-//
-// What each hero holds:
+// The opening block of two pages of the 保守價值 section, under the submenu:
 //
 //   values        the h1 保守價值, the table with the six value points
-//                 (ValueTable.astro), in English also the Barry Goldwater
-//                 quotation, and the 全球保守政黨與組織 paragraphs,
-//                 which used to sit below the strip.
-//   leftOrRight   the page's h1 你是左派還是右派？大測驗, its introduction, and
-//                 the whole 什麼是左膠? section — everything above `## 測驗開始`.
-//   dailyNews     the h1 十分鐘知天下, the DailyNews1.jpg banner, and the line
-//                 十分鐘知天下，每天十分鐘，洞悉國際脈動。
+//                 (English: also the Goldwater quotation), then the page's
+//                 own prose (the default slot)
+//   leftOrRight   the h1 你是左派還是右派？大測驗 and the opening of the quiz
+//                 page, up to the heading that starts the quiz
 //
-// **No slogan here, and all three pages take a `heading`** (owner decision 32,
-// 2026-09-25). The slogan is in the home hero (src/pages/[locale]/index.astro)
-// and on no other page. The landing page has 保守價值 as its h1.
+// 保守觀點 and 十分鐘知天下 do not use it: they have the head band with one
+// line and a row of years (OpinionArchive.astro, DailyNewsArchive.astro).
 //
-// `heading` used to be optional, and the check below used to throw when the
-// landing page was given one. It is required of every page now, and the check
-// throws when it is missing or empty: that is the one way left to build a
-// 保守價值 page with no h1 at all, and it would render without complaint.
-//
-// The prose of each page arrives through the default slot, from
-// src/pages/[locale]/[...page].astro, which owns the Markdown. A fallback notice
-// arrives through the `notice` slot, so it prints directly under the h1 rather
-// than after a banner.
-//
-// Nothing else in this block is a heading: the six bullets are `<li>` and the
-// quotation's attribution is a `<figcaption>`. Headings inside the slotted prose
-// start at `h2`, so the outline opens once. tests/slogan.test.ts pins one `h1`
-// per page.
-//
-// The hero is on these three pages and nowhere else. The year pages and the
-// 2,087 day pages of 十分鐘知天下 are built by
-// src/pages/[locale]/conservative-values/daily-news/[entry].astro, which renders
-// no hero: a reader who opened one day's news must not have to scroll past an
-// introduction to reach it.
-import { Image } from 'astro:assets';
+// The h1 is the only heading the hero prints itself. The slogan is not
+// here; it is in the home hero.
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
-import { loadImage } from '../lib/images';
 import ValueTable from './ValueTable.astro';
 import { VALUE_QUOTE } from '../lib/value-points';
 import type { ValuesTab } from '../lib/values-tabs';
 
 interface Props {
   locale: Locale;
-  /** Which of the three pages this is. It decides what the hero holds. */
-  tab: ValuesTab;
-  /** The page's own title, printed as its one `h1`. Required on all three. */
+  /** Which of the two pages this is. It decides what the hero holds. */
+  tab: Extract<ValuesTab, 'values' | 'leftOrRight'>;
+  /** The page's own title, printed as its one `h1`. Required on both. */
   heading: string;
   /** Set when the heading is Chinese on a ja or en page, as `lang` demands. */
   headingLang?: string;
@@ -87,20 +54,9 @@ const TABLE_LABEL: Record<Locale, string> = {
 };
 const quote = isFirst ? VALUE_QUOTE[locale] : undefined;
 
-// The 十分鐘知天下 banner. It was the first line of
-// src/content/pages/daily-news/zh-tw.md until decision 31; it is loaded here
-// instead, because the prose now prints inside this block and the image belongs
-// above the line that introduces it, not inside the paragraph flow.
-//
-// One Chinese alt text for all three locales. The picture is a banner of Chinese
-// type — 福和會十分鐘知天下每日國際新聞 — and the archive it opens is Traditional
-// Chinese only, the same reason DailyNewsArchive.astro serves one list to all
-// three locales. The words are the ones the Markdown carried.
-const BANNER_ALT = '福和會十分鐘知天下每日國際新聞';
-const banner = tab === 'dailyNews' ? await loadImage('DailyNews1.jpg') : undefined;
 ---
 <div class="values-hero">
-  {/* The page's one h1. All three pages print it here; the check above makes a
+  {/* The page's one h1. Both pages print it here; the check above makes a
       missing or empty one a build error. */}
   <h1 class="page-title" lang={headingLang}>{heading}</h1>
   <slot name="notice" />
@@ -133,10 +89,6 @@ const banner = tab === 'dailyNews' ? await loadImage('DailyNews1.jpg') : undefin
           >{quote.source.label}<ExternalIcon /></a>
       </figcaption>
     </figure>
-  )}
-
-  {banner && (
-    <Image class="values-banner" src={banner} alt={BANNER_ALT} loading="eager" />
   )}
 
   <slot />

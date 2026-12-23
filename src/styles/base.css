@@ -253,7 +253,7 @@ img { max-width: 100%; height: auto; }
 }
 .block-lede { margin: 0; max-width: 40em; color: var(--ink-2); font-size: 15.5px; }
 
-.section-label, .daily-heading, .day-area-heading, .event-links-label, .cta-kicker {
+.section-label, .event-links-label, .cta-kicker {
   font-size: 13px; font-weight: 500; letter-spacing: .06em; color: var(--metal);
 }
 .aside-heading {
@@ -1355,25 +1355,56 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .tl-more summary:hover span { text-decoration: underline; }
 .tl-more[open] summary { margin-bottom: 10px; }
 
-/* ---------------------------------------------------- 十分鐘知天下 archive */
-.daily-archive { padding-bottom: 48px; }
-.daily-heading { margin: 28px 0 6px; }
-.daily-note { margin: 16px 0 18px; font-size: 14.5px; color: var(--ink-2); max-width: 40em; }
-.daily-archive .year-nav, .daily-archive .year-select { margin-inline: 0; }
-.daily-list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: 0 20px; }
-.daily-list li { border-top: 1px solid var(--rule-hair); }
-.daily-list a, .daily-missing { display: block; padding: 7px 0; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.daily-list a { color: var(--ink); text-decoration: none; }
-.daily-list a:hover { color: var(--accent); text-decoration: underline; }
-.daily-missing { color: var(--ink-2); cursor: help; text-decoration: line-through; }
-
+/* ---------------------------------------------------- 十分鐘知天下 */
+/* The index and the year pages: band, row of years, the newest day, the dates by month. */
+.dn-archive .tl-note { margin-top: 16px; }
+.dn-lead { padding-top: 36px; }
+.dn-lead-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.dn-lead-head .section-label { flex-basis: 100%; margin: 0; }
+.dn-lead-date { margin: 0; font-family: var(--serif); font-size: clamp(30px, 3.6vw, 44px); font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.dn-lead-date a { color: var(--ink); text-decoration: none; }
+.dn-lead-date a:hover { color: var(--accent); }
+.dn-lead .day-key { margin: 0; }
+.dn-lead .day-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 56px; }
+@media (min-width: 900px) { .dn-lead .day-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dn-lead-all { margin-top: 20px; }
+.dn-months { margin-top: 56px; }
+/* A year page: the dates follow the row of years. */
+.dn-months-only { margin-top: 20px; }
+.dn-months-only > .dn-month:first-child { border-top: 0; }
+.dn-months .block-title { margin-bottom: 20px; }
+.dn-archive-year { color: var(--metal); font-variant-numeric: tabular-nums; }
+.dn-month { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 24px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.dn-month-name { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 400; line-height: 40px; color: var(--ink); }
+.dn-days { list-style: none; margin: 0 -8px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.dn-days a, .dn-missing { display: flex; align-items: center; justify-content: center; height: 44px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.dn-days a { color: var(--ink); text-decoration: none; }
+.dn-days a:hover { color: var(--accent); text-decoration: underline; }
+.dn-missing { color: var(--ink-2); cursor: help; text-decoration: line-through; }
+@media (min-width: 720px) {
+  .dn-month { grid-template-columns: 5em minmax(0, 1fr); padding: 6px 0; }
+  .dn-days { margin: 0; display: flex; flex-wrap: wrap; }
+  .dn-days a, .dn-missing { width: 40px; height: 40px; }
+}
+/* Wide: one line for a month, one column for each day of the month, so the same day stands in the same column in every month. */
+@media (min-width: 1080px) {
+  .dn-days { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); }
+  .dn-days li { grid-column: var(--day); }
+  .dn-days a, .dn-missing { width: auto; }
+}
+/* An area's globe: the organisation's picture, flat on the page. TEMPORARY: two tints, one shown. */
+.area-globe { flex: none; display: block; width: var(--globe); height: var(--globe); }
+.area-globe img { display: block; width: 100%; height: 100%; }
+.area-globe-teal, [data-globes="teal"] .area-globe-green { display: none !important; }
+[data-globes="teal"] .area-globe-teal { display: block !important; }
 /* One day. */
 .day { padding-bottom: 48px; }
 .day > * { max-width: 62rem; }
 .day-key { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
 .day-date { margin: 36px 0 8px; font-size: clamp(36px, 5.2vw, 64px); font-weight: 200; line-height: 1.25; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
 .day-area { padding-top: 28px; }
-.day-area-heading { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--table); font-size: 15px; color: var(--ink); }
+.day-area-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--table); }
+.day-area-heading { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 400; line-height: 1.3; letter-spacing: .04em; color: var(--ink); }
 .day-items { list-style: none; margin: 0; padding: 0; }
 .day-item { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 2px 16px; padding: 10px 0;
   border-bottom: 1px solid var(--rule-hair); font-size: 15.5px; line-height: 1.75; }
@@ -1502,7 +1533,7 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 :is(.listing-title, .page-title, .day-date) {
   margin-bottom: 28px; padding-block: 36px 44px;
 }
-.listing-title .listing-year { color: var(--rim); }
+:is(.listing-title, .page-title) .listing-year { color: var(--rim); }
 
 /* The light strip under the header. On a page that is an item of its
    section's submenu, the submenu stands here: the tabs of 關於本會 and

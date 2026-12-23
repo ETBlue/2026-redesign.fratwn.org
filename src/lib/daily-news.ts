@@ -170,3 +170,38 @@ export function withNeighbours(dates: readonly string[]): DayNeighbours[] {
     next: i < sorted.length - 1 ? sorted[i + 1] : undefined,
   }));
 }
+
+/**
+ * The dates of one year in groups by month, for the grid of dates: the newest
+ * month first, the days of a month in the order of the calendar.
+ */
+export function monthsOf(dates: readonly string[]): Array<{ month: string; days: string[] }> {
+  const byMonth = new Map<string, string[]>();
+  for (const date of dates) {
+    const month = date.slice(0, 7);
+    byMonth.set(month, [...(byMonth.get(month) ?? []), date]);
+  }
+  return [...byMonth.keys()]
+    .sort((a, b) => b.localeCompare(a))
+    .map((month) => ({ month, days: byMonth.get(month)!.sort() }));
+}
+
+/**
+ * The items of one area that the index page shows for the newest day: at
+ * most `limit`, the marked ones (焦點) before the others, in the day's order.
+ */
+export function leadItems<T extends { focus?: boolean }>(items: readonly T[], limit: number): T[] {
+  const marked = items.filter((i) => i.focus);
+  const others = items.filter((i) => !i.focus);
+  const chosen = new Set([...marked, ...others].slice(0, limit));
+  return items.filter((i) => chosen.has(i));
+}
+
+/**
+ * The page's own sentence, short enough for the head band: without the name
+ * at its start and without the full stop.
+ */
+export function shortIntro(text: string | undefined, name: string): string | undefined {
+  if (text === undefined) return undefined;
+  return text.trim().replace(new RegExp(`^${name}[，,、\\s]*`), '').replace(/[。.]$/, '');
+}
