@@ -5,29 +5,20 @@ import { fileURLToPath } from 'node:url';
 import { PALETTES, DEFAULT_PALETTE, resolvePalette, paletteAttr, PALETTE_PREVIEW_SCRIPT } from '../src/lib/palette';
 
 describe('the build-time scheme', () => {
-  it('knows six schemes, green first', () => {
-    expect(PALETTES).toEqual(['green', 'blue', 'teal', 'warm', 'warm-green', 'classic']);
-    expect(DEFAULT_PALETTE).toBe('green');
+  it('knows three schemes, teal first', () => {
+    expect(PALETTES).toEqual(['teal', 'warm', 'classic']);
+    expect(DEFAULT_PALETTE).toBe('teal');
   });
-  it('reads FRA_PALETTE', () => {
-    expect(resolvePalette('blue')).toBe('blue');
-    expect(resolvePalette('teal')).toBe('teal');
-    expect(resolvePalette('warm')).toBe('warm');
-    expect(resolvePalette('warm-green')).toBe('warm-green');
-    expect(resolvePalette('classic')).toBe('classic');
-    expect(resolvePalette('green')).toBe('green');
+  it('accepts each known scheme', () => {
+    for (const p of PALETTES) expect(resolvePalette(p)).toBe(p);
   });
-  it('falls back to green for nothing or an unknown value', () => {
-    expect(resolvePalette(undefined)).toBe('green');
-    expect(resolvePalette('')).toBe('green');
-    expect(resolvePalette('navy')).toBe('green');
-    expect(resolvePalette('BLUE')).toBe('green');
+  it('falls back to teal for nothing, an unknown value or a removed scheme', () => {
+    for (const v of [undefined, '', 'navy', 'TEAL', 'green', 'blue', 'warm-green']) expect(resolvePalette(v)).toBe('teal');
   });
-  it('sets no attribute for green, so green is the default when nothing is set', () => {
-    expect(paletteAttr('green')).toBeUndefined();
-    expect(paletteAttr('blue')).toBe('blue');
-    expect(paletteAttr('teal')).toBe('teal');
+  it('sets no attribute for teal, so teal is the default when nothing is set', () => {
+    expect(paletteAttr('teal')).toBeUndefined();
     expect(paletteAttr('warm')).toBe('warm');
+    expect(paletteAttr('classic')).toBe('classic');
   });
 });
 
@@ -51,34 +42,38 @@ function run(search: string, stored: Record<string, string> = {}, opts: { noStor
 }
 
 describe('the preview switch (temporary)', () => {
-  it('applies ?palette=blue and remembers it for the tab', () => {
-    const r = run('?palette=blue');
-    expect(r.attrs['data-palette']).toBe('blue');
-    expect(Object.values(r.store)).toEqual(['blue']);
+  it('applies ?palette=warm and remembers it for the tab', () => {
+    const r = run('?palette=warm');
+    expect(r.attrs['data-palette']).toBe('warm');
+    expect(Object.values(r.store)).toEqual(['warm']);
   });
-  it('keeps the remembered scheme on the next page', () => {
-    const first = run('?palette=teal');
-    expect(run('', first.store).attrs['data-palette']).toBe('teal');
+  it('uses the remembered scheme on the next page', () => {
+    const first = run('?palette=classic');
+    expect(run('', first.store).attrs['data-palette']).toBe('classic');
   });
-  it('a new value replaces the remembered one, and green switches back', () => {
-    const first = run('?palette=teal');
-    const second = run('?palette=green', first.store);
-    expect(second.attrs['data-palette']).toBe('green');
-    expect(Object.values(second.store)).toEqual(['green']);
+  it('a new value replaces the remembered one, and teal switches back', () => {
+    const first = run('?palette=warm');
+    const second = run('?palette=teal', first.store);
+    expect(second.attrs['data-palette']).toBe('teal');
+    expect(Object.values(second.store)).toEqual(['teal']);
   });
-  it.each(['warm', 'warm-green', 'classic'])('applies ?palette=%s', (p) => expect(run(`?palette=${p}`).attrs['data-palette']).toBe(p));
-  it('ignores unknown values', () => {
-    const r = run('?palette=red');
-    expect(r.attrs).toEqual({});
-    expect(r.store).toEqual({});
-    expect(run('?palette=red', { 'fra-palette': 'blue' }).attrs['data-palette']).toBe('blue');
+  it.each(['teal', 'warm', 'classic'])('applies ?palette=%s', (p) => expect(run(`?palette=${p}`).attrs['data-palette']).toBe(p));
+  it('ignores unknown values and the keys of removed schemes', () => {
+    for (const old of ['red', 'green', 'blue', 'warm-green']) {
+      const r = run(`?palette=${old}`);
+      expect(r.attrs, old).toEqual({});
+      expect(r.store, old).toEqual({});
+      // A removed scheme that a tab still remembers is ignored too.
+      expect(run('', { 'fra-palette': old }).attrs, old).toEqual({});
+    }
+    expect(run('?palette=red', { 'fra-palette': 'warm' }).attrs['data-palette']).toBe('warm');
     expect(run('', { 'fra-palette': '"><script>' }).attrs).toEqual({});
   });
   it('does nothing without a query or a stored value', () => {
     expect(run('').attrs).toEqual({});
   });
   it('still applies the query when the browser blocks sessionStorage', () => {
-    expect(run('?palette=blue', {}, { noStorage: true }).attrs['data-palette']).toBe('blue');
+    expect(run('?palette=warm', {}, { noStorage: true }).attrs['data-palette']).toBe('warm');
     expect(run('', {}, { noStorage: true }).attrs).toEqual({});
   });
   it('is small', () => expect(PALETTE_PREVIEW_SCRIPT.length).toBeLessThan(480));
@@ -100,7 +95,7 @@ describe('the built pages', () => {
       expect(body, p).not.toMatch(/palette/i);
     }
   });
-  it.skipIf(!existsSync(dist) || !!process.env.FRA_PALETTE)('default to green: <html> has no data-palette', () => {
+  it.skipIf(!existsSync(dist) || !!process.env.FRA_PALETTE)('default to teal: <html> has no data-palette', () => {
     for (const p of pages) expect(readFileSync(dist + p, 'utf8')).not.toMatch(/<html[^>]*data-palette/);
   });
 });

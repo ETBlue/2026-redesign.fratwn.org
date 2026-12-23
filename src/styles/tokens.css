@@ -1,80 +1,73 @@
 /* src/styles/tokens.css
    圓桌 / The Round Table. See docs/design/roundtable.md.
 
-   The palette is tuned to the registered FRA logo (src/images/logo/FRAlogo.png),
-   so the logo and the page look like one design. Colours sampled from the PNG
-   on 2026-12-22:
-
-   - the island: forest green, mean #347138, dark parts #1b532c (hue 137°)
-   - the globe: deep navy #032d46, mid blue #1b6890, light blue #5195c2
-
-   - Pine lacquer (--table): the island's dark green, made deeper. Same hue
-     (136°). It is the table, the 座上賓 band and the footer.
-   - Links (--accent): the island's dark green itself, #1b532c.
-   - Paper, sheet, pewter: light greys with a little of the same green.
-   - In this scheme the globe's blue stays in the logo only. Mid blue and bright green are
-     left out of the page on purpose: in Taiwan they read as the colours of
-     the two big parties.
+   The primary colour is the standard teal of 福和會. Two values of it are on
+   record:
+   - #008b8b (`darkcyan`): the header of the earlier website (legacy/fra.css);
+   - #00a89c: the teal of the slogan banner (FRAslogan.svg), with #129f94.
+   Both are used as they are on the table top, where no small text depends
+   on them. White text on them is under AA (4.1:1 and 3.0:1). So the bands
+   that carry text (--table, --table-2) use the same teal made a little
+   deeper, until white text is AA: #007b78 is 5.1:1, #008482 is 4.5:1.
+   - Links (--accent): a deeper teal, AA on paper.
+   - Paper, sheet, pewter: cool light greys, so the teal leads.
+   - The colours of the logo (blue globe, green island) stay in the logo.
    Every text pair is WCAG AA or better (tests/palette.test.ts). */
 :root {
-  --paper: #ebeee9;      /* 14.3:1 with --ink */
-  --sheet: #f8f9f6;
-  --linen: #e0e5dd;
-  --ink: #132116;
-  --ink-2: #4a5850;      /* 6.4:1 on paper */
-  --rule: #c6cec5;
-  --rule-hair: #dde2da;
-
-  --table: #13341c;      /* pine lacquer: the hue of the logo's island */
-  --table-2: #22502f;
-  --table-edge: #071a0c;
-  --rim: #c6d2c9;        /* 8.8:1 on the lacquer */
-  --rim-2: #9fb29f;      /* 6.1:1 on the lacquer */
-
-  --accent: #1b532c;     /* links: the logo's dark island green. 7.7:1 on paper */
-  --metal: #536256;      /* 5.5:1 on paper, 5.2:1 on the hero floor */
-  --accent-soft: rgba(27, 83, 44, .28);
-  --notice-border: #8c9c8e;
-  --notice-bg: rgba(27, 83, 44, .05);
-
-  --shadow-print: 0 1px 1px rgba(12, 38, 20, .10), 0 12px 28px -12px rgba(12, 38, 20, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(12, 38, 20, .08), 0 18px 40px -24px rgba(12, 38, 20, .45);
-  --seat: radial-gradient(circle at 34% 30%, #e9eee9 0, #8fa091 38%, #3f5041 100%);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-
-  --shade-rgb: 12, 38, 20;
-  --glow-rgb: 70, 128, 84;
-  --rim-rgb: 198, 210, 201;
-  --inlay: #bccabf;
-  --inlay-rgb: 188, 202, 191;
-  --sheet-rgb: 248, 249, 246;
-  --floor-1: #f1f3ef;
-  --floor-2: #e3e8e1;
-  --lacquer-guests-end: #0b2211;
-  --lacquer-footer-end: #08170a;
-  --lacquer-band-end: #0b2211;
-  --lacquer-gap: #0b2211;
-  --mark-grid: #93ad96;        /* the meridians on the table tops */
-  --mark-tropic: #a8d4b0;      /* the Tropic of Cancer on the home table: pale mint, the one light accent */
-  --sv-top-0: #24532f;
-  --sv-top-1: #14371d;
-  --sv-top-2: #0d2714;
-  --sv-side-0: #06150a;
-  --sv-side-1: #173920;
-  --sv-side-2: #050f08;
-  --sv-land-0: #e8eee9;
-  --sv-land-1: #b4c3b4;
-  --sv-land-2: #849886;
-  --sv-sphere-0: #eef2ee;
-  --sv-sphere-1: #97a699;
-  --sv-sphere-2: #445546;
-  --sv-lacquer-0: #2e5e39;
-  --sv-lacquer-1: #183d22;
-  --sv-lacquer-2: #13341c;
-  --sv-lacquer-3: #0a1f10;
-  --sv-pewter-0: #e9eee9;
-  --sv-pewter-1: #8fa091;
-  --sv-pewter-2: #3f5041;
+  --paper: #ecf1f1;
+  --sheet: #f9fbfb;
+  --linen: #e0e8e8;
+  --ink: #0e2627;
+  --ink-2: #45595a;
+  --rule: #c3cfcf;
+  --rule-hair: #dae4e4;
+  --table: #007b78;
+  --table-2: #008482;
+  --table-edge: #004f4d;
+  --rim: #f4fbfa;
+  --rim-2: #e3f5f3;
+  --accent: #006664;
+  --metal: #4d6264;
+  --accent-soft: rgba(0, 102, 100, .28);
+  --notice-border: #7fa3a2;
+  --notice-bg: rgba(0, 102, 100, .05);
+  --shadow-print: 0 1px 1px rgba(0, 60, 58, .10), 0 12px 28px -12px rgba(0, 60, 58, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(0, 60, 58, .08), 0 18px 40px -24px rgba(0, 60, 58, .45);
+  --seat: radial-gradient(circle at 34% 30%, #f0f5f5 0, #9bafb0 38%, #476061 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .14 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shade-rgb: 0, 60, 58;
+  --glow-rgb: 0, 168, 156;
+  --rim-rgb: 244, 251, 250;
+  --inlay: #c9ebe7;
+  --inlay-rgb: 201, 235, 231;
+  --sheet-rgb: 249, 251, 251;
+  --floor-1: #f2f6f6;
+  --floor-2: #e3eaea;
+  --lacquer-guests-end: #006c69;
+  --lacquer-footer-end: #00605e;
+  --lacquer-band-end: #006e6b;
+  --lacquer-gap: #007b78;
+  --mark-grid: #8fe0d8;
+  --mark-tropic: #ffffff;
+  --sv-top-0: #008b8b;
+  --sv-top-1: #00968f;
+  --sv-top-2: #00a89c;
+  --sv-side-0: #004b49;
+  --sv-side-1: #006a67;
+  --sv-side-2: #003f3e;
+  --sv-land-0: #ffffff;
+  --sv-land-1: #e6f3f1;
+  --sv-land-2: #bcd9d6;
+  --sv-sphere-0: #f3f7f7;
+  --sv-sphere-1: #a1b3b4;
+  --sv-sphere-2: #4a6263;
+  --sv-lacquer-0: #00a89c;
+  --sv-lacquer-1: #008b8b;
+  --sv-lacquer-2: #007b78;
+  --sv-lacquer-3: #006260;
+  --sv-pewter-0: #f0f5f5;
+  --sv-pewter-1: #9bafb0;
+  --sv-pewter-2: #476061;
 
   /* No web fonts. The system's own CJK faces: a sans for the voice of the
      site (headings, names, navigation), a serif only for long reading. */
@@ -90,152 +83,23 @@
 @media (min-width: 1280px) { :root { --gutter: 48px; } }
 
 /* ── The three colour schemes ────────────────────────────────────────────
-   The block above is `green`, the default. The blocks below are `blue`,
-   `teal`, `warm`, `warm-green` and `classic`. `data-palette` on <html> selects one (src/lib/palette.ts):
+   The block above is `teal`, the default. The blocks below are `warm` and
+   `classic`. `data-palette` on <html> selects one (src/lib/palette.ts):
    FRA_PALETTE sets it at build time, and the temporary ?palette= preview
    switch sets it in the browser. Each block sets every colour token of the
-   green block, role for role, and keeps the same lightness steps, so every
-   text pair has the same contrast in all three (tests/palette.test.ts).
+   teal block, role for role. All three have the organisation's teal as the
+   primary colour: the bands, the footer, the table and the primary button.
+   They differ in paper, ink, metal and links.
    The logo, the favicon and the share image are the same in every scheme. */
 
-/* blue: the blues of the globe in the logo. Sampled: deep navy #032d46,
-   mid blue #1b6890, light blue #5195c2 (hue 201° to 204°).
-   - Sea lacquer (--table): the globe's deep navy, a little lighter and
-     calmer, so the logo's own dark edge still reads on the plate.
-   - Links (--accent): the globe's mid blue, made deeper for small text.
-   - The tropic (--mark-tropic): the globe's light blue, made pale. */
-:root[data-palette="blue"] {
-  --paper: #eaeef0;
-  --sheet: #f7f8fa;
-  --linen: #dfe5e8;
-  --ink: #122028;
-  --ink-2: #475760;
-  --rule: #c6ccd0;
-  --rule-hair: #dce1e5;
-  --table: #0e3146;
-  --table-2: #1b4b69;
-  --table-edge: #031826;
-  --rim: #c8d0d5;
-  --rim-2: #9db0bb;
-  --accent: #114d71;
-  --metal: #50606b;
-  --accent-soft: rgba(17, 77, 113, .28);
-  --notice-border: #8a9ba5;
-  --notice-bg: rgba(17, 77, 113, .05);
-  --shadow-print: 0 1px 1px rgba(7, 36, 53, .10), 0 12px 28px -12px rgba(7, 36, 53, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(7, 36, 53, .08), 0 18px 40px -24px rgba(7, 36, 53, .45);
-  --seat: radial-gradient(circle at 34% 30%, #eaeef0 0, #8d9fa9 38%, #3e4e57 100%);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .1 0 0 0 0 .18 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  --shade-rgb: 7, 36, 53;
-  --glow-rgb: 55, 122, 164;
-  --rim-rgb: 200, 208, 213;
-  --inlay: #bec8ce;
-  --inlay-rgb: 190, 200, 206;
-  --sheet-rgb: 247, 248, 250;
-  --floor-1: #f0f3f4;
-  --floor-2: #e3e8ea;
-  --lacquer-guests-end: #07202f;
-  --lacquer-footer-end: #06151f;
-  --lacquer-band-end: #07202f;
-  --lacquer-gap: #07202f;
-  --mark-grid: #91aaba;
-  --mark-tropic: #a9d0ea;
-  --sv-top-0: #1d4d6c;
-  --sv-top-1: #0e344b;
-  --sv-top-2: #092536;
-  --sv-side-0: #03131e;
-  --sv-side-1: #12364c;
-  --sv-side-2: #030f15;
-  --sv-land-0: #e9edf0;
-  --sv-land-1: #b6c1c7;
-  --sv-land-2: #8195a2;
-  --sv-sphere-0: #eff1f3;
-  --sv-sphere-1: #95a4ae;
-  --sv-sphere-2: #41535f;
-  --sv-lacquer-0: #285977;
-  --sv-lacquer-1: #123950;
-  --sv-lacquer-2: #0e3146;
-  --sv-lacquer-3: #061c2a;
-  --sv-pewter-0: #eaeef0;
-  --sv-pewter-1: #8d9fa9;
-  --sv-pewter-2: #3e4e57;
-}
-
-/* teal: the main colour of the earlier 福和會 website. Its header is
-   `darkcyan` (#008b8b) and its menu hover is `teal` (#008080), hue 180°.
-   That teal is too bright for a wide dark band and too light for small
-   text on paper, so it is used as a hue, not as a flat fill.
-   - Teal lacquer (--table): the same hue, made deep.
-   - Links (--accent): the teal itself, darkened until it is AA on paper.
-   - The tropic (--mark-tropic): a pale aquamarine, after the old site's
-     `mediumaquamarine`. */
-:root[data-palette="teal"] {
-  --paper: #e9eeee;
-  --sheet: #f7f9f9;
-  --linen: #dee5e5;
-  --ink: #102829;
-  --ink-2: #45585a;
-  --rule: #c5cdce;
-  --rule-hair: #dae2e2;
-  --table: #093c3e;
-  --table-2: #155c5f;
-  --table-edge: #011f21;
-  --rim: #c6d1d2;
-  --rim-2: #96b2b4;
-  --accent: #00696b;
-  --metal: #4d6264;
-  --accent-soft: rgba(10, 94, 98, .28);
-  --notice-border: #859c9e;
-  --notice-bg: rgba(10, 94, 98, .05);
-  --shadow-print: 0 1px 1px rgba(4, 44, 47, .10), 0 12px 28px -12px rgba(4, 44, 47, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(4, 44, 47, .08), 0 18px 40px -24px rgba(4, 44, 47, .45);
-  --seat: radial-gradient(circle at 34% 30%, #e9edee 0, #88a0a2 38%, #405c5e 100%);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .14 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  --shade-rgb: 4, 44, 47;
-  --glow-rgb: 51, 126, 130;
-  --rim-rgb: 198, 209, 210;
-  --inlay: #bcc9ca;
-  --inlay-rgb: 188, 201, 202;
-  --sheet-rgb: 247, 249, 249;
-  --floor-1: #eff3f3;
-  --floor-2: #e1e7e8;
-  --lacquer-guests-end: #042829;
-  --lacquer-footer-end: #041c1d;
-  --lacquer-band-end: #042829;
-  --lacquer-gap: #042829;
-  --mark-grid: #87aeb0;
-  --mark-tropic: #a3dcd0;
-  --sv-top-0: #165e62;
-  --sv-top-1: #0a3f42;
-  --sv-top-2: #052d30;
-  --sv-side-0: #02191b;
-  --sv-side-1: #0d4144;
-  --sv-side-2: #021313;
-  --sv-land-0: #e8edee;
-  --sv-land-1: #b3c1c2;
-  --sv-land-2: #7b989a;
-  --sv-sphere-0: #eef1f2;
-  --sv-sphere-1: #91a6a8;
-  --sv-sphere-2: #3e5556;
-  --sv-lacquer-0: #206b6f;
-  --sv-lacquer-1: #0d4548;
-  --sv-lacquer-2: #093c3e;
-  --sv-lacquer-3: #042526;
-  --sv-pewter-0: #e9edee;
-  --sv-pewter-1: #88a0a2;
-  --sv-pewter-2: #405c5e;
-}
-
-/* warm: the colours of the 橋樑 (Bridge) design direction, blended with the
-   colours of the logo. 橋樑 has an ivory page (#F7F5EE), a navy (#16233B),
-   navy-black ink (#121C2E) and brass (#A9842F, text #7D5E1C, light #C9A45A).
-   The logo's globe has a deep navy (#032d46) and a mid blue (#1b6890).
-   - Paper, sheet, linen: warm ivory.
-   - Navy lacquer (--table): between 橋樑's navy and the globe's navy.
-   - Links (--accent): the globe's mid blue, made deeper.
-   - Brass is the metal of this scheme: the seats, the inlay lines, the
-     meridians and the tropic on the table, and Taiwan as a brass inlay.
-     Small brass text (--metal) is the dark brass, which is AA on paper. */
+/* warm: the paper and the brass of the 橋樑 (Bridge) design direction, with
+   the organisation's teal as the primary colour.
+   - Paper, sheet, linen: warm ivory. Ink: 橋樑's navy-black.
+   - Teal bands (--table): the hue of the banner teal (#00a89c, 176°).
+   - Links (--accent): a deep teal.
+   - Brass is the metal: the seats, the inlay lines, the meridians and the
+     tropic on the table, and Taiwan as a pale brass inlay. Small brass text
+     (--metal) is the dark brass, which is AA on paper. */
 :root[data-palette="warm"] {
   --paper: #f3efe4;
   --sheet: #fbf9f3;
@@ -244,139 +108,66 @@
   --ink-2: #4b5466;
   --rule: #d6cfbd;
   --rule-hair: #e4decd;
-
-  --table: #14263d;
-  --table-2: #234566;
-  --table-edge: #08111f;
-  --rim: #ddd6c4;
-  --rim-2: #b9ae93;
-
-  --accent: #17496b;
+  --table: #007a71;
+  --table-2: #00847a;
+  --table-edge: #00504a;
+  --rim: #fdf9ee;
+  --rim-2: #f9f3e2;
+  --accent: #00635c;
   --metal: #6f5318;
-  --accent-soft: rgba(23, 73, 107, .28);
+  --accent-soft: rgba(0, 99, 92, .28);
   --notice-border: #a89a78;
   --notice-bg: rgba(169, 132, 47, .07);
-
-  --shadow-print: 0 1px 1px rgba(14, 24, 40, .10), 0 12px 28px -12px rgba(14, 24, 40, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(14, 24, 40, .08), 0 18px 40px -24px rgba(14, 24, 40, .45);
+  --shadow-print: 0 1px 1px rgba(14, 42, 42, .10), 0 12px 28px -12px rgba(14, 42, 42, .35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(14, 42, 42, .08), 0 18px 40px -24px rgba(14, 42, 42, .45);
   --seat: radial-gradient(circle at 34% 30%, #f6ecd2 0, #c2a05a 38%, #6e5420 100%);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .11 0 0 0 0 .05 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-
-  --shade-rgb: 14, 24, 40;
-  --glow-rgb: 52, 96, 138;
-  --rim-rgb: 221, 214, 196;
-  --inlay: #c9a45a;
-  --inlay-rgb: 201, 164, 90;
+  --shade-rgb: 14, 42, 42;
+  --glow-rgb: 0, 168, 156;
+  --rim-rgb: 253, 249, 238;
+  --inlay: #ecd28e;
+  --inlay-rgb: 236, 210, 142;
   --sheet-rgb: 251, 249, 243;
   --floor-1: #f8f5ec;
   --floor-2: #ebe6d8;
-  --lacquer-guests-end: #0b1727;
-  --lacquer-footer-end: #070f1b;
-  --lacquer-band-end: #0b1727;
-  --lacquer-gap: #0b1727;
-  --mark-grid: #a48d55;
-  --mark-tropic: #e3c27a;
-  --sv-top-0: #27486a;
-  --sv-top-1: #15293f;
-  --sv-top-2: #0d1a2b;
-  --sv-side-0: #060d18;
-  --sv-side-1: #172c44;
-  --sv-side-2: #050a12;
-  --sv-land-0: #f6ecd2;
-  --sv-land-1: #dcc188;
-  --sv-land-2: #ab8c47;
+  --lacquer-guests-end: #006e66;
+  --lacquer-footer-end: #00625b;
+  --lacquer-band-end: #007068;
+  --lacquer-gap: #007a71;
+  --mark-grid: #e0c887;
+  --mark-tropic: #f8e6ae;
+  --sv-top-0: #008b8b;
+  --sv-top-1: #00968f;
+  --sv-top-2: #00a89c;
+  --sv-side-0: #004d47;
+  --sv-side-1: #006c64;
+  --sv-side-2: #00413c;
+  --sv-land-0: #fdf3d6;
+  --sv-land-1: #ecd59c;
+  --sv-land-2: #c9a85e;
   --sv-sphere-0: #f8efd8;
   --sv-sphere-1: #c9a862;
   --sv-sphere-2: #755a22;
-  --sv-lacquer-0: #2c4f72;
-  --sv-lacquer-1: #183049;
-  --sv-lacquer-2: #14263d;
-  --sv-lacquer-3: #0a1422;
+  --sv-lacquer-0: #00a89c;
+  --sv-lacquer-1: #008b8b;
+  --sv-lacquer-2: #007a71;
+  --sv-lacquer-3: #00645d;
   --sv-pewter-0: #f6ecd2;
   --sv-pewter-1: #c2a05a;
   --sv-pewter-2: #6e5420;
 }
 
-/* warm-green: the same idea as warm (橋樑's ivory paper and brass, blended
-   with the logo), but the primary colour is the green of Taiwan in the logo
-   (island #347138, dark parts #1b532c), not navy.
-   - Green lacquer (--table): hue 126°, between the island's two greens. It
-     is 10° warmer than the lacquer of the green scheme, and richer.
-   - Links (--accent): the island's dark green itself.
-   - Paper, brass, seats, the tropic: as in warm. */
-:root[data-palette="warm-green"] {
-  --paper: #f3efe4;
-  --sheet: #fbf9f3;
-  --linen: #e9e3d3;
-  --ink: #16211a;
-  --ink-2: #4a5546;
-  --rule: #d6cfbd;
-  --rule-hair: #e4decd;
-
-  --table: #1e4622;
-  --table-2: #2f6535;
-  --table-edge: #0b1f0e;
-  --rim: #e0d9c8;
-  --rim-2: #c2b89e;
-
-  --accent: #1b532c;
-  --metal: #6f5318;
-  --accent-soft: rgba(27, 83, 44, .28);
-  --notice-border: #a89a78;
-  --notice-bg: rgba(169, 132, 47, .07);
-
-  --shadow-print: 0 1px 1px rgba(18, 34, 20, .10), 0 12px 28px -12px rgba(18, 34, 20, .35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(18, 34, 20, .08), 0 18px 40px -24px rgba(18, 34, 20, .45);
-  --seat: radial-gradient(circle at 34% 30%, #f6ecd2 0, #c2a05a 38%, #6e5420 100%);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .11 0 0 0 0 .05 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-
-  --shade-rgb: 18, 34, 20;
-  --glow-rgb: 86, 140, 84;
-  --rim-rgb: 224, 217, 200;
-  --inlay: #d2b066;
-  --inlay-rgb: 210, 176, 102;
-  --sheet-rgb: 251, 249, 243;
-  --floor-1: #f8f5ec;
-  --floor-2: #ebe6d8;
-  --lacquer-guests-end: #112a15;
-  --lacquer-footer-end: #0b1c0e;
-  --lacquer-band-end: #112a15;
-  --lacquer-gap: #112a15;
-  --mark-grid: #ab985e;
-  --mark-tropic: #e3c27a;
-  --sv-top-0: #2f6535;
-  --sv-top-1: #1f4823;
-  --sv-top-2: #143117;
-  --sv-side-0: #0a1a0c;
-  --sv-side-1: #214a25;
-  --sv-side-2: #071209;
-  --sv-land-0: #f6ecd2;
-  --sv-land-1: #dcc188;
-  --sv-land-2: #ab8c47;
-  --sv-sphere-0: #f8efd8;
-  --sv-sphere-1: #c9a862;
-  --sv-sphere-2: #755a22;
-  --sv-lacquer-0: #3a7340;
-  --sv-lacquer-1: #24522a;
-  --sv-lacquer-2: #1e4622;
-  --sv-lacquer-3: #102813;
-  --sv-pewter-0: #f6ecd2;
-  --sv-pewter-1: #c2a05a;
-  --sv-pewter-2: #6e5420;
-}
-
-/* classic: the colours of the first version of this site, before 圓桌:
-   paper #faf9f6, ink #12161c, brick red #8c2f24, rules #d8d4cb and #e6e2d9,
-   notice gold #c9b458. That version had no dark band, no table and no seat,
-   so those roles are filled from the same family:
+/* classic: the colours of the first version of this site, before 圓桌
+   (paper #faf9f6, ink #12161c, brick red #8c2f24, rules #d8d4cb and #e6e2d9,
+   notice gold #c9b458), with the organisation's teal as the primary colour.
    - Sheet is the first version's paper; the page (--paper) is one step
-     deeper, so a raised sheet still shows.
-   - Ink lacquer (--table): the ink, lifted a little. It is the dark bands,
-     the table top and the buttons.
-   - Links (--accent): the brick red itself. It is the only red on the page,
-     with a faint brick light at the top of the dark bands.
-   - Gold is the metal: the seats, the inlay lines, the tropic. Small gold
-     text (--metal) is a dark gold, which is AA on paper.
+     deeper, so a raised sheet still shows. Ink is near black.
+   - Teal bands (--table): the hue of the earlier website's header (180°).
+   - Links (--accent): the brick red itself. It is used for links and the
+     focus ring only, never as a fill.
+   - The seats and the small labels (--metal) are the ink, not a metal.
+   - Gold (the first version's notice gold) is for thin lines only: the
+     inlay lines, the tropic, the notice border.
    - Taiwan on the table is a paper inlay. */
 :root[data-palette="classic"] {
   --paper: #f3f1eb;
@@ -386,57 +177,53 @@
   --ink-2: #4e545c;
   --rule: #d8d4cb;
   --rule-hair: #e6e2d9;
-
-  --table: #1a1f27;
-  --table-2: #2c333e;
-  --table-edge: #0a0c10;
-  --rim: #e2ddd2;
-  --rim-2: #b4ad9f;
-
+  --table: #007a7a;
+  --table-2: #008484;
+  --table-edge: #004e4e;
+  --rim: #fbfaf6;
+  --rim-2: #f4f2eb;
   --accent: #8c2f24;
-  --metal: #6e5c1c;
+  --metal: #4a505a;
   --accent-soft: rgba(140, 47, 36, .28);
   --notice-border: #c9b458;
   --notice-bg: rgba(201, 180, 88, .10);
-
   --shadow-print: 0 1px 1px rgba(18, 22, 28, .10), 0 12px 28px -12px rgba(18, 22, 28, .35);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 1px 2px rgba(18, 22, 28, .08), 0 18px 40px -24px rgba(18, 22, 28, .45);
-  --seat: radial-gradient(circle at 34% 30%, #f4eecf 0, #c9b458 38%, #72621f 100%);
+  --seat: radial-gradient(circle at 34% 30%, #c9ced6 0, #4a515c 38%, #12161c 100%);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-
   --shade-rgb: 18, 22, 28;
-  --glow-rgb: 122, 52, 42;
-  --rim-rgb: 226, 221, 210;
-  --inlay: #c9b458;
-  --inlay-rgb: 201, 180, 88;
+  --glow-rgb: 0, 168, 156;
+  --rim-rgb: 251, 250, 246;
+  --inlay: #e6d68e;
+  --inlay-rgb: 230, 214, 142;
   --sheet-rgb: 250, 249, 246;
   --floor-1: #fbfaf7;
   --floor-2: #eeebe4;
-  --lacquer-guests-end: #0f1217;
-  --lacquer-footer-end: #0a0c10;
-  --lacquer-band-end: #0f1217;
-  --lacquer-gap: #0f1217;
-  --mark-grid: #8f8a78;
-  --mark-tropic: #dccb7c;
-  --sv-top-0: #2e3541;
-  --sv-top-1: #1b2028;
-  --sv-top-2: #11141a;
-  --sv-side-0: #07090c;
-  --sv-side-1: #1e242d;
-  --sv-side-2: #050608;
-  --sv-land-0: #fbfaf6;
-  --sv-land-1: #dbd6c8;
-  --sv-land-2: #a59f8e;
-  --sv-sphere-0: #f6f0d4;
-  --sv-sphere-1: #cdb95f;
-  --sv-sphere-2: #766522;
-  --sv-lacquer-0: #353d4a;
-  --sv-lacquer-1: #20262f;
-  --sv-lacquer-2: #1a1f27;
-  --sv-lacquer-3: #0c0e12;
-  --sv-pewter-0: #f4eecf;
-  --sv-pewter-1: #c9b458;
-  --sv-pewter-2: #72621f;
+  --lacquer-guests-end: #006b6b;
+  --lacquer-footer-end: #006262;
+  --lacquer-band-end: #006d6d;
+  --lacquer-gap: #007a7a;
+  --mark-grid: #bfe3df;
+  --mark-tropic: #f3e6a6;
+  --sv-top-0: #008b8b;
+  --sv-top-1: #00968f;
+  --sv-top-2: #00a89c;
+  --sv-side-0: #004a4a;
+  --sv-side-1: #006969;
+  --sv-side-2: #003e3e;
+  --sv-land-0: #ffffff;
+  --sv-land-1: #f3f0e6;
+  --sv-land-2: #cfc9b8;
+  --sv-sphere-0: #c9ced6;
+  --sv-sphere-1: #4a515c;
+  --sv-sphere-2: #12161c;
+  --sv-lacquer-0: #00a89c;
+  --sv-lacquer-1: #008b8b;
+  --sv-lacquer-2: #007a7a;
+  --sv-lacquer-3: #006161;
+  --sv-pewter-0: #c9ced6;
+  --sv-pewter-1: #4a515c;
+  --sv-pewter-2: #12161c;
 }
 
 /* The TW faces, kept apart so a TW Mandarin passage on a ja or en page can
