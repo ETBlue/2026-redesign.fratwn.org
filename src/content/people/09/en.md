@@ -1,6 +1,7 @@
 ---
 name: "Kuo-Huang Hsieh"
-role: "Excutive Director Prof."
+role: "Excutive Director"
+prefix: "Prof."
 ---
 
 - Founding Director of Institute of Polymer Science and Engineering, National Taiwan University

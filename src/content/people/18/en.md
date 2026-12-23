@@ -1,6 +1,7 @@
 ---
 name: "Ethan Strange"
-role: "Director Dr."
+role: "Director"
+prefix: "Dr."
 ---
 
 - President of Universal Dental Center

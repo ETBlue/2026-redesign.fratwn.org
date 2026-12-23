@@ -62,7 +62,7 @@ const DIED_LABEL: Record<Locale, string> = {
           <Image class="person-portrait" src={portrait} alt="" width={96} height={96} loading="lazy" />
         )}
         <h2 class="person-name" lang={lang}>
-          <span lang={lang ? undefined : nameLang(entry.data.name, locale)}>{entry.data.name}</span>
+          {entry.data.prefix && <span class="person-prefix">{entry.data.prefix} </span>}<span lang={lang ? undefined : nameLang(entry.data.name, locale)}>{entry.data.name}</span>
           {person.data.died && (
             <span class="person-dates">
               {' '}({DIED_LABEL[locale]} {formatEventDate(person.data.died, locale)})
