@@ -2,6 +2,19 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (eighth): no slogan block on the 關於本會 pages
+
+The three 關於本會 pages (大事紀, 福和會成員, 出版品) no longer open with the
+slogan block, in all three locales. The home hero now carries the slogan,
+the four values, the name and the mission line, so these pages do not
+repeat them.
+
+- Page order: header → breadcrumb → tab strip → the page's `h1` → content.
+- The tab strip and the `h1` form one head band, the same as on the
+  十分鐘知天下 day pages (18 px above the strip, 22 px between strip and title).
+- `Slogan.astro` and its styles are removed. The words stay in
+  `src/lib/slogan.ts`, which the home hero reads.
+
 ## Note, 2026-12-23 (seventh): serif display type, with small font files
 
 The site's display text is a serif. Reading text and controls stay sans.
@@ -981,7 +994,7 @@ alternative behind the same switch.
 | Home | 1. The room: slogan, values, name, mission line (in this order since 2026-12-23), the table in perspective with the six value points of 保守價值 at it (en shows a draft translation), and two buttons (about, members). On a phone the table comes after the mission line. 2. 本會工作. 3. Newest events: one lead, three agenda rows. 3b. 國際夥伴交流: three columns (Taiwan, the US, Japan), filled from the events. 4. 座上賓 on the lacquer band: guests by place, then 出訪交流. 4b. 支持福和會. 5. 十分鐘知天下 and 保守觀點. |
 | Section listing and year pages | Large title on the lacquer band, a count line, the year row, then agenda rows. |
 | Event page | Date and title, a wide cover photo as a print, the report in serif. Beside it: 在座來賓 on a place card, 相關報導 (printed once), and a link to the photos. Then the gallery. |
-| 關於本會 | Slogan, tabs, then the milestones as a timeline with a seat on each date. |
+| 關於本會 | Tabs, the page title, then the milestones as a timeline with a seat on each date. No slogan block (since 2026-12-23). |
 | 福和會成員 | The round table, then one card per person with role and credentials. A seat on the ring links to the person's card. |
 | 出版品 | A ruled list of the PDFs. |
 | 保守價值 | Title, the six points with seats, the text, then the opinions in two columns. |

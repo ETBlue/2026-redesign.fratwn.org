@@ -77,7 +77,7 @@ img { max-width: 100%; height: auto; }
 /* ------------------------------------------------------------------ wrap */
 /* Every block that holds page content lines up on one left edge: the wrap's
    width, less the gutter on each side. */
-.site-header-inner, .site-footer-inner, .breadcrumb, .slogan,
+.site-header-inner, .site-footer-inner, .breadcrumb,
 .values-hero, .listing-head, .listing, .event,
 .gallery, .article-figures, .call-to-action, .roster, .opinions, .publications,
 .daily-archive, .day, .home-intro-inner, .home-work, .home-events, .home-alliance,
@@ -869,20 +869,15 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .tab-strip a[aria-current="page"]::before { background: var(--seat); }
 
 /* --------------------------------------------------------------- slogan */
-/* On the three 關於本會 tabs. */
-.slogan { padding-top: 28px; }
+/* The slogan's words in the home hero; .home-intro sets their size. */
 .slogan-headline { margin: 0; max-width: 34em; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; font-weight: 400; text-wrap: pretty; }
 .slogan-headline strong { font-weight: 700; color: var(--accent); }
 .slogan-rest { color: var(--ink-2); font-weight: 400; }
-.slogan:lang(en) .slogan-rest { display: block; font-size: .7em; margin-top: 4px; }
 .slogan-values { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0;
   font-size: 15px; letter-spacing: .16em; color: var(--ink-2); }
 .slogan-values li { display: inline-flex; align-items: center; }
 .slogan-values li + li::before { content: ''; flex: none; width: 4px; height: 4px; margin: 0 16px 0 14px; border-radius: 50%; background: var(--metal); }
 .home-intro .slogan-values { margin-top: 18px; }
-.slogan-bridge { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule-hair); max-width: 40em; }
-.slogan-bridge p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink-2); }
-.slogan-name { margin-bottom: 4px; font-size: 14px; font-weight: 500; color: var(--metal) !important; }
 
 /* ---------------------------------------------------------- values hero */
 .values-hero { padding-top: 4px; }
@@ -1074,18 +1069,18 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* Inner pages open with one head band in the table's lacquer, the full width
    of the window, directly under the header (or under the breadcrumb where a
    page has one). The band ends with the page's h1 and a thin pewter inlay
-   line. Where a page puts the slogan or the tab strip above its h1 (the three
-   關於本會 tabs, the 十分鐘知天下 day pages), those join the band, so the band
-   always starts in the same place. Event pages use their cover photo instead.
+   line. Where a page puts the tab strip above its h1 (the three 關於本會 tabs,
+   the 十分鐘知天下 day pages), the strip joins the band, so the band always
+   starts in the same place. Event pages use their cover photo instead.
 
    Each part paints its own full-width background with ::before; the parts
    touch, so they read as one band. */
 :is(.listing-title, .page-title, .day-date, .about-timeline h1),
-.slogan:has(+ .tab-strip), .slogan + .tab-strip, .tab-strip:has(+ .day) {
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) {
   position: relative; isolation: isolate; color: #fff;
 }
 :is(.listing-title, .page-title, .day-date, .about-timeline h1)::before,
-.slogan:has(+ .tab-strip)::before, .slogan + .tab-strip::before, .tab-strip:has(+ .day)::before {
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline))::before {
   content: ''; position: absolute; inset: 0 -100vmax; z-index: -1; background: var(--table);
 }
 /* The h1 part: a soft fall of light toward the inlay line at its foot. */
@@ -1095,14 +1090,14 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 }
 /* The first part of the band: a faint light on its top edge. */
 :is(.listing-title, .values-hero .page-title)::before,
-.slogan:has(+ .tab-strip)::before, .tab-strip:has(+ .day)::before {
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline))::before {
   border-top: 1px solid rgba(255, 255, 255, .06);
 }
 
 /* Where the band starts: under the breadcrumb, or under the header. */
-.values-hero .page-title, .slogan:has(+ .tab-strip), .tab-strip:has(+ .day) { margin-top: 14px; }
+.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) { margin-top: 14px; }
 .listing-head { padding-top: 0; }
-main:not(:has(> .breadcrumb)) :is(.values-hero .page-title, .slogan:has(+ .tab-strip), .tab-strip:has(+ .day)) { margin-top: 0; }
+main:not(:has(> .breadcrumb)) :is(.values-hero .page-title, .tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline))) { margin-top: 0; }
 main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
 .listing-head .listing-title { margin-top: 0; }
 
@@ -1113,25 +1108,17 @@ main:not(:has(> .breadcrumb)) .values-hero { padding-top: 0; }
 .about-timeline h1 { font-size: clamp(36px, 5.2vw, 68px); font-weight: 200; line-height: 1.15; letter-spacing: .05em; }
 .listing-title .listing-year { color: var(--rim); }
 
-/* The 關於本會 tabs: slogan, strip and title in one band. */
-.slogan:has(+ .tab-strip) { padding-top: 30px; padding-bottom: 6px; }
-.slogan:has(+ .tab-strip) .slogan-headline strong { color: #fff; }
-.slogan:has(+ .tab-strip) :is(.slogan-rest, .slogan-values, .slogan-bridge p) { color: var(--rim); }
-.slogan:has(+ .tab-strip) .slogan-values li + li::before { background: var(--rim-2); }
-.slogan:has(+ .tab-strip) .slogan-name { color: var(--rim-2) !important; }
-.slogan:has(+ .tab-strip) .slogan-bridge { border-top-color: rgba(var(--rim-rgb), .18); }
-.slogan + .tab-strip, .tab-strip:has(+ .day) {
-  margin-top: 0; padding-top: 18px; padding-bottom: 0; border-bottom: 0;
+/* The 關於本會 tabs and the day pages: strip and title in one band. */
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) {
+  margin-top: 14px; padding-top: 18px; padding-bottom: 0; border-bottom: 0;
 }
-.tab-strip:has(+ .day) { margin-top: 14px; }
-:is(.slogan + .tab-strip, .tab-strip:has(+ .day)) a { color: var(--rim); }
-:is(.slogan + .tab-strip, .tab-strip:has(+ .day)) a:hover { color: #fff; }
-:is(.slogan + .tab-strip, .tab-strip:has(+ .day)) a[aria-current="page"] { color: #fff; }
-.slogan + .tab-strip + :is(.roster, .publications, .about-timeline) { padding-top: 0; }
-.slogan + .tab-strip + :is(.roster, .publications, .about-timeline) > h1:first-child,
-.tab-strip + .day > h1:first-child { margin-top: 0; padding-top: 22px; }
-.slogan + .tab-strip + * :focus-visible, :is(.slogan, .tab-strip) :focus-visible { outline-color: var(--rim); }
-.slogan:has(+ .tab-strip) ~ * .round-table-roster, .slogan:has(+ .tab-strip) ~ * .about-timeline { margin-top: 0; }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) a { color: var(--rim); }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) a:hover { color: #fff; }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) a[aria-current="page"] { color: #fff; }
+.tab-strip + :is(.roster, .publications, .about-timeline) { padding-top: 0; }
+.tab-strip + :is(.roster, .publications, .about-timeline, .day) > h1:first-child { margin-top: 0; padding-top: 22px; }
+.tab-strip:has(+ :is(.day, .roster, .publications, .about-timeline)) :focus-visible, .tab-strip + :is(.roster, .publications, .about-timeline) :focus-visible { outline-color: var(--rim); }
+.tab-strip:has(+ :is(.roster, .publications, .about-timeline)) ~ * .round-table-roster, .tab-strip:has(+ :is(.roster, .publications, .about-timeline)) ~ .about-timeline { margin-top: 0; }
 html { overflow-x: clip; }
 
 /* Small text links get a tap area of at least 24 px. */

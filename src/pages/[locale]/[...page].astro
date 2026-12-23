@@ -19,7 +19,6 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TranslationNotice from '../../components/TranslationNotice.astro';
 import TabStrip from '../../components/TabStrip.astro';
-import Slogan from '../../components/Slogan.astro';
 import ValuesHero from '../../components/ValuesHero.astro';
 import OpinionList from '../../components/OpinionList.astro';
 import DailyNewsArchive from '../../components/DailyNewsArchive.astro';
@@ -102,12 +101,10 @@ const isFallback = resolved.state === 'fallback';
 // (decision 31); the two sections' page order therefore differs, and that is
 // what the branch below is.
 //
-// **The slogan sits above that strip**, on all three 關於本會 tabs (owner
-// decision 32, 2026-09-25). That is where the legacy site had it: the
-// images/FRAslogan{,JP,EN}.svg artwork opens About.html, AboutJP.html and
-// AboutEN.html, above 大事紀. So the page order here is: header → breadcrumb →
-// slogan → tab strip → the page's h1 → content. The slogan headline is a <p>,
-// because the page's real title is the h1 below the strip.
+// **Nothing stands above that strip.** The slogan block used to open all
+// three 關於本會 tabs. The home hero now carries the slogan, the four values,
+// the name and the mission line, so these pages do not repeat them. The page
+// order here is: header → breadcrumb → tab strip → the page's h1 → content.
 const isAbout = dir === 'about';
 
 // Which of the three 保守價值 routes this is, or undefined when the page belongs
@@ -120,10 +117,7 @@ const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
 // opinion cards.
 //
 // **Its h1 is 保守價值, the section's own name** (owner decision 32,
-// 2026-09-25). For one day the slogan headline held that job instead, because
-// 保守價值 was printed three times in the corner of the page — the header's
-// current nav item, the h1, and the slogan's accent phrase in 保守價值 並非守舊.
-// The slogan has moved to 關於本會, so the count is two and the title comes back.
+// 2026-09-25). The slogan is not on this page; it is in the home hero.
 //
 // **Its <title> stays 保守觀點 — 福和會** (owner decision, 2026-09-24). The page
 // is the opinion list and a browser tab should say so; the header and the
@@ -192,7 +186,6 @@ const proseLang = isFallback ? resolved.lang : undefined;
 <BaseLayout locale={locale} title={`${title} — 福和會`} path={path} crumbs={crumbs}>
   {isAbout && (
     <Fragment>
-      <Slogan locale={locale} />
       <TabStrip locale={locale} table={ABOUT_TAB_TABLE} current="milestones" />
       <article class="event about-timeline">
         <h1>{heading}</h1>
