@@ -2,6 +2,28 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-24 (twenty-fifth): two sets of tones for the seat
+
+Each scheme sets the seat's three tones twice: `--sv-pewter-0/1/2` for
+light grounds and `--sv-pewter-dark-0/1/2` for dark grounds. The dark
+containers (`.home-guests`, `.site-footer`, `.band-head`) put the second
+set in place of the first, so a seat inside them is right with no class of
+its own. The drawing is the same: base, hard-edged shade, small highlight.
+
+Contrast of the seat's base tone against its ground:
+
+| Scheme | Light ground: before | now (`--paper` / `--linen`) | Dark ground: before | now (`--table` / `--table-2`) |
+|---|---|---|---|---|
+| `teal` (pewter) | 2.0 / 1.8 | 3.4 / 3.1 (`#6f8789`) | 2.2 / 2.0 | 4.0 / 3.6 (`#dfe6e6`) |
+| `warm` (brass) | 2.2 / 1.9 | 3.5 / 3.2 (`#9a7a34`) | 2.1 / 1.9 | 3.8 / 3.4 (`#e9dcb4`, pale brass) |
+| `classic` (ink) | 7.1 / 6.4 | not changed (`#4a515c`) | 1.6 / 1.8 | 4.6 / 4.0 (`#f3f1eb`, paper white) |
+
+The pewter and brass seats were under 3:1 on both kinds of ground, so the
+light-ground set is a step darker and the dark-ground set is pale. The
+only seats on a dark ground today are those of 座上賓 on the home page.
+Their thin light rim is removed. `tests/palette.test.ts` holds the 3:1
+limit for both sets in every scheme.
+
 ## Note, 2026-12-24 (twenty-fourth): the main menu marks its current item with a bar
 
 The current item of the main menu has a bar, not a seat: 3 px high, in the

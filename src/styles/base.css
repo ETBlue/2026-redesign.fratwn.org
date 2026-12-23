@@ -153,6 +153,15 @@ img { max-width: 100%; height: auto; }
 .site-nav a[aria-current="page"]::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--accent);
 }
+/* A seat on a dark ground has light tones. The dark containers put the
+   dark-ground set in place of the light-ground set, so every seat inside
+   them, in CSS or in an SVG, is right with no class of its own. --seat is
+   worked out where it is declared, so it is declared again here, with the
+   same drawing as in tokens.css (tests/palette.test.ts compares them). */
+.home-guests, .site-footer, .band-head {
+  --sv-pewter-0: var(--sv-pewter-dark-0); --sv-pewter-1: var(--sv-pewter-dark-1); --sv-pewter-2: var(--sv-pewter-dark-2);
+  --seat: radial-gradient(13% 13% at 31% 27%, var(--sv-pewter-0) 0 78%, transparent 100%), radial-gradient(55% 55% at 39% 35%, var(--sv-pewter-1) 0 93%, var(--sv-pewter-2) 100%);
+}
 /* One rule for every seat that sits on a line (the heads of 國際夥伴交流,
    the timeline): there is a gap between the seat and the line, and the
    ground shows in the gap. No seat has a white outline, and no seat has a
@@ -816,7 +825,6 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .home-guests a.guest-name:hover { color: #fff; text-decoration-color: currentColor; }
 .home-guests :is(.guest-latin, .guest-role) { color: var(--rim-2); }
 .home-guests .guest-date { color: var(--rim); }
-.home-guests .guest-seat { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
 
 /* -------------------------------------------------- home: news + opinion */
 .home-latest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px 64px; padding-top: 72px; padding-bottom: 24px; }
