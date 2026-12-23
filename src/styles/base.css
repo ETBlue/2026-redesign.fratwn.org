@@ -429,7 +429,7 @@ h1.home-name.home-name-mark:lang(en) {
   font: 500 11.5px/1 var(--sans); font-variant-numeric: tabular-nums;
 }
 /* The badge's shadow falls the way of the picture's light: to the right and down. */
-.ht-num { position: absolute; transform: translate(-50%, -50%); box-shadow: 2px 2px 4px -2px rgba(var(--shade-rgb), .5); }
+.ht-num { position: absolute; transform: translate(-50%, -50%); box-shadow: 3px 2px 4px -2px rgba(var(--shade-rgb), .5); }
 .ht-tie { display: none; fill: none; stroke: var(--metal); stroke-opacity: .7; stroke-width: 1; }
 .home-points { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 32px; }
 .home-points li { counter-increment: seat; position: relative; padding-left: 30px; }
@@ -513,13 +513,11 @@ h1.home-name.home-name-mark:lang(en) {
 .ht-tropic { fill: none; stroke: var(--mark-tropic); stroke-opacity: .9; stroke-width: 1.8; stroke-dasharray: 7 5; }
 .ht-tropic-land { stroke: var(--table); stroke-opacity: .8; }
 .ht-island-gap { fill: none; stroke: var(--lacquer-gap); stroke-width: 2.4; stroke-linejoin: round; }
-.ht-floor { fill: var(--table-edge); opacity: .2; }
-.ht-foot-shadow { fill: var(--table-edge); opacity: .26; }
+/* The table's shadow and a seat's shadow: one tone, one strength. */
+.ht-floor, .ht-seat-shadow { fill: var(--table-edge); opacity: .24; }
 .ht-orbit { fill: none; stroke: var(--metal); stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 2 6; }
 .ht-lip { fill: none; stroke: #fff; stroke-opacity: .22; stroke-width: 1.2; }
 .ht-rim { fill: none; stroke: var(--inlay); stroke-opacity: .25; stroke-width: 1; }
-/* The same tone as the table's shadow; a seat is small and on the floor, so its shadow is small and close. */
-.ht-seat-shadow { fill: var(--table-edge); opacity: .24; }
 .ht-scene .rt-seat { fill: url(#ht-sphere); }
 .rt-more { margin: 20px 0 0; text-align: center; }
 .rt-more a {
@@ -540,7 +538,7 @@ h1.home-name.home-name-mark:lang(en) {
 .round-table { container-type: inline-size; }
 .rt-stage { display: grid; justify-items: center; }
 .rt-ring, .rt-centre { grid-area: 1 / 1; }
-.rt-ring { width: min(100%, 320px); height: auto; overflow: visible; filter: drop-shadow(9px 14px 20px rgba(var(--shade-rgb), .24)); }
+.rt-ring { width: min(100%, 320px); height: auto; overflow: visible; filter: drop-shadow(15px 10px 18px rgba(var(--shade-rgb), .24)); }
 .rt-centre { position: relative; z-index: 1; place-self: center; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .rt-logo { --plate: 76px; margin-bottom: 8px; }
 .rt-centre-label { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .06em; color: #fff; }

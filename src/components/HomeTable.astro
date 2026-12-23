@@ -75,10 +75,11 @@ const front = seats.filter((s) => s.front);
 const arc = (sweep: 0 | 1) => `M${CX - SX} ${f(RING_CY)}A${SX} ${f(SY)} 0 0 ${sweep} ${CX + SX} ${f(RING_CY)}`;
 const FLOOR = CY + EDGE;
 // The table's shadow: its top edge is EDGE above the floor, so its outline
-// falls EDGE × (dx, dy) from where the table stands. The close shadow is the
-// part next to the wall, a third of the way.
+// falls EDGE × (dx, dy) from where the table stands. It is drawn like a
+// seat's shadow: one flat ellipse, the same tone and strength, and an edge
+// that is as soft as the object is high (height × soft / 4).
 const FALL = { x: f(EDGE * HOME_LIGHT.dx), y: f(EDGE * HOME_LIGHT.dy) };
-const BLUR = { table: f(EDGE * HOME_LIGHT.soft), close: f(EDGE * HOME_LIGHT.soft * 0.45), seat: f(SEAT_R * HOME_LIGHT.soft * 0.25) };
+const BLUR = { table: f(EDGE * HOME_LIGHT.soft * 0.25), seat: f(SEAT_R * HOME_LIGHT.soft * 0.25) };
 
 // The globe on the table top: a 100 × 100 box, radius 47,
 // scaled to radius GR, then squashed to the table's ellipse, so it lies flat
@@ -122,18 +123,14 @@ const globe = globeParts();
         <filter id="ht-blur-m" x="-25%" y="-50%" width="150%" height="200%">
           <feGaussianBlur stdDeviation={BLUR.table} />
         </filter>
-        <filter id="ht-blur-s" x="-30%" y="-60%" width="160%" height="220%">
-          <feGaussianBlur stdDeviation={BLUR.close} />
-        </filter>
         <filter id="ht-blur-xs" x="-40%" y="-60%" width="180%" height="220%">
           <feGaussianBlur stdDeviation={BLUR.seat} />
         </filter>
       </defs>
 
-      {/* The floor: the table's shadow, thrown by the one light (HOME_LIGHT), and
-          the close shadow next to the wall. Both touch the table. */}
+      {/* The floor: the table's shadow, thrown by the one light (HOME_LIGHT). It is
+          the table's bottom ellipse, moved; it touches the table. */}
       <ellipse class="ht-floor" cx={f(CX + FALL.x)} cy={f(FLOOR + FALL.y)} rx={RX} ry={RY} filter="url(#ht-blur-m)" />
-      <ellipse class="ht-foot-shadow" cx={f(CX + FALL.x / 3)} cy={f(FLOOR + FALL.y / 3 + 1)} rx={RX} ry={RY} filter="url(#ht-blur-s)" />
 
       {/* The back half of the ring and its seats. */}
       <path class="ht-orbit" d={arc(1)} />
