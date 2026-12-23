@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupByYear, sortNewestFirst } from '../src/lib/events';
+import { groupByYear, recentEvents, leadForm, COVER_SLOT, LIST_LEAD_SLOT, sortNewestFirst } from '../src/lib/events';
 
 const ev = (slug: string, date: string) => ({ slug, data: { date } as any });
 
@@ -102,5 +102,41 @@ describe('the date and the meta line of an event entry are shared', () => {
       expect(src).not.toContain('formatEventDateRange');
       expect(src).not.toContain('dateBlock');
     }
+  });
+});
+
+describe('recentEvents: what the first page of a section shows', () => {
+  const ev = (date: string) => ({ slug: date, data: { date } }) as never;
+  const groups = (dates: string[]) => groupByYear(dates.map(ev));
+  const dates = (list: { slug: string }[]) => list.map((e) => e.slug);
+
+  it('shows the whole newest year when it has enough events', () => {
+    const g = groups(['2026-01-01', '2026-02-01', '2026-03-01', '2025-05-01']);
+    expect(dates(recentEvents(g, 3))).toEqual(['2026-03-01', '2026-02-01', '2026-01-01']);
+  });
+  it('goes on into earlier years, newest first, until it has the least number', () => {
+    const g = groups(['2026-04-11', '2025-10-01', '2025-03-01', '2024-06-01', '2023-02-01', '2022-01-01']);
+    expect(dates(recentEvents(g, 5))).toEqual(['2026-04-11', '2025-10-01', '2025-03-01', '2024-06-01', '2023-02-01']);
+  });
+  it('shows all there is when the section has fewer', () => {
+    expect(dates(recentEvents(groups(['2026-04-11', '2024-06-01']), 5))).toEqual(['2026-04-11', '2024-06-01']);
+    expect(recentEvents([], 5)).toEqual([]);
+  });
+});
+
+describe('leadForm: how a lead photograph is shown, by the size of its file', () => {
+  it('fills its place when the file is as wide as the place and is a landscape picture', () => {
+    expect(leadForm({ width: 1600, height: 1067 }, COVER_SLOT)).toBe('cover');
+    expect(leadForm({ width: COVER_SLOT, height: 700 }, COVER_SLOT)).toBe('cover');
+    expect(leadForm({ width: 960, height: 640 }, LIST_LEAD_SLOT)).toBe('cover');
+  });
+  it('is shown whole, never larger than its file, when the file is narrower than the place', () => {
+    expect(leadForm({ width: 466, height: 960 }, COVER_SLOT)).toBe('framed');
+    expect(leadForm({ width: 1024, height: 700 }, COVER_SLOT)).toBe('framed');
+    expect(leadForm({ width: 466, height: 960 }, LIST_LEAD_SLOT)).toBe('framed');
+  });
+  it('is shown whole when it is a portrait or nearly square picture, however large', () => {
+    expect(leadForm({ width: 1200, height: 1600 }, COVER_SLOT)).toBe('framed');
+    expect(leadForm({ width: 1400, height: 1300 }, COVER_SLOT)).toBe('framed');
   });
 });

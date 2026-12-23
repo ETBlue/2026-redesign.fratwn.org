@@ -13,6 +13,7 @@
 //   - The dates of the year, in groups by month. A date opens its day.
 //
 // The newest year is served at the index address, as on the event lists.
+import PageBand from './PageBand.astro';
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import YearRow from './YearRow.astro';
@@ -94,12 +95,12 @@ const newest = isIndex ? [...built].sort().pop() : undefined;
 const lead = newest ? dayEntries.find((d) => d.id === newest)!.data.items : undefined;
 ---
 <article class="about-overview about-timeline dn-archive">
-  <header class="band-head">
-    <h1 class="page-title" id="dn-title">{NAME}{!isIndex && <Fragment> <span class="listing-year">{year}</span></Fragment>}</h1>
+  <PageBand id="dn-title">
+    <Fragment slot="title">{NAME}{!isIndex && <Fragment> <span class="band-year">{year}</span></Fragment>}</Fragment>
     <p class="band-line">
       {intro && <Fragment><span lang={introLang}>{intro}</span><span class="band-sep"> · </span></Fragment>}{DAY_COUNT[locale](isIndex ? built.size : daysShown)}
     </p>
-  </header>
+  </PageBand>
 
   <YearRow
     label={YEARS_LABEL[locale]}

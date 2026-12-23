@@ -1,10 +1,11 @@
 ---
 // src/pages/[locale]/[section]/[year].astro
+import PageBand from '../../../components/PageBand.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import YearNav from '../../../components/YearNav.astro';
 import EventCard from '../../../components/EventCard.astro';
-import { groupByYear } from '../../../lib/events';
+import { groupByYear, recentEvents } from '../../../lib/events';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
@@ -56,12 +57,12 @@ const heading = TITLES[section][locale];
       the list stands in the light strip under the header and the page has no
       breadcrumb. */}
   <YearNav
-    slot="subnav" locale={locale} section={section} currentKey={year}
+    slot="subnav" locale={locale} section={section} currentKey={year} recentCount={recentEvents(groups).length}
     years={groups.map((g) => ({ year: g.year, count: g.count }))}
   />
-  <header class="listing-head">
-    <h1 class="listing-title">{heading} <span class="listing-year">{year}</span></h1>
-  </header>
+  <div class="listing-band">
+    <PageBand><Fragment slot="title">{heading}<Fragment> <span class="band-year">{year}</span></Fragment></Fragment></PageBand>
+  </div>
   <div class="listing">
     {cards.map((c) => (
       <EventCard

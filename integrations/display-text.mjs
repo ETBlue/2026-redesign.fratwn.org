@@ -10,7 +10,7 @@ import { Parser } from 'htmlparser2';
 
 /** Class → weight. An element with one of these classes is display text. */
 export const DISPLAY_CLASSES = {
-  'block-title': 400, 'page-title': 400, 'listing-title': 400, 'day-date': 400, 'ally-name': 400,
+  'block-title': 400, 'page-title': 400, 'dn-lead-date': 400, 'dn-month-name': 400, 'day-area-heading': 400, 'ally-name': 400,
   'hero-title': 400, 'card-date-day': 400, 'slogan-headline': 400, 'home-points': 400,
   'about-mission': 400, 'about-points': 400, 'tl-year-num': 400, 'tl-lead': 400, 'roster-group-title': 400, 'pub-title': 700,
   'home-work-title': 700, 'ally-title': 700, 'card-title': 700, 'cta-headline': 700, 'person-name': 700,

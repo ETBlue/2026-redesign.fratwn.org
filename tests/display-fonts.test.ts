@@ -57,7 +57,7 @@ describe('display text and reading text in the stylesheet', () => {
     expect([...list].sort()).toEqual(fromRules.sort());
   });
   it('display text: slogan, titles, headings, event titles, value points, quotations, large numerals', () => {
-    for (const sel of ['.slogan-headline', '.page-title', '.block-title', '.listing-title', '.event h1', '.home-mission p', '.card-title', '.hero-title', '.home-points', '.values-quote p', '.card-date-day', '.day-date', '.event-body h2']) expect(list, sel).toContain(sel);
+    for (const sel of ['.slogan-headline', '.page-title', '.block-title', '.event h1', '.home-mission p', '.card-title', '.hero-title', '.home-points', '.values-quote p', '.card-date-day', '.day-area-heading', '.event-body h2']) expect(list, sel).toContain(sel);
   });
   it('reading text and controls keep the sans: body, menus, buttons, breadcrumb, meta, lists', () => {
     for (const sel of list) expect(sel).not.toMatch(/^body$|nav|button|breadcrumb|footer|meta|\.day-text|\.support|\.tab|opinion/);

@@ -8,6 +8,7 @@
 // event's photograph. Each year has one lead entry with a large photograph.
 // The two newest years are shown whole; an older year shows its lead entry
 // and the entries about the organisation, and the rest is in a <details>.
+import PageBand from './PageBand.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
 import type { Locale } from '../lib/locale';
@@ -32,10 +33,9 @@ const hasOriginal = rows.some((r) => r.lang);
 <article class="about-overview about-timeline">
   {/* The head band: the title, and one line of content (the years the list
       covers and the number of entries). */}
-  <header class="band-head">
-    <h1 class="page-title" id="timeline-title">{TAB_LABEL.timeline[locale]}</h1>
+  <PageBand title={TAB_LABEL.timeline[locale]} id="timeline-title">
     <p class="band-line">{years[years.length - 1].year}–{years[0].year} · {ENTRY_COUNT[locale](rows.length)}</p>
-  </header>
+  </PageBand>
 
   <section class="timeline" aria-labelledby="timeline-title">
     {/* The row of years stands directly under the head band, and stays at

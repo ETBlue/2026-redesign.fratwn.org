@@ -11,6 +11,7 @@
 // A click on a seat of the table opens that person's card (`:target`). The
 // card is then marked, and so is the seat: the <style> below holds one rule
 // for each person, because CSS cannot compare an id with an attribute.
+import PageBand from './PageBand.astro';
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import { formatEventDate, type Locale } from '../lib/locale';
@@ -80,8 +81,7 @@ const seatRules = roster
 <section class="roster">
   {/* The heading doubles as the tab's label, so both read the one record. The
       words are the legacy page's — 福和會成員 / 会員 / Board Members. */}
-  <header class="band-head">
-    <h1 class="page-title">{TAB_LABEL.roster[locale]}</h1>
+  <PageBand title={TAB_LABEL.roster[locale]}>
     {/* The groups, with a link to each. On a narrow screen the table shows
         no names, so these links are the way to the people. */}
     <nav class="band-line roster-jump" aria-label={GROUPS_LABEL[locale]}>
@@ -89,7 +89,7 @@ const seatRules = roster
         <a href={`#group-${g.id}`} data-group={g.id}>{ROSTER_GROUP_LABEL[g.id][locale]}<span class="roster-jump-count">{g.people.length}</span></a>
       ))}
     </nav>
-  </header>
+  </PageBand>
   <RoundTable locale={locale} variant="roster" />
   <style is:inline set:html={`${groupRules}${seatRules}{--seat-on:1}`}></style>
   {groups.map((g) => (

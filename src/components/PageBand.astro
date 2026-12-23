@@ -1,0 +1,28 @@
+---
+// src/components/PageBand.astro
+//
+// The head band of a page: the page's one h1, and at most one line of
+// content beside it (class `band-line`, passed as the default slot). Every
+// page but the home page, an event and an article opens with it, under the
+// light strip. The title has one size on all of them (`.band-head
+// .page-title`), so the tabs of one section do not change size.
+//
+// The title is `title`, or the slot `title` when it needs markup (a year
+// beside the name, a <time>, the name in its own lettering).
+interface Props {
+  title?: string;
+  /** The id of the h1, when a region is labelled by it. */
+  id?: string;
+  /** Set when the title is not in the page's own language. */
+  lang?: string;
+  /** One more class for the band. */
+  class?: string;
+  /** One more class for the h1. */
+  titleClass?: string;
+}
+const { title, id, lang, class: extra, titleClass } = Astro.props;
+---
+<header class:list={['band-head', extra]}>
+  <h1 class:list={['page-title', titleClass]} id={id} lang={lang}>{Astro.slots.has('title') ? <slot name="title" /> : title}</h1>
+  <slot />
+</header>
