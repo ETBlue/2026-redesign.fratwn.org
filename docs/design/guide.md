@@ -124,6 +124,8 @@ interface. Only the shadow differs.
 |---|---|---|
 | One component draws the table with the six points. Use it; do not copy it. | The home hero and 保守價值 must show the same picture. | `ValueTable.astro` (uses `HomeTable.astro`) |
 | The dotted ring and the seats lie on the floor plane, at the level of the table's bottom. All seats have the same size. | One projection. Seats that grow towards the front would live in another space than the table. | `HomeTable.astro`, `HOME_SEATS` in `src/lib/round-table.ts` |
+| One light for the whole picture. It stands high at the upper left, so every shadow falls to the right and a little towards the viewer: `h × 0.5` to the right and `h × 0.45` down for a point `h` above the floor. The table's shadow, the seats' shadows and the number badges' shadows come from these numbers. The highlight of each seat is at its upper left, and the right end of the table's wall is the dark one. | Objects under two lights look as if they were in two spaces. | `HOME_LIGHT` in `src/lib/round-table.ts` |
+| A seat's shadow is a flat ellipse in the projection of the ring (`RY / RX`), small and close to the seat. All shadows have one tone (`--table-edge`) and stay light. | The seats lie on the floor with the ring. | `.ht-seat-shadow`, `.ht-floor`, `.ht-foot-shadow` |
 | Six seats, one for each of the six points. | The picture and the text say the same thing. | `VALUE_POINTS` in `src/lib/value-points.ts` |
 | The roster table has one seat for each member. | Same idea, other count. | `RoundTable.astro` |
 | The map of Taiwan shows 台灣 and 澎湖, and 綠島 and 蘭嶼 when the size allows. No other island. | | `src/lib/globe.ts` |

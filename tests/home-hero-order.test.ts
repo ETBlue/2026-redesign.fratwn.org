@@ -8,7 +8,7 @@ import { SLOGANS } from '../src/lib/slogan';
 import { NAME_MARK_EN } from '../src/lib/brand';
 import { LOCALES } from '../src/lib/locale';
 import { VALUE_POINTS, VALUE_POINTS_EN_DRAFT } from '../src/lib/value-points';
-import { HOME_CARD_SEATS, HOME_SEATS, HOME_TABLE } from '../src/lib/round-table';
+import { HOME_CARD_SEATS, HOME_SEATS, HOME_TABLE, HOME_LIGHT } from '../src/lib/round-table';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
@@ -150,8 +150,8 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     for (const path of orbits) expect(path.startsWith(`M${CX - RING_RX} ${RING_CY}A`), path).toBe(true);
     expect(d.querySelector(`.home-table ellipse[cx="${CX}"][cy="${CY}"][rx="${RX}"][ry="${RY}"]`)).not.toBeNull();
     // The seats sit on the ring: the two middle seats are level with its centre.
-    const ys = [...d.querySelectorAll('.home-table .ht-seat-shadow')].map((e) => Number(e.getAttribute('cy')));
-    expect(ys.filter((y) => Math.abs(y - RING_CY) < 4)).toHaveLength(2);
+    const ys = [...d.querySelectorAll('.home-table .rt-seat')].map((e) => Number(e.getAttribute('cy')) + Number(e.getAttribute('r')) * 0.8);
+    expect(ys.filter((y) => Math.abs(y - RING_CY) < 1)).toHaveLength(2);
   });
 
   it('one projection: all seats have the same radius and the same shadow, and each number stands on its seat', () => {
@@ -167,6 +167,23 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     // Each shadow lies the same way under its seat.
     const offsets = shadows.map((e, i) => +(Number(e.getAttribute('cy')) - seats[i].y).toFixed(1));
     expect(new Set(offsets).size).toBe(1);
+    // One light for the whole picture: every shadow falls the same way, as far as its object is high.
+    const fall = (h: number) => ({ x: +(h * HOME_LIGHT.dx).toFixed(1), y: +(h * HOME_LIGHT.dy).toFixed(1) });
+    const r = seats[0].r;
+    const ground = seats.map((s) => ({ x: s.x, y: +(s.y + r * 0.8).toFixed(1) }));
+    shadows.forEach((e, i) => {
+      expect(Number(e.getAttribute('cx')), 'seat shadow x').toBeCloseTo(ground[i].x + fall(r).x, 0);
+      expect(Number(e.getAttribute('cy')), 'seat shadow y').toBeCloseTo(ground[i].y + fall(r).y, 0);
+    });
+    // The seat's shadow is a flat ellipse in the projection of the ring and the table.
+    const { CX, CY, RX, RY, EDGE } = HOME_TABLE;
+    expect(Number(shadows[0].getAttribute('ry')) / Number(shadows[0].getAttribute('rx'))).toBeCloseTo(RY / RX, 1);
+    // The table's shadow falls the same way, from the height of its wall.
+    const floor = d.querySelector('.home-table .ht-floor')!;
+    expect(Number(floor.getAttribute('cx'))).toBeCloseTo(CX + fall(EDGE).x, 0);
+    expect(Number(floor.getAttribute('cy'))).toBeCloseTo(CY + EDGE + fall(EDGE).y, 0);
+    expect(HOME_LIGHT.dx).toBeGreaterThan(0);
+    expect(HOME_LIGHT.dy).toBeGreaterThan(0);
     // Depth is shown by order, not by size: three seats are drawn before the table, three after.
     const html = d.querySelector('.home-table .ht-scene')!.innerHTML;
     const top = html.indexOf('url(#ht-top)"', html.indexOf('</defs>'));
