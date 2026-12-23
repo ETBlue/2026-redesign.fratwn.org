@@ -19,16 +19,23 @@ describe('the active year of the row of years on 大事紀', () => {
     expect(activeIndex([], 60, false)).toBe(-1);
   });
 
-  it('the page marks no year without the script; the mark is a weight and an underline, not a seat', () => {
+  it('the page marks no year without the script; the mark is a weight and a segment on the one line of the row, not a seat', () => {
     const page = readFileSync(new URL('../src/components/AboutTimeline.astro', import.meta.url), 'utf8');
     expect(page.slice(0, page.indexOf('<script'))).not.toContain('aria-current');
     expect(page).toContain("from '../lib/year-row'");
     const css = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
     const rule = css.match(/\.tl-years a\[aria-current\] \{([^}]*)\}/)![1];
-    // Not colour alone: a heavier weight and an underline in the accent colour.
+    // Not colour alone: a heavier weight, and a 2 px segment in the accent colour on the row's hairline.
     expect(rule).toContain('font-weight: 600');
-    expect(rule).toContain('text-decoration: underline');
-    expect(rule).toContain('text-decoration-color: var(--accent)');
+    expect(rule).not.toContain('text-decoration');
+    const segment = css.match(/\.tl-years a\[aria-current\]::after \{([^}]*)\}/)![1];
+    expect(segment).toContain('bottom: 0');
+    expect(segment).toContain('height: 2px');
+    expect(segment).toContain('background: var(--accent)');
+    // One line: the row has a hairline in the divider colour and no border of its own.
+    const row = css.match(/\n\.tl-years \{([^}]*)\}/)![1];
+    expect(row).toContain('linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat');
+    expect(row).not.toContain('border-bottom');
     expect(css).not.toMatch(/\.tl-years a\[aria-current\]::before/);
   });
 });

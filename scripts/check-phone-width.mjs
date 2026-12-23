@@ -130,6 +130,13 @@ try {
           await new Promise((r) => setTimeout(r, 80));
           const marked = [...nav.querySelectorAll('a[aria-current]')].map((x) => x.textContent);
           const want = atEnd ? links[links.length - 1].textContent : a.textContent;
+          // The mark's segment lies on the row's lower edge and is inside the row.
+          const cur = nav.querySelector('a[aria-current]');
+          if (cur) {
+            const seg = getComputedStyle(cur, '::after');
+            const box = cur.getBoundingClientRect();
+            if (seg.height !== '2px' || Math.abs(box.bottom - nav.getBoundingClientRect().bottom) > 0.5) out.push('the segment of ' + cur.textContent + ' is not on the lower edge of the row of years');
+          }
           if (marked.length !== 1 || marked[0] !== want) out.push('after a jump to ' + a.textContent + ' the active year is ' + JSON.stringify(marked) + ', not ' + want);
         }
         return { faults: out, links: links.length };
