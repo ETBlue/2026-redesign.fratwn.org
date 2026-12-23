@@ -26,6 +26,7 @@ import Hero from '../../components/Hero.astro';
 import EventCard from '../../components/EventCard.astro';
 import OpinionList from '../../components/OpinionList.astro';
 import HomeTable from '../../components/HomeTable.astro';
+import NameMark from '../../components/NameMark.astro';
 import HomeGuests from '../../components/HomeGuests.astro';
 import HomeAlliance from '../../components/HomeAlliance.astro';
 import { sortNewestFirst } from '../../lib/events';
@@ -74,6 +75,7 @@ const guestGroups = guestsByPlace();
 const guestFact = GUEST_FACT[locale](guestGroups.map((g) => PLACE_LABEL[g.place][locale]));
 
 const slogan = SLOGANS[locale];
+const heroName = slogan.name ?? '福和會';
 
 // --- Events ---
 const allEvents = await getCollection('events');
@@ -148,7 +150,11 @@ const work: WorkItem[] = [
   <section class="home-intro" aria-labelledby="home-name">
     <div class="home-intro-inner">
       <div class="home-intro-head">
-        <h1 class="home-name" id="home-name">{slogan.name ?? '福和會'}</h1>
+        {/* The name stands as a wordmark: 福和會 (and 福和会) in 魏碑體, the English
+            name in blackletter. Each carries the name as text too. */}
+        {locale === 'en'
+          ? <h1 class="home-name home-name-mark" id="home-name"><NameMark kind="en" inline /></h1>
+          : <h1 class="home-name home-name-mark" id="home-name"><NameMark text={heroName} inline /></h1>}
         {/* The slogan's words, from src/lib/slogan.ts. A <p>, not a heading: the
             h1 above is the page's subject, and this is what the organisation says. */}
         <p class="slogan-headline">

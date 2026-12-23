@@ -3,6 +3,7 @@
 import { getImage } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import LangSwitcher from './LangSwitcher.astro';
+import NameMark from './NameMark.astro';
 import logo from '../images/logo/FRAlogo.png';
 import { logoSize } from '../lib/brand';
 import type { Locale } from '../lib/locale';
@@ -30,14 +31,15 @@ const current = (href: string) => (isCurrentSection(path, href, section) ? 'page
 ---
 <header class="site-header">
   <div class="site-header-inner">
-    {/* The registered logo and the name beside it as text, so the link's
-        name is 福和會 FRA Taiwan. */}
+    {/* The registered logo, and beside it the name as the 魏碑體 wordmark.
+        The wordmark carries the name as text too, so the link's name is
+        福和會 FRA Taiwan. */}
     <a class="brand" href={getRelativeLocaleUrl(locale, '')}>
       <span class="brand-mark">
         <img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} />
       </span>
       <span class="brand-text">
-        <span class="brand-name" lang="zh-Hant">福和會</span>
+        <span class="brand-name" lang="zh-Hant"><NameMark /></span>
         <span class="brand-sub" lang="en">FRA Taiwan</span>
       </span>
     </a>

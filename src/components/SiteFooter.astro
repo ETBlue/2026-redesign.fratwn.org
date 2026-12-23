@@ -1,4 +1,5 @@
 ---
+import NameMark from './NameMark.astro';
 // src/components/SiteFooter.astro
 //
 // The contact block, the donation account and the two social links, on every
@@ -44,10 +45,13 @@ const logoFile = await getImage({ src: logo, width: 120, format: 'png' });
 const LOGO_SHOWN = logoSize(30);
 
 /** The organisation, as the old footer signs it. */
-const NAME: Record<Locale, string> = {
-  'zh-tw': '社團法人福和會',
-  ja: '福和会',
-  en: 'FRA Taiwan',
+// The name stands as a wordmark (NameMark.astro): 福和會 in 魏碑體, and on
+// English pages the English name in blackletter. `before` is the text in
+// front of it; `text` is the name the wordmark carries as text.
+const NAME_PARTS: Record<Locale, { before?: string; kind: 'zh' | 'en'; text?: string }> = {
+  'zh-tw': { before: '社團法人', kind: 'zh' },
+  ja: { kind: 'zh', text: '福和会' },
+  en: { kind: 'en' },
 };
 
 // `lang` only where the Chinese is foreign to the page's own language — the
@@ -74,7 +78,7 @@ const SOCIAL = [
   <div class="site-footer-inner">
   {/* No `lang` here: every locale's name is already in that locale's own
       language — 福和会 is the Japanese form, not the Chinese one. */}
-  <p class="footer-name"><span class="logo-plate"><img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} loading="lazy" /></span>{NAME[locale]}</p>
+  <p class="footer-name"><span class="logo-plate"><img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} loading="lazy" /></span><span class="footer-name-lockup">{NAME_PARTS[locale].before && <span class="footer-name-kind">{NAME_PARTS[locale].before}</span>}<NameMark kind={NAME_PARTS[locale].kind} text={NAME_PARTS[locale].text} /></span></p>
 
   <dl class="footer-contact">
     <dt>{labels.tel}</dt>

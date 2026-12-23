@@ -1,3 +1,4 @@
+import { NAME_MARK_EN } from '../src/lib/brand';
 import { describe, it, expect } from 'vitest';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -86,20 +87,21 @@ describe('the slogan', () => {
    * with the registered 社團法人福和會; the slogan uses the artwork's shorter
    * 福和會.
    */
-  it('takes the ja and en names from the footer, and the zh-tw name from the artwork', () => {
+  it('takes the ja name from the footer, the en name from the header, and the zh-tw name from the artwork', () => {
+    // The footer now shows the name as a wordmark. Its ja entry still carries
+    // 福和会 as the text. On en the footer's wordmark spells the full English
+    // name, so the short English name is checked against the header lockup,
+    // which prints it on every page.
     const footer = readFileSync('src/components/SiteFooter.astro', 'utf8');
-    const table = footer.match(/const NAME: Record<Locale, string> = \{([\s\S]*?)\}/)?.[1] ?? '';
-    expect(table, 'the footer NAME table moved or was renamed').not.toBe('');
-
-    const footerName = (locale: string) =>
-      table.match(new RegExp(`(?:'${locale}'|${locale}):\\s*'([^']+)'`))?.[1];
-
-    expect(footerName('ja'), 'the ja slogan name no longer matches the footer')
+    const table = footer.match(/const NAME_PARTS: [^=]+= \{([\s\S]*?)\n\};/)?.[1] ?? '';
+    expect(table, 'the footer NAME_PARTS table moved or was renamed').not.toBe('');
+    expect(table.match(/ja:\s*\{[^}]*text:\s*'([^']+)'/)?.[1], 'the ja slogan name no longer matches the footer')
       .toBe(SLOGANS.ja.name);
-    expect(footerName('en'), 'the en slogan name no longer matches the footer')
+    const header = readFileSync('src/components/SiteHeader.astro', 'utf8');
+    expect(header.match(/class="brand-sub"[^>]*>([^<]+)</)?.[1], 'the en slogan name no longer matches the header')
       .toBe(SLOGANS.en.name);
-    expect(footerName('zh-tw'), 'zh-tw should keep the artwork wording, not the footer')
-      .not.toBe(SLOGANS['zh-tw'].name);
+    expect(table.match(/'zh-tw':\s*\{[^}]*before:\s*'([^']+)'/)?.[1], 'zh-tw should keep the artwork wording, not the footer')
+      .toBe('社團法人');
   });
 
   /**
@@ -352,7 +354,8 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     for (const locale of LOCALES) {
       const html = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
       expect(html.match(/<h1[ >]/g) ?? [], `${locale} home page h1 count`).toHaveLength(1);
-      expect(textOfFirstH1(html).trim(), `${locale} h1`).toBe(SLOGANS[locale].name);
+      // en: the h1 is the English wordmark, which spells the full name.
+      expect(textOfFirstH1(html).trim(), `${locale} h1`).toBe(locale === 'en' ? NAME_MARK_EN.text : SLOGANS[locale].name);
 
       const headline = (html.match(/<p class="slogan-headline"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')
         .replace(/<[^>]+>/g, '');
