@@ -92,6 +92,7 @@ work while those are alive. Nothing in the build calls them.
 |---|---|
 | `npm run images` | Full-size originals from S3, resized into `src/images/` |
 | `npm run publications` | The publication PDFs into `src/assets/publications/` |
+| `npm run publications:covers` | `src/assets/publications/*.pdf` (the sixteen listed) | A cover picture of each in `src/assets/publication-covers/`, and pages and size in `src/lib/publication-meta.json`. Needs `pdftoppm` and `pdfinfo` (poppler). Run by hand after a PDF changes; the build does not run it |
 | `npm run article-images` | The pictures used by the 8 statement pages |
 | `npm run daily-news:fetch` | The 2,088 day pages into `legacy/daily/` |
 
@@ -402,7 +403,7 @@ All three locales are prefixed; `/` redirects to `/zh-tw/`.
 /zh-tw/domestic/                           the newest year of 國內活動
 /zh-tw/domestic/2019/                      one year
 /zh-tw/events/2026-05-02-7th-anniversary/  one event: the date plus an English slug
-/zh-tw/about/                              大事紀, and the 關於本會 landing page
+/zh-tw/about/                              關於本會: the introduction and 大事紀
 /zh-tw/about/roster/                       福和會成員
 /zh-tw/about/publications/                 出版品
 /zh-tw/conservative-values/                保守觀點, and the 保守價值 landing page
@@ -433,7 +434,7 @@ goes through `eventUrl()`; no component builds the path itself.
 
 **Two sections have a tab strip**, and they share one component
 (`src/components/TabStrip.astro`) reading two tables (`src/lib/about-tabs.ts`,
-`src/lib/values-tabs.ts`). 關於本會 is 大事紀 / 福和會成員 / 出版品; 保守價值 is
+`src/lib/values-tabs.ts`). 關於本會 is 關於本會 (introduction and 大事紀) / 福和會成員 / 出版品; 保守價值 is
 保守觀點 / 左右大測驗 / 十分鐘知天下. The strip is ordinary navigation — links
 with `aria-current` — for the same reason the year selector is: a panel switcher
 would need JavaScript, or would leave the tabs sharing one URL, one `<title>`

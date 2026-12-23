@@ -13,6 +13,7 @@ what is still open.
 | Q5 | The day the old site lost | nobody — for information | — |
 | Q6 | The repeated press-link labels | 福和會 | Not blocking. No deadline. |
 | Q7 | The English text of the six value points on the home page | 福和會 | Not blocking. No deadline. |
+| Q8 | Dates and spellings in the 關於本會 timeline and roster | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -193,3 +194,22 @@ the Barry Goldwater quotation.
 
 **If nobody decides.** The draft stays on the English home page. When the text
 is approved or replaced, update `VALUE_POINTS_EN_DRAFT` and its comment.
+
+## Q8. Dates and spellings in the 關於本會 timeline and roster
+
+**What.** The pages show the organisation's own text as it is written. While
+the timeline was tied to the event pages, these points came up. None is
+changed on the site; each needs the organisation's answer.
+
+| # | Where | What the text says | What to check |
+|---|---|---|---|
+| 1 | Timeline, all languages | 2021.06.25: thanks to Japan in 產經新聞. 2021.06.13: 400,000 masks to Japan | The event pages give these two the opposite dates (06.13 the newspaper, 06.25 the masks). Which is right? |
+| 2 | Timeline, English | 2026.01.07: third Left-Right Forum | The TW Mandarin list and the event page say 2026.01.17 |
+| 3 | Timeline, English | "Constiutional", "pre-recoded vedio", "FTaiwanese Companies and Organizationss" | Spelling |
+| 4 | Roster, English | "Excutive Director" (three people), "Brain Wu", "Yu-His Liu", "The University of Taxas" | Spelling |
+| 5 | Main menu and page title, Japanese | The menu says 当会について; the page title says 本会について | One wording for both |
+| 6 | Timeline, English and Japanese | English has 37 of the 45 entries, Japanese 31 | The missing entries are shown in TW Mandarin, with a mark. Translations are welcome |
+
+**Until then.** The timeline ties each entry to the event it describes
+(`ENTRY_EVENT` and `SAME_ENTRY` in `src/lib/about-timeline.ts`) and shows the
+date as the list writes it.
