@@ -12,6 +12,7 @@ what is still open.
 | Q4 | The 3.39 GB of original photos | 福和會 | **The DNS change** |
 | Q5 | The day the old site lost | nobody — for information | — |
 | Q6 | The repeated press-link labels | 福和會 | Not blocking. No deadline. |
+| Q7 | The English text of the six value points on the home page | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -163,3 +164,35 @@ twice. Every link works, and no content is missing.
 | `src/content/events/20230824/zh-tw.md` | 1 |
 | `src/content/events/20260418/zh-tw.md` | 1 |
 | **Total** | **269** |
+
+---
+
+## Q7. The English text of the six value points on the English home page
+
+**What.** The home page shows the six value points of 保守價值 around the
+table. 福和會 wrote them in TW Mandarin and in Japanese. It wrote no English
+version. So the English home page shows a draft translation of the TW Mandarin
+lines. The caption beside it reads "From our page on conservative values ·
+draft translation".
+
+**The text to review.**
+
+| # | TW Mandarin (the organisation's own text) | English (draft translation) |
+|---|---|---|
+| 1 | 以穩健的方式，務實的解決問題 | Solve problems in a steady and practical way |
+| 2 | 以可永續的經營思維來發展進步 | Pursue progress with a sustainable, long-term mindset |
+| 3 | 尊重個人權利，人人有平等機會 | Respect individual rights; equal opportunity for everyone |
+| 4 | 維護市場自由，減少政府干預 | Defend free markets; reduce government intervention |
+| 5 | 反對激進與顛覆 | Oppose radicalism and subversion |
+| 6 | 反對共產主義極權專制 | Oppose communist totalitarian dictatorship |
+
+**Where it is.** `VALUE_POINTS_EN_DRAFT` in `src/lib/value-points.ts`. Only the
+English home page uses it. The English 保守價值 page is not changed: it keeps
+the Barry Goldwater quotation.
+
+**To decide.** For each line: approve it, or give the wording 福和會 wants.
+
+**If nobody decides.** The draft stays on the English home page, and the
+caption keeps saying it is a draft translation. When the text is approved or
+replaced, remove the words "draft translation" (`QUOTE_DRAFT_NOTE` in
+`src/lib/home.ts`).
