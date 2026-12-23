@@ -3,6 +3,11 @@
 圓桌設計有三套配色。版面、字體、內容都相同，只有顏色不同。
 福和會的標誌（地球、台灣、FRA）是註冊商標，三套配色都原樣使用，不做任何更動。
 
+## 字體
+
+三套配色使用同一組字體：標語、標題、使命和六點保守價值是襯線字體（明體），內文和選單是黑體。
+字體的說明與字體檔大小，請看 [`docs/design/type/`](../type/README.md)。
+
 ## 主色：福和會的標準青綠色
 
 三套配色的主色，都是福和會的標準青綠色。這個顏色有兩個來源：
@@ -104,5 +109,7 @@
 | 福和會成員頁上方 | 1440 px | [teal-members](teal-members.webp) | [warm-members](warm-members.webp) | [classic-members](classic-members.webp) |
 | 頁尾 | 1440 px | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) | [classic-footer](classic-footer.webp) |
 | 手機首頁上方 | 390 px | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) | [classic-home-phone](classic-home-phone.webp) |
+
+截圖是 2026-12-23 的網站：襯線標題字體、圓桌外圈與座位落在桌子的底面上、關於本會各頁上方沒有標語區塊。
 
 截圖由 `shoot.mjs` 產生：先執行 `npm run build`，再執行 `node docs/design/palettes/shoot.mjs`。
