@@ -1,10 +1,10 @@
 // docs/design/palettes/shoot.mjs
-// Screenshots of the three colour schemes, and the three comparison sheets.
+// Screenshots of the four colour schemes, and the three comparison sheets.
 // Build first (`npm run build`), then:
 //   node docs/design/palettes/shoot.mjs
 // It serves dist/ on SERVE_PORT (4601), drives headless Chrome on CDP_PORT
 // (9601), opens each page with ?palette=<scheme>, and writes into this folder:
-//   <scheme>-<view>.webp   18 files
+//   <scheme>-<view>.webp   24 files
 //   compare-home.png, compare-inner.png, compare-phone.png
 // The method is the one of docs/concepts/tools/shoot.mjs.
 import { spawn } from 'node:child_process';
@@ -26,6 +26,7 @@ const SCHEMES = [
   { id: 'green', label: '松綠 green' },
   { id: 'blue', label: '海藍 blue' },
   { id: 'teal', label: '青綠 teal' },
+  { id: 'warm', label: '暖金 warm' },
 ];
 // view → page, width, and the part of the page to cut out (`el`), or the first screen.
 const VIEWS = [
@@ -126,22 +127,22 @@ try {
     }
   }
 
-  // The comparison sheets: one HTML page each, three columns, the name above each.
-  const sheet = (title, rows, colWidth) => `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><style>
+  // The comparison sheets: one HTML page each, one cell per scheme, the name above each.
+  const sheet = (title, rows, colWidth, cols) => `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><style>
     body { margin: 0; padding: 40px; background: #fff; color: #1a1a1a; font: 500 30px/1.2 'PingFang TC', sans-serif; width: max-content; }
     h1 { margin: 0 0 28px; font-size: 22px; font-weight: 400; color: #666; letter-spacing: .04em; }
-    .cols { display: grid; grid-template-columns: repeat(3, ${colWidth}px); gap: 40px; }
+    .cols { display: grid; grid-template-columns: repeat(${cols}, ${colWidth}px); gap: 24px 40px; }
     h2 { margin: 0 0 14px; font-size: 30px; font-weight: 500; }
     img { display: block; width: ${colWidth}px; height: auto; margin-bottom: 24px; outline: 1px solid #d0d0d0; }
   </style><h1>${title}</h1><div class="cols">${SCHEMES.map((s) => `<div><h2>${s.label}</h2>${
     rows.map((r) => `<img src="/__palettes/${s.id}-${r}.webp">`).join('')}</div>`).join('')}</div></html>`;
   const SHEETS = [
-    ['compare-home', '福和會網站配色方案：首頁', ['home', 'alliance', 'footer'], 800],
-    ['compare-inner', '福和會網站配色方案：活動頁、福和會成員', ['event', 'members'], 800],
-    ['compare-phone', '福和會網站配色方案：手機首頁', ['home-phone'], 390],
+    ['compare-home', '福和會網站配色方案：首頁', ['home', 'alliance', 'footer'], 800, 2],
+    ['compare-inner', '福和會網站配色方案：活動頁、福和會成員', ['event', 'members'], 800, 2],
+    ['compare-phone', '福和會網站配色方案：手機首頁', ['home-phone'], 390, 4],
   ];
-  for (const [name, title, rows, col] of SHEETS) {
-    await writeFile(join(OUT, `${name}.html`), sheet(title, rows, col));
+  for (const [name, title, rows, col, cols] of SHEETS) {
+    await writeFile(join(OUT, `${name}.html`), sheet(title, rows, col, cols));
     await open(`http://127.0.0.1:${SERVE}/__palettes/${name}.html`, 1200, 900);
     const m = await send('Page.getLayoutMetrics');
     const png = await capture({ x: 0, y: 0, width: Math.ceil(m.cssContentSize.width), height: Math.ceil(m.cssContentSize.height) });
