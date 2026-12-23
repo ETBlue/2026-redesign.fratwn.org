@@ -1,7 +1,21 @@
-# 網站配色方案（六選一）
+# 網站配色方案（三選一）
 
-圓桌設計有六套配色。版面、字體、內容都相同，只有顏色不同。
-福和會的標誌（地球、台灣、FRA）是註冊商標，六套配色都原樣使用，不做任何更動。
+圓桌設計有三套配色。版面、字體、內容都相同，只有顏色不同。
+福和會的標誌（地球、台灣、FRA）是註冊商標，三套配色都原樣使用，不做任何更動。
+
+## 主色：福和會的標準青綠色
+
+三套配色的主色，都是福和會的標準青綠色。這個顏色有兩個來源：
+
+| 來源 | 色碼 |
+|---|---|
+| 舊網站的頁首（`darkcyan`） | `#008b8b` |
+| 標語橫幅（`FRAslogan.svg`） | `#00a89c`、`#129f94` |
+
+- **圓桌的桌面**直接使用這兩個色碼（後方 `#008b8b`，前方 `#00a89c`）。
+- **標題帶、頁尾、主要按鈕**上面有白色小字。白字放在上面兩個色碼上，對比不足
+  （分別是 4.1:1 和 3.0:1，標準是 4.5:1）。所以這些地方用同一個色相、稍微深一點的青綠色，
+  深到白字剛好符合標準為止。
 
 ## 怎麼在網站上預覽
 
@@ -10,109 +24,59 @@
 
 | 方案 | 預覽網址 |
 |---|---|
-| 松綠 green | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=green |
-| 海藍 blue | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=blue |
 | 青綠 teal | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=teal |
-| 暖藍 warm | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=warm |
-| 暖綠 warm-green | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=warm-green |
+| 暖銅 warm | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=warm |
 | 初版 classic | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=classic |
 
-沒有加 `?palette=` 的時候，網站顯示松綠。
+沒有加 `?palette=` 的時候，網站顯示青綠。
 
-## 六套配色
-
-### 松綠 green
-
-- **顏色來源：** 標誌裡台灣的綠色（取樣 `#1b532c`）。
-- **主要顏色：**
-
-| 用途 | 色碼 |
-|---|---|
-| 深色區塊（圓桌、標題帶、頁尾） | `#13341c` |
-| 連結 | `#1b532c` |
-| 頁面底色 | `#ebeee9` |
-| 內文 | `#132116` |
-| 圓桌上的北回歸線 | `#a8d4b0` |
-
-### 海藍 blue
-
-- **顏色來源：** 標誌裡地球的藍色（取樣 `#032d46`、`#1b6890`、`#5195c2`）。
-- **主要顏色：**
-
-| 用途 | 色碼 |
-|---|---|
-| 深色區塊（圓桌、標題帶、頁尾） | `#0e3146` |
-| 連結 | `#114d71` |
-| 頁面底色 | `#eaeef0` |
-| 內文 | `#122028` |
-| 圓桌上的北回歸線 | `#a9d0ea` |
+## 三套配色
 
 ### 青綠 teal
 
-- **顏色來源：** 福和會現有網站的主色（頁首的 `darkcyan` `#008b8b`、選單的 `teal` `#008080`）。
-  原本的顏色比較亮，這裡調深，讓白字和小字都容易閱讀。
+- **特色：** 冷色、簡潔。頁面是帶一點青色的淺灰，讓青綠色最顯眼。座位是銀灰色，桌上的台灣是白色。
 - **主要顏色：**
 
 | 用途 | 色碼 |
 |---|---|
-| 深色區塊（圓桌、標題帶、頁尾） | `#093c3e` |
-| 連結 | `#00696b` |
-| 頁面底色 | `#e9eeee` |
-| 內文 | `#102829` |
-| 圓桌上的北回歸線 | `#a3dcd0` |
+| 標題帶、頁尾、主要按鈕 | `#007b78`、`#008482` |
+| 連結 | `#006664` |
+| 頁面底色 | `#ecf1f1` |
+| 內文 | `#0e2627` |
+| 圓桌上的北回歸線 | `#ffffff` |
 
-### 暖藍 warm
+### 暖銅 warm
 
-- **顏色來源：** 「橋樑」設計方向的顏色（象牙白 `#F7F5EE`、深藍 `#16233B`、黃銅 `#A9842F`），
-  與標誌裡地球的藍色（`#032d46`、`#1b6890`）融合。
-  頁面是暖色的象牙白，深色區塊是深藍，圓桌上的台灣、座位、線條是黃銅色。
+- **特色：** 「橋樑」設計方向的象牙白頁面與黃銅色。座位、桌上的台灣和線條是黃銅色。
 - **主要顏色：**
 
 | 用途 | 色碼 |
 |---|---|
-| 深色區塊（圓桌、標題帶、頁尾） | `#14263d` |
-| 連結 | `#17496b` |
+| 標題帶、頁尾、主要按鈕 | `#007a71`、`#00847a` |
+| 連結 | `#00635c` |
 | 頁面底色 | `#f3efe4` |
 | 內文 | `#121c2e` |
-| 黃銅（座位、圓桌上的線條） | `#c9a45a` |
+| 黃銅（座位、圓桌上的線條） | `#c9a862`、`#ecd28e` |
 | 黃銅小字 | `#6f5318` |
-| 圓桌上的北回歸線 | `#e3c27a` |
-
-### 暖綠 warm-green
-
-- **顏色來源：** 與「暖藍」相同，是「橋樑」設計方向的象牙白與黃銅，加上標誌的顏色；
-  但主色改用標誌裡台灣的綠色（`#347138`、`#1b532c`），不用深藍。
-- **主要顏色：**
-
-| 用途 | 色碼 |
-|---|---|
-| 深色區塊（圓桌、標題帶、頁尾） | `#1e4622` |
-| 連結 | `#1b532c` |
-| 頁面底色 | `#f3efe4` |
-| 內文 | `#16211a` |
-| 黃銅（座位、圓桌上的線條） | `#d2b066` |
-| 黃銅小字 | `#6f5318` |
-| 圓桌上的北回歸線 | `#e3c27a` |
+| 圓桌上的北回歸線 | `#f8e6ae` |
 
 ### 初版 classic
 
-- **顏色來源：** 新網站第一個版本的顏色：紙白 `#faf9f6`、墨黑 `#12161c`、磚紅 `#8c2f24`、
-  線條 `#d8d4cb`、金色 `#c9b458`。
-  第一個版本沒有深色區塊和圓桌，所以深色區塊用墨黑，連結用磚紅，座位和線條用金色。
+- **特色：** 新網站第一個版本的紙白 `#faf9f6`、墨黑 `#12161c`、磚紅 `#8c2f24`。
+  座位是墨黑色，桌上的台灣是紙白色。磚紅只用在連結。金色 `#c9b458` 只用在細線。
 - **主要顏色：**
 
 | 用途 | 色碼 |
 |---|---|
-| 深色區塊（圓桌、標題帶、頁尾） | `#1a1f27` |
+| 標題帶、頁尾、主要按鈕 | `#007a7a`、`#008484` |
 | 連結 | `#8c2f24` |
 | 頁面底色 | `#f3f1eb` |
 | 頁首、卡片底色 | `#faf9f6` |
 | 內文 | `#12161c` |
-| 金色（座位、圓桌上的線條） | `#c9b458` |
-| 金色小字 | `#6e5c1c` |
-| 圓桌上的北回歸線 | `#dccb7c` |
+| 圓桌上的線條 | `#e6d68e` |
+| 圓桌上的北回歸線 | `#f3e6a6` |
 
-六套配色的文字與底色對比，都符合 WCAG AA 標準。
+三套配色的文字與底色對比，都符合 WCAG AA 標準。
 
 ## 對照圖
 
@@ -132,13 +96,13 @@
 
 每套配色各有六張，檔名是 `<方案>-<畫面>.webp`：
 
-| 畫面 | 寬度 | green | blue | teal | warm | warm-green | classic |
-|---|---|---|---|---|---|---|---|
-| 首頁上方 | 1440 px | [green-home](green-home.webp) | [blue-home](blue-home.webp) | [teal-home](teal-home.webp) | [warm-home](warm-home.webp) | [warm-green-home](warm-green-home.webp) | [classic-home](classic-home.webp) |
-| 國際夥伴交流 | 1440 px | [green-alliance](green-alliance.webp) | [blue-alliance](blue-alliance.webp) | [teal-alliance](teal-alliance.webp) | [warm-alliance](warm-alliance.webp) | [warm-green-alliance](warm-green-alliance.webp) | [classic-alliance](classic-alliance.webp) |
-| 活動頁上方 | 1440 px | [green-event](green-event.webp) | [blue-event](blue-event.webp) | [teal-event](teal-event.webp) | [warm-event](warm-event.webp) | [warm-green-event](warm-green-event.webp) | [classic-event](classic-event.webp) |
-| 福和會成員頁上方 | 1440 px | [green-members](green-members.webp) | [blue-members](blue-members.webp) | [teal-members](teal-members.webp) | [warm-members](warm-members.webp) | [warm-green-members](warm-green-members.webp) | [classic-members](classic-members.webp) |
-| 頁尾 | 1440 px | [green-footer](green-footer.webp) | [blue-footer](blue-footer.webp) | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) | [warm-green-footer](warm-green-footer.webp) | [classic-footer](classic-footer.webp) |
-| 手機首頁上方 | 390 px | [green-home-phone](green-home-phone.webp) | [blue-home-phone](blue-home-phone.webp) | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) | [warm-green-home-phone](warm-green-home-phone.webp) | [classic-home-phone](classic-home-phone.webp) |
+| 畫面 | 寬度 | teal | warm | classic |
+|---|---|---|---|---|
+| 首頁上方 | 1440 px | [teal-home](teal-home.webp) | [warm-home](warm-home.webp) | [classic-home](classic-home.webp) |
+| 國際夥伴交流 | 1440 px | [teal-alliance](teal-alliance.webp) | [warm-alliance](warm-alliance.webp) | [classic-alliance](classic-alliance.webp) |
+| 活動頁上方 | 1440 px | [teal-event](teal-event.webp) | [warm-event](warm-event.webp) | [classic-event](classic-event.webp) |
+| 福和會成員頁上方 | 1440 px | [teal-members](teal-members.webp) | [warm-members](warm-members.webp) | [classic-members](classic-members.webp) |
+| 頁尾 | 1440 px | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) | [classic-footer](classic-footer.webp) |
+| 手機首頁上方 | 390 px | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) | [classic-home-phone](classic-home-phone.webp) |
 
 截圖由 `shoot.mjs` 產生：先執行 `npm run build`，再執行 `node docs/design/palettes/shoot.mjs`。
