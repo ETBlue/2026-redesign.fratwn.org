@@ -219,7 +219,7 @@ describe('GUEST_FACT', () => {
 });
 
 import { heroValuePoints } from '../src/lib/home';
-import { VALUE_POINTS } from '../src/lib/value-points';
+import { VALUE_POINTS, VALUE_POINTS_EN_DRAFT } from '../src/lib/value-points';
 
 describe('heroValuePoints', () => {
   it('quotes the six points in the locale that has them', () => {
@@ -227,8 +227,10 @@ describe('heroValuePoints', () => {
     expect(heroValuePoints('ja')).toEqual({ points: VALUE_POINTS.ja });
     expect(heroValuePoints('zh-tw').points).toHaveLength(6);
   });
-  it('quotes the TW Mandarin original in English, marked with lang', () => {
-    expect(heroValuePoints('en')).toEqual({ points: VALUE_POINTS['zh-tw'], lang: 'zh-Hant' });
+  it('gives English the draft translation, marked as a draft', () => {
+    expect(heroValuePoints('en')).toEqual({ points: VALUE_POINTS_EN_DRAFT, draft: true });
+    expect(VALUE_POINTS_EN_DRAFT).toHaveLength(6);
+    expect(VALUE_POINTS.en).toBeUndefined();
   });
 });
 
@@ -238,15 +240,15 @@ describe.skipIf(!existsSync(distDir))('dist/ home hero quote', () => {
     return html.slice(html.indexOf('class="home-intro"'), html.indexOf('class="home-work"'));
   };
   it('quotes the value points, not the paragraph on conservative parties', () => {
-    for (const locale of ['zh-tw', 'ja']) expect(hero(locale), locale).toContain('class="home-points"');
-    for (const locale of LOCALES) expect(hero(locale), locale).not.toContain('保守政黨');
+    for (const locale of LOCALES) {
+      expect(hero(locale), locale).toContain('class="home-points"');
+      expect(hero(locale), locale).not.toContain('保守政黨');
+      expect(hero(locale), locale).not.toContain('home-quote-original');
+    }
     expect(hero('zh-tw')).toContain('<strong>穩健</strong>');
     expect(hero('ja')).toContain('穏健な姿勢で、現実的に課題を解決する。');
-  });
-  it('en has no wording of its own, so its hero shows no points and no TW Mandarin block', () => {
-    expect(hero('en')).not.toContain('home-quote');
-    expect(hero('en')).not.toContain('blockquote');
+    // en: a draft translation, with no TW Mandarin text beside it.
+    expect(hero('en')).toContain('Oppose communist totalitarian dictatorship');
     expect(hero('en')).not.toContain('穩健');
-    for (const locale of LOCALES) expect(hero(locale), locale).not.toContain('home-quote-original');
   });
 });
