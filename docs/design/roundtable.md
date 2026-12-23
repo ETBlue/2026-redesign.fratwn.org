@@ -2,6 +2,72 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23: three colour schemes and the preview switch
+
+The site now has three colour schemes for the NPO to choose from. This
+replaces the line "One palette, green" in the note of 2026-12-22 below. The
+layout, the type and the logo are the same in all three.
+
+| Scheme | Where the colour comes from | Lacquer `--table` | Links `--accent` | Paper `--paper` | Ink `--ink` | Tropic `--mark-tropic` |
+|---|---|---|---|---|---|---|
+| `green` (default) | The island in the logo, `#1b532c` | `#13341c` | `#1b532c` | `#ebeee9` | `#132116` | `#a8d4b0` |
+| `blue` | The globe in the logo: `#032d46`, `#1b6890`, `#5195c2` (hue 201° to 204°) | `#0e3146` | `#114d71` | `#eaeef0` | `#122028` | `#a9d0ea` |
+| `teal` | The earlier website: its header is `darkcyan` `#008b8b`, its menu hover is `teal` `#008080` (`legacy/fra.css`, hue 180°) | `#093c3e` | `#00696b` | `#e9eeee` | `#102829` | `#a3dcd0` |
+
+**How blue and teal are built.** Each one sets every colour token of the
+green block, role for role: paper, sheet, ink, rules, lacquer, rim, pewter,
+shadows, the glow on the dark bands, the paper grain, and the gradients of
+the home table, the roster table and the seats. Each colour takes the
+scheme's hue and keeps the lightness of the green one, so every text pair
+has about the same contrast in all three. Three things are set by hand:
+
+- `teal`: the dark tones are a little lighter than in green, so the teal
+  reads as teal and not as a second green. The source colour `#008b8b` is
+  too bright for a wide dark band and too light for small text (3.5:1 on
+  paper), so links use a darker teal, `#00696b` (5.5:1).
+- `teal`: the tropic line is a pale aquamarine, after `mediumaquamarine` in
+  the earlier site's CSS.
+- `blue`: the tropic line is the logo's light blue, made pale.
+
+**Where the colours live.** Only in `src/styles/tokens.css`: the base
+`:root` block is green, then `:root[data-palette="blue"]` and
+`:root[data-palette="teal"]`. `base.css` and the SVG of `HomeTable.astro`
+and `RoundTable.astro` use only these custom properties (and plain white),
+so nothing else changes with the scheme. `src/lib/globe.ts` holds shapes
+only, no colour. The logo, `/favicon.png`, `/apple-touch-icon.png` and
+`/og-image.png` are the same in every scheme. The logo plate on dark
+surfaces is the scheme's own sheet colour.
+
+**How a scheme is selected** (`src/lib/palette.ts`):
+
+- **At build time.** `FRA_PALETTE=green|blue|teal npm run build` writes
+  `data-palette` on `<html>` (`BaseLayout.astro`). Nothing set, or an
+  unknown value, gives green, with no attribute.
+- **In the browser: the preview switch. Temporary.** A page opened with
+  `?palette=blue` (or `teal`, `green`) shows that scheme. The browser tab
+  remembers it in `sessionStorage` (key `fra-palette`), so every next page
+  in that tab uses it too. Closing the tab ends it. There is no visible
+  control. Unknown values are ignored. The code is one small inline script
+  in `<head>`, before the stylesheet, so the page never shows the other
+  scheme first.
+
+**To remove after the choice is made:** `PALETTE_PREVIEW_SCRIPT` in
+`src/lib/palette.ts`, its `<script>` in `BaseLayout.astro`, and the
+"preview switch" tests in `tests/palette-switch.test.ts`. Then either make
+the chosen block the base `:root` block and delete the other two, or keep
+the blocks and set `FRA_PALETTE` in the deploy.
+
+**Checks.** `tests/palette.test.ts` runs the contrast pairs (AA or better)
+on all three schemes. It also checks that blue and teal set exactly the
+colour tokens green sets, that their lacquer and links have the source hue
+within 6°, and that no colour of another hue is left in their blocks.
+`tests/palette-switch.test.ts` checks `FRA_PALETTE`, the preview script and
+the built pages.
+
+**Comparison material.** `docs/design/palettes/`: 18 screenshots, three
+comparison sheets and a README in TW Mandarin with the preview addresses.
+`node docs/design/palettes/shoot.mjs` makes them again after a build.
+
 ## Note, 2026-12-22: the NPO's decisions
 
 The NPO looked at the five design directions and chose 圓桌 and 橋樑 (The
@@ -16,7 +82,7 @@ What changed on this date:
 | Logo | The registered logo, `src/images/logo/FRAlogo.png`, unchanged, everywhere a logo stands: header, footer, roster ring, browser icon, phone icon, share image. See "The logo". |
 | The redesigned mark | Withdrawn and removed from the code. Its description is kept below under "History: the proposed mark" so the reasons are not lost. |
 | The globe table | Stays on the home page as an illustration only. It never stands in a logo's place and never carries the letters FRA. |
-| Colours | One palette, green, tuned to colours sampled from the logo. The navy colourway and the `FRA_PALETTE` switch are removed. See "Colour". |
+| Colours | One palette, green, tuned to colours sampled from the logo. The navy colourway and the `FRA_PALETTE` switch are removed. See "Colour". (Changed on 2026-12-23: see the note above.) |
 | Home page | A new section, 台美日交流, after the newest events. See "The alliance section". |
 
 Where this note and an older paragraph disagree, this note is right.
@@ -86,8 +152,9 @@ a newspaper.
 
 ### Colour
 
-**Since 2026-12-22 the site has one palette, green, tuned to the registered
-logo.** Colours sampled from `FRAlogo.png`:
+**Green is the default scheme, tuned to the registered logo. Since
+2026-12-23 there are two more, blue and teal; see the note at the top.**
+Colours sampled from `FRAlogo.png`:
 
 | In the logo | Sampled colour |
 |---|---|
