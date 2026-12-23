@@ -21,15 +21,8 @@
 //                 十分鐘知天下，每天十分鐘，洞悉國際脈動。
 //
 // **No slogan here, and all three pages take a `heading`** (owner decision 32,
-// 2026-09-25). The slogan moved to 關於本會, which is where the legacy site had
-// it: `images/FRAslogan{,JP,EN}.svg` opens About.html, AboutJP.html and
-// AboutEN.html, and no Conserve page ever showed it.
-//
-// The landing page therefore has 保守價值 as its h1 again. For one day it had the
-// slogan headline instead — the amendment to decision 30, made because 保守價值
-// was printed three times in the corner of that page: the header's current nav
-// item, the page's h1, and the slogan's accent phrase in 保守價值 並非守舊. The
-// slogan is off the page now, so the count is two and the title comes back.
+// 2026-09-25). The slogan is in the home hero (src/pages/[locale]/index.astro)
+// and on no other page. The landing page has 保守價值 as its h1.
 //
 // `heading` used to be optional, and the check below used to throw when the
 // landing page was given one. It is required of every page now, and the check

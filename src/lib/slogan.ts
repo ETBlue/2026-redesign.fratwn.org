@@ -1,5 +1,5 @@
 // src/lib/slogan.ts
-// The organisation's slogan, shown on the conservative-values/ page.
+// The organisation's slogan, shown in the home hero.
 //
 // The legacy site carries this only as `images/FRAslogan{,JP,EN}.svg`: three
 // files in which the type has been converted to outlines. There is no <text>
@@ -92,11 +92,10 @@ export interface Slogan {
    * Since 2026-12-23 the home hero and the footer show the name as a wordmark
    * (NameMark.astro). On English pages that wordmark spells the full name,
    * "Formosa Republican Association"; this field is still the short English
-   * name, printed in the header lockup and in the slogan block.
+   * name, printed in the header lockup.
    *
    * Still **optional**, although all three locales fill it today. A locale added
-   * later may have no name for this block, and Slogan.astro already omits the
-   * line rather than printing an empty one — the same shape `values` has.
+   * later may have no name of its own — the same shape `values` has.
    */
   name?: string;
 }
