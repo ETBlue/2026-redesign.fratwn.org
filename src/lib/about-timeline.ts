@@ -171,14 +171,17 @@ const FOLD_MIN = 3;
  * One year for the page.
  * - `lead`: the newest entry with a photograph that is not about the
  *   organisation itself (or, in a year with no such entry, the newest
- *   entry with a photograph). It gets the large picture.
+ *   entry with a photograph). It gets the large picture. A picture shown
+ *   whole (a poster) does not lead, and a picture that is not its event's
+ *   cover does not lead; a year may have no lead.
  * - `shown`: the entries on the page at once.
  * - `folded`: the entries inside the year's <details>. They are in the HTML,
  *   so a search of the page and a reader without scripts get them.
  * Both lists keep the year's order (newest first).
  */
-export function yearParts<T extends { org?: unknown; picture?: unknown }>(entries: readonly T[], open: boolean): { lead?: T; shown: T[]; folded: T[] } {
-  const lead = entries.find((e) => e.picture && !e.org) ?? entries.find((e) => e.picture);
+export function yearParts<T extends { org?: unknown; picture?: unknown; whole?: boolean; cover?: boolean }>(entries: readonly T[], open: boolean): { lead?: T; shown: T[]; folded: T[] } {
+  const leads = (e: T) => Boolean(e.picture) && !e.whole && e.cover !== false;
+  const lead = entries.find((e) => leads(e) && !e.org) ?? entries.find(leads);
   if (open) return { lead, shown: [...entries], folded: [] };
   const folded = entries.filter((e) => e !== lead && !e.org);
   if (folded.length < FOLD_MIN) return { lead, shown: [...entries], folded: [] };
@@ -205,3 +208,35 @@ export const ORIGINAL_NOTE: Record<Locale, string> = {
   ja: '「華語」の印がある項目は、台湾華語の原文のまま掲載しています。',
   en: 'Entries marked "TW" are shown in their Taiwanese Mandarin wording.',
 };
+
+// --- The picture of an entry ---
+
+/** Pictures in landscape format that are not photographs of the event: a still of a video broadcast, a book cover. */
+export const NOT_PHOTOGRAPHS: ReadonlySet<string> = new Set(['20191214_SB.jpg', '20191214_2.jpg']);
+
+interface Picture { file: string; width: number; height: number }
+
+/**
+ * A photograph of people in a room is in landscape format. A poster, a
+ * newspaper page or a scan is upright or square. A file named as a poster or
+ * a logo is not a photograph in any format.
+ */
+export function isPhotograph(p: Picture): boolean {
+  return p.width / p.height >= 1.2 && !/poster|logo/i.test(p.file) && !NOT_PHOTOGRAPHS.has(p.file);
+}
+
+/**
+ * The picture of one entry, from its event's cover and gallery (in that order).
+ * - The first photograph that the page does not show yet.
+ * - With no photograph: the first other picture, shown whole (`whole`), never cut.
+ * - Nothing, when every picture is already on the page.
+ * `cover` says that the picture is the event's own cover. Only such a
+ * picture leads a year: the event page chose it to stand for the event.
+ */
+export function pickPicture(candidates: readonly Picture[], used: ReadonlySet<string>): { file: string; whole: boolean; cover: boolean } | undefined {
+  const free = candidates.filter((c) => !used.has(c.file));
+  const photo = free.find(isPhotograph);
+  if (photo) return { file: photo.file, whole: false, cover: photo === candidates[0] };
+  const other = free.find((c) => !NOT_PHOTOGRAPHS.has(c.file));
+  return other ? { file: other.file, whole: true, cover: other === candidates[0] } : undefined;
+}

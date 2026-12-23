@@ -1,8 +1,9 @@
 ---
 // src/components/Publications.astro
 // The 出版品 page, the third tab of 關於本會: the organisation's printed
-// works, in three groups (charter and position paper, newsletter, forum
-// papers), newest first inside a group.
+// works. The magazine comes first: its newest issue large, the other issues
+// beside it. Then the forum papers by year, newest first, with the year set
+// as on the timeline of the first tab. Then the charter and the position paper.
 //
 // Each item shows the first page of its PDF as a cover, its year, its page
 // count, its file size and its language. The cover pictures and the page
@@ -26,7 +27,7 @@ import { Image } from 'astro:assets';
 import ExternalIcon from './ExternalIcon.astro';
 import type { Locale } from '../lib/locale';
 import {
-  PUBLICATIONS, publicationGroups, publicationUrl, fileSize,
+  PUBLICATIONS, publicationPage, publicationUrl, fileSize, type PublicationItem,
   PUBLICATION_KIND_LABEL, PAGE_COUNT, EVENT_PAGE_LABEL,
 } from '../lib/publications';
 import { TAB_LABEL } from '../lib/about-tabs';
@@ -53,7 +54,12 @@ const cover = (file: string): ImageMetadata => {
 
 const events = await getCollection('events');
 const eventById = new Map(events.map((e) => [e.id, e]));
-const groups = publicationGroups(new Set(eventById.keys()));
+const page = publicationPage(new Set(eventById.keys()));
+const forumCount = page.forumYears.reduce((n, y) => n + y.items.length, 0);
+const eventUrl = (p: PublicationItem) => {
+  const event = p.eventId ? eventById.get(p.eventId) : undefined;
+  return event ? getRelativeLocaleUrl(locale, eventPath({ id: event.id, ...event.data })) : undefined;
+};
 
 // Only where the titles are foreign to the page's own language.
 const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
@@ -66,44 +72,82 @@ const lang = locale === 'zh-tw' ? undefined : 'zh-Hant';
     <p class="band-line">{DOCUMENT_COUNT[locale](PUBLICATIONS.length)}<span class="band-sep"> · </span>{NOTE[locale]}</p>
   </header>
 
-  {groups.map((group) => (
-    <section class:list={['pub-group', `pub-group-${group.kind}`]} aria-labelledby={`pub-${group.kind}`}>
-      <h2 class="block-title" id={`pub-${group.kind}`}>
-        {PUBLICATION_KIND_LABEL[group.kind][locale]}
-        <span class="pub-count">{group.items.length}</span>
+  {/* One item. `row`: the cover at the left, the text beside it. */}
+  {(() => {
+    const item = (p: PublicationItem, row = false, coverWidth = 240) => {
+      const picture = cover(p.file);
+      const href = eventUrl(p);
+      return (
+        <li class:list={['pub', { 'pub-row': row }]}>
+          <a class="pub-link" href={publicationUrl(p.file)} target="_blank" rel="noopener noreferrer">
+            <span class:list={['pub-cover', { 'pub-cover-wide': picture.width > picture.height }]}>
+              <Image src={picture} alt="" width={coverWidth} densities={[1, 2]} loading="lazy" />
+            </span>
+            <span class="pub-title" lang={lang}>{p.title}<ExternalIcon /></span>
+          </a>
+          <p class="pub-meta">
+            <span class="pub-meta-row">
+              {p.year && <span>{p.year}</span>}
+              <span>{PAGE_COUNT[locale](p.pages)}</span>
+            </span>
+            <span class="pub-meta-row">
+              <span>PDF {fileSize(p.bytes)}</span>
+            </span>
+          </p>
+          {href && <p class="pub-event"><a href={href}>{EVENT_PAGE_LABEL[locale]}</a></p>}
+        </li>
+      );
+    };
+    const heading = (kind: 'basic' | 'magazine' | 'forum', count: number) => (
+      <h2 class="block-title" id={`pub-${kind}`}>
+        {PUBLICATION_KIND_LABEL[kind][locale]}
+        <span class="pub-count">{count}</span>
       </h2>
-      {/* role="list" is not redundant: WebKit drops list semantics from a
-          list-style:none list. */}
-      <ul class="pub-list" role="list">
-        {group.items.map((p) => {
-          const event = p.eventId ? eventById.get(p.eventId) : undefined;
-          const picture = cover(p.file);
-          return (
-            <li class="pub">
-              <a class="pub-link" href={publicationUrl(p.file)} target="_blank" rel="noopener noreferrer">
-                <span class:list={['pub-cover', { 'pub-cover-wide': picture.width > picture.height }]}>
-                  <Image src={picture} alt="" width={240} densities={[1, 2]} loading="lazy" />
+    );
+    return (
+      <>
+        {/* The magazine: the newest issue large, the other issues beside it. */}
+        <section class="pub-group pub-group-magazine" aria-labelledby="pub-magazine">
+          {heading('magazine', page.issues.length + 1)}
+          {/* role="list" is not redundant: WebKit drops list semantics from a
+              list-style:none list. */}
+          <ul class="pub-feature" role="list">
+            <li class="pub pub-lead">
+              <a class="pub-link" href={publicationUrl(page.lead.file)} target="_blank" rel="noopener noreferrer">
+                <span class="pub-cover">
+                  <Image src={cover(page.lead.file)} alt="" width={340} densities={[1, 2]} loading="eager" />
                 </span>
-                <span class="pub-title" lang={lang}>{p.title}<ExternalIcon /></span>
+                <span class="pub-title" lang={lang}>{page.lead.title}<ExternalIcon /></span>
               </a>
               <p class="pub-meta">
                 <span class="pub-meta-row">
-                  {p.year && <span>{p.year}</span>}
-                  <span>{PAGE_COUNT[locale](p.pages)}</span>
-                </span>
-                <span class="pub-meta-row">
-                  <span>PDF {fileSize(p.bytes)}</span>
+                  {page.lead.year && <span>{page.lead.year}</span>}
+                  <span>{PAGE_COUNT[locale](page.lead.pages)}</span>
+                  <span>PDF {fileSize(page.lead.bytes)}</span>
                 </span>
               </p>
-              {event && (
-                <p class="pub-event">
-                  <a href={getRelativeLocaleUrl(locale, eventPath({ id: event.id, ...event.data }))}>{EVENT_PAGE_LABEL[locale]}</a>
-                </p>
-              )}
+              {eventUrl(page.lead) && <p class="pub-event"><a href={eventUrl(page.lead)}>{EVENT_PAGE_LABEL[locale]}</a></p>}
             </li>
-          );
-        })}
-      </ul>
-    </section>
-  ))}
+            {page.issues.map((p) => item(p, false, 200))}
+          </ul>
+        </section>
+
+        {/* The forum papers, by year, as the timeline of the first tab is. */}
+        <section class="pub-group pub-group-forum" aria-labelledby="pub-forum">
+          {heading('forum', forumCount)}
+          {page.forumYears.map((y) => (
+            <section class="tl-year pub-year" aria-labelledby={`pub-y${y.year}`}>
+              <h3 class="tl-year-num" id={`pub-y${y.year}`}>{y.year}</h3>
+              <ul class="pub-list" role="list">{y.items.map((p) => item(p, true, 120))}</ul>
+            </section>
+          ))}
+        </section>
+
+        <section class="pub-group pub-group-basic" aria-labelledby="pub-basic">
+          {heading('basic', page.basic.length)}
+          <ul class="pub-list" role="list">{page.basic.map((p) => item(p, true, 150))}</ul>
+        </section>
+      </>
+    );
+  })()}
 </section>
