@@ -33,13 +33,13 @@ describe.skipIf(!built)('TW Mandarin on ja and en pages', () => {
     expect(html).toMatch(/lang="zh-Hant"[^>]*>李啟誠</);
     expect(html).toMatch(/lang="zh-Hant"[^>]*>何美鄉</);
   });
-  it('the value points: ja quotes its own text, en shows a draft translation, neither shows TW Mandarin', () => {
+  it('the value points: ja quotes its own text, en shows the draft English text, neither shows TW Mandarin', () => {
     // ja has the NPO's own Japanese wording of the six points, so it needs no label.
     expect(page('/ja/index.html')).not.toContain('原文（台湾華語）');
     expect(page('/ja/index.html')).toContain('穏健な姿勢で、現実的に課題を解決する。');
-    // en has no wording of the NPO's own. Its hero shows a draft translation, marked as one.
+    // en has no wording of the NPO's own. Its hero shows a draft translation (docs/open-questions.md, Q7).
     expect(page('/en/index.html')).toContain('<li>Solve problems in a steady and practical way</li>');
-    expect(page('/en/index.html')).toContain('draft translation');
+    expect(page('/en/index.html')).not.toContain('draft translation');
     expect(page('/en/index.html')).not.toContain('Original in Taiwanese Mandarin');
     expect(page('/en/index.html')).not.toMatch(/<blockquote lang=/);
   });
@@ -78,10 +78,10 @@ describe.skipIf(!built)('home hero has no member list', () => {
       // The link to the members is one of the hero's two buttons.
       expect(intro).toMatch(/class="home-links">[\s\S]*?href="[^"]*\/about\/roster\/?"/);
     });
-    it(`${locale}: the guest line links to 座上賓 and has no number`, () => {
-      const m = intro.match(/class="home-guest-fact"><a href="#guests">([^<]+)<\/a>/);
-      expect(m).not.toBeNull();
-      expect(m![1]).not.toMatch(/\d/);
+    it(`${locale}: the hero has no guests line and no founding line`, () => {
+      expect(intro).not.toContain('home-guest-fact');
+      expect(intro).not.toContain('home-founding');
+      expect(intro).not.toContain('href="#guests"');
     });
     it(`${locale}: the seat count does not follow the roster`, () => {
       expect((table.match(/class="rt-seat"/g) ?? []).length).toBe(HOME_SEATS);

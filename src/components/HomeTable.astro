@@ -8,8 +8,15 @@
 // meridians and the dashed Tropic of Cancer inlaid in the pine lacquer, and
 // Taiwan, 澎湖, 綠島 and 蘭嶼 in pewter at the centre.
 // Around it, on a dotted ring, six places, each the site's own seat mark (a
-// pewter sphere), smaller at the back and larger at the front. The dotted
-// ring stays: it joins the six seats into one circle around the table.
+// pewter sphere). The dotted ring stays: it joins the six seats into one
+// circle around the table.
+//
+// One projection for the whole picture: parallel. The table top and the ring
+// are plain ellipses and nothing converges, so the six seats all have the
+// same size, and so do their shadows. Depth shows in what is true in this
+// projection: the back half of the ring and the back seats pass behind the
+// table, the front ones in front; every shadow falls the same way; the side
+// wall shows the table's thickness.
 //
 // It does not read the people data. The seat count is fixed (HOME_SEATS), so
 // the home page never changes when the members change. The picture is
@@ -24,29 +31,24 @@
 //
 // The drawing is kept quiet on purpose: one soft gradient per surface, thin
 // inlay lines, shadows that touch what casts them.
-import { HOME_CARD_SEATS } from '../lib/round-table';
+import { HOME_CARD_SEATS, HOME_TABLE } from '../lib/round-table';
 import { globeParts } from '../lib/globe';
 interface Props { ties?: boolean }
 const { ties = false } = Astro.props;
 
-// An 800 × 520 box. The table top is an ellipse centred on (CX, CY).
-const CX = 400;
-const CY = 238;
-const RX = 262;
-const RY = 184;
-const EDGE = 14;
-// The ring of seats, in the plane of the table top.
-const SX = 326;
-const SY = SX * (RY / RX);
+// An 800 × 520 box. The table top is an ellipse centred on (CX, CY). The ring
+// of seats is centred EDGE / 2 lower, on the visible table (HOME_TABLE).
+const { CX, CY, RX, RY, EDGE, RING_RX: SX, RING_RY: SY, RING_CY } = HOME_TABLE;
 
+// Every seat has the same radius: the picture is in parallel projection.
+const SEAT_R = 12;
 const f = (n: number) => +n.toFixed(1);
 const seats = HOME_CARD_SEATS.map((deg, i) => {
   const rad = (deg * Math.PI) / 180;
   const sin = Math.sin(rad);
-  const depth = (sin + 1) / 2; // 0 at the back, 1 at the front
-  const r = 8.5 + 6 * depth;
+  const r = SEAT_R;
   const x = CX + SX * Math.cos(rad);
-  const y = CY + SY * sin;
+  const y = RING_CY + SY * sin;
   return { i, deg, front: sin > 0, cx: f(x), cy: f(y - r * 0.8), r: f(r), sy: f(y + r * 0.2), srx: f(r * 1.15), sry: f(r * 0.32) };
 });
 // The mark of each seat: three on the left, three on the right. The hairline
@@ -62,7 +64,7 @@ const held = ties
 const back = seats.filter((s) => !s.front);
 const front = seats.filter((s) => s.front);
 // The ring itself, as two arcs: the back half goes behind the table.
-const arc = (sweep: 0 | 1) => `M${CX - SX} ${f(CY)}A${SX} ${f(SY)} 0 0 ${sweep} ${CX + SX} ${f(CY)}`;
+const arc = (sweep: 0 | 1) => `M${CX - SX} ${f(RING_CY)}A${SX} ${f(SY)} 0 0 ${sweep} ${CX + SX} ${f(RING_CY)}`;
 const FLOOR = CY + EDGE;
 
 // The globe on the table top: a 100 × 100 box, radius 47,

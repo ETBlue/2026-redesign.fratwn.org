@@ -21,6 +21,18 @@ export function seatAngles(n: number): number[] {
  */
 export const HOME_CARD_SEATS = [240, 180, 120, 300, 0, 60] as const;
 
+/**
+ * The geometry of the home table picture, in the units of its 800 × 520 box.
+ * The table top is an ellipse centred on (CX, CY). Its side wall drops EDGE
+ * below the top. The ring of seats is centred on the visible table (top plus
+ * side wall), so RING_CY is CY + EDGE / 2: the gap between the ring and the
+ * table's outline is then the same above and below.
+ */
+export const HOME_TABLE = (() => {
+  const CX = 400, CY = 238, RX = 262, RY = 184, EDGE = 14, RING_RX = 326;
+  return { CX, CY, RX, RY, EDGE, RING_RX, RING_RY: RING_RX * (RY / RX), RING_CY: CY + EDGE / 2 } as const;
+})();
+
 /** The id of a person's card on the roster page, which a seat links to. */
 export function personAnchor(id: string): string {
   return `person-${id}`;

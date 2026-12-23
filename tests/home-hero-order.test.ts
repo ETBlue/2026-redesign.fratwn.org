@@ -8,8 +8,7 @@ import { SLOGANS } from '../src/lib/slogan';
 import { NAME_MARK_EN } from '../src/lib/brand';
 import { LOCALES } from '../src/lib/locale';
 import { VALUE_POINTS, VALUE_POINTS_EN_DRAFT } from '../src/lib/value-points';
-import { QUOTE_SOURCE, QUOTE_DRAFT_NOTE } from '../src/lib/home';
-import { HOME_CARD_SEATS, HOME_SEATS } from '../src/lib/round-table';
+import { HOME_CARD_SEATS, HOME_SEATS, HOME_TABLE } from '../src/lib/round-table';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
@@ -84,26 +83,16 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
   const doc = (locale: string) => parseHTML(readFileSync(`${dist}${locale}/index.html`, 'utf8')).document;
   const plain = (point: readonly (string | { strong: string })[]) => point.map((r) => (typeof r === 'string' ? r : r.strong)).join('');
 
-  it.each(['zh-tw', 'ja'] as const)('%s: a list of six, in the source\'s order and words, inside a quotation with its source link', (locale) => {
+  it.each(['zh-tw', 'ja'] as const)('%s: a list of six, in the source\'s order and words', (locale) => {
     const stage = doc(locale).querySelector('.home-intro .home-stage')!;
     expect(stage.classList.contains('has-cards')).toBe(true);
-    const quote = stage.querySelector('figure.home-quote')!;
-    const items = [...quote.querySelectorAll('blockquote > ul.home-points > li')];
+    const items = [...stage.querySelectorAll('.home-cards > ul.home-points > li')];
     expect(items.map((li) => li.textContent!.trim())).toEqual(VALUE_POINTS[locale]!.map(plain));
     expect(items).toHaveLength(6);
-    // The caption says where the six are quoted from, links there, and comes
-    // before the list, so it is read together with the points.
-    const source = quote.querySelectorAll('figcaption.home-cards-cap a');
-    expect(source).toHaveLength(1);
-    expect(source[0].getAttribute('href')).toMatch(/\/conservative-values\/$/);
-    expect(source[0].textContent).toBe(QUOTE_SOURCE[locale]);
-    expect(QUOTE_SOURCE['zh-tw']).toBe('摘自本會〈保守價值〉');
-    expect([...quote.children].map((el) => el.tagName)).toEqual(['FIGCAPTION', 'BLOCKQUOTE']);
-    // The page's own language: no other-language block, and no draft note.
-    expect(quote.querySelector('[lang]')).toBeNull();
-    expect(quote.querySelector('figcaption')!.textContent!.trim()).toBe(QUOTE_SOURCE[locale]);
+    // The page's own language: no other-language block.
+    expect(stage.querySelector('[lang]')).toBeNull();
     // The picture comes first, then the points: the same order on a phone.
-    expect([...stage.children].map((el) => el.className.split(' ')[0])).toEqual(['home-table', 'home-quote']);
+    expect([...stage.children].map((el) => el.className.split(' ')[0])).toEqual(['home-table', 'home-cards']);
   });
 
   it.each(LOCALES)('%s: six seats of the table carry a hairline and a number, one for each item', (locale) => {
@@ -140,14 +129,43 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     expect(depth.slice(3)).toEqual([...depth.slice(3)].sort((a, b) => a - b));
   });
 
-  it('a seat nearer the viewer is drawn larger, and each number stands on its seat', () => {
+  it('the ring is centred on the visible table: the table top\'s centre plus half the side wall', () => {
+    const { CX, CY, RX, RY, EDGE, RING_RX, RING_RY, RING_CY } = HOME_TABLE;
+    expect(RING_CY).toBe(CY + EDGE / 2);
+    // The gap from the table's outline to the ring is the same above and below.
+    const above = (CY - RY) - (RING_CY - RING_RY);
+    const below = (RING_CY + RING_RY) - (CY + EDGE + RY);
+    expect(above).toBeCloseTo(below, 6);
+    // The built picture uses these numbers: both halves of the ring, and the table top.
+    const d = doc('zh-tw');
+    const orbits = [...d.querySelectorAll('.home-table .ht-orbit')].map((p) => p.getAttribute('d')!);
+    expect(orbits).toHaveLength(2);
+    for (const path of orbits) expect(path.startsWith(`M${CX - RING_RX} ${RING_CY}A`), path).toBe(true);
+    expect(d.querySelector(`.home-table ellipse[cx="${CX}"][cy="${CY}"][rx="${RX}"][ry="${RY}"]`)).not.toBeNull();
+    // The seats sit on the ring: the two middle seats are level with its centre.
+    const ys = [...d.querySelectorAll('.home-table .ht-seat-shadow')].map((e) => Number(e.getAttribute('cy')));
+    expect(ys.filter((y) => Math.abs(y - RING_CY) < 4)).toHaveLength(2);
+  });
+
+  it('one projection: all seats have the same radius and the same shadow, and each number stands on its seat', () => {
     const d = doc('zh-tw');
     const seats = [...d.querySelectorAll('.home-table .rt-seat')].map((c) => ({
       x: Number(c.getAttribute('cx')), y: Number(c.getAttribute('cy')), r: Number(c.getAttribute('r')),
     }));
-    const byDepth = [...seats].sort((a, b) => a.y - b.y);
-    for (let i = 1; i < byDepth.length; i++) expect(byDepth[i].r).toBeGreaterThanOrEqual(byDepth[i - 1].r);
-    expect(byDepth[5].r).toBeGreaterThan(byDepth[0].r);
+    expect(seats).toHaveLength(6);
+    expect(new Set(seats.map((s) => s.r)).size).toBe(1);
+    expect(seats[0].r).toBeGreaterThanOrEqual(10);
+    const shadows = [...d.querySelectorAll('.home-table .ht-seat-shadow')];
+    expect(new Set(shadows.map((e) => `${e.getAttribute('rx')} ${e.getAttribute('ry')}`)).size).toBe(1);
+    // Each shadow lies the same way under its seat.
+    const offsets = shadows.map((e, i) => +(Number(e.getAttribute('cy')) - seats[i].y).toFixed(1));
+    expect(new Set(offsets).size).toBe(1);
+    // Depth is shown by order, not by size: three seats are drawn before the table, three after.
+    const html = d.querySelector('.home-table .ht-scene')!.innerHTML;
+    const top = html.indexOf('url(#ht-top)"', html.indexOf('</defs>'));
+    const at = [...html.matchAll(/class="rt-seat"/g)].map((m) => m.index!);
+    expect(at.filter((i) => i < top)).toHaveLength(3);
+    expect(at.filter((i) => i > top)).toHaveLength(3);
     const nums = [...d.querySelectorAll('.home-table-art .ht-num')].map((n) => {
       const m = n.getAttribute('style')!.match(/left:([\d.]+)%;top:([\d.]+)%/)!;
       return { x: (Number(m[1]) / 100) * 800, y: (Number(m[2]) / 100) * 520 };
@@ -155,10 +173,9 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
     for (const n of nums) expect(seats.some((s) => Math.abs(s.x - n.x) < 1 && Math.abs(s.y - n.y) < 1), JSON.stringify(n)).toBe(true);
   });
 
-  it('en: the six points are the draft translation, in order, and the caption says so', () => {
+  it('en: the six points are the draft translation, in order', () => {
     const hero = doc('en').querySelector('.home-intro')!;
-    const quote = hero.querySelector('.home-stage.has-cards figure.home-quote')!;
-    const items = [...quote.querySelectorAll('blockquote > ul.home-points > li')];
+    const items = [...hero.querySelectorAll('.home-stage.has-cards .home-cards > ul.home-points > li')];
     expect(items.map((li) => li.textContent!.trim())).toEqual([
       'Solve problems in a steady and practical way',
       'Pursue progress with a sustainable, long-term mindset',
@@ -168,50 +185,45 @@ describe.skipIf(!existsSync(dist))('the six value points at the table', () => {
       'Oppose communist totalitarian dictatorship',
     ]);
     expect(VALUE_POINTS_EN_DRAFT.map(plain)).toEqual(items.map((li) => li.textContent!.trim()));
-    const cap = quote.querySelector('figcaption.home-cards-cap')!;
-    const links = cap.querySelectorAll('a');
-    expect(links).toHaveLength(1);
-    expect(links[0].getAttribute('href')).toMatch(/\/conservative-values\/$/);
-    expect(links[0].textContent).toBe(QUOTE_SOURCE.en);
-    expect(cap.textContent!.replace(/\s+/g, ' ').trim()).toBe(`${QUOTE_SOURCE.en} · ${QUOTE_DRAFT_NOTE}`);
-    expect(QUOTE_DRAFT_NOTE).toBe('draft translation');
-    // No TW Mandarin block: only the founding line may be marked as TW Mandarin.
-    for (const el of hero.querySelectorAll('[lang|="zh"]')) expect(el.closest('.home-founding, .home-name'), el.textContent!).not.toBeNull();
+    // No TW Mandarin text in the English hero, but for the name.
+    for (const el of hero.querySelectorAll('[lang|="zh"]')) expect(el.closest('.home-name'), el.textContent!).not.toBeNull();
   });
 
-  it('the draft is kept apart: VALUE_POINTS has no en, and zh-tw and ja show no draft note', () => {
+  it('the draft is kept apart: VALUE_POINTS has no en, and the 保守價值 page does not use it', () => {
     expect(VALUE_POINTS.en).toBeUndefined();
-    for (const locale of ['zh-tw', 'ja']) {
-      expect(doc(locale).querySelector('.home-intro .home-cards-draft'), locale).toBeNull();
-      expect(doc(locale).querySelector('.home-intro')!.textContent, locale).not.toContain(QUOTE_DRAFT_NOTE);
-    }
-    // The 保守價值 page's English hero keeps the quotation, not the draft.
     const values = readFileSync(`${dist}en/conservative-values/index.html`, 'utf8');
     expect(values).not.toContain('Oppose radicalism and subversion');
   });
 
-  it('ja: the slogan is 30 to 40 px on two lines, and breaks by phrase', () => {
-    expect(css).toContain('@media (min-width: 720px) { .home-intro:lang(ja) { --sl-fs: clamp(30px, 3.7vw, 40px); } }');
-    expect(css).toContain('@media (min-width: 1200px) { .home-intro:lang(ja) { --sl-fs: 34px; } }');
-    expect(css).toMatch(/\.home-intro:lang\(ja\) \{ --head-w: 384px;/);
+  // Removed from the hero: the caption of the points, the founding line, the guests line.
+  it.each(LOCALES)('%s: the hero has no caption, no source link, no founding line and no guests line', (locale) => {
+    const hero = doc(locale).querySelector('.home-intro')!;
+    expect(hero.querySelector('figcaption, blockquote, .home-cards-cap, .home-cards-draft, .home-meta, .home-founding, .home-guest-fact')).toBeNull();
+    const text = hero.textContent!;
+    for (const gone of ['摘自本會', '本会「保守的価値」より', 'From our page on conservative values', 'draft translation',
+      '2018.12.10', '福和會宣布創立記者會', '座上賓來自', 'からの来賓', 'Our guests come from']) expect(text, gone).not.toContain(gone);
+    const hrefs = [...hero.querySelectorAll('a')].map((a) => a.getAttribute('href')!);
+    expect(hrefs.some((h) => /conservative-values/.test(h) || h.startsWith('#guests'))).toBe(false);
+    // What is left to click: the two buttons.
+    expect(hrefs).toHaveLength(2);
+    // The guests section further down the page keeps its own text.
+    expect(doc(locale).getElementById('guests')).not.toBeNull();
+  });
+
+  it('ja: the slogan breaks by phrase', () => {
     expect(css).toMatch(/\.slogan-headline:lang\(ja\) \{ word-break: auto-phrase; text-wrap: balance; \}/);
   });
 
-  it('cards mode is one set of rules, given to zh-tw from 1000 px and to ja and en from 1200 px', () => {
-    const block = (media: string) => {
-      const at = css.indexOf(`@media (min-width: ${media}) {\n  .home-intro`);
-      expect(at, media).toBeGreaterThan(-1);
-      return css.slice(at, css.indexOf('\n}\n', at)).split('\n').slice(1).join('\n');
-    };
-    const zh = block('1000px');
-    const others = block('1200px');
-    expect(zh).toContain('.home-intro:lang(zh) .home-points li:nth-child(6)');
-    expect(others.replaceAll('.home-intro:not(:lang(zh))', '.home-intro:lang(zh)')).toBe(zh);
-  });
-
-  it('the caption of the cards stands on the slogan\'s first line: both use --sl-fs and --sl-lh', () => {
-    expect(css).toContain('font-size: var(--sl-fs); line-height: var(--sl-lh);');
-    expect(css).toContain('--cap-top: calc(var(--sl-fs) * (var(--sl-lh) / 2 + .36) - 18.5px);');
+  it('every locale has the same two columns: text to table is 1 to 3, with a least text width', () => {
+    // Two columns from 720 px (list layout) and in cards mode: the same tracks in both.
+    const tracks = [...css.matchAll(/grid-template-columns: ([^;]+);/g)].map((m) => m[1]).filter((t) => t.includes('--hero-text-min'));
+    expect(tracks).toEqual(['minmax(var(--hero-text-min), 1fr) minmax(0, 3fr)', 'minmax(var(--hero-text-min), 1fr) minmax(0, 3fr)']);
+    expect(css).toMatch(/\.home-intro-inner \{[^}]*--hero-text-min: 268px;/);
+    // No locale has its own column width or its own breakpoint for the cards.
+    expect(css).not.toMatch(/--head-w/);
+    expect(css).not.toMatch(/\.home-intro:(not\()?:?lang\([a-z]+\)\)? \.home-intro-inner/);
+    // One picture width for every locale.
+    expect([...css.matchAll(/--a: /g)]).toHaveLength(1);
   });
 
   it('the hero stays inside the page grid: no rule pulls the stage out to the window\'s edge', () => {
@@ -234,11 +246,6 @@ describe.skipIf(!existsSync(dist))('the hero\'s links', () => {
     it(`${locale}: every page is linked once from the hero`, () => {
       const hrefs = [...doc().querySelectorAll('.home-intro a')].map((a) => a.getAttribute('href'));
       expect(new Set(hrefs).size).toBe(hrefs.length);
-    });
-    it(`${locale}: the founding date and the guests line share one meta row`, () => {
-      const meta = doc().querySelector('.home-intro-foot .home-meta')!;
-      expect(meta.querySelector('.home-guest-fact a')!.getAttribute('href')).toBe('#guests');
-      expect(doc().querySelectorAll('.home-intro .home-guest-fact')).toHaveLength(1);
     });
   }
   it('the first button is the primary one in the CSS', () => {
