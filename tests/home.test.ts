@@ -238,17 +238,15 @@ describe.skipIf(!existsSync(distDir))('dist/ home hero quote', () => {
     return html.slice(html.indexOf('class="home-intro"'), html.indexOf('class="home-work"'));
   };
   it('quotes the value points, not the paragraph on conservative parties', () => {
-    for (const locale of LOCALES) {
-      expect(hero(locale), locale).toContain('class="home-points"');
-      expect(hero(locale), locale).not.toContain('保守政黨');
-    }
+    for (const locale of ['zh-tw', 'ja']) expect(hero(locale), locale).toContain('class="home-points"');
+    for (const locale of LOCALES) expect(hero(locale), locale).not.toContain('保守政黨');
     expect(hero('zh-tw')).toContain('<strong>穩健</strong>');
     expect(hero('ja')).toContain('穏健な姿勢で、現実的に課題を解決する。');
   });
-  it('labels the TW Mandarin original on en only', () => {
-    expect(hero('en')).toContain('blockquote lang="zh-Hant"');
-    expect(hero('en')).toContain('home-quote-original');
-    expect(hero('ja')).not.toContain('home-quote-original');
-    expect(hero('zh-tw')).not.toContain('home-quote-original');
+  it('en has no wording of its own, so its hero shows no points and no TW Mandarin block', () => {
+    expect(hero('en')).not.toContain('class="home-points"');
+    expect(hero('en')).not.toContain('blockquote');
+    expect(hero('en')).not.toContain('穩健');
+    for (const locale of LOCALES) expect(hero(locale), locale).not.toContain('home-quote-original');
   });
 });

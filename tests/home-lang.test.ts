@@ -33,12 +33,13 @@ describe.skipIf(!built)('TW Mandarin on ja and en pages', () => {
     expect(html).toMatch(/lang="zh-Hant"[^>]*>李啟誠</);
     expect(html).toMatch(/lang="zh-Hant"[^>]*>何美鄉</);
   });
-  it('the value points: ja quotes its own text, en quotes the labelled original', () => {
+  it('the value points: ja quotes its own text, en shows none in the hero', () => {
     // ja has the NPO's own Japanese wording of the six points, so it needs no label.
     expect(page('/ja/index.html')).not.toContain('原文（台湾華語）');
     expect(page('/ja/index.html')).toContain('穏健な姿勢で、現実的に課題を解決する。');
-    expect(page('/en/index.html')).toContain('Original in Taiwanese Mandarin');
-    expect(page('/en/index.html')).toMatch(/<blockquote lang="zh-Hant">\s*<ul class="home-points"/);
+    // en has no wording of its own. Its hero does not show the TW Mandarin text.
+    expect(page('/en/index.html')).not.toContain('class="home-points"');
+    expect(page('/en/index.html')).not.toContain('Original in Taiwanese Mandarin');
     expect(page('/zh-tw/index.html')).not.toContain('home-quote-original');
   });
 });
@@ -59,18 +60,22 @@ describe.skipIf(!built)('home hero has no member list', () => {
   for (const locale of ['zh-tw', 'ja', 'en']) {
     const html = built ? page(`/${locale}/index.html`) : '';
     const intro = html.slice(html.indexOf('class="home-intro'), html.indexOf('class="home-work'));
-    const table = intro.slice(intro.indexOf('class="home-table"'));
+    // The table element only: from its opening tag to the end of its <svg>.
+    const tableAt = intro.indexOf('class="home-table"');
+    const table = intro.slice(tableAt, intro.indexOf('</svg>', tableAt));
 
     it(`${locale}: no member name in the hero`, () => {
       expect(intro.length).toBeGreaterThan(1000);
       for (const name of people) expect(intro, name).not.toContain(`>${name}<`);
       expect(intro).not.toMatch(/rt-person|rt-late|rt-seats/);
     });
-    it(`${locale}: the table picture has no number, no text but the link, and is hidden from screen readers`, () => {
+    it(`${locale}: the table picture has no number and no text, and is hidden from screen readers`, () => {
       expect(table).toContain('class="home-table-art" aria-hidden="true"');
-      const text = table.replace(/<[^>]+>/g, ' ');
-      expect(text).not.toMatch(/\d/);
-      expect(table).toMatch(/href="[^"]*\/about\/roster\/?"/);
+      // `table` starts inside the opening tag, so drop the rest of that tag first.
+      const text = table.slice(table.indexOf('>') + 1).replace(/<[^>]+>/g, ' ');
+      expect(text.trim()).toBe('');
+      // The link to the members is one of the hero's two buttons.
+      expect(intro).toMatch(/class="home-links">[\s\S]*?href="[^"]*\/about\/roster\/?"/);
     });
     it(`${locale}: the guest line links to 座上賓 and has no number`, () => {
       const m = intro.match(/class="home-guest-fact"><a href="#guests">([^<]+)<\/a>/);
