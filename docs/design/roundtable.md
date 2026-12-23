@@ -2,86 +2,130 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
-## Note, 2026-12-23 (seventh): a trial of serif display type
+## Note, 2026-12-23 (seventh): serif display type, with small font files
 
-A trial, to compare with the current type. The current type (system sans)
-stays the default. The whole trial is marked TEMPORARY in the code
-(`src/lib/type.ts` lists what to remove).
+The site's display text is a serif. Reading text and controls stay sans.
+There is no type switch: an earlier trial had one (`data-type`, `FRA_TYPE`,
+`?type=`), and it is removed.
 
 ### The rule: serif for display text, sans for reading text
 
-| Serif (`--display`) | Stays sans |
+| Web serif (`--display`) | Sans (`--sans`), fonts of the device |
 |---|---|
 | Slogan, mission line | Body paragraphs |
 | Page titles, block titles, headings in a body | Menus, buttons, breadcrumb |
 | Event titles (cards, lists, event pages) | Dates, counts, meta |
-| The six value points, quotations, event bodies (already serif: now the same family) | Lists such as 十分鐘知天下, tables |
+| The six value points, quotations | Lists such as 十分鐘知天下, tables |
 | Large numerals (card dates, day pages) | Footer contact lines |
 
-The 魏碑體 name and the blackletter English name are drawings. They do not change.
+- Long reading text (an event's body, a day of 十分鐘知天下, a card's
+  summary) uses `--serif`: a serif of the reader's device. It downloads no
+  font. This keeps the font files small.
+- The 魏碑體 name and the blackletter English name are drawings. They are
+  not set in a font.
 
-### Fonts
+### Fonts and licences
 
-| Text | Family | Styles | Package |
-|---|---|---|---|
-| TW Mandarin | Noto Serif TC | 400, 700 | `@fontsource/noto-serif-tc` |
-| Japanese | Noto Serif JP | 400, 700 | `@fontsource/noto-serif-jp` |
-| Latin | Spectral | 400, 400 italic, 700 | `@fontsource/spectral` |
+| Text | Font | Styles | CSS name | Build-time package |
+|---|---|---|---|---|
+| TW Mandarin | Noto Serif TC | 400, 700 | `FRA Display TC` | `@expo-google-fonts/noto-serif-tc` |
+| Japanese | Noto Serif JP | 400, 700 | `FRA Display JP` | `@expo-google-fonts/noto-serif-jp` |
+| Latin | Spectral | 400, 400 italic, 700 | `FRA Display Latin` | `@expo-google-fonts/spectral` |
 
-- **Licence.** All three are under the SIL Open Font License 1.1, which
-  allows use, embedding and self-hosting. A test reads the licence field of
+- **Licence.** All three fonts are under the SIL Open Font License 1.1. It
+  allows use, subsetting and self-hosting. A test reads the licence field of
   the three packages.
-- **Self-hosted.** The build copies the woff2 files into `/fonts/` of the
-  site (`src/pages/fonts/`). No page asks another host for a font.
-- **Split by unicode-range.** Each CJK family is about 110 to 125 small files
-  for each weight. A browser downloads only the files that hold characters
-  on the page. `font-display: swap`; the system serif shows until a file
-  arrives.
-- **Loaded only with the serif.** `base.css` holds no `@font-face`. The font
-  stylesheets (`/fonts/tc.css`, `/fonts/jp.css`, `/fonts/latin.css`) are
-  linked only when the serif is on. With the current type a page downloads no
-  font file and no font stylesheet. Its only cost is the inline switch, about
-  0.6 kB.
-- Spectral is the Latin face of 橋樑. It sits well under the blackletter
-  name: both have strong contrast between thick and thin strokes.
+- **Self-hosted.** The files are under `/fonts/` of the site. No page asks
+  another host for a font.
+- **CSS names.** The families have their own CSS names, not the fonts' names.
+  So a font named Noto Serif TC on a reader's device is never mixed with a
+  subset file.
+- **Each language has a stack.** zh: TC, then JP. ja: JP, then TC. en:
+  Latin, then TC, then JP. A character goes to the first family that holds
+  it. Behind them stand serif faces of the device, for the time before a
+  file arrives (`font-display: swap`).
 
-### The switch
+### How the font files are made
 
-- `FRA_TYPE=serif npm run build` sets `data-type="serif"` on `<html>` and
-  links the font stylesheets. Nothing or an unknown value gives the sans.
-- `?type=serif` previews the serif in one browser tab; `?type=sans` goes
-  back. It works together with `?palette=`. No visible control.
+`integrations/display-fonts.mjs` is an Astro integration. It runs at the
+end of `npm run build`, with no other step:
 
-### Tuning for the serif
+1. It reads every built page and collects the characters of its display
+   text, for each family and weight (`integrations/display-text.mjs`, which
+   repeats the display rules of `base.css`; a test compares the two lists).
+2. It cuts each full font down to those characters (`subset-font`), as woff2.
+3. Each family and weight gets two files:
+   - **core**: the characters of the three home pages, and those that 20
+     pages or more use;
+   - **rest**: all other characters. A page with no such character never
+     loads it. The two files share no character.
+4. It writes `dist/fonts/`: the font files and one stylesheet, each with a
+   content hash in its name, and `manifest.json`.
+5. It puts into each page the link to the stylesheet and a preload link for
+   each font file the page uses.
 
-| Item | Sans (current) | Serif |
-|---|---|---|
-| Large titles, block titles | weight 200 to 300, spacing .03 to .08em | weight 400, spacing .02em (en: 0) |
-| Slogan | 500 and 300 | 700 and 400, spacing .02em |
-| Titles of cards, people, small headings | weight 400 to 500 | weight 700 |
-| Numerals | tabular | lining and tabular |
-| en slogan | up to 41 px | up to 37 px, to keep two lines in the 268 px column |
-| The six value points | keywords in weight 600 | one weight |
+When the content changes, the next build makes new files. `astro dev` does
+not run this step, so the dev server shows the device's serif.
 
-The home hero with the serif fits the first screen. Lower edge of the
-buttons: zh-tw 478 / 504 / 527 px, ja 544 / 550 / 558 px, en 540 / 551 /
-556 px at 1100 × 800 / 1280 × 720 / 1440 × 900. The slogan keeps two lines
-in zh-tw and en, and three in ja, as with the sans.
-
-### Download cost
-
-First visit to a home page at 1440 px, measured in Chrome
-(`node docs/design/type/shoot.mjs measure`):
-
-| Home page | Sans | Serif | Of which fonts |
+| Face | Characters on the whole site | core | rest |
 |---|---|---|---|
-| zh-tw | 0.60 MB, 16 requests | 2.30 MB, 49 requests | 32 files, 1.50 MB; font stylesheet 0.21 MB (0.07 MB as gzip) |
-| ja | 0.59 MB, 16 requests | 3.10 MB, 104 requests | 86 files, 2.10 MB; font stylesheets 0.41 MB (0.13 MB as gzip) |
-| en | 0.63 MB, 17 requests | 2.01 MB, 46 requests | 27 files, 1.17 MB; font stylesheets 0.22 MB (0.07 MB as gzip) |
+| TC 400 | 455 | 135, 32 kB | 320, 66 kB |
+| TC 700 | 482 | 158, 37 kB | 324, 69 kB |
+| JP 400 | 351 | 148, 38 kB | 203, 53 kB |
+| JP 700 | 282 | 148, 42 kB | 134, 34 kB |
+| Latin 400 | 70 | 56, 20 kB | 14, 5 kB |
+| Latin 400 italic | 30 | none | 30, 16 kB |
+| Latin 700 | 71 | 65, 22 kB | 6, 4 kB |
 
-The site grows by 480 font files, about 15 MB.
+All font files of the site: 13 files, 0.45 MB (the unsplit trial had 480
+files, 15 MB). The step takes about 7 seconds of a build of about 20 seconds.
 
-Comparison sheets: `docs/design/type/`.
+### Download on a first visit
+
+Measured in Chrome at 1440 px (`node docs/design/type/measure.mjs`):
+
+| Page | Font files | Font bytes |
+|---|---|---|
+| Home, zh-tw | 2 | 72 kB |
+| Home, ja | 4 | 154 kB |
+| Home, en | 4 | 116 kB |
+| An event, zh-tw / ja / en | 2 / 2 / 1 | 101 / 94 / 21 kB |
+| A day of 十分鐘知天下, zh-tw / ja | 1 / 1 | 33 / 39 kB |
+| 國內活動 list | 4 | 211 kB |
+| 福和會成員, ja (the largest page) | 6 | 282 kB |
+
+In the trial the home pages downloaded 1.2 to 2.1 MB of fonts. The English
+home page needed 1.2 MB because it shows TW Mandarin titles, and each of
+their characters pulled in a whole slice of the unsplit font.
+
+### Weights and spacing
+
+| Item | Setting |
+|---|---|
+| Large titles, block titles | weight 400, spacing .02em (en: 0) |
+| Slogan | 700 and 400, spacing .02em |
+| Titles of cards, people, small headings | weight 700 |
+| Numerals | lining and tabular |
+| en slogan | up to 37 px, to keep two lines in the 268 px column |
+| The six value points | one weight (400) |
+| Dates beside a person's name | sans |
+
+The home hero fits the first screen. Lower edge of the buttons: zh-tw 478 /
+504 / 527 px, ja 544 / 550 / 558 px, en 540 / 551 / 556 px at 1100 × 800 /
+1280 × 720 / 1440 × 900. The slogan has two lines in zh-tw and en, three in ja.
+
+### Checks
+
+- `tests/display-fonts.test.ts`: every display character on every built
+  page is in a declared font file of its language and weight, and the page
+  preloads exactly the files it uses (this fails when content adds a
+  character that no font holds); a home page loads at most 300 kB of fonts
+  and only core files; no page loads more than 400 kB; no font request
+  leaves the site; the display list of `base.css` and of the build agree.
+- `docs/design/type/measure.mjs`, in Chrome: the downloads above; no request
+  to another host; no display text drawn with a font of the device.
+
+Record of the trial: `docs/design/type/` (three comparison sheets).
 
 ## Note, 2026-12-23 (sixth): the organisation's teal is the primary colour
 
