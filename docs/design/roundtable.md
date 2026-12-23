@@ -2,6 +2,92 @@
 
 Design option "v1" for the 福和會 (FRA Taiwan) site.
 
+## Note, 2026-12-23 (later): a fourth scheme, `warm`, and the name as a wordmark
+
+### The `warm` scheme
+
+A fourth colour scheme joins green, blue and teal. It blends the colours of
+the 橋樑 (Bridge) design direction (`docs/concepts/bridge/DESIGN.md`) with
+the colours of the logo. Same roles, same switch (`FRA_PALETTE=warm`,
+`?palette=warm`), same checks.
+
+| Role | Value | From |
+|---|---|---|
+| Paper `--paper` / sheet `--sheet` / linen `--linen` | `#f3efe4` / `#fbf9f3` / `#e9e3d3` | 橋樑's ivory `#F7F5EE`: the sheet is a little lighter, the paper a little deeper, so a raised sheet still shows |
+| Ink `--ink` / `--ink-2` | `#121c2e` / `#4b5466` | 橋樑's ink and muted. 14.8:1 and 6.6:1 on paper |
+| Navy lacquer `--table` / `--table-2` | `#14263d` / `#234566` | Between 橋樑's navy `#16233B` (hue 219°) and the globe's navy `#032d46` (hue 202°): hue 214°. White on it: 15.3:1 |
+| Links `--accent` | `#17496b` | The globe's mid blue `#1b6890`, made deeper. 8.3:1 on paper |
+| Brass light `--inlay`, the spheres | `#c9a45a` | 橋樑's brass light. Thin lines on the lacquer, the seats |
+| Brass text `--metal` | `#6f5318` | 橋樑's brass text `#7D5E1C`, a little darker: 6.2:1 on paper, 5.8:1 on the hero floor |
+| Meridians `--mark-grid` / tropic `--mark-tropic` | `#a48d55` / `#e3c27a` | Brass on the navy table top |
+| Rim `--rim` / `--rim-2` | `#ddd6c4` / `#b9ae93` | Ivory text on the lacquer |
+
+- **Brass is the metal of this scheme.** In the other three the metal is
+  pewter. Here the seats, the inlay lines, the meridians and the tropic are
+  brass, and Taiwan on the home table is a brass inlay on a navy top. The
+  roster table is navy with brass seats, and the logo sits on its ivory plate.
+- **Brass and small text.** 橋樑's brass `#A9842F` is 3.2:1 on ivory, so it
+  is never used for text. Small brass text uses the dark brass `--metal`,
+  which is AA. Brass light on the navy is 6.5:1.
+- **Checks.** `tests/palette.test.ts`: the same contrast pairs; the lacquer's
+  hue lies between the two navies; the metal is brass; the paper is warm; no
+  green or teal is left in the block.
+
+The comparison sheets in `docs/design/palettes/` now show four schemes in a
+2 × 2 layout (the phone sheet: four in a row), with 24 screenshots.
+
+### The name as a wordmark
+
+The NPO's standard typeface is 魏碑體. The name 福和會 now stands as a
+wordmark in that typeface where it is used as a name. On English pages the
+English name, "Formosa Republican Association", stands as the blackletter
+wordmark of the earlier website.
+
+- **The data.** `NAME_MARK` in `src/lib/brand.ts`: three outlines (福, 和,
+  會) from the earlier website's `images/FRAnameCH.svg`. `NAME_MARK_EN`: two
+  outlines from `images/FRAnameEN.svg`, with the even-odd fill rule. Only the
+  path data, the view box and the fill rule are kept. The outlines have no
+  colour of their own: they take the text colour (`fill: currentColor`), so
+  they follow each colour scheme. They are never stretched, and take no
+  shadow or effect.
+- **The component.** `src/components/NameMark.astro`. The picture is
+  `aria-hidden`; the name is still in the HTML as text (`.sr-only`), for
+  screen readers and search engines. The header and the footer point to a
+  cached file with `<use>` (`/name-mark.svg`, `/name-mark-en.svg`), so each
+  page carries about 200 bytes for it. The home hero draws the outlines in
+  the page, so the `h1` needs no second file.
+
+| Place | zh-tw | ja | en |
+|---|---|---|---|
+| Header, beside the logo | 福和會 wordmark, then "FRA Taiwan" as text | the same | the same |
+| Home hero, the `h1` | 福和會 wordmark | 福和會 wordmark; the text is 福和会 | English wordmark; the text is "Formosa Republican Association" |
+| Footer | 社團法人 in small text, then the 福和會 wordmark | 福和會 wordmark; the text is 福和会 | English wordmark |
+
+- **One name on English pages.** The English wordmark is the large name (the
+  hero) and the sign-off (the footer). 福和會 stays small beside the logo in
+  the header, with the short name "FRA Taiwan" as text. The header does not
+  use the English wordmark: it has two lines, and at the header's height
+  (about 30 px) its letters are about 7 px high and cannot be read.
+- **Changed text on en.** The hero's `h1` read "FRA Taiwan" and the footer's
+  name read "FRA Taiwan". Both now read "Formosa Republican Association",
+  which is what the wordmark spells. `SLOGANS.en.name` is still "FRA Taiwan",
+  for the header and the slogan block on inner pages.
+- **Not used** in menus, headings such as 福和會成員, breadcrumbs, the page
+  `<title>` or body text. There the name is a word in a sentence, set in the
+  page's own type.
+- **Sizes.** Header: 24 px high (about 76 px wide) at every width; before, the
+  text was 18 px (17 px on a phone). Footer: 27 px high (English: 52 px).
+  Hero: 62 to 100 px high (`clamp(62px, 7vw, 100px)`), about 197 to 319 px
+  wide; the English wordmark is as wide as the text column, 448 px at most.
+- **The hero.** 魏碑體 is a heavy brush face, and the type it replaces was
+  very light and up to 124 px. So the name is now smaller and takes less
+  width, its left edge is the ink's own edge (it lines up with the slogan),
+  and there is more room under it (30 px, was 20 px) before the slogan line.
+  The slogan, the value words and the table are not changed.
+- **Checks.** `tests/name-mark.test.ts`: the outlines by hash, the two files,
+  and each wordmark with its text in the header, the hero and the footer of
+  each language, and that it is nowhere else.
+
 ## Note, 2026-12-23: three colour schemes and the preview switch
 
 The site now has three colour schemes for the NPO to choose from. This

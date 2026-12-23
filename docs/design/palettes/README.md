@@ -1,7 +1,7 @@
-# 網站配色方案（三選一）
+# 網站配色方案（四選一）
 
-圓桌設計有三套配色。版面、字體、內容都相同，只有顏色不同。
-福和會的標誌（地球、台灣、FRA）是註冊商標，三套配色都原樣使用，不做任何更動。
+圓桌設計有四套配色。版面、字體、內容都相同，只有顏色不同。
+福和會的標誌（地球、台灣、FRA）是註冊商標，四套配色都原樣使用，不做任何更動。
 
 ## 怎麼在網站上預覽
 
@@ -13,10 +13,11 @@
 | 松綠 green | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=green |
 | 海藍 blue | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=blue |
 | 青綠 teal | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=teal |
+| 暖金 warm | https://etblue.github.io/2026-redesign.fratwn.org/zh-tw/?palette=warm |
 
 沒有加 `?palette=` 的時候，網站顯示松綠。
 
-## 三套配色
+## 四套配色
 
 ### 松綠 green
 
@@ -58,7 +59,24 @@
 | 內文 | `#102829` |
 | 圓桌上的北回歸線 | `#a3dcd0` |
 
-三套配色的文字與底色對比，都符合 WCAG AA 標準。
+### 暖金 warm
+
+- **顏色來源：** 「橋樑」設計方向的顏色（象牙白 `#F7F5EE`、深藍 `#16233B`、黃銅 `#A9842F`），
+  與標誌裡地球的藍色（`#032d46`、`#1b6890`）融合。
+  頁面是暖色的象牙白，深色區塊是深藍，圓桌上的台灣、座位、線條是黃銅色。
+- **主要顏色：**
+
+| 用途 | 色碼 |
+|---|---|
+| 深色區塊（圓桌、標題帶、頁尾） | `#14263d` |
+| 連結 | `#17496b` |
+| 頁面底色 | `#f3efe4` |
+| 內文 | `#121c2e` |
+| 黃銅（座位、圓桌上的線條） | `#c9a45a` |
+| 黃銅小字 | `#6f5318` |
+| 圓桌上的北回歸線 | `#e3c27a` |
+
+四套配色的文字與底色對比，都符合 WCAG AA 標準。
 
 ## 對照圖
 
@@ -78,13 +96,13 @@
 
 每套配色各有六張，檔名是 `<方案>-<畫面>.webp`：
 
-| 畫面 | 寬度 | green | blue | teal |
-|---|---|---|---|---|
-| 首頁上方 | 1440 px | [green-home](green-home.webp) | [blue-home](blue-home.webp) | [teal-home](teal-home.webp) |
-| 國際夥伴交流 | 1440 px | [green-alliance](green-alliance.webp) | [blue-alliance](blue-alliance.webp) | [teal-alliance](teal-alliance.webp) |
-| 活動頁上方 | 1440 px | [green-event](green-event.webp) | [blue-event](blue-event.webp) | [teal-event](teal-event.webp) |
-| 福和會成員頁上方 | 1440 px | [green-members](green-members.webp) | [blue-members](blue-members.webp) | [teal-members](teal-members.webp) |
-| 頁尾 | 1440 px | [green-footer](green-footer.webp) | [blue-footer](blue-footer.webp) | [teal-footer](teal-footer.webp) |
-| 手機首頁上方 | 390 px | [green-home-phone](green-home-phone.webp) | [blue-home-phone](blue-home-phone.webp) | [teal-home-phone](teal-home-phone.webp) |
+| 畫面 | 寬度 | green | blue | teal | warm |
+|---|---|---|---|---|---|
+| 首頁上方 | 1440 px | [green-home](green-home.webp) | [blue-home](blue-home.webp) | [teal-home](teal-home.webp) | [warm-home](warm-home.webp) |
+| 國際夥伴交流 | 1440 px | [green-alliance](green-alliance.webp) | [blue-alliance](blue-alliance.webp) | [teal-alliance](teal-alliance.webp) | [warm-alliance](warm-alliance.webp) |
+| 活動頁上方 | 1440 px | [green-event](green-event.webp) | [blue-event](blue-event.webp) | [teal-event](teal-event.webp) | [warm-event](warm-event.webp) |
+| 福和會成員頁上方 | 1440 px | [green-members](green-members.webp) | [blue-members](blue-members.webp) | [teal-members](teal-members.webp) | [warm-members](warm-members.webp) |
+| 頁尾 | 1440 px | [green-footer](green-footer.webp) | [blue-footer](blue-footer.webp) | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) |
+| 手機首頁上方 | 390 px | [green-home-phone](green-home-phone.webp) | [blue-home-phone](blue-home-phone.webp) | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) |
 
 截圖由 `shoot.mjs` 產生：先執行 `npm run build`，再執行 `node docs/design/palettes/shoot.mjs`。
