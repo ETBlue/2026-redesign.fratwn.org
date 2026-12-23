@@ -66,10 +66,30 @@ export const NAME_MARK_EN = {
 export const NAME_MARKS = { zh: NAME_MARK, en: NAME_MARK_EN } as const;
 export type NameMarkKind = keyof typeof NAME_MARKS;
 
-/** The cached SVG file of a wordmark: one symbol, `n`, with no fill of its own. */
+/** The margin, in drawing units, kept around the ink in the shown box. The
+    strokes of 會 end exactly on the ink box's edge; the margin keeps a
+    browser's anti-aliasing from cutting them. */
+export const NAME_MARK_MARGIN = 2;
+
+/** The box of the drawing a page shows: the ink box plus the margin. */
+export function nameMarkBox(kind: NameMarkKind): { x: number; y: number; width: number; height: number } {
+  const { x, y, width, height } = NAME_MARKS[kind].ink;
+  const m = NAME_MARK_MARGIN;
+  return { x: x - m, y: y - m, width: width + 2 * m, height: height + 2 * m };
+}
+
+/**
+ * The cached SVG file of a wordmark: one group, `n`, with no fill of its own.
+ *
+ * It is a <g>, not a <symbol>. A <symbol> pointed to by <use> makes its own
+ * viewport, which starts at 0,0 and is as large as the page's view box, and
+ * Firefox and Safari clip to it. The page's view box is the ink box, which
+ * does not start at 0,0, so the right end and the bottom of the name were cut
+ * off (會 lost its right part). A <g> makes no viewport, so nothing is clipped.
+ */
 export function nameMarkFile(kind: NameMarkKind): string {
   const m = NAME_MARKS[kind];
   const rule = m.fillRule === 'evenodd' ? ' fill-rule="evenodd"' : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.viewBox}"><symbol id="n">${
-    m.paths.map((d) => `<path${rule} d="${d}"/>`).join('')}</symbol><use href="#n"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.viewBox}"><g id="n">${
+    m.paths.map((d) => `<path${rule} d="${d}"/>`).join('')}</g></svg>`;
 }
