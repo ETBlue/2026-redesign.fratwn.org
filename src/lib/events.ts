@@ -76,44 +76,31 @@ export function leadForm(file: { width: number; height: number }, slot: number):
   return file.width >= slot && file.width >= file.height * 1.2 ? 'cover' : 'framed';
 }
 
-/** The least number of events on the first page of a section (「最新」). */
-export const RECENT_MIN = 5;
+/** "5 events", per locale: the count of one year, for a screen reader. */
+export const EVENTS_N: Record<Locale, (n: number) => string> = {
+  'zh-tw': (n) => `${n} 場活動`,
+  ja: (n) => `${n}件の活動`,
+  en: (n) => (n === 1 ? '1 event' : `${n} events`),
+};
 
 /**
- * The events on the first page of a section: the whole newest year, and when
- * that year has fewer than `min` events, the next newest events of earlier
- * years until there are `min`. Newest first.
- */
-export function recentEvents<T extends LoadedEvent>(
-  groups: ReadonlyArray<{ events: T[] }>,
-  min: number = RECENT_MIN,
-): T[] {
-  const [newest, ...earlier] = groups;
-  if (!newest) return [];
-  const rest = earlier.flatMap((g) => g.events);
-  return [...newest.events, ...rest.slice(0, Math.max(0, min - newest.events.length))];
-}
-
-/** The name of the first page of an event section in the row of years. */
-export const RECENT_LABEL: Record<Locale, string> = { 'zh-tw': '最新', ja: '最新', en: 'Recent' };
-
-/**
- * The row of years of an event section (YearRow.astro). The first link is
- * the section's first page (「最新」, which holds the newest year); each
- * earlier year is a page of its own. `current` is 'recent' or a year.
+ * The row of years of an event section (YearRow.astro): one item per year
+ * that has events, newest first, with the number of events of the year.
+ * The newest year is the section's first page (`<section>/`); it has no
+ * page of its own. Each earlier year is a page. `current` is a year.
  * `path` is the page's path inside the locale.
  */
 export function eventYearRow(
-  groups: ReadonlyArray<{ year: number }>,
-  locale: Locale,
+  groups: ReadonlyArray<{ year: number; count: number }>,
   section: string,
   current: string,
-): { path: string; label: string; current: boolean }[] {
-  return groups.map((g, i) =>
-    i === 0
-      ? { path: `${section}/`, label: RECENT_LABEL[locale], current: current === 'recent' }
-      : { path: `${section}/${g.year}/`, label: String(g.year), current: current === String(g.year) },
-  );
+): { path: string; label: string; count: number; current: boolean }[] {
+  return groups.map((g, i) => ({
+    path: i === 0 ? `${section}/` : `${section}/${g.year}/`,
+    label: String(g.year),
+    count: g.count,
+    current: current === String(g.year),
+  }));
 }
 
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();

@@ -34,7 +34,7 @@ const groups = groupOpinions(items).map((g) => ({
   </PageBand>
 
   <section class="timeline" aria-labelledby="opinions-title">
-    <YearRow label={OPINION_YEARS_LABEL[locale]} years={groups.map((g) => ({ id: g.id, label: g.label }))} />
+    <YearRow label={OPINION_YEARS_LABEL[locale]} years={groups.map((g) => ({ id: g.id, label: g.label, count: g.items.length, countText: OPINION_COUNT[locale](g.items.length) }))} />
     {groups.map((g) => (
       <section class="tl-year" id={g.id} aria-labelledby={`${g.id}-h`}>
         <h2 class:list={['tl-year-num', { 'op-year-word': !g.year }]} id={`${g.id}-h`}>

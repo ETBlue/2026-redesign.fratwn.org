@@ -28,7 +28,7 @@ describe.skipIf(!built || !existsSync(CHROME))('on a phone (390 px, Chrome phone
     expect(report.pages).toBe(45);
     // The submenu links of the 27 pages that have tabs (關於本會: 4 pages of 4 links; 保守價值: 5 pages of 4, with a year of 十分鐘知天下), in three locales: all whole on the screen.
     expect(report.tabs).toBe(108);
-    // Every year of every row of years in the sample is whole on the screen and lies beside the one before.
+    // Every row of years in the sample is one line, no year lies over the one before, and the active year is whole on the screen.
     expect(report.years).toBe(159);
     expect(report.widest).toBe(390);
     // 大事紀: 9 years, 3 locales. 保守觀點: 4 groups, 3 locales, folded and unfolded.

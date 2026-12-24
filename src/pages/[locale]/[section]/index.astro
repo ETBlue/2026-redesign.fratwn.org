@@ -7,7 +7,7 @@ import YearRow from '../../../components/YearRow.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { YEARS_LABEL } from '../../../lib/about-timeline';
 import EventCard from '../../../components/EventCard.astro';
-import { groupByYear, recentEvents, eventYearRow } from '../../../lib/events';
+import { groupByYear, eventYearRow, EVENTS_N } from '../../../lib/events';
 import { EVENT_COUNT, dateSpan } from '../../../lib/home';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
@@ -29,12 +29,13 @@ const proseById = new Map(prose.map((p) => [p.id, p]));
 const translationOf = (id: string) => proseById.get(id)?.data.translation;
 
 const groups = groupByYear(allEvents.map((e) => ({ slug: e.id, data: e.data })));
-// The first page (「最新」): the newest year, filled up from earlier years
-// when that year has only a few events (recentEvents).
-const recent = recentEvents(groups);
+// The first page shows the newest year that has events, all of them. That
+// year has no page of its own ([year].astro skips it).
+const newest = groups[0];
+const year = newest ? String(newest.year) : '';
 
 const cards = await Promise.all(
-  recent.map(async (e) => {
+  (newest?.events ?? []).map(async (e) => {
     const r = resolveProse(e.slug, locale, proseIds, translationOf);
     const p = proseById.get(r.entryId)!;
     return { ...e, resolved: r, prose: p.data, heroImage: await loadImage(e.data.hero) };
@@ -48,16 +49,20 @@ const TITLES: Record<string, Record<Locale, string>> = {
 const heading = TITLES[section][locale];
 const span = dateSpan(allEvents.map((e) => e.data.date));
 ---
-<BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${section}/`}>
+<BaseLayout locale={locale} title={`${heading}${year && ` ${year}`} — 福和會`} path={`${section}/`}>
   {/* The band, then the row of years (each year is a page), then the list. */}
   <div class="listing-page">
-    <PageBand title={heading}>
+    {/* The year is in the row under the band. The h1 keeps it, hidden, for a
+        screen reader and a search engine. */}
+    <PageBand>
+      <Fragment slot="title">{heading}{year && <Fragment> <span class="sr-only">{year}</span></Fragment>}</Fragment>
       {span && <p class="band-line">{EVENT_COUNT[locale](span.count, span.from, span.to)}</p>}
     </PageBand>
     <YearRow
       label={YEARS_LABEL[locale]}
-      years={eventYearRow(groups, locale, section, 'recent').map((y) => ({
+      years={eventYearRow(groups, section, year).map((y) => ({
         href: getRelativeLocaleUrl(locale, y.path), label: y.label, current: y.current,
+        count: y.count, countText: EVENTS_N[locale](y.count),
       }))}
     />
     <div class="listing">
