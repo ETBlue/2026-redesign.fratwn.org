@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { groupByYear, recentEvents, eventYearRow, leadForm, COVER_SLOT, LIST_LEAD_SLOT, sortNewestFirst } from '../src/lib/events';
+import { readFileSync } from 'node:fs';
+import { groupByYear, eventYearRow, EVENTS_N, leadForm, COVER_SLOT, LIST_LEAD_SLOT, sortNewestFirst } from '../src/lib/events';
 
 const ev = (slug: string, date: string) => ({ slug, data: { date } as any });
 
@@ -105,25 +106,6 @@ describe('the date and the meta line of an event entry are shared', () => {
   });
 });
 
-describe('recentEvents: what the first page of a section shows', () => {
-  const ev = (date: string) => ({ slug: date, data: { date } }) as never;
-  const groups = (dates: string[]) => groupByYear(dates.map(ev));
-  const dates = (list: { slug: string }[]) => list.map((e) => e.slug);
-
-  it('shows the whole newest year when it has enough events', () => {
-    const g = groups(['2026-01-01', '2026-02-01', '2026-03-01', '2025-05-01']);
-    expect(dates(recentEvents(g, 3))).toEqual(['2026-03-01', '2026-02-01', '2026-01-01']);
-  });
-  it('goes on into earlier years, newest first, until it has the least number', () => {
-    const g = groups(['2026-04-11', '2025-10-01', '2025-03-01', '2024-06-01', '2023-02-01', '2022-01-01']);
-    expect(dates(recentEvents(g, 5))).toEqual(['2026-04-11', '2025-10-01', '2025-03-01', '2024-06-01', '2023-02-01']);
-  });
-  it('shows all there is when the section has fewer', () => {
-    expect(dates(recentEvents(groups(['2026-04-11', '2024-06-01']), 5))).toEqual(['2026-04-11', '2024-06-01']);
-    expect(recentEvents([], 5)).toEqual([]);
-  });
-});
-
 describe('leadForm: how a lead photograph is shown, by the size of its file', () => {
   it('fills its place when the file is as wide as the place and is a landscape picture', () => {
     expect(leadForm({ width: 1600, height: 1067 }, COVER_SLOT)).toBe('cover');
@@ -142,23 +124,34 @@ describe('leadForm: how a lead photograph is shown, by the size of its file', ()
 });
 
 describe('eventYearRow: the row of years of an event section', () => {
-  const groups = [{ year: 2026 }, { year: 2025 }, { year: 2023 }];
+  const groups = [{ year: 2026, count: 2 }, { year: 2025, count: 7 }, { year: 2023, count: 1 }];
 
-  it('starts with 「最新」 for the first page, then one link per earlier year', () => {
-    expect(eventYearRow(groups, 'zh-tw', 'domestic', 'recent')).toEqual([
-      { path: 'domestic/', label: '最新', current: true },
-      { path: 'domestic/2025/', label: '2025', current: false },
-      { path: 'domestic/2023/', label: '2023', current: false },
+  it('has one item per year with its count; the newest year is the first page of the section', () => {
+    expect(eventYearRow(groups, 'domestic', '2026')).toEqual([
+      { path: 'domestic/', label: '2026', count: 2, current: true },
+      { path: 'domestic/2025/', label: '2025', count: 7, current: false },
+      { path: 'domestic/2023/', label: '2023', count: 1, current: false },
     ]);
   });
 
   it('marks the year of a year page, and only that one', () => {
-    const row = eventYearRow(groups, 'en', 'international', '2023');
-    expect(row.map((r) => r.label)).toEqual(['Recent', '2025', '2023']);
+    const row = eventYearRow(groups, 'international', '2023');
     expect(row.filter((r) => r.current).map((r) => r.path)).toEqual(['international/2023/']);
   });
 
   it('is empty for a section with no events', () => {
-    expect(eventYearRow([], 'ja', 'domestic', 'recent')).toEqual([]);
+    expect(eventYearRow([], 'domestic', '')).toEqual([]);
+  });
+
+  it('the count has a phrase for a screen reader in each locale', () => {
+    expect(EVENTS_N['zh-tw'](5)).toBe('5 場活動');
+    expect(EVENTS_N.ja(5)).toBe('5件の活動');
+    expect(EVENTS_N.en(1)).toBe('1 event');
+    expect(EVENTS_N.en(5)).toBe('5 events');
+  });
+
+  it('nothing is called "recent" any more', () => {
+    const src = readFileSync(new URL('../src/lib/events.ts', import.meta.url), 'utf8');
+    expect(src).not.toMatch(/recentEvents|RECENT_/);
   });
 });

@@ -6,25 +6,41 @@
 //
 //   - 大事紀, 保守觀點: every year is a section of the same page. A link
 //     jumps to it (`id`), and the script marks the year that is being read.
-//   - 十分鐘知天下: every year is a page of its own. A link opens it
+//   - 十分鐘知天下, 國內活動, 國際交流: every year is a page of its own. A link opens it
 //     (`href`), and the year of the current page is marked in the markup
 //     (`current`, aria-current="page").
 //
 // With no script the links still work; only the mark of the section being
-// read and the fade under the stuck row need it.
+// read, the fade under the stuck row, and bringing the marked year into
+// view on a narrow screen need it.
 interface Props {
   /** The row's accessible name. */
   label: string;
-  /** One link per year: a section's id (it starts with `y`) or a page's address, and the text. */
-  years: { id?: string; href?: string; label: string; current?: boolean }[];
+  /**
+   * One link per year: a section's id (it starts with `y`) or a page's
+   * address, and the text. `count` is the number of items of the year, shown
+   * small after the label. `countText` is the same number as a phrase
+   * ("5 events") for a screen reader, which does not hear the bare number.
+   */
+  years: { id?: string; href?: string; label: string; current?: boolean; count?: number; countText?: string }[];
 }
 const { label, years } = Astro.props;
 ---
 <nav class="tl-years" aria-label={label}>
   <span class="tl-years-list">{years.map((y) => (
-    <a href={y.href ?? `#${y.id}`} data-year={y.label} aria-current={y.current ? 'page' : undefined}>{y.label}</a>
+    <a href={y.href ?? `#${y.id}`} data-year={y.label} aria-current={y.current ? 'page' : undefined}><span class="tl-years-l" data-year={y.label}>{y.label}</span>{y.count !== undefined && <Fragment><span class="tl-years-n" aria-hidden="true">{y.count}</span><span class="sr-only">, {y.countText ?? y.count}</span></Fragment>}</a>
   ))}</span>
 </nav>
+{/* On a narrow screen the row scrolls sideways. This puts the year of the
+    page in view before the first paint, so nothing moves afterwards. */}
+<script is:inline>
+  (function () {
+    var nav = document.currentScript.previousElementSibling;
+    var list = nav && nav.querySelector('.tl-years-list');
+    var cur = list && list.querySelector('[aria-current]');
+    if (cur) list.scrollLeft = cur.offsetLeft - (list.clientWidth - cur.offsetWidth) / 2;
+  })();
+</script>
 
 <script>
   // The row of years works as plain links with no script. This marks the year
@@ -34,6 +50,7 @@ const { label, years } = Astro.props;
 
   const row = document.querySelector<HTMLElement>('.tl-years');
   if (row) {
+    const list = row.querySelector<HTMLElement>('.tl-years-list')!;
     const links = [...row.querySelectorAll<HTMLAnchorElement>('a[href^="#y"]')];
     const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
     let current = -1;
@@ -41,6 +58,9 @@ const { label, years } = Astro.props;
       if (i === current) return;
       links[current]?.removeAttribute('aria-current');
       links[i]?.setAttribute('aria-current', 'location');
+      // Where the row scrolls sideways, the marked year comes into view. Only the row moves.
+      const a = links[i];
+      if (a && list.scrollWidth > list.clientWidth) list.scrollLeft = a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2;
       current = i;
     };
     const update = () => {

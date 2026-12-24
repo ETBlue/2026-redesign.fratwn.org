@@ -108,6 +108,7 @@ const lead = newest ? dayEntries.find((d) => d.id === newest)!.data.items : unde
       href: url(i === 0 ? DAILY_NEWS_PATH : yearPath(y.year)),
       label: String(y.year),
       current: y.year === shown,
+      count: y.count, countText: DAY_COUNT[locale](y.count),
     }))}
   />
   {ONLY[locale] && <p class="tl-note">{ONLY[locale]}</p>}

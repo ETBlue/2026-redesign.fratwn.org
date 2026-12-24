@@ -325,7 +325,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     const row = html.match(/<nav class="tl-years"[\s\S]*?<\/nav>/)![0];
     expect(html.indexOf('<nav class="tl-years"')).toBeGreaterThan(html.indexOf('</header>', html.indexOf('class="band-head"')));
     expect(row.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(row).toMatch(/aria-current="page">2026</);
+    expect(row).toMatch(/aria-current="page"><span class="tl-years-l" data-year="2026">2026</);
     expect(row).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2023/"`);
     // The newest day: four areas, each with its globe and its name.
     const lead = html.match(/<section class="dn-lead"[\s\S]*?<p class="home-see-all/)![0];
@@ -350,7 +350,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1].replace(/<[^>]+>/g, '')).toBe('十分鐘知天下 2023');
     const row = html.match(/<nav class="tl-years"[\s\S]*?<\/nav>/)![0];
-    expect(row).toMatch(/aria-current="page">2023</);
+    expect(row).toMatch(/aria-current="page"><span class="tl-years-l" data-year="2023">2023</);
     expect(html).not.toContain('class="dn-lead"');
     expect(html.match(/<h3 class="dn-month-name">/g)).toHaveLength(12);
   });

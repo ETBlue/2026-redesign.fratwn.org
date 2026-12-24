@@ -40,7 +40,7 @@ const hasOriginal = rows.some((r) => r.lang);
   <section class="timeline" aria-labelledby="timeline-title">
     {/* The row of years stands directly under the head band, and stays at
         the top of the window while the list scrolls. */}
-    <YearRow label={YEARS_LABEL[locale]} years={years.map((y) => ({ id: `y${y.year}`, label: String(y.year) }))} />
+    <YearRow label={YEARS_LABEL[locale]} years={years.map((y) => ({ id: `y${y.year}`, label: String(y.year), count: y.entries.length, countText: ENTRY_COUNT[locale](y.entries.length) }))} />
     {hasOriginal && <p class="tl-note">{ORIGINAL_NOTE[locale]}</p>}
     {years.map((y) => {
       const entry = (r: (typeof rows)[number]) => (

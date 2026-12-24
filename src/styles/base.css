@@ -744,13 +744,6 @@ h1.home-name.home-name-mark:lang(en) {
    under it, then the list. The list needs no opening rule there: the band
    and the row already mark where the page starts. */
 .listing-page > .band-head { margin-bottom: 0; }
-/* Narrow: the first item is a word (「最新」, Recent), so an item is never
-   narrower than its text. The items share what room is left; if a row is
-   ever too long it scrolls sideways. */
-@media (max-width: 599.98px) {
-  .listing-page .tl-years-list { overflow-x: auto; }
-  .listing-page .tl-years-list a { flex: 1 0 auto; padding-inline: 2px; }
-}
 .listing-page > .listing { padding-top: 36px; }
 .listing-page .card:first-child { border-top: 0; padding-top: 0; }
 @media (min-width: 720px) {
@@ -1253,27 +1246,41 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   border-image: var(--float-edge) fill 0 / 0 / 0 100vmax;
 }
 /* The first year starts at the grid's left edge. (The list's own 3 px at each side keep a focus ring whole.) */
-.tl-years-list { position: relative; z-index: var(--z-above); display: flex; gap: 0 18px; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-inline: -3px; padding-inline: 3px; }
+.tl-years-list { position: relative; z-index: var(--z-above); display: flex; gap: 0 24px; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-inline: -3px; padding-inline: 3px; }
 .tl-years-list::-webkit-scrollbar { display: none; }
-.tl-years a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.tl-years a { position: relative; display: inline-flex; align-items: center; gap: 5px; flex: none; min-height: 44px; padding: 0; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .tl-years a:hover { color: var(--accent); }
-/* The active year (set by the script in AboutTimeline.astro). This row is the
-   third level of navigation, inside one page, so its mark is quieter than
-   the main menu's bar and the submenu's seat: the ink colour, a heavier
-   weight, and a 2 px segment in the accent colour that lies on the row's
-   hairline, as wide as the year's text. So the row has one line with one
-   marked part. No seat: the entries under the row use seats as their marks.
-   The weight does not move the other years: every link keeps the width of
-   its heavy form (::after, which is also the segment of the active year). */
-.tl-years-list a { position: relative; flex-direction: column; justify-content: center; }
-.tl-years-list a::after { content: attr(data-year); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+/* The number of items of the year: small, after the label, in the lighter
+   ink. It keeps its weight when the year is the active one. A screen reader
+   hears a phrase in its place (YearRow.astro). */
+.tl-years-n { font-size: .8em; font-weight: 400; color: var(--ink-2); }
+/* The active year (the markup on a page of the year, the script in
+   YearRow.astro inside a page). This row is the third level of navigation,
+   so its mark is quieter than the main menu's bar and the submenu's seat:
+   the ink colour, a heavier weight, and a 2 px segment in the accent colour
+   that lies on the row's hairline, as wide as the item. So the row has one
+   line with one marked part. No seat: the entries under the row use seats
+   as their marks. The weight does not move the other years: every label
+   keeps the width of its heavy form (::after). */
+.tl-years-l { display: inline-flex; flex-direction: column; align-items: center; }
+.tl-years-l::after { content: attr(data-year); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
 .tl-years a[aria-current] { color: var(--ink); font-weight: 600; }
-.tl-years a[aria-current]::after { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 2px; visibility: visible; color: transparent; background: var(--accent); }
-/* Narrow: all nine years stand in the row, each with the same share of the width. */
+.tl-years a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
+/* Narrow: the row keeps one line and scrolls sideways when it does not fit.
+   It runs to both edges of the screen. A soft edge shows on a side where
+   more years are outside the screen: the two edge tones stay in place, and
+   two covers in the ground colour move with the years and hide an edge
+   when its end is reached. They stop above the hairline. */
 @media (max-width: 599.98px) {
-  .tl-years { font-size: 13px; letter-spacing: 0; }
-  .tl-years-list { flex: 1; gap: 0; margin-inline: 0; padding-inline: 0; overflow: visible; }
-  .tl-years-list a { flex: 1 1 0; align-items: center; padding: 0; }
+  .tl-years { font-size: 14px; letter-spacing: 0; }
+  .tl-years-list {
+    flex: 1; gap: 0 20px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
+    background:
+      linear-gradient(to right, var(--paper) 50%, transparent) left top / 40px calc(100% - 2px) no-repeat local,
+      linear-gradient(to left, var(--paper) 50%, transparent) right top / 40px calc(100% - 2px) no-repeat local,
+      linear-gradient(to right, rgba(var(--shade-rgb), .2), transparent) left top / 16px calc(100% - 2px) no-repeat scroll,
+      linear-gradient(to left, rgba(var(--shade-rgb), .2), transparent) right top / 16px calc(100% - 2px) no-repeat scroll;
+  }
 }
 /* A year link lands with the section's top rule under the row's hairline (the row is 44 px high). */
 .tl-year { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 28px; scroll-margin-top: 43px; }
