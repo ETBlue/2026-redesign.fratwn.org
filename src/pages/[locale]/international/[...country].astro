@@ -1,0 +1,82 @@
+---
+// src/pages/[locale]/international/[...country].astro
+//
+// 國際交流. The first page (`international/`) shows all events of the
+// section, newest first. Each country has a page (`international/jp/`)
+// with its events. Under the band stands the row of countries: the same
+// row as the row of years (YearRow.astro), with 全部 as its first item.
+import { getCollection } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageBand from '../../../components/PageBand.astro';
+import YearRow from '../../../components/YearRow.astro';
+import EventCard from '../../../components/EventCard.astro';
+import { sortNewestFirst, EVENTS_N } from '../../../lib/events';
+import { EVENT_COUNT, dateSpan } from '../../../lib/home';
+import { COUNTRY_NAME, COUNTRIES_LABEL, countryGroups, countryRow, eventsOf } from '../../../lib/countries';
+import { resolveProse } from '../../../lib/translation';
+import { LOCALES, type Locale } from '../../../lib/locale';
+import { loadImage } from '../../../lib/images';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events', (e) => e.data.section === 'international');
+  const codes = countryGroups(events).map((g) => g.code);
+  return LOCALES.flatMap((locale) =>
+    [undefined, ...codes].map((country) => ({ params: { locale, country } })),
+  );
+}
+
+const { locale, country = '' } = Astro.params as { locale: Locale; country?: string };
+
+const allEvents = sortNewestFirst(
+  (await getCollection('events', (e) => e.data.section === 'international')).map((e) => ({ slug: e.id, data: e.data })),
+);
+const prose = await getCollection('eventProse');
+const proseIds = new Set(prose.map((p) => p.id));
+const proseById = new Map(prose.map((p) => [p.id, p]));
+const translationOf = (id: string) => proseById.get(id)?.data.translation;
+
+const shown = country ? eventsOf(allEvents, country) : allEvents;
+const cards = await Promise.all(
+  shown.map(async (e) => {
+    const r = resolveProse(e.slug, locale, proseIds, translationOf);
+    const p = proseById.get(r.entryId)!;
+    return { ...e, resolved: r, prose: p.data, heroImage: await loadImage(e.data.hero) };
+  }),
+);
+
+const heading = { 'zh-tw': '國際交流', ja: '国際交流', en: 'International Exchange' }[locale];
+const countryName = country ? COUNTRY_NAME[country][locale] : '';
+const span = dateSpan(allEvents.map((e) => e.data.date));
+---
+<BaseLayout
+  locale={locale}
+  title={`${heading}${countryName && ` ${countryName}`} — 福和會`}
+  path={country ? `international/${country}/` : 'international/'}
+  section="international/"
+>
+  <div class="listing-page">
+    {/* The country is in the row under the band. The h1 keeps it, hidden, for
+        a screen reader and a search engine. */}
+    <PageBand>
+      <Fragment slot="title">{heading}{countryName && <Fragment> <span class="sr-only">{countryName}</span></Fragment>}</Fragment>
+      {span && <p class="band-line">{EVENT_COUNT[locale](span.count, span.from, span.to)}</p>}
+    </PageBand>
+    <YearRow
+      label={COUNTRIES_LABEL[locale]}
+      years={countryRow(allEvents, locale, country).map((c) => ({
+        href: getRelativeLocaleUrl(locale, c.path), label: c.label, current: c.current,
+        count: c.count, countText: EVENTS_N[locale](c.count),
+      }))}
+    />
+    <div class="listing">
+      {cards.map((c) => (
+        <EventCard
+          locale={locale} slug={c.slug} data={c.data}
+          prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
+          heroImage={c.heroImage} as="h2"
+        />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

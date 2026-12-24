@@ -1,5 +1,5 @@
 // tests/event-year-row.test.ts
-// 國內活動 and 國際交流: the head band shows only the section's name, and the
+// 國內活動: the head band shows only the section's name, and the
 // years are a row directly under it (YearRow.astro), each year a page.
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
@@ -15,11 +15,8 @@ describe.skipIf(!existsSync(dist))('the pages of an event section (requires a pr
   const pages = [
     ['zh-tw/domestic/', '國內活動', '2026'],
     ['zh-tw/domestic/2023/', '國內活動', '2023'],
-    ['zh-tw/international/', '國際交流', '2026'],
-    ['zh-tw/international/2019/', '國際交流', '2019'],
+    ['en/domestic/2019/', 'Domestic Activities', '2019'],
     ['ja/domestic/2023/', '国内活動', '2023'],
-    ['en/international/', 'International Exchange', '2026'],
-    ['en/international/2019/', 'International Exchange', '2019'],
   ] as const;
 
   it.each(pages)('%s: the band, then the row of years with one active item', (path, name, active) => {
@@ -60,7 +57,7 @@ describe.skipIf(!existsSync(dist))('the pages of an event section (requires a pr
   });
 
   it('the first page shows every event of the newest year and no other; that year has no page of its own', () => {
-    for (const section of ['domestic', 'international']) {
+    for (const section of ['domestic']) {
       const html = page(`zh-tw/${section}/`);
       const row = html.match(/<nav class="tl-years"[\s\S]*?<\/nav>/)![0];
       const count = Number(row.match(/aria-current="page"[\s\S]*?<span class="tl-years-n" aria-hidden="true">(\d+)</)![1]);

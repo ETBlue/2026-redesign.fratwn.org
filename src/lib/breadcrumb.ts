@@ -133,18 +133,21 @@ export function sectionPath(section: string): string {
  * year, so its crumb has to link one level up. The year crumb is still printed:
  * dropping it would make the newest year's events read one level shallower than
  * every other year's, for no reason a reader can see.
+ *
+ * 國際交流 has no year pages (it is listed by country), so its events pass
+ * no `year`: 首頁 › 國際交流, plus the title.
  */
 export function eventBreadcrumb(
   locale: Locale,
-  opts: { section: string; year: string; newest: boolean; title?: string },
+  opts: { section: string; year?: string; newest?: boolean; title?: string },
 ): Crumb[] {
-  const trail: Step[] = [
-    sectionPath(opts.section),
-    {
+  const trail: Step[] = [sectionPath(opts.section)];
+  if (opts.year !== undefined) {
+    trail.push({
       path: opts.newest ? sectionPath(opts.section) : `${opts.section}/${opts.year}/`,
       label: opts.year,
-    },
-  ];
+    });
+  }
   if (opts.title !== undefined) trail.push({ label: opts.title });
   return buildBreadcrumb(locale, trail);
 }

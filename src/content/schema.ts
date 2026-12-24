@@ -37,6 +37,13 @@ export const eventSchema = z
      * src/lib/alliance.ts.
      */
     alliance: z.enum(['tw', 'us', 'jp']).optional(),
+    /**
+     * For an event of 國際交流: the countries of the partners or guests, or
+     * where the event was, as ISO 3166 alpha-2 codes in lower case
+     * (`[jp, us]`). The section's pages by country are made from it
+     * (src/lib/countries.ts). `tw` is only for an event with no foreign side.
+     */
+    countries: z.array(z.string().regex(/^[a-z]{2}$/, 'a country is two lower-case letters')).optional(),
   })
   // ISO date strings sort lexicographically, so this needs no Date parsing.
   .refine((e) => !e.dateEnd || e.dateEnd > e.date, {

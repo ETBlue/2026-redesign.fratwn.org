@@ -15,6 +15,7 @@ what is still open.
 | Q7 | The English text of the six value points on the home page and on 保守價值 | 福和會 | Not blocking. No deadline. |
 | Q8 | Dates and spellings in the 關於本會 timeline and roster; one year in 出版品 | 福和會 | Not blocking. No deadline. |
 | Q9 | The introduction text on 關於本會 | 福和會 | Not blocking. No deadline. |
+| Q10 | The country of each 國際交流 event | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -227,3 +228,34 @@ organisation's published texts. It waits for the organisation's check.
 
 **Where.** `src/lib/about-intro.ts` holds the three texts.
 
+---
+
+## Q10. The country of each 國際交流 event
+
+**What.** 國際交流 is listed by country. Each event names its countries: where
+its partners or guests are from, or where the event was. The values below are
+a draft, read from each event's title and text. They need a check. An event
+with two or more countries is on the page of each.
+
+**Where.** `countries` in each event's `event.yaml` (ISO 3166 codes in lower
+case). The names are in `src/lib/countries.ts`.
+
+| Date | Event | Countries | To check |
+|---|---|---|---|
+| 2019-02-27 | 美國保守政治行動大會CPAC 2019 | us |  |
+| 2019-08-31 | 日本保守政治行動大會J-CPAC 2019 | jp |  |
+| 2019-12-14 | 福和會「強化日本與台灣策略夥伴關係」國際論壇 | jp, us | 美國 is here for the recorded speech from the United States. Should it be? |
+| 2020-04-28 | 福和會捐贈防護衣及防護面罩助日本防疫 | jp |  |
+| 2021-02-08 | 福和會捐贈北海道20萬片口罩支持日本抗疫 | jp |  |
+| 2021-02-19 | 「救救無尾熊，澳洲紅酒喝起來」聲援澳洲活動 | au | The only event for 澳洲. |
+| 2021-06-13 | 福和會參與在產經新聞登報感謝日本贈台灣疫苗 | jp |  |
+| 2021-06-25 | 福和會捐贈日本40萬片口罩回報日本贈台灣疫苗 | jp |  |
+| 2022-01-27 | 日本疫情復燃，福和會承辦捐贈日本100台血氧計 | jp |  |
+| 2023-08-24 | 福和會2023訪日 | jp |  |
+| 2024-07-12 | 福和會協辦並參與日本戰略研究論壇第四屆「台灣海峽危機政策模擬」兵棋推演 | jp |  |
+| 2025-01-06 | 福和會「邁向世界永久和平：美台的共同使命」論壇 | us | The panel also had a guest from a European organisation. Add a country? |
+| 2025-10-18 | 愛、信念、勇氣──查理柯克紀念會 | us | A commentator from Japan took part. Add 日本? |
+| 2026-04-11 | 「民主之盾：第一島鏈全社會韌性合作」論壇 | us, jp, kr, ph | Guests came from four countries; all four are listed. |
+
+**Until then.** The pages use the values above. To change one, edit the
+event's `countries` line; the pages and the counts follow.

@@ -32,8 +32,9 @@ describe('LEGACY_PATHS', () => {
   });
   it('maps year archives', () => {
     expect(LEGACY_PATHS['Domestic2019.html']).toEqual({ locale: 'zh-tw', path: 'domestic/2019/' });
-    expect(LEGACY_PATHS['International2024.html']).toEqual({ locale: 'zh-tw', path: 'international/2024/' });
-    expect(LEGACY_PATHS['International2025.html']).toEqual({ locale: 'zh-tw', path: 'international/2025/' });
+    // 國際交流 has no year pages: an old year page lands on the section's first page.
+    expect(LEGACY_PATHS['International2024.html']).toEqual({ locale: 'zh-tw', path: 'international/' });
+    expect(LEGACY_PATHS['International2025.html']).toEqual({ locale: 'zh-tw', path: 'international/' });
   });
 
   /**
@@ -63,9 +64,9 @@ describe('LEGACY_PATHS', () => {
   it('maps the 7 English and 7 Japanese International year archives', () => {
     for (let y = 2019; y <= 2025; y++) {
       expect(LEGACY_PATHS[`International${y}EN.html`], `International${y}EN.html`)
-        .toEqual({ locale: 'en', path: `international/${y}/` });
+        .toEqual({ locale: 'en', path: 'international/' });
       expect(LEGACY_PATHS[`International${y}JP.html`], `International${y}JP.html`)
-        .toEqual({ locale: 'ja', path: `international/${y}/` });
+        .toEqual({ locale: 'ja', path: 'international/' });
     }
     // The locale goes after the year in this section. The Domestic spelling is
     // not an alias for it.
