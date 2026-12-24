@@ -28,12 +28,24 @@ export const EVENTS_LABEL: Record<Locale, string> = {
   en: 'Events',
 };
 
-/** The link at the foot of a list that opens the whole list. */
-export const SEE_ALL: Record<Locale, string> = {
-  'zh-tw': '查看全部',
-  ja: 'すべて見る',
-  en: 'See all',
+/**
+ * The visible text of the link at the foot of a short list that opens the
+ * whole list (MoreLink.astro). One word, so it does not repeat the heading.
+ */
+export const MORE: Record<Locale, string> = {
+  'zh-tw': '更多',
+  ja: 'もっと見る',
+  en: 'More',
 };
+
+/**
+ * The hidden text that follows MORE in the same link: the name of the list,
+ * so each "more" link on a page has its own name for a screen reader
+ * (更多保守觀點, もっと見る：保守観点, More FRA Points of View).
+ */
+export function moreOf(locale: Locale, name: string): string {
+  return locale === 'zh-tw' ? name : locale === 'ja' ? `：${name}` : ` ${name}`;
+}
 
 /** "56 events, 2018–2026", per locale. */
 export const EVENT_COUNT: Record<Locale, (n: number, from: number, to: number) => string> = {

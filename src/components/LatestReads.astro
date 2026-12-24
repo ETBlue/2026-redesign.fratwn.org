@@ -1,0 +1,67 @@
+---
+// src/components/LatestReads.astro
+//
+// The newest of 十分鐘知天下 and of 保守觀點, side by side: a heading, a few
+// rows, and one "more" link each (MoreLink.astro). The home page uses it,
+// and so does the 保守價值 page, which adds 左右大測驗 under the two (the
+// default slot). One look in both places.
+import { getCollection } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { formatEventDate, htmlLang, type Locale } from '../lib/locale';
+import { VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../lib/values-tabs';
+import { dayPath } from '../lib/daily-news';
+import { newestDates, dayHeadline } from '../lib/home';
+import OpinionList from './OpinionList.astro';
+import MoreLink from './MoreLink.astro';
+
+interface Props {
+  locale: Locale;
+  /** How many rows each list shows. */
+  limit: number;
+  /** Which list stands first. */
+  first: 'dailyNews' | 'opinions';
+  /** The start of the headings' ids. */
+  idPrefix: string;
+  /** One more class for the block. */
+  class?: string;
+}
+const { locale, limit, first, idPrefix, class: extra } = Astro.props;
+const url = (p: string) => getRelativeLocaleUrl(locale, p);
+
+// The days are in TW Mandarin in all three locales (DailyNewsArchive.astro),
+// so a headline carries its language on a ja or en page.
+const days = await getCollection('dailyNewsDays');
+const dayById = new Map(days.map((d) => [d.id, d]));
+const newestDays = newestDates(days.map((d) => d.id), limit).map((date) => ({
+  date,
+  headline: dayHeadline(dayById.get(date)!.data.items),
+}));
+const zh = htmlLang('zh-tw');
+const zhLang = zh === htmlLang(locale) ? undefined : zh;
+const order = first === 'dailyNews' ? (['dailyNews', 'opinions'] as const) : (['opinions', 'dailyNews'] as const);
+---
+<div class:list={['home-latest', extra]}>
+  {order.map((kind) => kind === 'dailyNews' ? (
+    <section class="home-latest-col" aria-labelledby={`${idPrefix}-daily`}>
+      <h2 class="block-title" id={`${idPrefix}-daily`}>{VALUES_TAB_LABEL.dailyNews[locale]}</h2>
+      <ol class="home-days" role="list">
+        {newestDays.map((d) => (
+          <li class="home-day">
+            <a href={url(dayPath(d.date))}>
+              <span class="home-day-date">{formatEventDate(d.date, locale)}</span>
+              {d.headline && <span class="home-day-text" lang={zhLang}>{d.headline}</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <MoreLink locale={locale} href={url(VALUES_TAB_PATH.dailyNews)} name={VALUES_TAB_LABEL.dailyNews[locale]} />
+    </section>
+  ) : (
+    <section class="home-latest-col" aria-labelledby={`${idPrefix}-opinions`}>
+      <h2 class="block-title" id={`${idPrefix}-opinions`}>{VALUES_TAB_LABEL.opinions[locale]}</h2>
+      <OpinionList locale={locale} limit={limit} />
+      <MoreLink locale={locale} href={url(VALUES_TAB_PATH.opinions)} name={VALUES_TAB_LABEL.opinions[locale]} />
+    </section>
+  ))}
+  <slot />
+</div>

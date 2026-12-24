@@ -328,7 +328,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
         expect(strip, `${locale}/${path} has no tab strip`).toBeGreaterThan(-1);
         expect(hero, `${locale}/${path} h1 is not inside the hero`).toBeLessThan(h1);
         expect(strip, `${locale}/${path} the submenu is not above the hero`).toBeLessThan(hero);
-        const content = html.search(/<nav class="values-closing"|<article class="event quiz"/);
+        const content = html.search(/<div class="home-latest values-closing"|<article class="event quiz"/);
         expect(h1, `${locale}/${path} h1 is not above the main content`).toBeLessThan(content);
 
         // No heading below the h1 anywhere in the hero: an h2 in the hero's

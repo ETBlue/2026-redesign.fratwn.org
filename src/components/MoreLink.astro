@@ -1,0 +1,14 @@
+---
+// src/components/MoreLink.astro
+//
+// The link at the foot of a short list that opens the whole list. Its
+// visible text is one word (更多, もっと見る, More), so it does not repeat the
+// heading above it. The name of the list follows as hidden text, so a screen
+// reader hears a different name for each such link on a page.
+import type { Locale } from '../lib/locale';
+import { MORE, moreOf } from '../lib/home';
+
+interface Props { locale: Locale; href: string; name: string }
+const { locale, href, name } = Astro.props;
+---
+<p class="home-see-all"><a href={href}>{MORE[locale]}<span class="sr-only">{moreOf(locale, name)}</span></a></p>

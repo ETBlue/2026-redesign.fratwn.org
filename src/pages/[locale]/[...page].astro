@@ -116,9 +116,10 @@ const valuesTab = (Object.keys(VALUES_TAB_PATH) as ValuesTab[]).find(
 
 // conservative-values/ is the section's first page: the table with the six
 // points and the text about the values. Its tab label, its h1 and its <title>
-// are all 保守價值, the section's own name. The page closes with a row of
-// links to the other three pages of the section (ValuesClosing.astro), so it
-// is complete also where there is no text under the table.
+// are all 保守價值, the section's own name. The page closes with the newest of
+// 保守觀點 and 十分鐘知天下 and a short item for 左右大測驗
+// (ValuesClosing.astro), so it is complete also where there is no text
+// under the table.
 const isValues = valuesTab === 'values';
 
 const title = isAbout
