@@ -24,7 +24,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import EventCard from '../../components/EventCard.astro';
-import OpinionList from '../../components/OpinionList.astro';
+import LatestReads from '../../components/LatestReads.astro';
 import ValueTable from '../../components/ValueTable.astro';
 import NameMark from '../../components/NameMark.astro';
 import HomeGuests from '../../components/HomeGuests.astro';
@@ -40,8 +40,8 @@ import { TAB_LABEL, TAB_PATH } from '../../lib/about-tabs';
 import { VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../../lib/values-tabs';
 import { dayPath } from '../../lib/daily-news';
 import {
-  HOME_HEADING, EVENTS_LABEL, SEE_ALL, EVENT_COUNT, DAY_COUNT, OPINION_COUNT,
-  firstParagraph, newestDates, dateSpan, dayHeadline,
+  HOME_HEADING, EVENTS_LABEL, MORE, moreOf, EVENT_COUNT, DAY_COUNT, OPINION_COUNT,
+  firstParagraph, dateSpan,
   firstSentence, heroValuePoints,
 } from '../../lib/home';
 import HomeSupport from '../../components/HomeSupport.astro';
@@ -100,16 +100,12 @@ const lead = cards[0];
 // The archive and the day pages are Traditional Chinese only, in all three
 // locales (see DailyNewsArchive.astro), so the headline lines carry zh-Hant.
 const days = await getCollection('dailyNewsDays');
-const dayById = new Map(days.map((d) => [d.id, d]));
-const newestDays = newestDates(days.map((d) => d.id), 4).map((date) => ({
-  date,
-  headline: dayHeadline(dayById.get(date)!.data.items),
-}));
-const zhLang = langOf(htmlLang('zh-tw'));
 
 // --- 保守觀點 ---
 const opinions = (await getCollection('opinions')).find((e) => e.id === locale)!;
 
+// A link under a heading with the same name says 「更多」; the name follows as hidden text.
+const more = (path: string, name: string) => ({ href: url(path), label: MORE[locale], hidden: moreOf(locale, name) });
 const work: WorkItem[] = [
   {
     title: EVENTS_LABEL[locale],
@@ -120,17 +116,17 @@ const work: WorkItem[] = [
     title: VALUES_TAB_LABEL.dailyNews[locale],
     text: dailyNewsIntro,
     fact: DAY_COUNT[locale](days.length),
-    links: [{ href: url(VALUES_TAB_PATH.dailyNews), label: VALUES_TAB_LABEL.dailyNews[locale] }],
+    links: [more(VALUES_TAB_PATH.dailyNews, VALUES_TAB_LABEL.dailyNews[locale])],
   },
   {
     title: VALUES_TAB_LABEL.opinions[locale],
     fact: OPINION_COUNT[locale](opinions.data.items.length),
-    links: [{ href: url(VALUES_TAB_PATH.opinions), label: VALUES_TAB_LABEL.opinions[locale] }],
+    links: [more(VALUES_TAB_PATH.opinions, VALUES_TAB_LABEL.opinions[locale])],
   },
   {
     title: VALUES_TAB_LABEL.leftOrRight[locale],
     text: quizIntro,
-    links: [{ href: url(VALUES_TAB_PATH.leftOrRight), label: VALUES_TAB_LABEL.leftOrRight[locale] }],
+    links: [more(VALUES_TAB_PATH.leftOrRight, VALUES_TAB_LABEL.leftOrRight[locale])],
   },
 ];
 
@@ -221,26 +217,5 @@ const work: WorkItem[] = [
   <HomeSupport locale={locale} />
 
   {/* 5. What the table reads and writes. */}
-  <div class="home-latest">
-    <section class="home-latest-col" aria-labelledby="home-daily">
-      <h2 class="block-title" id="home-daily">{VALUES_TAB_LABEL.dailyNews[locale]}</h2>
-      <ol class="home-days" role="list">
-        {newestDays.map((d) => (
-          <li class="home-day">
-            <a href={url(dayPath(d.date))}>
-              <span class="home-day-date">{formatEventDate(d.date, locale)}</span>
-              {d.headline && <span class="home-day-text" lang={zhLang}>{d.headline}</span>}
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p class="home-see-all"><a href={url(VALUES_TAB_PATH.dailyNews)}>{SEE_ALL[locale]}</a></p>
-    </section>
-
-    <section class="home-latest-col" aria-labelledby="home-opinions">
-      <h2 class="block-title" id="home-opinions">{VALUES_TAB_LABEL.opinions[locale]}</h2>
-      <OpinionList locale={locale} limit={4} />
-      <p class="home-see-all"><a href={url(VALUES_TAB_PATH.opinions)}>{SEE_ALL[locale]}</a></p>
-    </section>
-  </div>
+  <LatestReads locale={locale} limit={4} first="dailyNews" idPrefix="home" />
 </BaseLayout>

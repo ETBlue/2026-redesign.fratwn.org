@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import {
   HOME_HEADING,
   EVENTS_LABEL,
-  SEE_ALL,
+  MORE,
   EVENT_COUNT,
   DAY_COUNT,
   OPINION_COUNT,
@@ -20,7 +20,7 @@ const page = (id: string) => readFileSync(`src/content/pages/${id}.md`, 'utf8');
 
 describe('home page labels', () => {
   it('has every label in every locale, and none is empty', () => {
-    const tables = [...Object.values(HOME_HEADING), EVENTS_LABEL, SEE_ALL];
+    const tables = [...Object.values(HOME_HEADING), EVENTS_LABEL, MORE];
     for (const table of tables) {
       for (const locale of LOCALES) expect(table[locale]?.trim(), locale).toBeTruthy();
     }

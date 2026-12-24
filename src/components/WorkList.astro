@@ -3,12 +3,13 @@
 //
 // A row of short items that each lead to a part of the site: a name, one line
 // of the organisation's own text, one fact, and the links. The home page's
-// 本會工作 uses it, and so does the row that closes the 保守價值 page.
+// 本會工作 uses it.
 export interface WorkItem {
   title: string;
   text?: { value: string; lang?: string };
   fact?: string;
-  links: { href: string; label: string }[];
+  /** `hidden` follows the label as text for a screen reader only (the name of what a "more" link opens). */
+  links: { href: string; label: string; hidden?: string }[];
 }
 interface Props {
   items: WorkItem[];
@@ -25,7 +26,7 @@ const H = `h${level}`;
       {w.text && <p class="home-work-text" lang={w.text.lang}>{w.text.value}</p>}
       {w.fact && <p class="home-work-fact">{w.fact}</p>}
       <p class="home-work-links">
-        {w.links.map((l) => <a href={l.href}>{l.label}</a>)}
+        {w.links.map((l) => <a href={l.href}>{l.label}{l.hidden && <span class="sr-only">{l.hidden}</span>}</a>)}
       </p>
     </li>
   ))}

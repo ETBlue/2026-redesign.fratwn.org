@@ -20,6 +20,7 @@ import { DAILY_NEWS_PATH, dayPath, yearPath } from '../src/lib/daily-news';
 import { articlePath } from '../src/lib/slugs';
 import { LOCALES, type Locale } from '../src/lib/locale';
 
+import { MORE, moreOf } from '../src/lib/home';
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
 /**
@@ -256,7 +257,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
    */
   const halves = (html: string) => {
     // The hero ends where the page's main content starts.
-    const at = html.search(/<nav class="values-closing"|<article class="event quiz"/);
+    const at = html.search(/<div class="home-latest values-closing"|<article class="event quiz"/);
     expect(at, 'no main content').toBeGreaterThan(-1);
     return { above: html.slice(0, at), after: html.slice(at) };
   };
@@ -266,26 +267,48 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(above, 'the prose is not in the hero').toContain('全球保守政黨與組織');
     expect(after, 'the prose is repeated below the strip').not.toContain('全球保守政黨與組織');
     // The row of links to the other three pages closes the page.
-    expect(after.startsWith('<nav class="values-closing"'), 'the closing row does not follow the hero')
+    expect(after.startsWith('<div class="home-latest values-closing"'), 'the closing row does not follow the hero')
       .toBe(true);
   });
 
   /**
-   * 保守價值 holds the values only: no opinion card. It closes, in every
-   * locale, with one row of links to the other three pages of the section.
+   * 保守價值 closes, in every locale, with the newest three of 保守觀點 and of
+   * 十分鐘知天下 (the home page's block), then 左右大測驗 as one short item.
+   * Each has one "more" link: one visible word, and the name as hidden text.
    */
-  it.each(LOCALES)('%s: the 保守價值 page has no opinion list and closes with links to the other three pages', (locale) => {
+  it.each(LOCALES)('%s: the 保守價值 page closes with three opinions, three days, the quiz, and three "more" links', (locale) => {
     const html = readFileSync(pageFor(locale, 'values'), 'utf8');
-    expect(html).not.toContain('class="opinion');
-    const closing = html.match(/<nav class="values-closing"[\s\S]*?<\/nav>/)?.[0] ?? '';
-    const hrefs = [...closing.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual((['opinions', 'leftOrRight', 'dailyNews'] as const).map(
-      (tab) => `/2026-redesign.fratwn.org/${locale}/${VALUES_TAB_PATH[tab]}`,
-    ));
-    for (const tab of ['opinions', 'leftOrRight', 'dailyNews'] as const) {
-      expect(closing).toContain(`>${VALUES_TAB_LABEL[tab][locale]}</h2>`);
+    const closing = html.slice(html.indexOf('<div class="home-latest values-closing"'), html.indexOf('</main>'));
+    expect(html.indexOf('<div class="home-latest values-closing"')).toBeGreaterThan(html.indexOf('class="values-table"'));
+    // The order: 保守觀點, 十分鐘知天下, 左右大測驗. Each heading is an h2 with the block rule.
+    const order = ['opinions', 'dailyNews', 'leftOrRight'] as const;
+    expect([...closing.matchAll(/<h2 class="block-title" id="[^"]*">([^<]*)<\/h2>/g)].map((m) => m[1]))
+      .toEqual(order.map((tab) => VALUES_TAB_LABEL[tab][locale]));
+    expect(closing.match(/<li class="opinion[ "]/g)).toHaveLength(3);
+    expect(closing.match(/<li class="home-day"/g)).toHaveLength(3);
+    // The "more" links: the same visible word, a different name each, and the right page.
+    const more = [...closing.matchAll(/<p class="home-see-all"><a href="([^"]+)">([^<]*)<span class="sr-only">([^<]*)<\/span><\/a><\/p>/g)];
+    expect(more.map((m) => m[1])).toEqual(order.map((tab) => `/2026-redesign.fratwn.org/${locale}/${VALUES_TAB_PATH[tab]}`));
+    expect(more.map((m) => m[2])).toEqual([MORE[locale], MORE[locale], MORE[locale]]);
+    expect(more.map((m) => m[3])).toEqual(order.map((tab) => moreOf(locale, VALUES_TAB_LABEL[tab][locale])));
+    // No link text repeats a heading.
+    for (const tab of order) expect(closing).not.toContain(`>${VALUES_TAB_LABEL[tab][locale]}</a>`);
+  });
+
+  it('the "more" word and the hidden name, per locale', () => {
+    expect(MORE).toEqual({ 'zh-tw': '更多', ja: 'もっと見る', en: 'More' });
+    expect(moreOf('zh-tw', '保守觀點')).toBe('保守觀點');
+    expect(moreOf('ja', '保守観点')).toBe('：保守観点');
+    expect(moreOf('en', 'Left or Right?')).toBe(' Left or Right?');
+  });
+
+  it.each(LOCALES)('%s: on the home page no link repeats the heading above it', (locale) => {
+    const html = readFileSync(`${distDir}${locale}/index.html`, 'utf8');
+    for (const tab of ['opinions', 'dailyNews', 'leftOrRight'] as const) {
+      expect(html, tab).not.toContain(`>${VALUES_TAB_LABEL[tab][locale]}</a></p>`);
     }
-    expect(html.indexOf('<nav class="values-closing"')).toBeGreaterThan(html.indexOf('class="values-table"'));
+    expect(html.match(/<p class="home-see-all"><a href="[^"]+">[^<]*<span class="sr-only">[^<]+<\/span><\/a><\/p>/g)).toHaveLength(2);
+    expect(html.match(/<p class="home-work-links"><a href="[^"]+">[^<]*<span class="sr-only">[^<]+<\/span><\/a>/g)).toHaveLength(3);
   });
 
   /**
@@ -394,7 +417,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     // Order: the h1, the table, then the prose or the quotation (ja has neither), then the closing row.
     const at = html.indexOf('class="values-table"');
     expect(at).toBeGreaterThan(html.search(/<h1[ >]/));
-    expect(at).toBeLessThan(html.search(/class="event-body"|class="values-quote"|<nav class="values-closing"/));
+    expect(at).toBeLessThan(html.search(/class="event-body"|class="values-quote"|<div class="home-latest values-closing"/));
     // The old plain list is gone.
     expect(html).not.toContain('class="values-points"');
   });

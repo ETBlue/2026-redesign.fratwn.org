@@ -1,16 +1,18 @@
 ---
 // src/components/ValuesClosing.astro
 //
-// The row that closes the 保守價值 page: the other three pages of the section,
-// each with its name, the line the home page already prints for it, and its
-// link. No text of its own. The row's accessible name is the section's name.
+// What closes the 保守價值 page: the newest of 保守觀點 and of 十分鐘知天下
+// (LatestReads.astro, the same block as on the home page, three rows each),
+// then 左右大測驗 as one short item: its name, the first sentence of its
+// page, and its link. No text of its own.
 import { getCollection } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { htmlLang, type Locale } from '../lib/locale';
 import { resolveProse } from '../lib/translation';
-import { VALUES_SECTION_LABEL, VALUES_TAB_LABEL, VALUES_TAB_PATH, type ValuesTab } from '../lib/values-tabs';
-import { DAY_COUNT, OPINION_COUNT, firstParagraph, firstSentence } from '../lib/home';
-import WorkList, { type WorkItem } from './WorkList.astro';
+import { VALUES_TAB_LABEL, VALUES_TAB_PATH } from '../lib/values-tabs';
+import { firstParagraph, firstSentence } from '../lib/home';
+import LatestReads from './LatestReads.astro';
+import MoreLink from './MoreLink.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -18,25 +20,15 @@ const { locale } = Astro.props;
 const pages = await getCollection('pages');
 const ids = new Set(pages.map((p) => p.id));
 const byId = new Map(pages.map((p) => [p.id, p]));
-const pageText = (id: string, pick: (body?: string) => string | undefined) => {
-  const r = resolveProse(id, locale, ids, (e) => byId.get(e)?.data.translation);
-  const value = pick(byId.get(r.entryId)?.body);
-  return value === undefined ? undefined : { value, lang: r.lang === htmlLang(locale) ? undefined : r.lang };
-};
-const opinions = (await getCollection('opinions')).find((e) => e.id === locale)!;
-const days = await getCollection('dailyNewsDays');
-
-const item = (tab: ValuesTab, rest: Pick<WorkItem, 'text' | 'fact'>): WorkItem => ({
-  title: VALUES_TAB_LABEL[tab][locale],
-  ...rest,
-  links: [{ href: getRelativeLocaleUrl(locale, VALUES_TAB_PATH[tab]), label: VALUES_TAB_LABEL[tab][locale] }],
-});
-const items = [
-  item('opinions', { fact: OPINION_COUNT[locale](opinions.data.items.length) }),
-  item('leftOrRight', { text: pageText('left-or-right', (b) => firstSentence(firstParagraph(b))) }),
-  item('dailyNews', { text: pageText('daily-news', firstParagraph), fact: DAY_COUNT[locale](days.length) }),
-];
+const r = resolveProse('left-or-right', locale, ids, (e) => byId.get(e)?.data.translation);
+const quizText = firstSentence(firstParagraph(byId.get(r.entryId)?.body));
+const quizLang = r.lang === htmlLang(locale) ? undefined : r.lang;
+const quizName = VALUES_TAB_LABEL.leftOrRight[locale];
 ---
-<nav class="values-closing" aria-label={VALUES_SECTION_LABEL[locale]}>
-  <WorkList items={items} level={2} />
-</nav>
+<LatestReads locale={locale} limit={3} first="opinions" idPrefix="values" class="values-closing">
+  <section class="home-latest-col values-quiz" aria-labelledby="values-quiz">
+    <h2 class="block-title" id="values-quiz">{quizName}</h2>
+    {quizText && <p class="values-quiz-text" lang={quizLang}>{quizText}</p>}
+    <MoreLink locale={locale} href={getRelativeLocaleUrl(locale, VALUES_TAB_PATH.leftOrRight)} name={quizName} />
+  </section>
+</LatestReads>
