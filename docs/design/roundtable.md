@@ -8,6 +8,15 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (thirty-fourth): 大事紀 has no fold
+
+Every entry of every year is on the page. The control 「其餘 N 則」, its
+styles and its script part are removed; the checks in `test:phone` and
+`test:controls` for the folded form of 大事紀 are removed with it. The rule
+by size: a group folds only when it has more than 12 items, so 保守觀點
+keeps its control and 大事紀 has none. The page is 5,825 px high at 1440 and
+6,937 px at 390.
+
 ## Note, 2026-12-24 (thirty-third): one band, lead photographs, 「最新」
 
 - **One head band.** The band had four title sizes and three forms. Now one

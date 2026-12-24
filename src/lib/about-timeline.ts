@@ -169,11 +169,6 @@ export const ORIGINAL_MARK: Record<Locale, string> = {
   en: 'TW',
 };
 
-/** The newest years are shown whole. An older year shows its main entries; the rest opens on a click. */
-export const OPEN_YEARS = 2;
-/** A year is folded only when at least this many entries would wait. */
-const FOLD_MIN = 3;
-
 /**
  * One year for the page.
  * - `lead`: the newest entry with a photograph that is not about the
@@ -181,26 +176,13 @@ const FOLD_MIN = 3;
  *   entry with a photograph). It gets the large picture. A picture shown
  *   whole (a poster) does not lead, and a picture that is not its event's
  *   cover does not lead; a year may have no lead.
- * - `shown`: the entries on the page at once.
- * - `folded`: the entries inside the year's <details>. They are in the HTML,
- *   so a search of the page and a reader without scripts get them.
- * Both lists keep the year's order (newest first).
+ * The page shows every entry of every year: the entries are few, and the
+ * row of years jumps to a year.
  */
-export function yearParts<T extends { org?: unknown; picture?: unknown; whole?: boolean; cover?: boolean }>(entries: readonly T[], open: boolean): { lead?: T; shown: T[]; folded: T[] } {
+export function yearParts<T extends { org?: unknown; picture?: unknown; whole?: boolean; cover?: boolean }>(entries: readonly T[]): { lead: T | undefined } {
   const leads = (e: T) => Boolean(e.picture) && !e.whole && e.cover !== false;
-  const lead = entries.find((e) => leads(e) && !e.org) ?? entries.find(leads);
-  if (open) return { lead, shown: [...entries], folded: [] };
-  const folded = entries.filter((e) => e !== lead && !e.org);
-  if (folded.length < FOLD_MIN) return { lead, shown: [...entries], folded: [] };
-  return { lead, shown: entries.filter((e) => e === lead || e.org), folded };
+  return { lead: entries.find((e) => leads(e) && !e.org) ?? entries.find(leads) };
 }
-
-/** The text of the control that opens the rest of a year. */
-export const MORE_LABEL: Record<Locale, (n: number) => string> = {
-  'zh-tw': (n) => `其餘 ${n} 則`,
-  ja: (n) => `ほか ${n} 件`,
-  en: (n) => (n === 1 ? '1 more entry' : `${n} more entries`),
-};
 
 /** One line under the heading, on a page that shows some entries in TW Mandarin. */
 export const ORIGINAL_NOTE: Record<Locale, string> = {

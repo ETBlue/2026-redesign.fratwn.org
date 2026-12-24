@@ -105,11 +105,12 @@ try {
 
   // 2. The year links of the two pages that have a row of years inside the page.
   for (const page of ['about/timeline/', 'conservative-values/opinions/']) for (const locale of ['zh-tw', 'ja', 'en']) {
-    for (const unfold of [false, true]) {
+    // 大事紀 has no fold. 保守觀點 is checked folded and unfolded.
+    for (const unfold of page === 'about/timeline/' ? [false] : [false, true]) {
       await open(`/${locale}/${page}`);
       const result = await value(`(async () => {
         const out = [];
-        if (${unfold}) document.querySelectorAll('details.tl-more').forEach((d) => { d.open = true; });
+        if (${unfold}) document.querySelectorAll('main details').forEach((d) => { d.open = true; });
         const nav = document.querySelector('.tl-years');
         const links = [...nav.querySelectorAll('a[href^="#y"]')];
         for (const a of links) {

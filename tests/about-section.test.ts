@@ -199,16 +199,9 @@ describe.skipIf(!built)('關於本會: the timeline', () => {
         expect(section.querySelector('.tl-feature .tl-pic-whole')).toBeNull();
       }
     }
-    // The two newest years are whole. An older year keeps the rest in a <details>, in the HTML.
-    const folds = [...d.querySelectorAll('.tl-year')].map((s) => s.querySelectorAll('details.tl-more .tl-entry').length);
-    expect(folds.slice(0, 2)).toEqual([0, 0]);
-    expect(folds.slice(2).filter((n) => n >= 3).length).toBeGreaterThanOrEqual(4);
-    for (const more of d.querySelectorAll('details.tl-more')) {
-      expect(more.hasAttribute('open')).toBe(false);
-      expect(text(more.querySelector('summary'))).toMatch(new RegExp(`\\b${more.querySelectorAll('.tl-entry').length}\\b`));
-    }
-    {
-    }
+    // No year folds: every entry is on the page, and the page has no control to open more.
+    expect(d.querySelectorAll('.timeline details').length).toBe(0);
+    for (const year of d.querySelectorAll('.tl-year')) expect(year.querySelectorAll('.tl-list').length).toBe(1);
   });
   it.each(LOCALES.map((l) => [l]))('%s: every entry of the full list, in TW Mandarin with lang where the page has no wording', (locale) => {
     const d = doc(`${locale}/about/timeline/`);
