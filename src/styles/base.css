@@ -80,7 +80,7 @@ img { max-width: 100%; height: auto; }
 /* Every block that holds page content lines up on one left edge: the wrap's
    width, less the gutter on each side. */
 .site-header-inner, .site-footer-inner, .breadcrumb,
-.values-hero, .listing-band, .listing, .event,
+.values-hero, .listing-page, .event,
 .gallery, .article-figures, .call-to-action, .roster, .opinions, .publications, .about-overview, .values-closing,
 .daily-archive, .day, .home-intro-inner, .home-work, .home-events, .home-alliance,
 .home-guests-inner, .home-latest {
@@ -92,7 +92,7 @@ img { max-width: 100%; height: auto; }
 
 /* A strip with a rule under it takes margins, not padding, so the rule ends
    where the content ends. */
-.tab-strip, .year-nav, .year-select {
+.tab-strip {
   margin-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
   padding-inline: 0;
 }
@@ -738,6 +738,19 @@ h1.home-name.home-name-mark:lang(en) {
   border-top: 1px solid var(--rule);
 }
 .card:first-child { border-top: 2px solid var(--table); }
+/* A page of an event section: the head band, the row of years directly
+   under it, then the list. The list needs no opening rule there: the band
+   and the row already mark where the page starts. */
+.listing-page > .band-head { margin-bottom: 0; }
+/* Narrow: the first item is a word (「最新」, Recent), so an item is never
+   narrower than its text. The items share what room is left; if a row is
+   ever too long it scrolls sideways. */
+@media (max-width: 599.98px) {
+  .listing-page .tl-years-list { overflow-x: auto; }
+  .listing-page .tl-years-list a { flex: 1 0 auto; padding-inline: 2px; }
+}
+.listing-page > .listing { padding-top: 36px; }
+.listing-page .card:first-child { border-top: 0; padding-top: 0; }
 @media (min-width: 720px) {
   .card { grid-template-columns: 9.5em minmax(0, 1fr) 220px; grid-template-areas: "date body thumb"; }
 }
@@ -848,31 +861,6 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 .home-see-all { margin: 16px 0 0; font-size: 14.5px; }
 
 /* --------------------------------------------------------- listing head */
-
-/* Year row: plain years, the current one taking a seat underneath. */
-.year-nav { gap: 26px; align-items: baseline; padding-bottom: 14px; font-size: 15px; border-bottom: 1px solid var(--rule); }
-@media (min-width: 900px) { .year-nav.wide-only { display: flex; flex-wrap: wrap; } }
-.year-nav a { position: relative; color: var(--ink); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.year-nav a:hover { color: var(--accent); }
-.year-nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
-.year-nav > a[aria-current="page"]::after {
-  content: ''; position: absolute; left: 50%; bottom: -20px; width: 9px; height: 9px; margin-left: -4.5px;
-  border-radius: 50%; background: var(--seat);
-}
-.year-more, .year-select { position: relative; }
-.year-more summary, .year-select summary { cursor: pointer; color: var(--accent); }
-.year-more-panel, .year-select-panel {
-  position: absolute; z-index: var(--z-panel); min-width: 150px; display: flex; flex-direction: column;
-  background: var(--sheet); border: 1px solid var(--rule); box-shadow: var(--shadow-float);
-}
-.year-more-panel a, .year-select-panel a { padding: 9px 14px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-hair); }
-.year-more-panel a[aria-current="page"], .year-select-panel a[aria-current="page"] { color: var(--accent); font-weight: 500; }
-.year-select { margin-bottom: 8px; }
-.year-select summary {
-  display: inline-flex; gap: 8px; align-items: baseline; list-style: none;
-  padding: 9px 16px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); font-size: 15px;
-}
-.year-select summary::after { content: '▾'; color: var(--ink-2); font-size: 12px; }
 
 /* -------------------------------------------------------- event / prose */
 /* `.event` is the frame of every prose page: an event, an article, 關於本會,
@@ -1527,11 +1515,6 @@ main > .tab-strip:first-child a { min-height: 44px; }
   main > .tab-strip:first-child { gap: 0 18px; }
   main > .tab-strip:first-child a:not([aria-current="page"])::before { content: none; }
 }
-main > .year-nav:first-child { margin-top: 0; padding-block: 3px; border-bottom: 0; font-size: 14.5px; line-height: 44px; }
-main > .year-nav:first-child + .year-select { margin-top: 0; margin-bottom: 0; padding-block: 6px; }
-/* The current year: the seat before it, as in the tabs. */
-main > .year-nav:first-child > a[aria-current="page"]::after { content: none; }
-main > .year-nav:first-child > a[aria-current="page"]::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--seat); }
 :is(.roster, .publications, .about-overview) { padding-top: 0; }
 .round-table-roster { margin-top: 0; }
 /* The head band of a page (PageBand.astro): a low band with the title and one

@@ -1,18 +1,14 @@
 ---
 // src/components/TabStrip.astro
 // A section's tab strip. Three routes, three links, the current one flagged
-// with aria-current="page" — the same construct as YearNav.astro, which is the
-// site's other route-as-tab strip.
+// with aria-current="page".
 //
 // One component, two tables: 關於本會 passes ABOUT_TAB_TABLE and 保守價值 passes
 // VALUES_TAB_TABLE. The table is the only thing that differs, so the two strips
 // cannot drift in markup, styling or behaviour. See src/lib/tab-strip.ts.
 //
-// YearNav itself is not reused: its entries are `{ year, count }` and
-// buildYearNav() derives every label from the year number, so text labels
-// cannot be passed through it, and its two extra mechanisms — the 更早 overflow
-// past eight slots and the narrow-width dropdown — are both wrong for three
-// short labels that fit on one row at 320px.
+// The row of years (YearRow.astro) is a different thing: the third level,
+// under the head band.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '../lib/locale';
 import type { TabTable } from '../lib/tab-strip';

@@ -362,7 +362,7 @@ These are all enforced by tests or the build, but knowing them saves time:
   the server and `#20260502` can only be mapped client-side.
 - **Responsive layout is CSS-only.** The old site kept parallel `#PC` and
   `#mobile` copies of every page in sync by hand and they drifted invisibly. Two
-  markup variants exist only for the nav and year selector — different
+  markup variants exist only for the nav — different
   interaction models CSS cannot bridge — and both are generated from one array.
 
 ---
@@ -438,7 +438,7 @@ goes through `eventUrl()`; no component builds the path itself.
 (`src/components/TabStrip.astro`) reading two tables (`src/lib/about-tabs.ts`,
 `src/lib/values-tabs.ts`). 關於本會 is 關於本會 (the introduction) / 大事紀 / 福和會成員 / 出版品; 保守價值 is
 保守價值 / 保守觀點 / 左右大測驗 / 十分鐘知天下. The strip is ordinary navigation — links
-with `aria-current` — for the same reason the year selector is: a panel switcher
+with `aria-current` — for this reason: a panel switcher
 would need JavaScript, or would leave the tabs sharing one URL, one `<title>`
 and one `<h1>`. Each tabbed page names itself once, at the page title size
 (decision 29).

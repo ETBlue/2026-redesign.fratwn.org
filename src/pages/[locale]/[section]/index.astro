@@ -3,9 +3,11 @@
 import PageBand from '../../../components/PageBand.astro';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import YearNav from '../../../components/YearNav.astro';
+import YearRow from '../../../components/YearRow.astro';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { YEARS_LABEL } from '../../../lib/about-timeline';
 import EventCard from '../../../components/EventCard.astro';
-import { groupByYear, recentEvents } from '../../../lib/events';
+import { groupByYear, recentEvents, eventYearRow } from '../../../lib/events';
 import { EVENT_COUNT, dateSpan } from '../../../lib/home';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
@@ -47,24 +49,25 @@ const heading = TITLES[section][locale];
 const span = dateSpan(allEvents.map((e) => e.data.date));
 ---
 <BaseLayout locale={locale} title={`${heading} — 福和會`} path={`${section}/`}>
-  {/* The years are this section's submenu; it stands in the light strip under the header. */}
-  <YearNav
-    slot="subnav" locale={locale} section={section} currentKey="recent" recentCount={recent.length}
-    years={groups.map((g) => ({ year: g.year, count: g.count }))}
-  />
-  <div class="listing-band">
+  {/* The band, then the row of years (each year is a page), then the list. */}
+  <div class="listing-page">
     <PageBand title={heading}>
       {span && <p class="band-line">{EVENT_COUNT[locale](span.count, span.from, span.to)}</p>}
     </PageBand>
-  </div>
-
-  <div class="listing">
-    {cards.map((c) => (
-      <EventCard
-        locale={locale} slug={c.slug} data={c.data}
-        prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
-        heroImage={c.heroImage} as="h2"
-      />
-    ))}
+    <YearRow
+      label={YEARS_LABEL[locale]}
+      years={eventYearRow(groups, locale, section, 'recent').map((y) => ({
+        href: getRelativeLocaleUrl(locale, y.path), label: y.label, current: y.current,
+      }))}
+    />
+    <div class="listing">
+      {cards.map((c) => (
+        <EventCard
+          locale={locale} slug={c.slug} data={c.data}
+          prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
+          heroImage={c.heroImage} as="h2"
+        />
+      ))}
+    </div>
   </div>
 </BaseLayout>

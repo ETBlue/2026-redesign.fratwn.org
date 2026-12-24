@@ -80,7 +80,7 @@ Where the globe is used today:
 
 | Place | Role |
 |---|---|
-| Submenu in the light strip, tab strips, year rows of the lists | active item |
+| Submenu in the light strip (tab strips) | active item |
 | Heads of the three columns of 國際夥伴交流 | marker on a line |
 | 大事紀 entries | marker on a line |
 | 座上賓, roster cards, lists in 關於本會, the values row of the hero | bullet |
@@ -94,7 +94,7 @@ what really lies above the page.
 
 | Element | Shadow | In its place | Where |
 |---|---|---|---|
-| Things that float over the page: the open phone menu, a panel that opens over the page | Yes: the one token `--shadow-float` | | `.site-menu > nav`, `.year-more-panel`, `.year-select-panel` |
+| Things that float over the page: the open phone menu, a panel that opens over the page | Yes: the one token `--shadow-float` | | `.site-menu > nav` |
 | The row of years on 大事紀 while it is stuck to the window's top | Yes: a short fade under it, the full width of the window (`--float-edge`). At rest it has none. | | `.tl-years[data-stuck]` |
 | The round-table picture: the floor shadow under the table, the shadow under each seat, the number badges, the roster's table | Yes: part of the drawing. The picture shows objects on a floor; without shadows they would float. | | `.ht-floor`, `.ht-seat-shadow`, `.ht-num`, `.rt-ring` |
 | The header | No: it scrolls away with the page, so it is not above other content. | a 1 px line as its lower edge | `.site-header` |
@@ -140,8 +140,8 @@ Three levels, three active marks:
 | Level | Where | Active mark | Code |
 |---|---|---|---|
 | 1 | Main menu | a 3 px bar in `--accent` on the header's bottom edge, as wide as the text. Phone: the bar at the row's left side. | `.site-nav`, `.site-menu` |
-| 2 | Submenu in the light strip, tab strips, year rows of the lists | the globe before the text, accent colour | `TabStrip.astro`, `YearNav.astro` |
-| 3 | Row of years under the head band: 大事紀, 保守觀點 (a year is a section of the page), 十分鐘知天下 (a year is a page) | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `YearRow.astro` (`.tl-years`), `src/lib/year-row.ts` |
+| 2 | Submenu in the light strip: the pages of a section (關於本會, 保守價值). Years never stand here. | the globe before the text, accent colour | `TabStrip.astro` |
+| 3 | Row of years under the head band, on every page that has years: 大事紀, 保守觀點 (a year is a section of the page), 十分鐘知天下, 國內活動, 國際交流 (a year is a page; in the two event sections the first item is 「最新」, the first page) | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `YearRow.astro` (`.tl-years`), `src/lib/year-row.ts` |
 
 ![The three levels on 大事紀](guide/navigation-levels.webp)
 
@@ -149,7 +149,7 @@ Three levels, three active marks:
 |---|---|---|
 | An active mark is never colour alone. It also has a weight, a bar, a globe or an underline. | Some readers do not see the colour difference. | |
 | The active item has `aria-current`. | Screen readers. | |
-| The light strip under the header shows the section's submenu on a page that is an item of that submenu. On a deeper page it shows the breadcrumb. Never both. | One line that says where you are. | slot `subnav` in `BaseLayout.astro`, `Breadcrumb.astro` |
+| The light strip under the header shows the section's submenu on a page that is an item of that submenu. On a deeper page it shows the breadcrumb. Never both. A section with no submenu (國內活動, 國際交流) has no strip on its list pages: the band follows the header. | One line that says where you are. | slot `subnav` in `BaseLayout.astro`, `Breadcrumb.astro` |
 | The teal head band holds the page title and at most one line of content (a count, a range of years, links to groups). | The band is a title, not a toolbar. | `.band-head`, `.band-line` |
 | The site works with no script. A script may only add comfort (close the phone menu with Escape, mark the year in view). | | `SiteHeader.astro`, `AboutTimeline.astro` |
 
@@ -166,7 +166,7 @@ Three levels, three active marks:
 |---|---|---|
 | Head band | Every page but the home page, an event and an article opens with the same band: the page's `h1` in one size (`clamp(30px, 3.4vw, 42px)`), and at most one line of content at the right (a count, a short sentence, the links to the groups). The tabs of a section, a year page and a day page all have this band. An event and an article have their title on the page's ground. | `PageBand.astro`, `.band-head`, `tests/page-band.test.ts` |
 | Lead photograph | A photograph fills its place and is cut to it only when its file is at least as wide as the place and is a landscape picture (width ≥ 1.2 × height). Any other file is shown whole and never larger than the file. Places: the cover of an event page (1104 px), the lead of a list (616 px). | `leadForm()` in `src/lib/events.ts`, `.is-framed` |
-| First page of an event section | 「最新」 shows the newest year. When that year has fewer than five events, it goes on with the next newest events of earlier years until there are five. The count beside 「最新」 is the number shown. | `recentEvents()` in `src/lib/events.ts` |
+| First page of an event section | 「最新」 shows the newest year. When that year has fewer than five events, it goes on with the next newest events of earlier years until there are five. The band shows only the section's name on every page of the section; the first page also has the count of all events. A year page has the year in the row of years, in the page title, and as hidden text in the `h1`. Under the row the first event has no rule above it. | `recentEvents()`, `eventYearRow()` in `src/lib/events.ts`, `.listing-page` |
 | Home hero | Reading order: slogan, the four values, the name (banner), the mission line. Then the table. Then two buttons: 保守價值 (primary, dark) and 關於本會 (secondary), with the main menu's labels. Text column to table about 1:3. | `index.astro`, `.home-intro` |
 | Lead entry and compact rows | A list starts with one large entry (photograph beside the text, top aligned) and goes on with compact rows. Used for 最新活動, each year of 大事紀, and 會刊. | `Hero.astro` + `EventCard.astro`, `AboutTimeline.astro`, `Publications.astro` |
 | Event date and meta | One form everywhere: the large date (`05.02` and the year), then the photo count, the guests line, the coverage link. Use the shared parts; do not format a date in a page. | `EventDate.astro`, `EventMeta.astro`, `EventNotes.astro`, `photosLabel()` |
@@ -194,14 +194,14 @@ Three levels, three active marks:
 |---|---|---|
 | No page is wider than the screen at 390 px. | Sideways scrolling hides content. | `npm run test:phone` |
 | Under the table picture the six points are a numbered list; the numbers stand on the seats. | Labels around the table do not fit. | `.home-stage.has-cards`, `.ht-num` |
-| A long menu stays whole on the screen: every item of a submenu and every year of the year row is inside the screen. Links in menus are 44 px high. | Touch. | `scripts/check-phone-width.mjs` |
+| A long menu stays whole on the screen: every item of a submenu and every year of the year row is inside the screen, and no year lies over the one before. Links in menus are 44 px high. | Touch. | `scripts/check-phone-width.mjs` |
 | The main menu is a `<details>` panel. | It opens with no script. | `.site-menu` |
 | The open main menu is above every other part of a page. The site has one stacking order, as tokens: `--z-above`, `--z-sticky`, `--z-panel`, `--z-header`, `--z-skip`. Every `z-index` reads one of them. | A row that sticks to the window's top must not lie over the menu. | `tokens.css`, `tests/stacking.test.ts`, `npm run test:controls` |
 | A control can be clicked: nothing lies over it. | A control under another part looks right and does not work. | `scripts/check-controls.mjs` |
 
 ## 12. Checklist for a new page
 
-1. Is the page an item of a submenu, or a third-level year page of such an item (a year of 十分鐘知天下)? Then pass the submenu to the slot `subnav`, with that item active. If not (an event, an article, a single day), pass `crumbs`.
+1. Is the page an item of a submenu, or a third-level year page of such an item (a year of 十分鐘知天下)? Then pass the submenu to the slot `subnav`, with that item active. If not (an event, an article, a single day), pass `crumbs`. A list page of an event section passes neither: it has no submenu, and its years are the row under the band.
 2. Head band: use `PageBand.astro`. Title and at most one content line.
 3. Headings use `.block-title` (or another class of the display list). No globe before a heading.
 4. Colours are tokens. Look at the page in all three schemes: add `?palette=warm` and `?palette=classic` to the address.

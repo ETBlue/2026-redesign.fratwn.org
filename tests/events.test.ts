@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupByYear, recentEvents, leadForm, COVER_SLOT, LIST_LEAD_SLOT, sortNewestFirst } from '../src/lib/events';
+import { groupByYear, recentEvents, eventYearRow, leadForm, COVER_SLOT, LIST_LEAD_SLOT, sortNewestFirst } from '../src/lib/events';
 
 const ev = (slug: string, date: string) => ({ slug, data: { date } as any });
 
@@ -138,5 +138,27 @@ describe('leadForm: how a lead photograph is shown, by the size of its file', ()
   it('is shown whole when it is a portrait or nearly square picture, however large', () => {
     expect(leadForm({ width: 1200, height: 1600 }, COVER_SLOT)).toBe('framed');
     expect(leadForm({ width: 1400, height: 1300 }, COVER_SLOT)).toBe('framed');
+  });
+});
+
+describe('eventYearRow: the row of years of an event section', () => {
+  const groups = [{ year: 2026 }, { year: 2025 }, { year: 2023 }];
+
+  it('starts with 「最新」 for the first page, then one link per earlier year', () => {
+    expect(eventYearRow(groups, 'zh-tw', 'domestic', 'recent')).toEqual([
+      { path: 'domestic/', label: '最新', current: true },
+      { path: 'domestic/2025/', label: '2025', current: false },
+      { path: 'domestic/2023/', label: '2023', current: false },
+    ]);
+  });
+
+  it('marks the year of a year page, and only that one', () => {
+    const row = eventYearRow(groups, 'en', 'international', '2023');
+    expect(row.map((r) => r.label)).toEqual(['Recent', '2025', '2023']);
+    expect(row.filter((r) => r.current).map((r) => r.path)).toEqual(['international/2023/']);
+  });
+
+  it('is empty for a section with no events', () => {
+    expect(eventYearRow([], 'ja', 'domestic', 'recent')).toEqual([]);
   });
 });

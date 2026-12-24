@@ -237,11 +237,16 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     ['zh-tw/about/roster/index.html', 'tab-strip'],
     ['ja/about/roster/index.html', 'tab-strip'],
     ['zh-tw/about/publications/index.html', 'tab-strip'],
-    ['zh-tw/domestic/index.html', 'year-nav'],
-    ['zh-tw/domestic/2023/index.html', 'year-nav'],
-    ['en/domestic/2023/index.html', 'year-nav'],
-    ['zh-tw/international/index.html', 'year-nav'],
   ];
+
+  // An event section has no submenu: its years are a row under the head band.
+  const eventLists = ['zh-tw/domestic/index.html', 'zh-tw/domestic/2023/index.html', 'en/domestic/2023/index.html', 'zh-tw/international/index.html'];
+  it.each(eventLists)('%s has no light strip: no submenu and no breadcrumb', (page) => {
+    expect(trail(page)).toBeNull();
+    const html = readFileSync(`${distDir}${page}`, 'utf8');
+    expect(html).toMatch(/<main id="main">\s*(?:<!--[\s\S]*?-->\s*)*<div class="listing-page"/);
+    expect(html).not.toMatch(/class="[^"]*(tab-strip|year-nav|year-select)/);
+  });
 
   it.each(submenuPages)('%s has its submenu (%s) first in <main>, and no breadcrumb', (page, kind) => {
     expect(trail(page)).toBeNull();
@@ -250,7 +255,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(first).toBe(kind);
     const nav = html.match(new RegExp(`<nav class="${kind}[\\s\\S]*?</nav>`))![0];
     expect(nav).toMatch(/^<nav class="[^"]*" aria-label="[^"]+"/);
-    expect(nav.match(/aria-current="page"/g) ?? [], page).toHaveLength(page.endsWith('domestic/2023/index.html') || kind === 'tab-strip' ? 1 : nav.includes('aria-current') ? 1 : 0);
+    expect(nav.match(/aria-current="page"/g) ?? [], page).toHaveLength(1);
   });
 
   it.each(['zh-tw/index.html', 'en/index.html'])('%s has no breadcrumb and no submenu', (page) => {
@@ -262,7 +267,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
   it('no page of the sample has a submenu and a trail', () => {
     for (const [page] of [...cases, ...submenuPages]) {
       const html = readFileSync(`${distDir}${page}`, 'utf8');
-      const strip = /<main id="main">\s*(?:<!--[\s\S]*?-->\s*)*<nav class="(tab-strip|year-nav)/.test(html);
+      const strip = /<main id="main">\s*(?:<!--[\s\S]*?-->\s*)*<nav class="tab-strip/.test(html);
       expect(strip !== html.includes('<nav class="breadcrumb"'), page).toBe(true);
     }
   });
