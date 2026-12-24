@@ -301,7 +301,8 @@ describe('section headings', () => {
     expect(css).toMatch(/\.about-points li::before \{[^}]*var\(--seat\)/);
   });
 
-  it('the name row is the banner: white name, 45 degree stripes cut out of two corners, no logo, and no switch', () => {
+  // These two read dist/. The deploy runs the tests before the build, so they skip when dist/ is missing.
+  it.skipIf(!existsSync(dist))('the name row is the banner: white name, 45 degree stripes cut out of two corners, no logo, and no switch', () => {
     const css = readFileSync('src/styles/base.css', 'utf8');
     const rule = css.match(/\nh1\.home-name\.home-name-mark \{[^}]*\}/)![0];
     // The stripes are cut out of the block: a mask of two layers, one for each corner. No stripe has a colour of its own.
@@ -319,7 +320,7 @@ describe('section headings', () => {
     }
   });
 
-  it('the seats are flat shaded: a highlight, a base and a shade, each with a hard edge', () => {
+  it.skipIf(!existsSync(dist))('the seats are flat shaded: a highlight, a base and a shade, each with a hard edge', () => {
     const d = parseHTML(readFileSync("dist/zh-tw/index.html", "utf8")).document;
     const stops = [...d.querySelectorAll('#ht-sphere stop')].map((x) => x.getAttribute('style')!.match(/--sv-sphere-(\d)/)![1]);
     expect(stops).toEqual(['0', '0', '1', '1', '2']);
