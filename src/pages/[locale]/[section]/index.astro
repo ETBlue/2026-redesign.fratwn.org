@@ -14,7 +14,8 @@ import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
 
 export async function getStaticPaths() {
-  const sections = ['domestic', 'international'] as const;
+  // 國際交流 is listed by country, not by year: international/[...country].astro.
+  const sections = ['domestic'] as const;
   return LOCALES.flatMap((locale) =>
     sections.map((section) => ({ params: { locale, section } })),
   );

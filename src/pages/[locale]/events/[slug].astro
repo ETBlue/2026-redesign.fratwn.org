@@ -68,8 +68,7 @@ const section = event.data.section;
 
 // Which year's listing this event belongs to, and whether that listing is the
 // section's own page. The newest year has no /<section>/<year>/ page: it is
-// served at /<section>/, so its crumb links there. Same rule as the year
-// selector's 最新 slot; see src/pages/[locale]/[section]/[year].astro.
+// served at /<section>/, so its crumb links there. See src/pages/[locale]/[section]/[year].astro.
 const year = event.data.date.slice(0, 4);
 const sectionYears = groupByYear(
   (await getCollection('events', (e) => e.data.section === section)).map((e) => ({
@@ -77,12 +76,11 @@ const sectionYears = groupByYear(
     data: e.data,
   })),
 );
-const crumbs = eventBreadcrumb(locale, {
-  section,
-  year,
-  newest: String(sectionYears[0].year) === year,
-  title: entry.data.title,
-});
+// 國際交流 has no year pages (it is listed by country), so its events have
+// no year crumb.
+const crumbs = eventBreadcrumb(locale, section === 'international'
+  ? { section, title: entry.data.title }
+  : { section, year, newest: String(sectionYears[0].year) === year, title: entry.data.title });
 ---
 <BaseLayout
   locale={locale}

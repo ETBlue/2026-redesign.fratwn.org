@@ -125,15 +125,17 @@ function build(): Record<string, LegacyTarget> {
     map[`DomesticEN${y}.html`] = { locale: 'en', path: `domestic/${y}/` };
     map[`DomesticJP${y}.html`] = { locale: 'ja', path: `domestic/${y}/` };
   }
+  // 國際交流 has no year pages here (it is listed by country), so the old
+  // year pages land on the section's first page, which shows every event.
   for (let y = 2019; y <= 2025; y++) {
-    map[`International${y}.html`] = { locale: 'zh-tw', path: `international/${y}/` };
-    map[`International${y}EN.html`] = { locale: 'en', path: `international/${y}/` };
+    map[`International${y}.html`] = { locale: 'zh-tw', path: 'international/' };
+    map[`International${y}EN.html`] = { locale: 'en', path: 'international/' };
   }
   // Japanese: every year from 2019 to 2025 except 2020, which the old site
   // spells International2020JP.html — the same shape, and the one archive this
   // map already knew about.
   for (const y of [2019, 2020, 2021, 2022, 2023, 2024, 2025]) {
-    map[`International${y}JP.html`] = { locale: 'ja', path: `international/${y}/` };
+    map[`International${y}JP.html`] = { locale: 'ja', path: 'international/' };
   }
 
   // The old 十分鐘知天下 year indexes. Since Task 10b each year is its own page

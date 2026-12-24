@@ -29,7 +29,7 @@ describe('the section the header marks', () => {
     ['about/publications/', 'about/'],
     // …and a year archive of an event section.
     ['domestic/2023/', 'domestic/'],
-    ['international/2019/', 'international/'],
+    ['international/jp/', 'international/'],
     // 保守價值's other pages. They sat at the top level until decision 31 and
     // needed SECTION_PATHS to be found; they nest now, so the same prefix rule
     // that marks about/roster/ marks them: the two other tabs of its strip, the

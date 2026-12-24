@@ -29,7 +29,7 @@ const WIDTH = 390;
 const HEIGHT = 844;
 
 // One page of each kind, in the three locales.
-const KINDS = ['', 'about/', 'about/timeline/', 'about/roster/', 'about/publications/', 'domestic/', 'domestic/2025/', 'international/',
+const KINDS = ['', 'about/', 'about/timeline/', 'about/roster/', 'about/publications/', 'domestic/', 'domestic/2025/', 'international/', 'international/jp/',
   'conservative-values/', 'conservative-values/opinions/', 'conservative-values/left-or-right/', 'conservative-values/daily-news/', 'conservative-values/daily-news/2025/', 'conservative-values/daily-news/2024-05-10/',
   'events/2019-08-31-j-cpac/'];
 const PAGES = ['zh-tw', 'ja', 'en'].flatMap((l) => KINDS.map((k) => `/${l}/${k}`));

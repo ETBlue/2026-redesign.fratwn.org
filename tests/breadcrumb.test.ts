@@ -113,8 +113,11 @@ describe('the trail each kind of page gets', () => {
   });
 
   it('builds a year archive trail', () => {
-    expect(text(eventBreadcrumb('zh-tw', { section: 'international', year: '2019', newest: false })))
-      .toBe('首頁 › 國際交流 › 2019');
+    expect(text(eventBreadcrumb('zh-tw', { section: 'domestic', year: '2019', newest: false })))
+      .toBe('首頁 › 國內活動 › 2019');
+    // 國際交流 is listed by country and has no year pages: no year crumb.
+    expect(text(eventBreadcrumb('zh-tw', { section: 'international', title: '活動' })))
+      .toBe('首頁 › 國際交流 › 活動');
   });
 
   /**

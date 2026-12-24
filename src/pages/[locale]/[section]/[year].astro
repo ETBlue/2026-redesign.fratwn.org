@@ -13,7 +13,8 @@ import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
 
 export async function getStaticPaths() {
-  const sections = ['domestic', 'international'] as const;
+  // 國際交流 is listed by country, not by year: international/[...country].astro.
+  const sections = ['domestic'] as const;
   const paths = [];
   for (const section of sections) {
     const events = await getCollection('events', (e) => e.data.section === section);
