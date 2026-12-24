@@ -30,6 +30,5 @@ describe('the stacking order', () => {
     const rule = (selector: string) => css.match(new RegExp(`^${selector} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
     expect(rule('\\.site-header')).toContain('z-index: var(--z-header)');
     expect(rule('\\.tl-years')).toContain('z-index: var(--z-sticky)');
-    expect(rule('\\.year-more-panel, \\.year-select-panel')).toContain('z-index: var(--z-panel)');
   });
 });

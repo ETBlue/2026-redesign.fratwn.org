@@ -3,9 +3,11 @@
 import PageBand from '../../../components/PageBand.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import YearNav from '../../../components/YearNav.astro';
+import YearRow from '../../../components/YearRow.astro';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { YEARS_LABEL } from '../../../lib/about-timeline';
 import EventCard from '../../../components/EventCard.astro';
-import { groupByYear, recentEvents } from '../../../lib/events';
+import { groupByYear, eventYearRow } from '../../../lib/events';
 import { resolveProse } from '../../../lib/translation';
 import { LOCALES, type Locale } from '../../../lib/locale';
 import { loadImage } from '../../../lib/images';
@@ -53,23 +55,27 @@ const heading = TITLES[section][locale];
 
 ---
 <BaseLayout locale={locale} title={`${heading} ${year} — 福和會`} path={`${section}/${year}/`}>
-  {/* The years are this section's submenu. A year page is an item of it, so
-      the list stands in the light strip under the header and the page has no
-      breadcrumb. */}
-  <YearNav
-    slot="subnav" locale={locale} section={section} currentKey={year} recentCount={recentEvents(groups).length}
-    years={groups.map((g) => ({ year: g.year, count: g.count }))}
-  />
-  <div class="listing-band">
-    <PageBand><Fragment slot="title">{heading}<Fragment> <span class="band-year">{year}</span></Fragment></Fragment></PageBand>
-  </div>
-  <div class="listing">
-    {cards.map((c) => (
-      <EventCard
-        locale={locale} slug={c.slug} data={c.data}
-        prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
-        heroImage={c.heroImage} as="h2"
-      />
-    ))}
+  {/* The band, then the row of years (each year is a page), then the list. */}
+  <div class="listing-page">
+    {/* The year is in the row under the band. The h1 keeps it, hidden, for a
+        screen reader and a search engine. */}
+    <PageBand>
+      <Fragment slot="title">{heading}<Fragment> <span class="sr-only">{year}</span></Fragment></Fragment>
+    </PageBand>
+    <YearRow
+      label={YEARS_LABEL[locale]}
+      years={eventYearRow(groups, locale, section, year).map((y) => ({
+        href: getRelativeLocaleUrl(locale, y.path), label: y.label, current: y.current,
+      }))}
+    />
+    <div class="listing">
+      {cards.map((c) => (
+        <EventCard
+          locale={locale} slug={c.slug} data={c.data}
+          prose={c.prose} state={c.resolved.state} lang={c.resolved.lang}
+          heroImage={c.heroImage} as="h2"
+        />
+      ))}
+    </div>
   </div>
 </BaseLayout>

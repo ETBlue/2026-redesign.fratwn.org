@@ -24,9 +24,7 @@ export type DailyNewsArea = (typeof DAILY_NEWS_AREAS)[number];
 export const DAILY_NEWS_PATH = `${VALUES_SECTION_PATH}daily-news/`;
 
 /**
- * The same path without its trailing slash, which is the shape
- * src/components/YearNav.astro takes as its `section`: it appends `/` for the
- * newest year and `/{year}/` for the rest.
+ * The same path without its trailing slash.
  */
 export const DAILY_NEWS_SECTION = DAILY_NEWS_PATH.slice(0, -1);
 
@@ -67,9 +65,7 @@ export function readSegment(segment: string): DailyNewsSegment | undefined {
 /**
  * The archive's years, newest first, with how many dates each one lists.
  *
- * The same shape src/components/YearNav.astro takes, and the same order
- * groupByYear() gives the event sections, so the daily-news archive and an
- * event listing drive one component with one kind of data.
+ * The same order groupByYear() gives the event sections.
  *
  * ISO dates sort lexicographically, so this needs no Date parsing and cannot
  * drift with the machine's time zone.

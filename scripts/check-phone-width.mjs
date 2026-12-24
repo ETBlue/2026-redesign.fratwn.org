@@ -51,7 +51,7 @@ const profile = await mkdtemp(join(tmpdir(), 'phone-'));
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const faults = [];
-const report = { pages: 0, widest: WIDTH, jumps: 0, tabs: 0 };
+const report = { pages: 0, widest: WIDTH, jumps: 0, tabs: 0, years: 0 };
 try {
   let wsUrl;
   for (let i = 0; i < 50 && !wsUrl; i++) {
@@ -93,12 +93,18 @@ try {
     const m = await value(`(() => {
       const tabs = [...document.querySelectorAll('main > .tab-strip:first-child a')];
       const out = tabs.filter((a) => { const r = a.getBoundingClientRect(); return r.width === 0 || r.left < 0 || r.right > window.innerWidth; }).length;
-      return { title: document.title, scroll: document.documentElement.scrollWidth, inner: window.innerWidth, height: window.innerHeight, tabs: tabs.length, out };
+      // The row of years: every year whole on the screen, and no two years touch.
+      const years = [...document.querySelectorAll('.tl-years-list a')].map((a) => a.getBoundingClientRect());
+      const yearsOut = years.filter((r) => r.width === 0 || r.left < 0 || r.right > window.innerWidth).length;
+      const yearsTouch = years.filter((r, i) => i > 0 && r.left < years[i - 1].right - 0.5).length;
+      return { title: document.title, scroll: document.documentElement.scrollWidth, inner: window.innerWidth, height: window.innerHeight, tabs: tabs.length, out, years: years.length, yearsOut, yearsTouch };
     })()`);
     report.pages++;
     report.widest = Math.max(report.widest, m.scroll, m.inner);
     if (!m.title) faults.push(`${path}: the page did not load`);
     report.tabs += m.tabs;
+    report.years += m.years;
+    if (m.yearsOut > 0 || m.yearsTouch > 0) faults.push(`${path}: of the ${m.years} years of the row, ${m.yearsOut} are not whole on the screen and ${m.yearsTouch} lie over the one before`);
     if (m.out > 0) faults.push(`${path}: ${m.out} of the ${m.tabs} submenu links are not whole on the screen`);
     if (m.scroll !== WIDTH || m.inner !== WIDTH || m.height !== HEIGHT) faults.push(`${path}: scrollWidth ${m.scroll}, window ${m.inner} × ${m.height} (must be ${WIDTH} × ${HEIGHT})`);
   }

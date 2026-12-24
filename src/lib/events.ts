@@ -94,6 +94,28 @@ export function recentEvents<T extends LoadedEvent>(
   return [...newest.events, ...rest.slice(0, Math.max(0, min - newest.events.length))];
 }
 
+/** The name of the first page of an event section in the row of years. */
+export const RECENT_LABEL: Record<Locale, string> = { 'zh-tw': '最新', ja: '最新', en: 'Recent' };
+
+/**
+ * The row of years of an event section (YearRow.astro). The first link is
+ * the section's first page (「最新」, which holds the newest year); each
+ * earlier year is a page of its own. `current` is 'recent' or a year.
+ * `path` is the page's path inside the locale.
+ */
+export function eventYearRow(
+  groups: ReadonlyArray<{ year: number }>,
+  locale: Locale,
+  section: string,
+  current: string,
+): { path: string; label: string; current: boolean }[] {
+  return groups.map((g, i) =>
+    i === 0
+      ? { path: `${section}/`, label: RECENT_LABEL[locale], current: current === 'recent' }
+      : { path: `${section}/${g.year}/`, label: String(g.year), current: current === String(g.year) },
+  );
+}
+
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 /**

@@ -4,7 +4,7 @@
 // (the introduction), the 大事紀 timeline, the board roster, and the 出版品
 // list. Each is its own route with its own <title> and <h1>, and the strip at
 // the top of all four is ordinary navigation — links with aria-current — for
-// the same reason the year selector is (src/components/YearNav.astro): the
+// this reason: the
 // site ships no client-side JavaScript, so a panel switcher would need either
 // JS or a :target/radio hack that leaves the four states sharing one URL,
 // one title and one heading.

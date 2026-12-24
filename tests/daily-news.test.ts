@@ -12,7 +12,6 @@ import {
   EXPECTED_BY_YEAR,
 } from '../scripts/extract-daily-news.mjs';
 import { dailyNewsSchema, dailyNewsArchiveSchema } from '../src/content/schema';
-import { buildYearNav } from '../src/lib/year-nav';
 
 interface Day {
   date: string;
@@ -215,32 +214,5 @@ describe('toYaml', () => {
     const [item] = (yaml.load(out) as { items: Day[] }).items;
     expect(typeof item.date).toBe('string');
     expect(dailyNewsSchema.parse(item)).toEqual(item);
-  });
-});
-
-describe('the year nav on a single-page archive', () => {
-  const years = Object.entries(EXPECTED_BY_YEAR)
-    .map(([year, count]) => ({ year: Number(year), count }))
-    .sort((a, b) => b.year - a.year);
-
-  it('keys the newest year by its number when no recentLabel is given', () => {
-    // Every year is on the one page, so none of them is 最新 at a different URL.
-    const nav = buildYearNav(years, { currentKey: '' });
-    expect(nav.tabs[0]).toMatchObject({ key: '2026', label: '2026', count: 222 });
-    expect(nav.tabs.map((t) => t.key)).toEqual(
-      ['2026', '2025', '2024', '2023', '2022', '2021', '2020'],
-    );
-  });
-
-  it('still labels the newest year 最新 when one is given, as the sections do', () => {
-    const nav = buildYearNav(years, { currentKey: 'recent', recentLabel: '最新' });
-    expect(nav.tabs[0]).toMatchObject({ key: 'recent', label: '最新', current: true });
-  });
-
-  it('fits all seven years without collapsing any into 更早', () => {
-    const nav = buildYearNav(years, { currentKey: '' });
-    expect(nav.tabs).toHaveLength(7);
-    expect(nav.collapsed).toEqual([]);
-    expect(nav.tabs.some((t) => t.current)).toBe(false);
   });
 });

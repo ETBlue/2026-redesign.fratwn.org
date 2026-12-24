@@ -4,7 +4,7 @@
 // them is the section you are currently in.
 //
 // The table lives here rather than in SiteHeader.astro for the same reason
-// about-tabs.ts and year-nav.ts exist: the header renders it twice — the wide
+// about-tabs.ts exists: the header renders it twice — the wide
 // row and the narrow <details> disclosure — and the current-section rule has
 // cases (a sub-tab, a year archive, a page in no section at all) that are worth
 // testing without building the site. The component still maps one array over

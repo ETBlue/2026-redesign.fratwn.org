@@ -13,7 +13,6 @@ const FLOAT = 'var(--shadow-float)';
 const ALLOWED: Record<string, { why: 'float' | 'picture' | 'line'; value: string }> = {
   // Things that float over the page.
   '.site-menu > nav': { why: 'float', value: FLOAT },
-  '.year-more-panel, .year-select-panel': { why: 'float', value: FLOAT },
   // Parts of the round-table picture.
   '.ht-num': { why: 'picture', value: '3px 2px 4px -2px rgba(var(--shade-rgb), .5)' },
   '.rt-ring': { why: 'picture', value: 'drop-shadow(15px 10px 18px rgba(var(--shade-rgb), .24))' },
