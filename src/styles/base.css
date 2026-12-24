@@ -170,7 +170,7 @@ img { max-width: 100%; height: auto; }
    the timeline): there is a gap between the seat and the line, and the
    ground shows in the gap. No seat has a white outline, and no seat has a
    shadow. The line itself stops before the seat (border-image), so the gap
-   is the ground, grain included, in every scheme. A seat at the head of
+   is the ground, grain included. A seat at the head of
    its own line (國際夥伴交流) touches that line; the gap is at the line's
    other end, before the next seat. */
 
@@ -366,14 +366,14 @@ img { max-width: 100%; height: auto; }
    block, so they have the colour of the hero's ground. A banner is flat
    cloth: square corners, no shadow, no gradient that would make it look
    raised. The teal is the printed #00a89c one step darker, so the white
-   name is 3:1 on it. It is the same in every scheme, so it is not a scheme
-   token. The primary button under it is dark, so the banner is the only
+   name is 3:1 on it. It is used here only, so it is not a token
+   of tokens.css. The primary button under it is dark, so the banner is the only
    teal block in the column. */
 .home-intro { --banner: #00a397; --bn-w: 8px; --bn-gap: 5px; }
 h1.home-name.home-name-mark {
   --p: calc(var(--bn-w) + var(--bn-gap));
   /* The stripes are cut out of the block (a mask), so the hero's own ground
-     shows through them, with its light and its grain, in every scheme. The
+     shows through them, with its light and its grain. The
      name is the only white in the banner. One mask layer for each corner;
      the block shows where both layers are opaque. */
   /* Each corner starts with a small teal tip, so the block keeps its four

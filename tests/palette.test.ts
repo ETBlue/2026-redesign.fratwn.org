@@ -1,5 +1,5 @@
-// The colours of 圓桌 (src/styles/tokens.css): three schemes, teal, warm and classic.
-// All three have the organisation's standard teal as the primary colour.
+// The colours of 圓桌 (src/styles/tokens.css): one scheme, teal. Its primary
+// colour is the organisation's standard teal.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,18 +16,13 @@ function tokens(selector: string): Record<string, string> {
   return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 }
 const t = tokens(':root');
-// The three schemes. Teal is the base block; the others are the blocks
-// that `data-palette` on <html> selects. A colour token is any token whose
+// A colour token is any token whose
 // value holds a colour (not a font, a width or a length).
 const isColour = (v: string) => /#[0-9a-f]{3,8}\b|rgba?\(|^\d+, \d+, \d+$|^url\(/i.test(v);
-/** Tokens that are set once and follow the scheme through --shade-rgb. */
+/** Tokens that take their colour from --shade-rgb. */
 const FOLLOWS = ['shadow-float', 'float-edge', 'photo-edge'];
 const teal = Object.fromEntries(Object.entries(t).filter(([k, v]) => isColour(v) && !FOLLOWS.includes(k)));
-const SCHEMES: Record<string, Record<string, string>> = {
-  teal,
-  warm: tokens(':root[data-palette="warm"]'),
-  classic: tokens(':root[data-palette="classic"]'),
-};
+const SCHEMES: Record<string, Record<string, string>> = { teal };
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -134,25 +129,13 @@ describe('the brand teal', () => {
   });
 });
 
-describe('the three schemes together', () => {
-  it('teal is the default: the base block has no attribute', () => {
+describe('one scheme', () => {
+  it('the colours are the tokens of the one :root block; no other scheme and no switch', () => {
     expect(css.match(/^:root \{$/m)).not.toBeNull();
-    expect(css).not.toContain('data-palette="teal"');
-    expect(css.match(/--table:/g)).toHaveLength(3);
-  });
-  it('the removed schemes are gone', () => {
-    for (const old of ['green', 'blue', 'warm-green']) expect(css).not.toContain(`data-palette="${old}"`);
-  });
-  for (const name of ['warm', 'classic']) {
-    it(`${name} sets every colour token that teal sets, and nothing else`, () => {
-      expect(Object.keys(SCHEMES[name]).sort()).toEqual(Object.keys(teal).sort());
-    });
-    it(`${name} changes no font and no size`, () => {
-      for (const k of Object.keys(SCHEMES[name])) expect(k).not.toMatch(/^(sans|serif|tw-|wrap|gutter|measure)/);
-    });
-  }
-  it('the three differ in paper, ink, metal and links', () => {
-    for (const k of ['paper', 'sheet', 'ink', 'metal', 'accent', 'sv-sphere-1']) expect(new Set(Object.values(SCHEMES).map((p) => p[k])).size, k).toBe(3);
+    expect(css).not.toContain('data-palette');
+    expect(css.match(/--table:/g)).toHaveLength(1);
+    const layout = readFileSync(fileURLToPath(new URL('../src/layouts/BaseLayout.astro', import.meta.url)), 'utf8');
+    expect(layout).not.toMatch(/palette/i);
   });
 });
 
@@ -174,65 +157,6 @@ describe('teal', () => {
       if (isGrey(r, g, b)) continue;
       const x = hue(r, g, b);
       expect(x >= 165 && x <= 190, `--${k}: ${r}, ${g}, ${b} (hue ${x})`).toBe(true);
-    }
-  });
-});
-
-// warm: the ivory paper and the brass of 橋樑, with the teal as the primary colour.
-describe('warm', () => {
-  const w = SCHEMES.warm;
-  const BRASS = hueOf('#a9842f');
-  it('links are a deep teal', () => expect(fromBrand(w.accent)).toBeLessThanOrEqual(3));
-  it('the metal is brass, within 8°', () => {
-    for (const k of ['metal', 'inlay', 'mark-grid', 'mark-tropic', 'sv-sphere-1', 'sv-pewter-1', 'sv-land-1']) expect(Math.abs(hueOf(w[k]) - BRASS), k).toBeLessThanOrEqual(8);
-  });
-  it('the paper is warm: more red than blue', () => {
-    for (const k of ['paper', 'sheet', 'linen', 'floor-1', 'floor-2', 'rule']) {
-      const [r, , b] = hex(w[k]);
-      expect(r - b, k).toBeGreaterThanOrEqual(8);
-    }
-  });
-  it('every colour is teal, brass, ivory or the navy ink', () => {
-    for (const [k, r, g, b] of colours(w)) {
-      if (isGrey(r, g, b)) continue;
-      const x = hue(r, g, b);
-      expect((x >= 30 && x <= 55) || (x >= 170 && x <= 185) || (x >= 215 && x <= 225), `--${k}: ${r}, ${g}, ${b} (hue ${x})`).toBe(true);
-    }
-  });
-});
-
-// classic: the colours of the first version of the site, with the teal as the primary colour.
-describe('classic', () => {
-  const c = SCHEMES.classic;
-  it('keeps the first version\'s own colours', () => {
-    expect(c.sheet).toBe('#faf9f6');
-    expect(c.ink).toBe('#12161c');
-    expect(c.accent).toBe('#8c2f24');
-    expect(c.rule).toBe('#d8d4cb');
-    expect(c['rule-hair']).toBe('#e6e2d9');
-    expect(c['notice-border']).toBe('#c9b458');
-    expect(c['sv-pewter-2']).toBe('#12161c');
-  });
-  it('brick red is AA as link text on paper, sheet and linen', () => {
-    for (const bg of ['paper', 'sheet', 'linen']) expect(contrast(c.accent, c[bg]), bg).toBeGreaterThanOrEqual(4.5);
-  });
-  it('brick red is for links only: no band, table or metal colour is red', () => {
-    for (const [k, v] of Object.entries(c)) {
-      if (['accent', 'accent-soft', 'grain'].includes(k)) continue;
-      for (const [, r, g, b] of colours({ [k]: v })) {
-        if (isGrey(r, g, b)) continue;
-        const x = hue(r, g, b);
-        expect(x > 25 && x < 345, `--${k}: ${r}, ${g}, ${b} (hue ${x})`).toBe(true);
-      }
-    }
-  });
-  it('every colour is teal, gold, warm paper, the ink or brick red', () => {
-    for (const [k, r, g, b] of colours(c)) {
-      if (isGrey(r, g, b)) continue;
-      const x = hue(r, g, b);
-      const warmHue = x <= 62 || x >= 350;
-      const inkFamily = x >= 205 && x <= 230 && sat(r, g, b) < 0.3;
-      expect(warmHue || inkFamily || (x >= 170 && x <= 185), `--${k}: ${r}, ${g}, ${b} (hue ${x})`).toBe(true);
     }
   });
 });

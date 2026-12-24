@@ -16,7 +16,7 @@ Limits used in every section:
 | Large text (24 px and more, or 19 px bold) | 3:1 |
 | Graphics that carry meaning (marks, lines of a control, the focus ring) | 3:1 |
 
-`tests/palette.test.ts` checks these for all three schemes.
+`tests/palette.test.ts` checks these.
 
 ## 1. Brand
 
@@ -24,7 +24,7 @@ Limits used in every section:
 |---|---|---|
 | The logo is never changed: not recoloured, not stretched, not cropped, no filter, no frame. | It is a registered mark. | `src/images/logo/FRAlogo.png`, `.brand-mark` |
 | On a dark band the logo stands on a round light plate. The plate is flat: no shadow, no rim. | The dark edge of the logo's globe is lost on teal. | `.logo-plate` (footer, roster table) |
-| The logo, the favicon and the share image are the same in every scheme. | A mark does not change with a colour scheme. | `src/lib/brand.ts` |
+| The logo, the favicon and the share image are never changed. | They are the organisation's own marks. | `src/lib/brand.ts` |
 | The name 「福和會」 is the fixed 魏碑體 drawing. The English name is the fixed blackletter drawing. Set the height only; the width follows. | They are drawings, not fonts. No font can set other words in them. | `NameMark.astro`, `NAME_MARKS` in `src/lib/brand.ts` |
 | The drawings are used for the name only: the header, the home hero's banner, the 關於本會 head. All other text uses the site's type. | The name stays one clear mark. | `.name-mark` |
 | The home hero shows the name as the banner: white name, banner teal `#00a397`, 45° stripes cut out of the bottom left and top right corners, no logo inside. | It is the cloth banner in digital form. The stripes are cut-outs, so they match the ground in every scheme. | `h1.home-name.home-name-mark`, `--banner`, `--bn-w` (8 px), `--bn-gap` (5 px) |
@@ -37,17 +37,19 @@ Limits used in every section:
 | Rule | Why | Where |
 |---|---|---|
 | The primary colour is the organisation's teal. Every band and table colour is within 3° of it. | The site must look like the printed material. | `--table`, `--table-2`, `--sv-top-*`, `--sv-side-*` |
-| There are three schemes: `teal`, `warm`, `classic`. They set exactly the same tokens. | A page never names a colour; it names a token. | `src/styles/tokens.css`, `:root[data-palette]` |
-| Never write a colour in a component. Use a token. The banner teal and pure white on it are the two exceptions. | So all three schemes stay right. | `tokens.css` |
+| The site has one colour scheme, teal. Its colours are the tokens of the `:root` block. | A page never names a colour; it names a token. | `src/styles/tokens.css` |
+| Never write a colour in a component. Use a token. The banner teal and pure white on it are the two exceptions. | One place to change a colour, and the contrast tests see it. | `tokens.css` |
 | `--table` is the band teal (head band, 座上賓, footer). `--sv-top-*` is the table's top in the picture. They are close but not equal. | A band carries white text (4.5:1). The table top is a picture and may be brighter. | `--band-ground`, `HomeTable.astro` |
 
-What differs between the schemes:
+The main colours:
 
-| | `teal` | `warm` | `classic` |
-|---|---|---|---|
-| Ground (`--paper`, `--sheet`) | cool grey-green | warm cream | neutral paper |
-| Accent (`--accent`) | teal | teal | red |
-| Seat (`--sv-pewter-*`) | pewter | brass | ink |
+| Part | Colour |
+|---|---|
+| Ground (`--paper`, `--sheet`) | cool grey-green |
+| Accent (`--accent`) | a deeper teal |
+| Seat (`--sv-pewter-*`) | pewter |
+
+Two more schemes were tried (warm, classic). They are kept as a record in `docs/design/palettes/`.
 
 ## 3. Type
 
@@ -68,7 +70,7 @@ The small globe stands for a seat at the table.
 |---|---|---|
 | The globe is a bullet or a marker: the active item of a submenu, a list bullet, a mark on a line, a seat in the table picture. It is never an ornament before a heading. | A mark that is everywhere marks nothing. | `--seat` |
 | Flat shading: a base tone, a hard-edged shade, a small hard-edged highlight. | The other drawings on the site are flat. | `--seat`, `#ht-sphere`, `#rt-pewter` |
-| Two sets of tones in each scheme: `--sv-pewter-*` for light grounds, `--sv-pewter-dark-*` for dark grounds. A dark container swaps the sets, so you never pick one by hand. | The base tone must be 3:1 on its ground. | `.home-guests, .site-footer, .band-head` in `base.css` |
+| Two sets of tones: `--sv-pewter-*` for light grounds, `--sv-pewter-dark-*` for dark grounds. A dark container swaps the sets, so you never pick one by hand. | The base tone must be 3:1 on its ground. | `.home-guests, .site-footer, .band-head` in `base.css` |
 | A new dark container must be added to that rule. | Else its seats keep the tones for light grounds. | same rule |
 | No ring in a colour, no shadow. Where a seat sits on a line that passes it (大事紀), the line stops a few pixels before the seat, so the ground shows in the gap. Where a seat heads its own line (國際夥伴交流), it touches that line, and the line ends before the next seat. | A ring in a flat colour never matches the ground with its grain. | `border-image` on `.ally-col`, `.tl-entry` |
 
@@ -171,7 +173,7 @@ Three levels, three active marks:
 | Lead entry and compact rows | A list starts with one large entry (photograph beside the text, top aligned) and goes on with compact rows. Used for 最新活動, each year of 大事紀, and 會刊. | `Hero.astro` + `EventCard.astro`, `AboutTimeline.astro`, `Publications.astro` |
 | Event date and meta | One form everywhere: the large date (`05.02` and the year), then the photo count, the guests line, the coverage link. Use the shared parts; do not format a date in a page. | `EventDate.astro`, `EventMeta.astro`, `EventNotes.astro`, `photosLabel()` |
 | Long list in groups by year | The head band has the title and one line (the count). The row of years stands under it (level 3). Each year is one section: the year at the left, its items at the right. A group folds only when it has more than 12 items: it then shows its newest 12, and one control opens the rest of the group. 保守觀點 folds (308 items, up to 180 in a group). 大事紀 does not fold (45 entries, at most 8 in a year): every entry is on the page, and the row of years jumps to a year. Items with no date go to one last group (更早). | `AboutTimeline.astro`, `OpinionArchive.astro`, `src/lib/opinion-groups.ts` |
-| Area globes | The four world areas of 十分鐘知天下 (印太, 歐俄, 美洲, 亞非) each have a globe, made from the organisation's own pictures on the old site (`IndoAsia.png`, `EuroRussia.png`, `America.jpg`, `AsiaAfrica.jpg`): the globe alone, with the land in the hue of the scheme's teal (`--table`). It stands at the head of the area's group, before the name, with empty alt text. It is a picture, flat on the page: no shadow. Do not use it as a marker for other things; the marker is the seat (section 4). | `AreaGlobe.astro`, `src/images/areas/`, `scripts/make-area-globes.mjs` |
+| Area globes | The four world areas of 十分鐘知天下 (印太, 歐俄, 美洲, 亞非) each have a globe, made from the organisation's own pictures on the old site (`IndoAsia.png`, `EuroRussia.png`, `America.jpg`, `AsiaAfrica.jpg`): the globe alone, with the land in the hue of the band teal (`--table`). It stands at the head of the area's group, before the name, with empty alt text. It is a picture, flat on the page: no shadow. Do not use it as a marker for other things; the marker is the seat (section 4). | `AreaGlobe.astro`, `src/images/areas/`, `scripts/make-area-globes.mjs` |
 | 十分鐘知天下 | Index: head band (name, the page's sentence in short, the number of days), the row of years, the newest day with a few items of each area, then the dates of the year by month. Year page: band with the year, row of years, the dates by month. Day page: breadcrumb, the date, all items by area. | `DailyNewsArchive.astro`, `DayAreas.astro`, `DailyNewsDay.astro` |
 | Closing row | A page with little content of its own ends with one row of links to the other pages of its section: the name, the line and the fact the home page already shows, the link. No new text. Used on 保守價值. | `ValuesClosing.astro`, `WorkList.astro` |
 | Cover cards | A publication shows its first page as the cover. If the first page is almost white, a text cover is drawn in its place. | `Publications.astro`, `plain` in `publication-meta.json`, `npm run publications:covers` |
@@ -204,7 +206,7 @@ Three levels, three active marks:
 1. Is the page an item of a submenu, or a third-level year page of such an item (a year of 十分鐘知天下)? Then pass the submenu to the slot `subnav`, with that item active. If not (an event, an article, a single day), pass `crumbs`. A list page of an event section passes neither: it has no submenu, and its years are the row under the band.
 2. Head band: use `PageBand.astro`. Title and at most one content line.
 3. Headings use `.block-title` (or another class of the display list). No globe before a heading.
-4. Colours are tokens. Look at the page in all three schemes: add `?palette=warm` and `?palette=classic` to the address.
+4. Colours are tokens. Do not write a colour in a component.
 5. New display text: add its class to both lists (section 3).
 6. A dark container: add it to the rule that swaps the seat's tones (section 4).
 7. Events: use the shared date and meta parts (section 9).
