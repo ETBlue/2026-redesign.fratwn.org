@@ -4,7 +4,7 @@
 //   node docs/design/palettes/shoot.mjs
 // It serves dist/ on SERVE_PORT (4601), drives headless Chrome on CDP_PORT
 // (9601), opens each page with ?palette=<scheme>, and writes into this folder:
-//   <scheme>-<view>.webp   18 files
+//   <scheme>-<view>.webp   21 files
 //   compare-home.png, compare-inner.png, compare-phone.png
 // The method is the one of docs/concepts/tools/shoot.mjs.
 import { spawn } from 'node:child_process';
@@ -31,8 +31,9 @@ const SCHEMES = [
 const VIEWS = [
   { id: 'home', path: '/zh-tw/', width: 1440 },
   { id: 'alliance', path: '/zh-tw/', width: 1440, el: '.home-alliance' },
-  { id: 'event', path: '/zh-tw/events/2019-08-31-j-cpac/', width: 1440 },
+  { id: 'about', path: '/zh-tw/about/', width: 1440 },
   { id: 'members', path: '/zh-tw/about/roster/', width: 1440 },
+  { id: 'day', path: '/zh-tw/conservative-values/daily-news/2026-08-10/', width: 1440 },
   { id: 'footer', path: '/zh-tw/', width: 1440, el: '.site-footer' },
   { id: 'home-phone', path: '/zh-tw/', width: 390, height: 844 },
 ];
@@ -137,7 +138,7 @@ try {
     rows.map((r) => `<img src="/__palettes/${s.id}-${r}.webp">`).join('')}</div>`).join('')}</div></html>`;
   const SHEETS = [
     ['compare-home', '福和會網站配色方案：首頁', ['home', 'alliance', 'footer'], 720, 3],
-    ['compare-inner', '福和會網站配色方案：活動頁、福和會成員', ['event', 'members'], 720, 3],
+    ['compare-inner', '福和會網站配色方案：關於本會、福和會成員、十分鐘知天下', ['about', 'members', 'day'], 720, 3],
     ['compare-phone', '福和會網站配色方案：手機首頁', ['home-phone'], 390, 3],
   ];
   for (const [name, title, rows, col, cols] of SHEETS) {

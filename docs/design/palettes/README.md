@@ -88,7 +88,7 @@
 | 檔案 | 內容 |
 |---|---|
 | [`compare-home.png`](compare-home.png) | 首頁上方、國際夥伴交流、頁尾 |
-| [`compare-inner.png`](compare-inner.png) | 活動頁、福和會成員頁 |
+| [`compare-inner.png`](compare-inner.png) | 關於本會、福和會成員頁、十分鐘知天下的一天 |
 | [`compare-phone.png`](compare-phone.png) | 手機上的首頁 |
 
 ![首頁對照](compare-home.png)
@@ -99,14 +99,15 @@
 
 ## 各畫面截圖
 
-每套配色各有六張，檔名是 `<方案>-<畫面>.webp`：
+每套配色各有七張，檔名是 `<方案>-<畫面>.webp`：
 
 | 畫面 | 寬度 | teal | warm | classic |
 |---|---|---|---|---|
 | 首頁上方 | 1440 px | [teal-home](teal-home.webp) | [warm-home](warm-home.webp) | [classic-home](classic-home.webp) |
 | 國際夥伴交流 | 1440 px | [teal-alliance](teal-alliance.webp) | [warm-alliance](warm-alliance.webp) | [classic-alliance](classic-alliance.webp) |
-| 活動頁上方 | 1440 px | [teal-event](teal-event.webp) | [warm-event](warm-event.webp) | [classic-event](classic-event.webp) |
+| 關於本會上方 | 1440 px | [teal-about](teal-about.webp) | [warm-about](warm-about.webp) | [classic-about](classic-about.webp) |
 | 福和會成員頁上方 | 1440 px | [teal-members](teal-members.webp) | [warm-members](warm-members.webp) | [classic-members](classic-members.webp) |
+| 十分鐘知天下的一天，上方 | 1440 px | [teal-day](teal-day.webp) | [warm-day](warm-day.webp) | [classic-day](classic-day.webp) |
 | 頁尾 | 1440 px | [teal-footer](teal-footer.webp) | [warm-footer](warm-footer.webp) | [classic-footer](classic-footer.webp) |
 | 手機首頁上方 | 390 px | [teal-home-phone](teal-home-phone.webp) | [warm-home-phone](warm-home-phone.webp) | [classic-home-phone](classic-home-phone.webp) |
 
