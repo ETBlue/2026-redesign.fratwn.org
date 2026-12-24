@@ -250,6 +250,8 @@ describe('the seats and the logo plate are flat', () => {
   it('the main menu marks the current section with a bar in the accent colour, not with a seat', () => {
     const wide = rules.find((r) => r.sel.endsWith('.site-nav a[aria-current="page"]::after'))!;
     expect(wide.body).toContain('height: 3px; background: var(--accent);');
+    // The bar is inside the header, above its bottom edge, so it never touches what is under the header.
+    expect(wide.body).toContain('bottom: 8px;');
     expect(wide.body).not.toContain('--seat');
     const phone = rules.find((r) => r.sel.endsWith('.site-menu > nav a[aria-current="page"]'))!;
     expect(phone.body).toContain('border-left-color: var(--accent)');

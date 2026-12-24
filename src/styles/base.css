@@ -146,14 +146,16 @@ img { max-width: 100%; height: auto; }
   color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap;
 }
 .site-nav a:hover { color: var(--accent); }
-/* The current section: a bar in the accent colour on the header's bottom
-   edge, as wide as the item's text. The seat is the mark of the second level
+/* The current section: a bar in the accent colour inside the header, 8 px
+   above its bottom edge, as wide as the item's text. The header's ground is
+   under the bar on every page, so the bar never touches the light strip or
+   the head band. The seat is the mark of the second level
    (the submenu in the light strip, the tab strips), so the two levels look
    different. The bar is drawn outside the flow, so no item moves. Hover is
    the accent colour only; focus is the site's focus ring. */
 .site-nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
 .site-nav a[aria-current="page"]::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--accent);
+  content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 3px; background: var(--accent);
 }
 /* A seat on a dark ground has light tones. The dark containers put the
    dark-ground set in place of the light-ground set, so every seat inside

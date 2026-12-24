@@ -139,7 +139,7 @@ Three levels, three active marks:
 
 | Level | Where | Active mark | Code |
 |---|---|---|---|
-| 1 | Main menu | a 3 px bar in `--accent` on the header's bottom edge, as wide as the text. Phone: the bar at the row's left side. | `.site-nav`, `.site-menu` |
+| 1 | Main menu | a 3 px bar in `--accent` inside the header, 8 px above its bottom edge, as wide as the text. The header's ground is under it on every page, so it never touches the light strip or the head band. Phone: the bar at the row's left side. | `.site-nav`, `.site-menu` |
 | 2 | Submenu in the light strip: the pages of a section (關於本會, 保守價值). Years never stand here. | the globe before the text, accent colour | `TabStrip.astro` |
 | 3 | Row of years under the head band, on every page that has years: 大事紀, 保守觀點 (a year is a section of the page), 十分鐘知天下, 國內活動, 國際交流 (a year is a page; in the two event sections the first item is 「最新」, the first page) | weight 600 and a 2 px segment in `--accent` on the row's hairline, as wide as the year. The row has this one line only. | `YearRow.astro` (`.tl-years`), `src/lib/year-row.ts` |
 
