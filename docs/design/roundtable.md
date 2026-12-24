@@ -8,6 +8,12 @@ record of how each part was worked out, as dated notes with the newest
 first. Where a note and the guide say the same thing, the guide holds the
 rule.
 
+## Note, 2026-12-24 (thirty-fifth): the area globes are teal
+
+The globes of the four world areas have the land in the hue of `--table`.
+The original green files, the `?globes=` switch and its tests are removed.
+The rule: land in the scheme's teal, no drop shadow.
+
 ## Note, 2026-12-24 (thirty-fourth): 大事紀 has no fold
 
 Every entry of every year is on the page. The control 「其餘 N 則」, its

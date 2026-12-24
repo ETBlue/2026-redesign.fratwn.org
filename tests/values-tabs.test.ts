@@ -327,12 +327,13 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(row.match(/aria-current="page"/g)).toHaveLength(1);
     expect(row).toMatch(/aria-current="page">2026</);
     expect(row).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2023/"`);
-    // The newest day: four areas, each with its globe (two tints while the choice is open) and its name.
+    // The newest day: four areas, each with its globe and its name.
     const lead = html.match(/<section class="dn-lead"[\s\S]*?<p class="home-see-all/)![0];
     expect(lead.match(/class="day-area-head"/g)).toHaveLength(4);
     expect(lead.match(/class="area-globe"/g)).toHaveLength(4);
     // Empty alt text: the area's name stands beside the globe.
-    expect(lead.match(/<img[^>]* alt[ >][^>]*class="area-globe-green"/g)).toHaveLength(4);
+    expect(lead.match(/<span class="area-globe"[^>]*><img[^>]* alt[ >]/g)).toHaveLength(4);
+    expect(lead.match(/<img /g)).toHaveLength(4);
     expect(lead).toMatch(/srcset="[^"]+ 2x/);
     expect(html).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2026-08-10/"`);
     // The dates of the newest year, by month, the newest month first.
