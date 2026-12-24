@@ -1,4 +1,6 @@
 // docs/design/palettes/shoot.mjs
+// A record. The site now has one scheme (teal) and no ?palette= switch, so
+// this script no longer runs against the current site.
 // Screenshots of the three colour schemes, and the three comparison sheets.
 // Build first (`npm run build`), then:
 //   node docs/design/palettes/shoot.mjs
