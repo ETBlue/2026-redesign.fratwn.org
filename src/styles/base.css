@@ -843,7 +843,14 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 
 /* -------------------------------------------------- home: news + opinion */
 .home-latest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px 64px; padding-top: 72px; padding-bottom: 24px; }
-@media (min-width: 960px) { .home-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) {
+  .home-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Side by side, the two lists start on one line and their "more" links
+     stand on one base line at the foot of the row. */
+  .home-latest-col { display: flex; flex-direction: column; }
+  .home-latest .opinions { padding-block: 0; }
+  .home-latest-col > .home-see-all { margin-top: auto; padding-top: 16px; }
+}
 .home-latest .opinions { padding-inline: 0; }
 .home-days { list-style: none; margin: 0; padding: 0; }
 .home-day { border-top: 1px solid var(--rule); }
