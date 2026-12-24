@@ -1,50 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
-import { AREA_GLOBE, GLOBE_TINTS, GLOBES_PREVIEW_SCRIPT } from '../src/lib/area-globes';
+import { readFileSync } from 'node:fs';
+import { AREA_GLOBE } from '../src/lib/area-globes';
 import { DAILY_NEWS_AREAS } from '../src/content/schema';
 import { monthsOf, leadItems, shortIntro } from '../src/lib/daily-news';
 
 describe('the area globes', () => {
-  it('each of the four areas has a globe file in both tints', () => {
+  it('each of the four areas has one globe file', () => {
     expect(Object.keys(AREA_GLOBE).sort()).toEqual([...DAILY_NEWS_AREAS].sort());
-    expect(GLOBE_TINTS).toEqual(['green', 'teal']);
     for (const name of Object.values(AREA_GLOBE)) {
-      for (const suffix of ['', '-teal']) {
-        expect(existsSync(new URL(`../src/images/areas/${name}${suffix}.png`, import.meta.url)), name + suffix).toBe(true);
-      }
+      expect(existsSync(new URL(`../src/images/areas/${name}.png`, import.meta.url)), name).toBe(true);
+      expect(existsSync(new URL(`../src/images/areas/${name}-teal.png`, import.meta.url)), `${name}: a second tint`).toBe(false);
     }
   });
-});
-
-/** Runs the inline script against a fake page and returns what it did. */
-function run(search: string, stored: Record<string, string> = {}) {
-  const attrs: Record<string, string> = {};
-  const store = { ...stored };
-  const win = {
-    location: { search },
-    sessionStorage: {
-      getItem: (k: string) => (k in store ? store[k] : null),
-      setItem: (k: string, v: string) => { store[k] = v; },
-    },
-  };
-  const doc = { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } } };
-  new Function('window', 'document', 'location', 'URLSearchParams', GLOBES_PREVIEW_SCRIPT)(win, doc, win.location, URLSearchParams);
-  return { attrs, store };
-}
-
-describe('the globe tint switch (temporary)', () => {
-  it('does nothing with no value: the original green shows', () => {
-    expect(run('').attrs).toEqual({});
-  });
-  it('applies ?globes=teal and remembers it for the tab', () => {
-    const first = run('?globes=teal');
-    expect(first.attrs).toEqual({ 'data-globes': 'teal' });
-    expect(run('', first.store).attrs).toEqual({ 'data-globes': 'teal' });
-  });
-  it('?globes=green switches back, and an unknown value is ignored', () => {
-    const first = run('?globes=teal');
-    expect(run('?globes=green', first.store).attrs).toEqual({ 'data-globes': 'green' });
-    expect(run('?globes=red').attrs).toEqual({});
+  it('there is one tint and no switch; the globe has no shadow', () => {
+    const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
+    expect(read('../src/layouts/BaseLayout.astro')).not.toMatch(/globes/i);
+    expect(read('../src/components/AreaGlobe.astro').match(/<Image /g)).toHaveLength(1);
+    const css = read('../src/styles/base.css');
+    expect(css).not.toContain('data-globes');
+    for (const rule of css.match(/\.area-globe[^{]*\{[^}]*\}/g)!) expect(rule).not.toMatch(/shadow/);
   });
 });
 

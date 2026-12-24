@@ -1385,11 +1385,9 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   .dn-days li { grid-column: var(--day); }
   .dn-days a, .dn-missing { width: auto; }
 }
-/* An area's globe: the organisation's picture, flat on the page. TEMPORARY: two tints, one shown. */
+/* An area's globe: the organisation's picture, with the land in the site's teal, flat on the page (no shadow). */
 .area-globe { flex: none; display: block; width: var(--globe); height: var(--globe); }
 .area-globe img { display: block; width: 100%; height: 100%; }
-.area-globe-teal, [data-globes="teal"] .area-globe-green { display: none !important; }
-[data-globes="teal"] .area-globe-teal { display: block !important; }
 /* One day. */
 .day { padding-bottom: 48px; }
 /* Wide: the areas stand in two columns, so the page uses the whole grid and a line stays short. */

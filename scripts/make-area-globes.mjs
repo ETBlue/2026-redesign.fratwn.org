@@ -1,6 +1,6 @@
 // scripts/make-area-globes.mjs
 // Makes the four area globes of 十分鐘知天下 from the organisation's own
-// pictures on the old site, and a second set with the land in the site's teal.
+// pictures on the old site, with the land in the site's teal.
 //   node scripts/make-area-globes.mjs <folder with the source pictures>
 // Sources (https://www.fratwn.org/images/<name>):
 //   IndoAsia.png, EuroRussia.png   the globe alone, on a transparent ground
@@ -8,7 +8,7 @@
 //                                  right, on white. The globe is cut out as a
 //                                  circle that touches the banner's top,
 //                                  bottom and right edge of the picture.
-// Output: src/images/areas/<area>.png and <area>-teal.png, 384 px square.
+// Output: src/images/areas/<area>.png, 384 px square.
 import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -70,7 +70,6 @@ await mkdir(OUT, { recursive: true });
 for (const s of SOURCES) {
   const file = join(SRC, s.file);
   const globe = s.banner ? await cutBanner(file) : await sharp(file).resize(SIZE, SIZE).png().toBuffer();
-  await sharp(globe).png({ compressionLevel: 9 }).toFile(join(OUT, `${s.name}.png`));
-  await sharp(await toTeal(globe)).toFile(join(OUT, `${s.name}-teal.png`));
+  await sharp(await toTeal(globe)).toFile(join(OUT, `${s.name}.png`));
   console.log(s.name);
 }
