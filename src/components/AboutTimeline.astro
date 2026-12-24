@@ -6,8 +6,8 @@
 // (src/lib/about-rows.ts and src/lib/about-timeline.ts): by year, newest
 // first, each entry linked to its event page where one exists, with that
 // event's photograph. Each year has one lead entry with a large photograph.
-// The two newest years are shown whole; an older year shows its lead entry
-// and the entries about the organisation, and the rest is in a <details>.
+// Every entry of every year is on the page: the entries are few, and the row
+// of years jumps to a year.
 import PageBand from './PageBand.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Image } from 'astro:assets';
@@ -18,7 +18,7 @@ import { TAB_LABEL } from '../lib/about-tabs';
 import { loadTimelineRows } from '../lib/about-rows';
 import {
   timelineYears, YEARS_LABEL, ORIGINAL_MARK, ENTRY_COUNT,
-  yearParts, OPEN_YEARS, MORE_LABEL, ORIGINAL_NOTE,
+  yearParts, ORIGINAL_NOTE,
 } from '../lib/about-timeline';
 
 interface Props { locale: Locale }
@@ -27,7 +27,7 @@ const url = (path: string) => getRelativeLocaleUrl(locale, path);
 const navLabel = (href: string) => SITE_NAV[locale].find((i) => i.href === href)!.label;
 
 const { rows } = await loadTimelineRows(locale, url);
-const years = timelineYears(rows).map((y, i) => ({ ...y, ...yearParts(y.entries, i < OPEN_YEARS) }));
+const years = timelineYears(rows).map((y) => ({ ...y, ...yearParts(y.entries) }));
 const hasOriginal = rows.some((r) => r.lang);
 ---
 <article class="about-overview about-timeline">
@@ -70,13 +70,7 @@ const hasOriginal = rows.some((r) => r.lang);
         <section class="tl-year" id={`y${y.year}`} aria-labelledby={`y${y.year}-h`}>
           <h3 class="tl-year-num" id={`y${y.year}-h`}>{y.year}</h3>
           <div class="tl-year-body">
-            <ol class="tl-list" role="list">{y.shown.map(entry)}</ol>
-            {y.folded.length > 0 && (
-              <details class="tl-more">
-                <summary><span>{MORE_LABEL[locale](y.folded.length)}</span></summary>
-                <ol class="tl-list" role="list">{y.folded.map(entry)}</ol>
-              </details>
-            )}
+            <ol class="tl-list" role="list">{y.entries.map(entry)}</ol>
           </div>
         </section>
       );

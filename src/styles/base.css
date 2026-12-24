@@ -1334,18 +1334,10 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
   .tl-text { grid-column: 2; max-width: 36em; }
   .tl-pic { display: block; grid-column: 3; grid-row: 1; width: 84px; margin-top: 3px; }
   .tl-feature { grid-template-columns: 6.2em minmax(0, 1fr) min(320px, 40%); padding-bottom: 30px; }
-  /* A folded year that ends with its lead entry: the control stands beside the photograph, under the text. */
-  /* The photograph is smaller while the year is folded, so little is empty under the title. */
-  .tl-year:has(.tl-more:not([open])) .tl-feature { grid-template-columns: 6.2em minmax(0, 1fr) 216px; padding-bottom: 24px; }
-  /* The control is drawn after the entry and above it, so a click reaches it.
-     Only the control takes the pointer: the rest of its box lets the entry through. */
-  .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) { margin-top: -74px; position: relative; z-index: var(--z-above); pointer-events: none; }
-  .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) summary { pointer-events: auto; }
-  .tl-list:has(> .tl-feature:last-child) + .tl-more:not([open]) summary { margin-left: calc(37px + 6.2em + 20px); }
   .tl-feature .tl-pic { grid-column: 3; width: 100%; max-width: none; margin: 4px 0 0; }
   .tl-org:not(.tl-feature) .tl-text { grid-column: 2 / -1; max-width: 30em; padding-bottom: 6px; }
 }
-/* The rest of an older year. */
+/* The control that opens the rest of a group (保守觀點). */
 .tl-more summary {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 37px; padding: 0 2px;
   list-style: none; cursor: pointer; font-size: 14.5px; color: var(--accent);

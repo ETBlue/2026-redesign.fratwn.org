@@ -4,9 +4,9 @@
 //   node scripts/check-controls.mjs          prints one JSON line; exit 1 on a fault
 // It serves dist/ on SERVE_PORT (4606) and drives Chrome on CDP_PORT (9606).
 //
-// 1. At 1440 px, every control that opens the rest of a group (大事紀,
-//    保守觀點) is the top thing at its own centre, and a mouse click there
-//    opens the group.
+// 1. At 1440 px, every control that opens the rest of a group (保守觀點)
+//    is the top thing at its own centre, and a mouse click there opens the
+//    group.
 // 2. On a phone (390 px), on the pages with a row of years, every link of
 //    the open main menu is the top thing at its own centre: nothing of the
 //    page lies over the menu.
@@ -88,7 +88,7 @@ try {
 
   // 1. The controls that open the rest of a group, with a mouse, at 1440.
   await screen(1440, 900, false);
-  for (const page of ['about/timeline/', 'conservative-values/opinions/']) for (const locale of LOCALES) {
+  for (const page of ['conservative-values/opinions/']) for (const locale of LOCALES) {
     await open(`/${locale}/${page}`);
     const count = await value(`document.querySelectorAll('main details > summary').length`);
     if (count === 0) faults.push(`/${locale}/${page}: no control to open a group`);

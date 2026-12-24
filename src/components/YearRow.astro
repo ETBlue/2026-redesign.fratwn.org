@@ -61,7 +61,7 @@ const { label, years } = Astro.props;
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     // A folded year that opens moves the sections under it.
-    document.querySelectorAll('details.tl-more').forEach((d) => d.addEventListener('toggle', onScroll));
+    document.querySelectorAll('main details').forEach((d) => d.addEventListener('toggle', onScroll));
     update();
   }
 </script>
