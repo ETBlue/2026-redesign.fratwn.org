@@ -295,6 +295,15 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     for (const tab of order) expect(closing).not.toContain(`>${VALUES_TAB_LABEL[tab][locale]}</a>`);
   });
 
+  it('side by side, the two lists start on one line and the "more" links stand on one base line', () => {
+    const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
+    const wide = css.slice(css.indexOf('@media (min-width: 960px) {\n  .home-latest {'));
+    const block = wide.slice(0, wide.indexOf('\n}\n'));
+    expect(block).toContain('.home-latest-col { display: flex; flex-direction: column; }');
+    expect(block).toContain('.home-latest .opinions { padding-block: 0; }');
+    expect(block).toContain('.home-latest-col > .home-see-all { margin-top: auto;');
+  });
+
   it('the "more" word and the hidden name, per locale', () => {
     expect(MORE).toEqual({ 'zh-tw': '更多', ja: 'もっと見る', en: 'More' });
     expect(moreOf('zh-tw', '保守觀點')).toBe('保守觀點');
