@@ -10,7 +10,7 @@ what is still open.
 |---|---|---|---|
 | Q1 | The FAO photo | 福和會 | Not blocking. Revisit any time. |
 | Q4 | The 3.39 GB of original photos | 福和會 | **The DNS change** |
-| Q5 | The day the old site lost | nobody — for information | — |
+| Q5 | The news of 2025-10-29, which the old site lost | 福和會 | Not blocking. No deadline. |
 | Q6 | The repeated press-link labels | 福和會 | Not blocking. No deadline. |
 | Q7 | The English text of the six value points on the home page and on 保守價值 | 福和會 | Not blocking. No deadline. |
 | Q8 | Dates and spellings in the 關於本會 timeline and roster; one year in 出版品 | 福和會 | Not blocking. No deadline. |
@@ -64,17 +64,28 @@ can bring them back.
 
 ---
 
-## Q5. One day the old site had already lost
+## Q5. The news of 2025-10-29, which the old site lost
 
-**For information. Nothing to decide.**
-
-`2025-10-29` in 十分鐘知天下 has no content on the old site. The URL
+**What.** `2025-10-29` in 十分鐘知天下 has no content on the old site. The URL
 `https://www.fratwn.org/20251029.html` returns HTTP 200, but the whole file is
 140 bytes: a link to a stock photo and nothing else. The day was lost before this
-migration started.
+migration started, so the website cannot give it back.
 
 The archive index keeps the date so the count stays honest, and the coverage test
 lists it as the one allowed exception. All 2,224 other days are migrated.
+
+**To decide.** Does 福和會 still have the news of that day somewhere else, for
+example in the editors' own files? If yes, send the items of the day: for each
+one the area, the country, the text and the link, and which items were the 焦點.
+
+**If the content is found.** It goes into
+`src/content/daily-news/days/2025/20251029.yaml`, in the same form as the days
+next to it. The entry for this date is then removed from `KNOWN_LOSSES` in
+`scripts/build-coverage-inventory.mjs`, and the old address `20251029.html` is
+pointed at the new day page.
+
+**If nobody decides.** Nothing changes. The 2025 index shows 29 October in grey,
+with no link.
 
 ---
 
