@@ -888,7 +888,9 @@ a.guest-name:hover { color: var(--accent); text-decoration-color: currentColor; 
 /* The event page proper: a wide head, the cover photo, then the report with
    the guests and the coverage beside it. */
 .event-page > * { max-width: none; }
-.event-head { max-width: 52em; }
+/* The title uses the whole grid, like the cover photograph under it. The
+   reading text of the head keeps a reading measure. */
+.event-head > :not(h1) { max-width: 52em; }
 .event-cover { margin-top: 32px; }
 .event-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
 @media (min-width: 720px) { .event-cover img { aspect-ratio: 21 / 9; } }
