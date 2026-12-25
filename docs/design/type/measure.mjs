@@ -17,10 +17,12 @@ import { readFile, stat, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { basePrefix } from '../../../src/lib/deploy-env.mjs';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const DIST = fileURLToPath(new URL('../../../dist/', import.meta.url));
-const BASE = '/2026-redesign.fratwn.org';
+// The base path dist/ was built with: BASE_PATH, or the default.
+const BASE = basePrefix();
 const SERVE = Number(process.env.SERVE_PORT || 4601);
 const CDP = Number(process.env.CDP_PORT || 9601);
 

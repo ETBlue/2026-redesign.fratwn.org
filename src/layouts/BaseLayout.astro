@@ -6,6 +6,7 @@ import SeoHead from '../components/SeoHead.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { htmlLang, type Locale } from '../lib/locale';
 import type { Crumb } from '../lib/breadcrumb';
+import { noIndex } from '../lib/deploy-env.mjs';
 import '../styles/base.css';
 
 interface Props {
@@ -46,6 +47,8 @@ const SKIP: Record<Locale, string> = {
     {/* The build puts the links to the display fonts here (integrations/display-fonts.mjs). */}
     <meta name="display-fonts" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Only on a test deploy (SITE_NOINDEX=1): keep search engines out. */}
+    {noIndex() && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {/* The registered logo as the tab icon and the home-screen icon. */}
