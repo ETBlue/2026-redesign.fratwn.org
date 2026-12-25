@@ -107,7 +107,7 @@ describe('archiveYears', () => {
   it('counts the archive newest first', () => {
     const years = archiveYears(DAY_PAGES.map((d) => d.date));
     expect(years.map((y) => y.year)).toEqual([2026, 2025, 2024, 2023, 2022, 2021, 2020]);
-    expect(years.reduce((n, y) => n + y.count, 0)).toBe(2088);
+    expect(years.reduce((n, y) => n + y.count, 0)).toBe(2225);
     // Every date the index lists falls in exactly one year, so the busiest
     // years are the full ones.
     expect(years.find((y) => y.year === 2023)!.count).toBe(365);
@@ -220,9 +220,9 @@ describe('withNeighbours', () => {
     }
   });
 
-  it('covers all 2,087 day pages, each linked from both sides', () => {
+  it('covers all 2,224 day pages, each linked from both sides', () => {
     const nav = withNeighbours(DATES);
-    expect(nav).toHaveLength(2087);
+    expect(nav).toHaveLength(2224);
     for (let i = 1; i < nav.length; i++) {
       expect(nav[i].prev).toBe(nav[i - 1].date);
       expect(nav[i - 1].next).toBe(nav[i].date);
@@ -235,15 +235,15 @@ describe('withNeighbours', () => {
 });
 
 describe('the redirect stubs for the old day URLs', () => {
-  it('covers all 2,088 dates the old index lists', () => {
-    expect(DAY_PAGES).toHaveLength(2088);
-    expect(new Set(DAY_PAGES.map((d) => d.legacy)).size).toBe(2088);
+  it('covers all 2,225 dates the old index lists', () => {
+    expect(DAY_PAGES).toHaveLength(2225);
+    expect(new Set(DAY_PAGES.map((d) => d.legacy)).size).toBe(2225);
   });
 
   it('keeps both old URL shapes at their exact spelling', () => {
     const root = DAY_PAGES.filter((d) => /^\d{8}\.html$/.test(d.legacy));
     const yearly = DAY_PAGES.filter((d) => /^\d{4}news\/\d{8}\.html$/.test(d.legacy));
-    expect(root).toHaveLength(587);
+    expect(root).toHaveLength(724);
     expect(yearly).toHaveLength(1501);
     expect(root.length + yearly.length).toBe(DAY_PAGES.length);
   });
@@ -296,7 +296,7 @@ describe('the redirect stubs for the old day URLs', () => {
   });
 
   it('turns the #anchor script off on all of them', () => {
-    // The script inlines the whole event-anchor table. On 2,088 stubs that is
+    // The script inlines the whole event-anchor table. On 2,225 stubs that is
     // about 20 MB of identical JavaScript, and no day page ever had a fragment.
     for (const day of DAY_PAGES) expect(LEGACY_PATHS[day.legacy].anchors).toBe(false);
   });

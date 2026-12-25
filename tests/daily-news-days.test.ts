@@ -328,13 +328,13 @@ describe('the written day files', () => {
     expect(files).toHaveLength(EXPECTED_BY_YEAR[year as unknown as keyof typeof EXPECTED_BY_YEAR]);
   });
 
-  it('writes 2,087 files in total, one short of the 2,088 the index lists', () => {
+  it('writes 2,224 files in total, one short of the 2,225 the index lists', () => {
     const total = years.reduce(
       (n, y) => n + readdirSync(`${OUT_DIR}/${y}`).filter((f) => f.endsWith('.yaml')).length,
       0,
     );
     expect(total).toBe(EXPECTED_TOTAL);
-    expect(total).toBe(2087);
+    expect(total).toBe(2224);
     // The old site answers 200 for this one with a 140-byte stub, so there is
     // nothing to extract. It is the coverage test's single allowed exception.
     expect(MISSING).toEqual(['2025-10-29']);
@@ -474,7 +474,7 @@ describe('area — the world region the day page groups on', () => {
   });
 
   it('keeps the 分區 items of one area together, in page order', () => {
-    // True on all 2,087 days: reading the items that carry a country label,
+    // True on all 2,224 days: reading the items that carry a country label,
     // each area appears as one unbroken run, in the order the page printed it.
     for (const year of Object.keys(EXPECTED_BY_YEAR).sort()) {
       for (const file of readdirSync(`${OUT_DIR}/${year}`)) {

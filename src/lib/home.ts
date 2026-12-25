@@ -54,7 +54,7 @@ export const EVENT_COUNT: Record<Locale, (n: number, from: number, to: number) =
   en: (n, from, to) => `${n} events, ${from}–${to}`,
 };
 
-/** "2,087 days", per locale. */
+/** "2,224 days", per locale. */
 export const DAY_COUNT: Record<Locale, (n: number) => string> = {
   'zh-tw': (n) => `共 ${n.toLocaleString('en-US')} 天`,
   ja: (n) => `${n.toLocaleString('en-US')}日分`,

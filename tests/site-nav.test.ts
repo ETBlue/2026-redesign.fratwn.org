@@ -33,7 +33,7 @@ describe('the section the header marks', () => {
     // 保守價值's other pages. They sat at the top level until decision 31 and
     // needed SECTION_PATHS to be found; they nest now, so the same prefix rule
     // that marks about/roster/ marks them: the two other tabs of its strip, the
-    // 2,087 day pages and the year archives under one of them, and the 保守觀點
+    // 2,224 day pages and the year archives under one of them, and the 保守觀點
     // statements.
     ['conservative-values/left-or-right/', 'conservative-values/'],
     ['conservative-values/daily-news/', 'conservative-values/'],

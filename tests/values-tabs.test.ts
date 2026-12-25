@@ -179,7 +179,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
 
   /**
    * A day page is inside the section without being one of its tabs, so it
-   * carries the strip with 十分鐘知天下 marked. 2,087 days x 3 locales, one
+   * carries the strip with 十分鐘知天下 marked. 2,224 days x 3 locales, one
    * sample each.
    */
   it.each(LOCALES)('a %s day page has the trail through 十分鐘知天下, and no submenu', (locale) => {
@@ -367,11 +367,11 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(lead.match(/<span class="area-globe"[^>]*><img[^>]* alt[ >]/g)).toHaveLength(4);
     expect(lead.match(/<img /g)).toHaveLength(4);
     expect(lead).toMatch(/srcset="[^"]+ 2x/);
-    expect(html).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2026-08-10/"`);
+    expect(html).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2026-12-25/"`);
     // The dates of the newest year, by month, the newest month first.
     const months = [...html.matchAll(/<h3 class="dn-month-name">([^<]+)</g)].map((m) => m[1]);
-    expect(months[0]).toBe(locale === 'en' ? 'Aug' : '8月');
-    expect(months).toHaveLength(8);
+    expect(months[0]).toBe(locale === 'en' ? 'Dec' : '12月');
+    expect(months).toHaveLength(12);
     if (locale !== 'zh-tw') expect(lead).toContain('lang="zh-Hant"');
   });
 

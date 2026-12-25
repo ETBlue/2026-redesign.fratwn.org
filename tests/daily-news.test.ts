@@ -34,10 +34,10 @@ describe('parseDailyNews — the day-link selector', () => {
     expect(parseDailyNews(legacy(file)).days).toHaveLength(expected);
   });
 
-  it('finds 2,088 day pages in total across the six index files', () => {
+  it('finds 2,225 day pages in total across the seven index files', () => {
     const total = SOURCES.reduce((n, { file }) => n + parseDailyNews(legacy(file)).days.length, 0);
     expect(total).toBe(EXPECTED_TOTAL);
-    expect(total).toBe(2088);
+    expect(total).toBe(2225);
   });
 
   it('never matches the year buttons that link the other index files', () => {
@@ -126,13 +126,13 @@ describe('dayLink — the two legacy URL patterns', () => {
 });
 
 describe('the written archive', () => {
-  it('holds all 2,088 day pages', () => {
+  it('holds all 2,225 day pages', () => {
     expect(written().items).toHaveLength(EXPECTED_TOTAL);
   });
 
   it('matches the per-year counts of the legacy index', () => {
     expect(countBy(written().items)).toEqual({
-      '2026': 222, '2025': 365, '2024': 366, '2023': 365, '2022': 365, '2021': 356, '2020': 49,
+      '2026': 359, '2025': 365, '2024': 366, '2023': 365, '2022': 365, '2021': 356, '2020': 49,
     });
     // The same numbers the extractor refuses to run without.
     expect(countBy(written().items)).toEqual(
@@ -174,7 +174,7 @@ describe('the written archive', () => {
     // URLs are built from src/lib/daily-news-index.json.
     const { days } = dayIndex as { days: Array<{ date: string; legacy: string }> };
     expect(days).toHaveLength(EXPECTED_TOTAL);
-    expect(days.filter((d) => /^\d{8}\.html$/.test(d.legacy))).toHaveLength(587);
+    expect(days.filter((d) => /^\d{8}\.html$/.test(d.legacy))).toHaveLength(724);
     expect(days.filter((d) => /^\d{4}news\/\d{8}\.html$/.test(d.legacy))).toHaveLength(1501);
     for (const d of days) {
       expect(d.legacy).toContain(`${d.date.replaceAll('-', '')}.html`);
@@ -186,7 +186,7 @@ describe('the written archive', () => {
     const dates = written().items.map((d) => d.date);
     expect(new Set(dates).size).toBe(dates.length);
     expect([...dates].sort().reverse()).toEqual(dates);
-    expect(dates[0]).toBe('2026-08-10');
+    expect(dates[0]).toBe('2026-12-25');
     expect(dates.at(-1)).toBe('2020-11-05');
   });
 

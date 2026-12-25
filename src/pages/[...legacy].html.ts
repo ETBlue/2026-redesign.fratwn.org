@@ -54,7 +54,7 @@ export const GET: APIRoute = ({ props }) => {
   const base = import.meta.env.BASE_URL;
 
   // Only the pages that carried `#YYYYMMDD` deep links get the anchor script.
-  // The 2,088 day-page stubs never had a fragment, and the script embeds the
+  // The 2,225 day-page stubs never had a fragment, and the script embeds the
   // whole EVENT_ANCHORS table, so putting it on all of them would add roughly
   // 20 MB of identical JavaScript to the build for nothing.
   const anchorScript =
