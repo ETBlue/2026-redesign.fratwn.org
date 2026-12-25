@@ -14,12 +14,12 @@ link that dies on launch day.
 |---|---:|---:|---:|
 | `event` | 60 | 60 | 0 |
 | `translation` | 152 | 152 | 0 |
-| `opinion` | 445 | 443 | 2 |
+| `opinion` | 449 | 447 | 2 |
 | `publication` | 16 | 16 | 0 |
 | `article` | 8 | 8 | 0 |
 | `page-prose` | 8 | 8 | 0 |
 | `day-index` | 2225 | 2224 | 1 |
-| **Total** | **2914** | **2911** | **3** |
+| **Total** | **2918** | **2915** | **3** |
 
 ## What "covered" means, per kind
 
@@ -87,7 +87,7 @@ _None._
 ## Legacy files left out of the inventory, and why
 
 - `legacy/index.html` — home page — hero, slogan and newest events, all built from other content
-- `legacy/indexJP.html` — home page — same, in Japanese
-- `legacy/indexEN.html` — home page — same, in English
+- `legacy/indexJP.html` — home page — same, in Japanese. Its two pieces that are on no 保守價值 page are counted as `opinion` items
+- `legacy/indexEN.html` — home page — same, in English. Its two pieces that are on no 保守價值 page are counted as `opinion` items
 - `legacy/fra.css` — the old stylesheet, replaced wholesale
 - `legacy/frai.css` — the old stylesheet of the translated event pages, replaced wholesale

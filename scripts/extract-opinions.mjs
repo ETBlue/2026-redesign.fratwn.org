@@ -8,6 +8,9 @@
 // So each locale gets its own independent, self-contained list and there is no
 // fallback chain.
 //
+// The English and Japanese lists also get the pieces the old site shows on its
+// home page only. See HOME_ONLY below.
+//
 // One of the 309 zh-tw cards is not an opinion — it is a link to another page
 // of this site — and it is not written out. See isSectionNavCard below for what
 // it is and why it is dropped here rather than in parseOpinions().
@@ -28,6 +31,41 @@ export const SOURCES = [
   { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 329, written: 328 },
   { locale: 'ja', file: 'legacy/ConserveJP.html', expected: 59, written: 59 },
   { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57, written: 56 },
+];
+
+/**
+ * Pieces the old site shows on a home page only.
+ *
+ * The old English and Japanese home pages each show three newest pieces. Two
+ * of them are on no 保守價值 page: the old site added them to the home pages
+ * and not to ConserveEN.html or ConserveJP.html. They are written into the
+ * list of the same locale, at their place by date, so the new site does not
+ * lose them. docs/open-questions.md asks whether that is the right place.
+ *
+ * Each home page holds its cards twice, once for the desktop and once for the
+ * phone. On indexEN.html the phone copy still carries the titles of older
+ * pieces over the new links, so the first copy is the one that is read.
+ *
+ * `hrefs` names the pieces. A card of a home page that is not named here is
+ * already in the list, read from the 保守價值 page.
+ */
+export const HOME_ONLY = [
+  {
+    locale: 'ja',
+    file: 'legacy/indexJP.html',
+    hrefs: [
+      'https://www.taipeitimes.com/News/editorials/archives/2026/09/04/2003863645',
+      'https://www.taipeitimes.com/News/editorials/archives/2026/03/26/2003854475',
+    ],
+  },
+  {
+    locale: 'en',
+    file: 'legacy/indexEN.html',
+    hrefs: [
+      'https://www.taipeitimes.com/News/editorials/archives/2026/09/04/2003863645',
+      'https://www.taipeitimes.com/News/editorials/archives/2026/03/26/2003854475',
+    ],
+  },
 ];
 
 /**
@@ -207,6 +245,59 @@ export function parseOpinions(html) {
 }
 
 /**
+ * The cards of a home page that link one of `hrefs`, in the order of `hrefs`.
+ *
+ * A home page card is `<a href><img><p>title</p></a>`, with no `p.colp`. The
+ * first card with a given link is taken; see HOME_ONLY for why. Throws when a
+ * link is not on the page, because that means the old page changed.
+ */
+export function parseHomeCards(html, hrefs) {
+  const { document } = parseHTML(html);
+  const anchors = [...document.querySelectorAll('a[href]')].filter(
+    (a) => a.querySelector('img') && a.querySelector('p'),
+  );
+  return hrefs.map((wanted) => {
+    const a = anchors.find((el) => tighten(el.getAttribute('href')) === wanted);
+    if (!a) throw new Error(`no home page card links ${wanted}`);
+    const image = tighten(a.querySelector('img').getAttribute('src')).replace(/^images\//i, '') || null;
+    const { kind, href } = classify(a.getAttribute('href'));
+    return {
+      title: squash(a.querySelector('p').textContent),
+      kind,
+      href: href ?? null,
+      image,
+      date: dateFromThumb(image),
+    };
+  });
+}
+
+/** The home-only cards of one locale, read from legacy/. Empty for a locale with none. */
+export async function homeOnlyCards(locale) {
+  const out = [];
+  for (const source of HOME_ONLY.filter((s) => s.locale === locale)) {
+    for (const card of parseHomeCards(await readFile(source.file, 'utf8'), source.hrefs)) {
+      out.push({ ...card, source: source.file });
+    }
+  }
+  return out;
+}
+
+/**
+ * Puts each extra card into a newest-first list at its place by date: before
+ * the first dated card that is older. A card whose link the list already has
+ * is not added again. An extra card with no date goes to the top.
+ */
+export function insertByDate(list, extras) {
+  const out = [...list];
+  for (const card of extras) {
+    if (card.href && out.some((o) => o.kind === card.kind && o.href === card.href)) continue;
+    const at = card.date ? out.findIndex((o) => o.date && o.date < card.date) : 0;
+    out.splice(at === -1 ? out.length : at, 0, card);
+  }
+  return out;
+}
+
+/**
  * Hand-rolled rather than via a YAML serialiser for one reason: dates must come
  * out quoted. An unquoted 2026-08-04 is a native timestamp under YAML 1.1, the
  * schema rejects Date objects on purpose, and a serialiser that decides to emit
@@ -256,16 +347,25 @@ export async function extract() {
       );
     }
 
-    await writeFile(`src/content/opinions/${locale}.yaml`, toYaml(locale, file, kept));
+    const home = await homeOnlyCards(locale);
+    const all = insertByDate(kept, home);
+    if (all.length !== kept.length + home.length) {
+      throw new Error(
+        `${locale}: a home-only card is already in ${file}. Take its link out of HOME_ONLY.`,
+      );
+    }
+    const sources = [file, ...new Set(home.map((c) => c.source))].join(' and ');
+    await writeFile(`src/content/opinions/${locale}.yaml`, toYaml(locale, sources, all));
 
-    const byKind = kept.reduce((acc, o) => ({ ...acc, [o.kind]: (acc[o.kind] ?? 0) + 1 }), {});
+    const byKind = all.reduce((acc, o) => ({ ...acc, [o.kind]: (acc[o.kind] ?? 0) + 1 }), {});
     report.push({
       locale,
       cards: items.length,
       written: kept.length,
+      home: home.length,
       nav: items.length - notNav.length,
       repeats: repeats.length,
-      dated: kept.filter((o) => o.date).length,
+      dated: all.filter((o) => o.date).length,
       byKind,
     });
   }
@@ -274,6 +374,7 @@ export async function extract() {
     console.log(
       `${r.locale}: ${r.cards} cards on the legacy page, ${r.written} written ` +
         `(${r.nav} navigation and ${r.repeats} repeated links dropped), ` +
+        (r.home ? `${r.home} more from the home page, ` : '') +
         `${r.dated} dated, ` +
         Object.entries(r.byKind).map(([k, n]) => `${k}=${n}`).join(' '),
     );

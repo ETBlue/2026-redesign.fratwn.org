@@ -28,6 +28,7 @@ import yaml from 'js-yaml';
 import { buildCorpus } from './migrate-legacy.mjs';
 import {
   parseOpinions,
+  homeOnlyCards,
   squash,
   tighten,
   SOURCES as OPINION_SOURCES,
@@ -109,8 +110,10 @@ export const PAGE_SOURCES = [
  */
 export const NOT_CONTENT = {
   'legacy/index.html': 'home page — hero, slogan and newest events, all built from other content',
-  'legacy/indexJP.html': 'home page — same, in Japanese',
-  'legacy/indexEN.html': 'home page — same, in English',
+  'legacy/indexJP.html':
+    'home page — same, in Japanese. Its two pieces that are on no 保守價值 page are counted as `opinion` items',
+  'legacy/indexEN.html':
+    'home page — same, in English. Its two pieces that are on no 保守價值 page are counted as `opinion` items',
   'legacy/fra.css': 'the old stylesheet, replaced wholesale',
   'legacy/frai.css': 'the old stylesheet of the translated event pages, replaced wholesale',
   // Until 2026-09-21 the 22 translated archive pages were listed here as "not
@@ -227,6 +230,17 @@ export async function coverageInventory() {
         id: opinionId(locale, card.title, seenLegacy),
         title: card.title,
         source: file,
+      });
+    }
+    // The pieces the old site shows on a home page only (HOME_ONLY in
+    // scripts/extract-opinions.mjs). They are content of the old site too, so
+    // they are counted here and must have a match like any other card.
+    for (const card of await homeOnlyCards(locale)) {
+      items.push({
+        kind: 'opinion',
+        id: opinionId(locale, card.title, seenLegacy),
+        title: card.title,
+        source: card.source,
       });
     }
   }
