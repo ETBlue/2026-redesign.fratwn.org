@@ -8,19 +8,19 @@ organisation's events from 2018 onward.
 
 **Status: content complete, waiting for the switch.** Every piece of content the
 old site serves is in this repository and served from it. The coverage test
-proves it: 2,717 of 2,720 items, with three allowed exceptions — see below.
+proves it: 2,915 of 2,918 items, with three allowed exceptions — see below.
 Nothing on the new site links back to `www.fratwn.org`, so nothing breaks when
 the old files go away.
 
 | | |
 |---|---|
-| Events | 56, with 56 Chinese, 32 English and 31 Japanese write-ups |
-| 保守觀點 opinion cards | 423 of the old site's 425 |
+| Events | 60, with 60 TW Mandarin, 52 English and 52 Japanese write-ups |
+| 保守觀點 opinion cards | 447 of the old site's 449 |
 | Statement pages | 8 |
 | Publication PDFs | 16, served from this repository |
-| 十分鐘知天下 days | 2,087 |
-| Old addresses that redirect | 2,156 |
-| Tests | 781 |
+| 十分鐘知天下 days | 2,224 |
+| Old addresses that redirect | 2,301 |
+| Tests | 1,494 |
 
 The three exceptions are all named in `KNOWN_LOSSES` in
 `scripts/build-coverage-inventory.mjs`, each with its reason, and the coverage
@@ -31,7 +31,7 @@ test allows those three and nothing else:
 - **福和會「十分鐘知天下」每日國際新聞集錦**, the first card of the zh-tw 保守觀點
   list. It is a link to another page of this site, not an opinion, and
   十分鐘知天下 is a tab of the 保守價值 strip, so every page of the section links
-  it (decision 30). No content is lost: all 2,087 day pages are here.
+  it (decision 30). No content is lost: all 2,224 day pages are here.
 - **The second "Pelosi has succeeded in highlighting Taiwan"** in the en
   保守觀點 list. The old English page has this card twice, with the same link.
   The first copy is here, so the article is still listed once.
@@ -68,9 +68,12 @@ Everyday commands:
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Production build into `dist/`. Its last step makes the display font files in `dist/fonts/` from the built pages (`integrations/display-fonts.mjs`) |
 | `npm run preview` | Serve the built `dist/` locally |
-| `npm test` | Vitest unit tests (721 at time of writing) |
+| `npm test` | Vitest unit tests (1,494 at time of writing) |
 | `npm run test:tz` | The same tests under two timezones — **see below** |
 | `npm run coverage` | Rebuild `docs/coverage-report.md` — **see below** |
+| `npm run check:links` | Check every link, canonical URL and sitemap URL of the built `dist/`, under any base path. See `docs/deploy-cloudflare.md` |
+| `npm run test:phone` | Check the built `dist/` in headless Chrome at phone size (390 × 844). Fails when a page is wider than the screen |
+| `npm run test:controls` | Check in headless Chrome that the controls of the built `dist/` can be used: the groups of 保守觀點, the menus and the rows of years |
 | `npm run prepare` | Regenerate `.astro/` types (runs automatically on install) |
 
 Content scripts. Each one reads the frozen snapshot in `legacy/` and rewrites a
@@ -94,7 +97,7 @@ work while those are alive. Nothing in the build calls them.
 | `npm run publications` | The publication PDFs into `src/assets/publications/` |
 | `npm run publications:covers` | `src/assets/publications/*.pdf` (the sixteen listed) | A cover picture of each in `src/assets/publication-covers/`, and pages and size in `src/lib/publication-meta.json`. Needs `pdftoppm` and `pdfinfo` (poppler). Run by hand after a PDF changes; the build does not run it |
 | `npm run article-images` | The pictures used by the 8 statement pages |
-| `npm run daily-news:fetch` | The 2,088 day pages into `legacy/daily/` |
+| `npm run daily-news:fetch` | The 2,224 day pages into `legacy/daily/` |
 
 `node scripts/migrate-legacy.mjs` rewrites `src/content/events/` from the legacy
 year archives, and `node scripts/sweep-legacy.mjs` crawls the old site looking
@@ -163,14 +166,14 @@ class this rewrite removes.
 
 ### Untranslated events are shown, not hidden
 
-Most events have Chinese prose only. Rather than hiding them from English and
-Japanese visitors — which would leave those archives nearly empty — every event
+Some events have TW Mandarin prose only. Rather than hiding them from English and
+Japanese visitors — which would leave gaps in those archives — every event
 exists in every locale. Where a translation is missing, the page shows the
-Chinese original wrapped in `<div lang="zh-Hant">` under a notice.
+TW Mandarin original wrapped in `<div lang="zh-Hant">` under a notice.
 
 That `lang` attribute is load-bearing, not decoration: it is what makes Chrome and
 Safari offer to translate the block, and what stops a screen reader pronouncing
-Chinese with an English voice.
+TW Mandarin with an English voice.
 
 Relatedly, **listing cards are deliberately not one big clickable block**. Only
 the title, thumbnail and "more…" link are anchors, so the prose stays selectable
@@ -181,7 +184,7 @@ into a full-card click target.
 
 `src/content/opinions/{zh-tw,ja,en}.yaml` holds the 保守觀點 link list shown on
 the `conservative-values/opinions/` page. Unlike events, these are **not** translations of
-each other — zh-tw has 308 entries, ja 59 and en 56, pointing at largely
+each other — zh-tw has 328 entries, ja 61 and en 58, pointing at largely
 different articles — so each locale is self-contained and there is no fallback
 chain.
 
@@ -219,7 +222,7 @@ fields, from a frozen snapshot, does not need one. What it does have is
 and checks that every file exists on disk with a non-zero size.
 
 **The PDFs are in this repository**, in `src/assets/publications/` — 22 files,
-80.7 MB. They used to be deep links to `www.fratwn.org/images/`; decision 18
+76.9 MB. They used to be deep links to `www.fratwn.org/images/`; decision 18
 shut that origin down, so `npm run publications` copied them in and
 `publicationUrl()` now returns a path this site serves. They live under
 `src/assets/`, not `public/`, because a file in `public/` gets no base-path
@@ -251,7 +254,7 @@ fails if anything under `src/` imports or links those SVGs again.
 
 Like the opinion lists, **the three locales are independent copy, not
 translations**, and the structure differs with them: English has *no* four-value
-line and *two* bridge lines where Chinese and Japanese have four values and one.
+line and *two* bridge lines where TW Mandarin and Japanese have four values and one.
 The type makes the values optional rather than sometimes-empty, and
 `tests/slogan.test.ts` pins the asymmetry along with the fact that no line is
 shared between two locales — a copy-paste between them would render perfectly
@@ -270,21 +273,21 @@ transcription, which was correct everywhere. One thing had been left out:
 is worth knowing why. `FRAsloganJP.svg` and `FRAsloganEN.svg` spell no name at
 all — they put the FRA globe logo mark in that slot. The owner chose the
 footer's wording for those two on 2026-09-27, so the three blocks match and the
-site names the organisation the same way in each language. Chinese deliberately
+site names the organisation the same way in each language. TW Mandarin deliberately
 does not follow the footer, which signs off with the registered 社團法人福和會.
 If 福和會 ever gives its own Japanese or English wording, `name` is the line to
 change. The field stays optional for a locale added later that has none.
 `tests/slogan.test.ts` pins each string, pins that ja and en still equal the
 footer's, and pins that zh-tw does not.
 
-### 十分鐘知天下 is two collections: an index and 2,087 days
+### 十分鐘知天下 is two collections: an index and 2,224 days
 
-`src/content/daily-news/archive.yaml` holds the 2,088 dates of 十分鐘知天下,
+`src/content/daily-news/archive.yaml` holds the 2,225 dates of 十分鐘知天下,
 2020–2026, generated by `scripts/extract-daily-news.mjs` from the six
 `legacy/DailyNews*.html` indexes.
 
 `src/content/daily-news/days/{YYYY}/{YYYYMMDD}.yaml` holds the news itself, one
-file per day, 2,087 files and 17.1 MB, generated by
+file per day, 2,224 files and 17.8 MB, generated by
 `scripts/extract-daily-news-days.mjs`. Edit the scripts, not the YAML.
 
 **The day pages are served by this site now.** Decision 16 had left them on the
@@ -293,27 +296,28 @@ was measured and found to be wrong: a day page carries no photos at all, only th
 shared page furniture, so the whole archive is text. Decision 19 reversed it.
 
 **`legacy/daily/{YYYY}/*.html` is the source for re-extraction.** Those are the
-2,087 day pages as the old site served them, fetched once by
-`scripts/fetch-daily-news.mjs` and committed — 37.4 MB of HTML. After the old
+2,224 day pages as the old site served them, fetched once by
+`scripts/fetch-daily-news.mjs` and committed — 38.2 MB of HTML. After the old
 site is switched off they are the only copy, so `npm run daily-news:days` can be
 re-run at any time against them. Do not delete that directory to save space.
 
-- **A day is one page**, `/{locale}/daily-news/{YYYY-MM-DD}/`, with previous and
+- **A day is one page**, `/{locale}/conservative-values/daily-news/{YYYY-MM-DD}/`, with previous and
   next links that step over the archive's gaps.
-- **A year is one page**, `/{locale}/daily-news/{YYYY}/`, and
-  `/{locale}/daily-news/` serves the newest year. All 2,088 dates in one column
-  made a 64,000 px page at 360 px.
+- **A year is one page**, `/{locale}/conservative-values/daily-news/{YYYY}/`, and
+  `/{locale}/conservative-values/daily-news/` serves the newest year. All the
+  dates in one column made a 64,000 px page at 360 px, when there were 2,088
+  of them.
 - **Each item appears once.** The old page printed a 焦點 block and then the same
   sentences again under 分區. Here a highlight is a flag on the item, marked in
   place (decision 20).
-- **The content is Traditional Chinese only** — there is no `DailyNewsEN/JP.html`
+- **The content is TW Mandarin only** — there is no `DailyNewsEN/JP.html`
   — so all three locales serve the same items, wrapped in `lang="zh-Hant"` on ja
   and en. The dates are formatted per locale from the ISO date rather than
-  reusing the Chinese `8月10日` label.
+  reusing the TW Mandarin `8月10日` label.
 - **The archive is not every calendar day.** 2021 has 356 entries and 2020 starts
   in November; days missing from the index are missing from the old site too, so
   none may be synthesised. The extractor refuses to write unless it finds exactly
-  2,088, with the per-year counts it expects.
+  2,225, with the per-year counts it expects.
 - **Day links are found by `a:has(div.daily)` *and* an `href` shaped like
   `YYYYMMDD.html`.** Both halves matter: the year buttons at the foot of each
   index link `DailyNews2024.html`, and `DailyNews2020.html` lists 77 further
@@ -371,28 +375,28 @@ These are all enforced by tests or the build, but knowing them saves time:
 
 ```
 src/
-├── content/events/        # 56 event directories
+├── content/events/        # 60 event directories
 ├── content/articles/      # the 8 statement pages
 ├── content/pages/         # about, conservative-values, daily-news, left-or-right
 ├── content/people/        # the board roster
 ├── content/opinions/      # one generated YAML list per locale — see above
-├── content/daily-news/    # archive.yaml, plus days/{YYYY}/ — 2,087 files
-├── images/                # 1,090 committed web-sized derivatives (167 MB)
-├── assets/publications/   # the 22 PDFs this site serves (81 MB)
+├── content/daily-news/    # archive.yaml, plus days/{YYYY}/ — 2,224 files
+├── images/                # 1,216 committed web-sized derivatives (187 MB)
+├── assets/publications/   # the 22 PDFs this site serves (77 MB)
 ├── lib/                   # locale, translation, slugs, daily-news, legacy-map, breadcrumb, …
 ├── components/            # EventCard, Gallery, TabStrip, DailyNewsDay, SiteFooter, …
 ├── layouts/               # BaseLayout
-├── pages/                 # routes, including [...legacy].html.ts
+├── pages/                 # routes, including [...legacy].html.ts and [...deploy].ts
 └── styles/                # tokens.css, base.css
 scripts/                   # the fetchers, the migrators and build-coverage-inventory.mjs
 legacy/                    # frozen snapshot of the old site — not built
-legacy/daily/{YYYY}/       # the 2,087 fetched day pages — the source for re-extraction
+legacy/daily/{YYYY}/       # the 2,224 fetched day pages — the source for re-extraction
 docs/                      # audit, decisions, open questions, launch checklist, spec, plan
 ```
 
-`legacy/` is 39.6 MB and `src/` is 266 MB, almost all of it images and PDFs.
-Tracked content is 306 MB across 5,758 files, under the 400 MB budget the spec
-set.
+`legacy/` is 41.1 MB and `src/` is 286 MB, almost all of it images and PDFs.
+Tracked content is 385 MB across 6,858 files. The migration spec set a limit of
+400 MB. No test checks it.
 
 ### URLs
 
@@ -402,7 +406,7 @@ All three locales are prefixed; `/` redirects to `/zh-tw/`.
 /zh-tw/                                    the home page
 /zh-tw/domestic/                           the newest year of 國內活動
 /zh-tw/domestic/2019/                      one year
-/zh-tw/events/2026-05-02-7th-anniversary/  one event: the date plus an English slug
+/zh-tw/events/2026-05-02-digital-platform-anti-fraud-forum/  one event: the date plus an English slug
 /zh-tw/about/                              關於本會: the introduction
 /zh-tw/about/timeline/                     大事紀
 /zh-tw/about/roster/                       福和會成員
@@ -485,16 +489,24 @@ submenu, so they stay in the page and its year pages keep the breadcrumb. The
 breadcrumb is built from the same three navigation tables as the menus, so the
 two cannot disagree. The site emits no breadcrumb structured data.
 
-**2,156 legacy URLs survive** as stubs with a canonical link. 62 of them also
-carry a small inline script that maps a `#YYYYMMDD` fragment to that event's
-page, because a fragment never reaches the server.
+**2,301 legacy URLs survive.** How they are answered depends on the host:
+
+| Host | What answers an old address |
+|---|---|
+| GitHub Pages | All 2,301 are HTML stubs with a canonical link and a meta refresh. GitHub Pages cannot send a 301. |
+| Cloudflare | 2,231 get a real 301 from `_redirects`. The other 70 stay stubs. |
+
+The 70 are the pages that carried `#YYYYMMDD` links. Each has a small inline
+script that maps the fragment to that event's page, because a fragment never
+reaches the server. [`docs/deploy-cloudflare.md`](docs/deploy-cloudflare.md)
+has the rules.
 
 ---
 
 ## Images
 
-The repository carries web-sized derivatives, longest edge 1600 px — 1,090 files,
-167 MB in `src/images/`. `npm run images` fetches anything missing from the old
+The repository carries web-sized derivatives, longest edge 1600 px — 1,216 files,
+187 MB in `src/images/`. `npm run images` fetches anything missing from the old
 S3 bucket and is resumable; it never refetches a file already present.
 
 **The full-size originals are not here, and they are not linked from here.** They
@@ -527,7 +539,7 @@ making structural changes:
 | [`docs/coverage-report.md`](docs/coverage-report.md) | Generated. What the old site has, and whether this repository serves it. |
 | [`docs/legacy-site-audit.md`](docs/legacy-site-audit.md) | What the old site is, measured |
 | [`docs/migration-report.md`](docs/migration-report.md) | Generated. What each legacy file produced. |
-| [`docs/daily-news-fetch-report.md`](docs/daily-news-fetch-report.md) | Generated. The crawl of the 2,088 day pages. |
+| [`docs/daily-news-fetch-report.md`](docs/daily-news-fetch-report.md) | Generated. The crawl of the day pages. |
 | [`docs/slug-review.md`](docs/slug-review.md) | The English slug proposed for every dated page |
 | [`docs/superpowers/specs/`](docs/superpowers/specs/) | The approved design specs |
 | [`docs/superpowers/plans/`](docs/superpowers/plans/) | The implementation plans |
