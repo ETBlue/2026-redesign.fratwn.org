@@ -143,7 +143,7 @@ only. None of them blocks the launch. Only Q4 has a deadline. They are in
 |---|---|---|
 | Q1 | One photo on three 萊豬 statements is still loaded from FAO's own website. Copy it in with a credit, or drop it. | No |
 | Q4 | The 3.39 GB of original photos — section 1 of this page. | **The backup has a deadline: the DNS change.** |
-| Q5 | The day the old site lost — section 6 of this page. For information. | No |
+| Q5 | The news of 2025-10-29, which the old site lost — section 6 of this page. Does 福和會 still have it somewhere else? | No |
 | Q6 | 35 event pages print a press label twice: once as plain text, once as a working link. Cosmetic only. | No |
 | Q7 | The English text of the six value points on the home page and on 保守價值. | No |
 | Q8 | Dates and spellings in the 關於本會 timeline and roster, and one year in 出版品. | No |
@@ -156,8 +156,9 @@ only. None of them blocks the launch. Only Q4 has a deadline. They are in
 
 ## 6. One day of 2025 has no page, and the old site has none either
 
-**The 十分鐘知天下 page for 2025-10-29 has no content, and nothing here can bring
-it back.** This is about that one date, 29 October 2025. The days before and
+**The 十分鐘知天下 page for 2025-10-29 has no content, and the website cannot
+bring it back.** Only 福和會 can, if the news of that day is still kept somewhere
+else. This is about that one date, 29 October 2025. The days before and
 after it, 2025-10-28 and 2025-10-30, are both on the new site.
 
 The old site lists that date in its 2025 index, but the page it points at,
@@ -169,9 +170,10 @@ All 2,224 other days are in the new site. The 2025 index keeps 29 October in the
 calendar, shown in grey and not clickable, so the count stays honest. The old
 address `20251029.html` lands on the 十分鐘知天下 index.
 
-Please do not report this as a fault after the launch. It is written down here,
-in [`open-questions.md` Q5](open-questions.md), and in the coverage test, which
-allows this one date and no other.
+This is not a fault of the new site. It is written down here, in
+[`open-questions.md` Q5](open-questions.md), and in the coverage test, which
+allows this one date and no other. Q5 asks 福和會 for the news of that day and
+says what to send. When it arrives, the day gets its page like any other.
 
 ---
 
