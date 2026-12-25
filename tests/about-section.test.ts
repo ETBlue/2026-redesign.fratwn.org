@@ -146,7 +146,7 @@ describe.skipIf(!built)('關於本會: the introduction', () => {
     expect(facts[0].querySelector('a')!.getAttribute('href')).toBe(`${BASE}/${locale}/events/2018-12-10-founding-press-conference/`);
     expect(facts[1].querySelector('a')!.getAttribute('href')).toBe(`${BASE}/${locale}/about/roster/#person-01`);
     expect(text(facts[2])).toContain('22');
-    expect(text(facts[3])).toContain('56');
+    expect(text(facts[3])).toContain('60');
     expect(text(facts[4])).toContain(String(PUBLICATIONS.length));
     for (const a of d.querySelectorAll('.about-facts a[href^="/"]')) expect(pageExists(a.getAttribute('href')!), a.getAttribute('href')!).toBe(true);
     expect(d.querySelector(`.about-facts a[href="mailto:${EMAIL}"]`)).not.toBeNull();
@@ -170,8 +170,8 @@ describe.skipIf(!built)('關於本會: the introduction', () => {
 });
 
 describe.skipIf(!built)('關於本會: the timeline', () => {
-  const COUNT: Record<Locale, number> = { 'zh-tw': 45, ja: 45, en: 46 };
-  const FALLBACK: Record<Locale, number> = { 'zh-tw': 0, ja: 14, en: 9 };
+  const COUNT: Record<Locale, number> = { 'zh-tw': 48, ja: 48, en: 49 };
+  const FALLBACK: Record<Locale, number> = { 'zh-tw': 0, ja: 11, en: 6 };
   it.each(LOCALES.map((l) => [l]))('%s: by year, newest first, with a link to each year', (locale) => {
     const d = doc(`${locale}/about/timeline/`);
     expect(text(d.querySelector('h1'))).toBe(TIMELINE_LABEL[locale]);
@@ -209,15 +209,15 @@ describe.skipIf(!built)('關於本會: the timeline', () => {
     expect(d.querySelectorAll('.tl-text[lang="zh-Hant"]')).toHaveLength(FALLBACK[locale]);
     expect(d.querySelectorAll('.tl-original')).toHaveLength(FALLBACK[locale]);
   });
-  it.each(LOCALES.map((l) => [l]))('%s: 42 entries link to their event page, with its photograph; the two about a chairman link to the roster', (locale) => {
+  it.each(LOCALES.map((l) => [l]))('%s: 45 entries link to their event page, with its photograph; the two about a chairman link to the roster', (locale) => {
     const d = doc(`${locale}/about/timeline/`);
     const links = [...d.querySelectorAll('.tl-text a')].map((a) => a.getAttribute('href')!);
     const events = links.filter((h) => h.includes('/events/'));
-    expect(events).toHaveLength(42);
-    expect(new Set(events).size).toBe(42);
+    expect(events).toHaveLength(45);
+    expect(new Set(events).size).toBe(45);
     for (const h of events) expect(pageExists(h), h).toBe(true);
     expect(links.filter((h) => h.endsWith('/about/roster/'))).toHaveLength(2);
-    expect(d.querySelectorAll('.tl-pic img')).toHaveLength(42);
+    expect(d.querySelectorAll('.tl-pic img')).toHaveLength(45);
     // No picture stands twice on the page.
     const file = (img: Element) => img.getAttribute('src')!.split('/').pop()!.split('.')[0];
     const files = [...d.querySelectorAll('.tl-pic img')].map(file);
@@ -235,10 +235,10 @@ describe.skipIf(!built)('關於本會: the timeline', () => {
     }
     expect(d.querySelectorAll('.tl-org')).toHaveLength(3);
   });
-  it('en: the entry dated 2026.01.07 stands in the place of 2026.01.17 and links to that event', () => {
+  it('en: the third 左右大論壇 is dated 2026.01.17 and links to that event', () => {
     const d = doc('en/about/timeline/');
     const entry = [...d.querySelectorAll('#y2026 .tl-entry')].pop()!;
-    expect(text(entry.querySelector('time'))).toBe('01.07');
+    expect(text(entry.querySelector('time'))).toBe('01.17');
     expect(entry.querySelector('.tl-text a')!.getAttribute('href')).toContain('/events/2026-01-17-');
   });
 });

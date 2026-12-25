@@ -44,13 +44,11 @@ export function parseTimeline(markdown: string): RawEntry[] {
 
 /**
  * Entries of en or ja that are the same entry as a TW Mandarin one under
- * another date. The en list dates the third 左右大論壇 2026.01.07; the TW
- * Mandarin list and the event page say 2026.01.17. The en date is shown as
- * written.
+ * another date. None today. The en list once dated the third 左右大論壇
+ * 2026.01.07 while the TW Mandarin list said 2026.01.17; the old site has
+ * since corrected it. The table stays for the next such case.
  */
-export const SAME_ENTRY: Partial<Record<Locale, Record<string, string>>> = {
-  en: { '2026-01-07#0': '2026-01-17#0' },
-};
+export const SAME_ENTRY: Partial<Record<Locale, Record<string, string>>> = {};
 
 /**
  * One list for a page: every entry of the full (TW Mandarin) list, in this

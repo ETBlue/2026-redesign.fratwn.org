@@ -1,21 +1,43 @@
 ---
-title: FRA 2021 Healthcare National Confluence
-summary: "FRA held \"FRA 2021 Healthcare National Confluence\", political circles, governmen"
+title: FRA 2021 National Health Insurance Forum
+summary: "Building on the strong response to the 2020 National Health Insurance Forum, FRA"
 translation: human
 ---
-FRA held "FRA 2021 Healthcare National Confluence", political circles, government officials, representatives of medical circles, and youth associations are widely invited. VIP guests include Vice President William Lai, former Vice President Chen Chien-jen OS KSG KHS, legislators of Legislative Yuan, two directors of the Social Insurance Department and Medical Affairs Department of the Ministry of Health and Welfare, Head of the Department of Medicine of National Taiwan University and Taipei Medical University, a number of medical representatives and community opinion leaders.
-In the first session, Director Shang Dongfu of the Social Insurance Department of the Ministry of Health and Welfare explained the role and functions of the National Health Insurance Association. Professor Zhou Yingzheng, Deputy Dean of Administration of the Hospital Affiliated to Yangming Jiaotong University, discussed the allocation of the health insurance budget with Legislators.
-The National Health Insurance Forum has put forward four propositions to the National Health Insurance Association:
-1. Improve the representativeness of councilors.
-2. Respect the medical profession.
-3. Implement the scope of the National Health Insurance Association.
-4. Improve the operation and efficiency. 
-In the second session,  first we discussed important issues of primary medical institutions. Some large medical institutions, which originally allocated the total amount of hospitals, set up their own sub-clinics to bypass the tiered medical planning and compete for the total amount of the grass-roots level. The operating basis of health care will affect the medical ecology, and the government should take it seriously.
-The foundation of the medical industry is medical talents. How to maintain high-quality medical education is an important topic for the sustainable development of Taiwan's medical care in the future. Medical education is quite professional and complex, requiring a long period of training and the guidance of a large number of professional teachers in various disciplines. To maintain the quality of medical care, the availability of teachers is crucial. Blindly expanding the enrollment of medical students will inevitably result in shortage of teachers and poor education and training.
+Building on the strong response to the 2020 National Health Insurance Forum, FRA continued its policy dialogue by hosting the FRA 2021 National Health Insurance Forum. The event once again brought together leaders from politics, government, the medical community, and youth organizations.
 
-"FRA 2021 Healthcare National Confluence" proposed more in-depth discussions on topics than in 2020, continued to serve as a bridge between the medical community, academia, the public and government medical policies, and promotes the sustainable development of Taiwan's medical environment and health care.
+Distinguished guests included Vice President Lai Ching‑te, former Vice President and Academia Sinica Academician Chen Chien‑jen, multiple legislators, the Directors‑General of both the Department of Social Insurance and the Department of Medical Affairs under the Ministry of Health and Welfare, the department chairs of the medical schools at National Taiwan University and Taipei Medical University, as well as numerous representatives from the healthcare sector and influential voices from civil society.
 
-Agenda
+The forum opened with a keynote address delivered by former Vice President Chen Chien‑jen—a leading public health expert and a key figure in Taiwan’s successful SARS response, now an Academician of Academia Sinica. His speech examined the National Health Insurance system’s contributions to epidemic prevention and discussed strategies for ensuring its long‑term sustainability.
+
+Following the keynote, Vice President Lai Ching‑te delivered remarks to the assembly.
+
+The first session began with Director‑General Shang Tung‑fu of the Ministry of Health and Welfare’s Department of Social Insurance, who explained the role and functions of the National Health Insurance Committee. This was followed by a panel discussion on the allocation of the National Health Insurance budget, featuring Professor Chou Ying‑cheng, Deputy Superintendent of National Yang Ming Chiao Tung University Hospital, together with legislators Chen Ying, Chiang Yung‑chang, and Tsai Yi‑yu.
+
+The National Health Insurance Forum presented four key recommendations for strengthening the NHI Committee:
+
+Enhance the representativeness of committee members
+
+Respect medical professionalism
+
+Ensure the committee fully exercises its mandated responsibilities
+
+Improve meeting procedures and operational efficiency
+
+n the afternoon session, Dr. Chang Pi‑cheng, physician at the NTU Sanchong Community Medical Network and Secretary‑General of the Taiwan Medical Association, together with Dr. Hung Te‑jen of the Beitou Community Medical Network—who also serves as Chairman of the Taiwan Community Development Association—shared insights drawn from their experience managing community medical networks. Their discussion focused on how to strengthen community health through integrated, locally rooted medical services.
+
+The second session opened with a discussion on critical issues facing primary care. Some large medical institutions, despite already receiving allocations under the hospital global budget, have created subsidiary clinic companies under various pretexts to circumvent the hierarchical medical system. By doing so, they compete for portions of the primary‑care global budget, undermining the financial foundation on which grassroots clinics depend and disrupting the broader medical ecosystem. The forum emphasized that the government must address this problem seriously.
+
+The National Health Insurance Forum recommended that the competent authorities revise relevant regulations so that any outpatient department established by the same medical corporation or within the same healthcare system—regardless of whether it is structured as a clinic or located in a different administrative district—should be counted under the original hospital’s global budget allocation. This measure would prevent improper competition and protect the integrity of primary‑care operations.
+
+In the National Health Insurance Act, co‑payments were originally designed according to a percentage‑based system. However, for administrative convenience, many items have instead been implemented using fixed‑amount payments. This fixed‑amount approach has proven ineffective in reducing medical waste and overutilization. The forum emphasized that the government should return to lawful administration by reinstating the statutory percentage‑based co‑payment system, in line with the NHI Act’s principle of hierarchical medical care: patients who seek care without referral, those with high utilization, or those who generate excessive waste should bear higher co‑payment responsibilities.
+
+As for protecting patients’ legitimate rights to access care, the forum stressed that such social welfare considerations should not be funded at the expense of the National Health Insurance system. Any additional subsidies intended to support vulnerable groups should be financed through separately allocated government budgets, rather than through NHI resources.
+
+The foundation of Taiwan’s healthcare system lies in its medical professionals. Ensuring the continued quality of medical education is therefore a critical issue for the long‑term sustainability of Taiwan’s healthcare development. Medical training is highly specialized and complex; it requires many years of rigorous cultivation and extensive instruction from faculty across multiple disciplines.
+
+To maintain healthcare quality, the adequacy of teaching staff is essential. Blindly expanding medical school enrollment would inevitably lead to insufficient faculty resources and declining training standards
+
+The concluding plenary session was moderated by Dr. Huang Kuo‑chin, FRA board member and director of the Taipei City Medical Association. The panel featured Legislator Lo Chih‑cheng, Secretary‑General of the Democratic Progressive Party caucus; Dr. Chou Ching‑ming, Chairman of the New Taipei City Medical Association and board member of the Joint Commission of Taiwan; Dr. Lo Chun‑hsuan, Deputy Secretary‑General of the Taiwan Medical Association and Executive Director of the Taiwan Society of Health Law; Dr. Lin Ying‑jan, Chairman of the Primary Care Association; Director‑General Liu Yueh‑ping of the Ministry of Health and Welfare’s Department of Medical Affairs; and Chen Kuan‑ting, CEO of the Taiwan NextGen Foundation.
 
 FTV
 

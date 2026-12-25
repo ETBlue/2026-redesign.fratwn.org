@@ -1,19 +1,23 @@
 ---
-title: FRA 2022 Youth National Security Confluence
-summary: "FRA held \"2022 Youth National Security Forum\" on January 15, 2022."
+title: FRA 2022 Youth National Security Forum
+summary: "FRA convened the 2022 Youth National Security Forum, joined by Academia Sinica A"
 translation: human
 ---
-FRA held "2022 Youth National Security Forum" on January 15, 2022.
+FRA convened the 2022 Youth National Security Forum, joined by Academia Sinica Academician Lee Der‑tsai, National Taiwan University Professor Emeritus of Political Science Ming Chiu‑cheng, former PLA Navy Lieutenant Commander Yao Cheng, Hacker Association Director Wang Jen‑fu, military media analyst Wu Ming‑chieh, former ROC Air Force Lieutenant General Chang Yen‑ting, former Army Major General Liu Ching‑yuan, former Political Warfare Major General Yu Tsung‑chi, former Navy Captain Yang Yu‑sheng, and renowned writer Fan Chou.
 
-The four major sections are "Invisible Gunpowder, Politics, Heart and Information Warfare", "The PLA's Military Deduction for Attacking Taiwan", "How the Civilians Act in the Face of Infiltration and Internal Coping", and "An Appointment with the Generals: How to Defend Taiwan".
+The forum centered on four major thematic sessions:
 
-The forum analyzed various soft and hard measures taken by the People's Liberation Army to attack Taiwan, and appeal to people of Taiwan: "don't depend on NOT Coming of the enemy".
+“Invisible Smoke: Political, Psychological, and Information Warfare”
 
-Lin, chairman of the FRA, also conveyed to the government military reform measures such as restoring the recruitment system and the implementation of military courts should be resumed, thus demonstrating the determination of defending Taiwan.
+“PLA Invasion Scenarios and Military Simulation”
 
-All the guests at the meeting believed that in order to maintain national security, adequate military education should be given to the people, and pointed out that national security comes from daily training, not based on pleasing the enemy.
+“Countering Infiltration and Internal Subversion: The Role of Civil Society”
 
-Agenda
+“A Conversation with the Generals: How Taiwan Must Fight to Defend Itself”
+
+Across these sessions, speakers analyzed the full spectrum of soft and hard measures the PLA may employ in an assault on Taiwan, urging the public to embrace the principle of “Do not assume the enemy will not come.”
+
+FRA also conveyed to the government the importance of restoring a dual conscription‑and‑volunteer system and establishing military courts as part of broader defense reforms—demonstrating a firm commitment to strengthening Taiwan’s security.
 
 FTV
 
