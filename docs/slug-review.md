@@ -1,7 +1,7 @@
 # URL slugs
 
 **Status:** approved by the owner on 2026-09-21 and written into the content
-files. All 64 have one.
+files. All 68 have one.
 
 Decision 22 gives every dated page a URL made of its date and an English slug,
 the same slug in all three languages:
@@ -17,7 +17,7 @@ launch needs a redirect, so changes should happen now, not later.
 
 ## Pages waiting on an answer
 
-_None. Every one of the 64 dated pages has a slug._
+_None. Every one of the 68 dated pages has a slug._
 
 A page can be held again later: see HELD in `scripts/generate-slugs.mjs`. A
 held page is served at its date alone, so a guess never reaches a public URL.
@@ -52,7 +52,7 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 - No leading "the", "a" or "an".
 - American spelling, following 福和會's own English titles: `defense`, `labor`.
 - The name 福和會 / FRA is left out. Every event is 福和會's, so it would be in
-  all 56 URLs and tell the reader nothing.
+  all 60 URLs and tell the reader nothing.
 - A year is left out when it is the page's own year. The URL already starts
   with the full date.
 - Two pages on the same day with the same slug: the second gets `-2`. This
@@ -62,16 +62,19 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 
 | | Events | Articles |
 |---|---|---|
-| From `en.md` | 8 | 0 |
+| From `en.md` | 10 | 0 |
 | Given by 福和會 | 3 | 0 |
-| Translated here | 45 | 8 |
-| **Total** | **56** | **8** |
+| Translated here | 47 | 8 |
+| **Total** | **60** | **8** |
 | of which held empty | 0 | 0 |
 
-## Events (56)
+## Events (60)
 
 | Date | Chinese title | English source | From | Slug |
 |---|---|---|---|---|
+| 2026-10-17 | 福和會射擊練習及花蓮歷史文化之旅 | Shooting practice and Hualien tour | translated | `shooting-practice-and-hualien-tour` |
+| 2026-09-12 | 「反共 2.0，21世紀重新省思：徹底清除共產主義」論壇 | Anti-communism 2.0 forum | translated | `anti-communism-2-0-forum` |
+| 2026-08-08 | 「民主之盾」台日美三邊合作機制倡議，第一次政經模擬推演 | Shield of Democracy, Taiwan–Japan–U.S. Trilateral Cooperation Mechanism Initiative : First Political‑Economic Simulation | en.md (shortened) | `shield-of-democracy-simulation` |
 | 2026-05-02 | 數位平台反詐欺治理國是論壇 | Digital platform anti-fraud forum | translated | `digital-platform-anti-fraud-forum` |
 | 2026-04-18 | 「走向文明或退回野蠻？台灣的抉擇」曹興誠講座 | Robert Tsao lecture | translated | `robert-tsao-lecture` |
 | 2026-04-11 | 「民主之盾：第一島鏈全社會韌性合作」論壇 | Shield of Democracy forum | translated | `shield-of-democracy-forum` |
@@ -99,13 +102,14 @@ A URL can hold only one form of a name, so the table is the record of the rest.
 | 2023-08-10 | 福和會生醫無人機參訪 | Biomedical and drone industry visit | translated | `biomedical-and-drone-industry-visit` |
 | 2023-08-01 | 林逸民理事長新書發表會 | Yi-Min Lin book launch | owner | `yi-min-lin-book-launch` |
 | 2023-07-01 | 福和會2023國安論壇 | National security forum | translated | `national-security-forum` |
+| 2023-04-13 | 福和會能源戰略參訪 | FRA Strategic Energy Industry Tour | en.md (reworded) | `energy-strategy-visit` |
 | 2023-04-08 | 福和會2023勞動力國是論壇 | Labor force forum | translated | `labor-force-forum` |
 | 2022-12-25 | 福和會共同主辦埔里紙教堂追思曾聖光祈禱音樂會 | Memorial concert for Jonathan Tseng | owner | `memorial-concert-for-jonathan-tseng` |
 | 2022-10-22 | 福和會2022勞動力國是論壇 | Labor force forum | translated | `labor-force-forum` |
 | 2022-08-20 | 福和會參與共同主辦「台灣摯友日本前首相安倍晉三慈善追思音樂會」 | Memorial concert for Shinzo Abe | translated | `memorial-concert-for-shinzo-abe` |
 | 2022-03-02 | 福和會歡迎美國前國務卿龐培歐訪台 | FRA Welcomed Former US Secretary of State Pompeo Visiting Taiwan | en.md (shortened) | `pompeo-visits-taiwan` |
 | 2022-01-27 | 日本疫情復燃，福和會承辦捐贈日本100台血氧計 | Oximeters donated to Japan | translated | `oximeters-donated-to-japan` |
-| 2022-01-15 | 福和會2022青年國安論壇 | FRA 2022 Youth National Security Confluence | en.md | `youth-national-security-confluence` |
+| 2022-01-15 | 福和會2022青年國安論壇 | FRA 2022 Youth National Security Forum | en.md (earlier title) | `youth-national-security-confluence` |
 | 2021-06-25 | 福和會捐贈日本40萬片口罩回報日本贈台灣疫苗 | Masks donated to Japan | translated | `masks-donated-to-japan` |
 | 2021-06-13 | 福和會參與在產經新聞登報感謝日本贈台灣疫苗 | Sankei Shimbun vaccine thank you advert | translated | `sankei-shimbun-vaccine-thank-you-advert` |
 | 2021-04-25 | 福和會2021健保國是論壇 | National health insurance forum | translated | `national-health-insurance-forum` |

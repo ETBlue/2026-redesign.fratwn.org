@@ -133,11 +133,13 @@ describe.skipIf(!built)('dist/: the section on the home page', () => {
       expect(start).toBeLessThan(html.indexOf('id="guests"'));
     });
   }
-  it('a title with no translation is shown in TW Mandarin, marked with lang', () => {
-    // 20260411 has only zh-tw.md.
+  it('a title is shown in the language of the page when the event has that translation', () => {
+    // 20260411 has en.md since the old site published its English text, so the
+    // English home page no longer falls back to TW Mandarin for it.
     const en = readFileSync(`${dist}/en/index.html`, 'utf8');
     const section = en.slice(en.indexOf('<section class="home-alliance"'));
-    expect(section).toMatch(/<a href="[^"]*" lang="zh-Hant">「民主之盾/);
+    expect(section).toMatch(/<a href="[^"]*2026-04-11-shield-of-democracy-forum\/">Shield of Democracy/);
+    expect(section).not.toMatch(/<a href="[^"]*" lang="zh-Hant">「民主之盾/);
     const zh = readFileSync(`${dist}/zh-tw/index.html`, 'utf8');
     const zhSection = zh.slice(zh.indexOf('<section class="home-alliance"'));
     expect(zhSection).toMatch(/<a href="[^"]*">「民主之盾/);

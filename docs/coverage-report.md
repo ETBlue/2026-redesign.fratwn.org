@@ -12,14 +12,14 @@ link that dies on launch day.
 
 | Kind | On the old site | In the redesign | Missing |
 |---|---:|---:|---:|
-| `event` | 56 | 56 | 0 |
-| `translation` | 119 | 119 | 0 |
-| `opinion` | 425 | 423 | 2 |
+| `event` | 60 | 60 | 0 |
+| `translation` | 152 | 152 | 0 |
+| `opinion` | 445 | 443 | 2 |
 | `publication` | 16 | 16 | 0 |
 | `article` | 8 | 8 | 0 |
 | `page-prose` | 8 | 8 | 0 |
-| `day-index` | 2088 | 2087 | 1 |
-| **Total** | **2720** | **2717** | **3** |
+| `day-index` | 2225 | 2224 | 1 |
+| **Total** | **2914** | **2911** | **3** |
 
 ## What "covered" means, per kind
 
@@ -29,7 +29,7 @@ link that dies on launch day.
 - `publication` — the PDF itself, in `src/assets/publications/`
 - `article` — a directory `src/content/articles/<YYYYMMDD>/` holding an `article.yaml`
 - `page-prose` — a Markdown file `src/content/pages/<page>/<locale>.md`
-- `day-index` — the day's own content, in `src/content/daily-news/days/<YYYY>/<YYYYMMDD>.yaml`. The index in `src/content/daily-news/archive.yaml` lists all 2,088 dates and nothing else, so a date there is not coverage on its own — the day file is.
+- `day-index` — the day's own content, in `src/content/daily-news/days/<YYYY>/<YYYYMMDD>.yaml`. The index in `src/content/daily-news/archive.yaml` lists all 2,225 dates and nothing else, so a date there is not coverage on its own — the day file is.
 
 ## Missing items
 
@@ -44,7 +44,7 @@ These are the only items allowed to be missing. Each one is named in
 needed.
 
 - `day-index` `2025-10-29` — https://www.fratwn.org/20251029.html answers HTTP 200 with a 140-byte stub: the page furniture and no news at all. The date is listed on the old index, but the old site serves no edition for it. Found by scripts/fetch-daily-news.mjs and recorded in docs/daily-news-fetch-report.md.
-- `opinion` `zh-tw:福和會「十分鐘知天下」每日國際新聞集錦` — A navigation link, not an opinion: the first card of legacy/Conserve.html points at DailyNews.html, which is another page of this site. 十分鐘知天下 is a tab of the 保守價值 strip now (VALUES_TAB_LABEL.dailyNews in src/lib/values-tabs.ts), so every page of the section links it, and the list holds published articles only. The page itself is fully covered — all 2,087 of its day pages are day-index items here. Owner decision 30, 2026-09-23.
+- `opinion` `zh-tw:福和會「十分鐘知天下」每日國際新聞集錦` — A navigation link, not an opinion: the first card of legacy/Conserve.html points at DailyNews.html, which is another page of this site. 十分鐘知天下 is a tab of the 保守價值 strip now (VALUES_TAB_LABEL.dailyNews in src/lib/values-tabs.ts), so every page of the section links it, and the list holds published articles only. The page itself is fully covered — all 2,224 of its day pages are day-index items here. Owner decision 30, 2026-09-23.
 - `opinion` `en:Pelosi has succeeded in highlighting Taiwan#2` — A repeated card, not a second article: legacy/ConserveEN.html has this card twice, next to each other, with the same link (https://taipeitimes.com/News/editorials/archives/2022/08/03/2003782874). The duplicate comes from the old site. The first copy is in src/content/opinions/en.yaml, so the article is still listed once.
 
 ## In the redesign but not on the old site
@@ -52,6 +52,7 @@ needed.
 Not a fault — new content is allowed. A sudden jump here usually means an id
 rule changed rather than that content appeared.
 
+- `translation`: 12 — `20191027-2/en`, `20191027-2/ja`, `20191027/en`, `20191027/ja`, `20201029/en`, `20201029/ja`, `20210105/en`, `20210105/ja`, `20210327/en`, `20210327/ja`, `20220302/en`, `20220302/ja`
 - `publication`: 6 — `FRAonTrumpQuitWHO.pdf`, `HealthCare.pdf`, `OpenLetterCH.pdf`, `OpenLetterEN.pdf`, `TheHills0604.pdf`, `Trump20202529.pdf`
 
 ## Links that still point at www.fratwn.org
@@ -89,4 +90,4 @@ _None._
 - `legacy/indexJP.html` — home page — same, in Japanese
 - `legacy/indexEN.html` — home page — same, in English
 - `legacy/fra.css` — the old stylesheet, replaced wholesale
-- `legacy/DailyNews2025.html` — a second index of the 365 days of 2025; `legacy/DailyNews.html` lists every one of those dates, and each is already a `day-index` item
+- `legacy/frai.css` — the old stylesheet of the translated event pages, replaced wholesale

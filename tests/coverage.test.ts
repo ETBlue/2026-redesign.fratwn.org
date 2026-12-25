@@ -39,12 +39,12 @@ import { SOURCES as OPINION_SOURCES } from '../scripts/extract-opinions.mjs';
  *   the RESULT      nothing is missing, apart from KNOWN_LOSSES
  *   the INSTRUMENT  the inventory still finds what it used to find
  *
- * The instrument checks are the counts below — 56 events, 425 opinion cards,
- * 2,088 day pages and so on. Without them an inventory that quietly stopped
+ * The instrument checks are the counts below — 60 events, 445 opinion cards,
+ * 2,225 day pages and so on. Without them an inventory that quietly stopped
  * matching a selector would report "nothing is missing" and be believed.
  *
- * The legacy side still counts 425 opinion cards and always will: that is what
- * the old page holds. The built side writes 423 — see the built-inventory test
+ * The legacy side still counts 445 opinion cards and always will: that is what
+ * the old page holds. The built side writes 443 — see the built-inventory test
  * and the gate's exception list.
  */
 
@@ -88,21 +88,21 @@ describe('the legacy inventory', () => {
   // The counts below are the shape of the old site, taken from the audit and
   // from the extractors that already parse these files. They are here so a
   // selector that stops matching fails loudly instead of shrinking the site.
-  it('finds the 56 events scripts/migrate-legacy.mjs writes', () => {
-    expect(ofKind(legacy, 'event')).toHaveLength(56);
+  it('finds the 60 events scripts/migrate-legacy.mjs writes', () => {
+    expect(ofKind(legacy, 'event')).toHaveLength(60);
   });
 
-  // 56 Chinese write-ups, 32 English, 31 Japanese. The English and Japanese
-  // ones come from 22 translated year-archive pages. 21 of those 22 were not in
+  // 60 TW Mandarin write-ups, 46 English, 46 Japanese. The English and Japanese
+  // ones come from 30 translated year-archive pages. 21 of those 22 were not in
   // the snapshot until 2026-09-21, and nothing counted them, so a lost
   // translation could not show up as a gap. It can now.
-  it('finds 119 translations: 56 zh-tw, 32 en, 31 ja', () => {
+  it('finds 152 translations: 60 zh-tw, 46 en, 46 ja', () => {
     const by = (locale: string) =>
       ofKind(legacy, 'translation').filter((i) => i.id.endsWith(`/${locale}`));
-    expect(by('zh-tw')).toHaveLength(56);
-    expect(by('en')).toHaveLength(32);
-    expect(by('ja')).toHaveLength(31);
-    expect(ofKind(legacy, 'translation')).toHaveLength(119);
+    expect(by('zh-tw')).toHaveLength(60);
+    expect(by('en')).toHaveLength(46);
+    expect(by('ja')).toHaveLength(46);
+    expect(ofKind(legacy, 'translation')).toHaveLength(152);
   });
 
   it('names the legacy page each translation was read from', () => {
@@ -111,10 +111,10 @@ describe('the legacy inventory', () => {
     }
   });
 
-  it('finds 425 opinion cards: 309 zh-tw, 59 ja, 57 en', () => {
+  it('finds 445 opinion cards: 329 zh-tw, 59 ja, 57 en', () => {
     const expected = OPINION_SOURCES.reduce((n: number, s: { expected: number }) => n + s.expected, 0);
-    expect(expected).toBe(425);
-    expect(ofKind(legacy, 'opinion')).toHaveLength(425);
+    expect(expected).toBe(445);
+    expect(ofKind(legacy, 'opinion')).toHaveLength(445);
   });
 
   it('finds the 16 publication PDFs of the About page desktop tree', () => {
@@ -154,7 +154,7 @@ describe('the built inventory', () => {
   });
 
   /**
-   * 423, not the legacy side's 425. Two cards are not written:
+   * 443, not the legacy side's 445. Two cards are not written:
    *
    * - One zh-tw card is a link to this site's own 十分鐘知天下 page, not an
    *   opinion (decision 30).
@@ -164,15 +164,18 @@ describe('the built inventory', () => {
    * scripts/extract-opinions.mjs drops both. The coverage gate below holds each
    * one as a named exception, so the drops are recorded rather than absorbed.
    */
-  it('has the 56 migrated events and the 423 opinion cards it writes', () => {
+  it('has the 60 migrated events and the 443 opinion cards it writes', () => {
     const written = OPINION_SOURCES.reduce((n: number, s: { written: number }) => n + s.written, 0);
-    expect(written).toBe(423);
-    expect(ofKind(built, 'event')).toHaveLength(56);
-    expect(ofKind(built, 'opinion')).toHaveLength(423);
+    expect(written).toBe(443);
+    expect(ofKind(built, 'event')).toHaveLength(60);
+    expect(ofKind(built, 'opinion')).toHaveLength(443);
   });
 
-  it('has one prose file per translation the old site carries', () => {
-    expect(ofKind(built, 'translation')).toHaveLength(119);
+  // 164, not the legacy side's 152. The old site took down the English and
+  // Japanese write-ups of six events after the first copy was saved. Those 12
+  // files stay here.
+  it('has a prose file for every translation the old site carries or carried', () => {
+    expect(ofKind(built, 'translation')).toHaveLength(164);
   });
 });
 
@@ -352,7 +355,7 @@ describe('legacyPublications', () => {
 describe('oldOriginLinks', () => {
   it('finds no link left that dies on launch day', async () => {
     // Task 9 removed the last ones: the gallery's data-archive attribute and
-    // the 2,088 hrefs in daily-news/archive.yaml.
+    // the 2,225 hrefs in daily-news/archive.yaml.
     expect(countedLinks(await oldOriginLinks())).toEqual([]);
   });
 

@@ -21,10 +21,10 @@ describe.skipIf(!existsSync(dist))('國際交流 by country (requires a prior `n
   it.each(LOCALES)('%s: the first page shows all events, with "all" active in the row', (locale) => {
     const html = page(`${locale}/international/`);
     const row = rowOf(html);
-    expect(row[0]).toMatchObject({ label: ALL_LABEL[locale], current: true, count: 14 });
+    expect(row[0]).toMatchObject({ label: ALL_LABEL[locale], current: true, count: 15 });
     expect(row[0].href).toMatch(new RegExp(`/${locale}/international/$`));
     expect(row.filter((r) => r.current)).toHaveLength(1);
-    expect(cards(html)).toBe(14);
+    expect(cards(html)).toBe(15);
     // The countries follow, the largest first.
     const counts = row.slice(1).map((r) => r.count);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
@@ -56,7 +56,7 @@ describe.skipIf(!existsSync(dist))('國際交流 by country (requires a prior `n
     expect(page('zh-tw/international/').match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]).toBe('國際交流');
     const line = (h: string) => h.match(/<p class="band-line">([^<]*)<\/p>/)![1];
     expect(line(html)).toBe(line(page('zh-tw/international/')));
-    expect(line(html)).toContain('14');
+    expect(line(html)).toContain('15');
     expect(page('en/international/us/')).toMatch(/<title>International Exchange United States — 福和會<\/title>/);
   });
 
