@@ -38,4 +38,10 @@ title: About
 - **2025.09.27** FRA 2025 Civil Defense Forum
 - **2025.10.18** The FRA Holds “Love, Faith, Courage” Memorial for Charlie Kirk – Calls Echo Across Society to Defend Freedom and Faith
 - **2025.10.18** FRA Hosts Second “Left-Right Forum.”
-- **2026.01.07** FRA Hosts Third “Left-Right Forum.”
+- **2026.01.17** FRA Hosts Third “Left-Right Forum.”
+- **2026.02.05** Civil Resilience in Responding to Emergencies: An Examination of Taiwan’s Civil Defense Architecture Forum
+- **2026.04.11** Shield of Democracy, The first island chain social resilience cooperation Forum
+- **2026.04.11~13** FRA 2026 Civil Defense Joint Exercise
+- **2026.04.18** Toward Civilization or Back to Barbarism? Taiwan’s Choice — Lecture by Robert Tsao
+- **2026.05.02** National Forum on Digital Platform Anti‑Fraud Governance
+- **2026.08.08~09** Shield of Democracy, Taiwan–Japan–U.S. Trilateral Cooperation Mechanism Initiative : First Political‑Economic Simulation

@@ -20,10 +20,10 @@ describe('parseTimeline', () => {
   it('refuses a list line it cannot read', () => {
     expect(() => parseTimeline('- no date here')).toThrow(/cannot read/);
   });
-  it('the three files: 45, 37 and 31 entries', () => {
-    expect(parseTimeline(md('zh-tw'))).toHaveLength(45);
-    expect(parseTimeline(md('en'))).toHaveLength(37);
-    expect(parseTimeline(md('ja'))).toHaveLength(31);
+  it('the three files: 48, 43 and 37 entries', () => {
+    expect(parseTimeline(md('zh-tw'))).toHaveLength(48);
+    expect(parseTimeline(md('en'))).toHaveLength(43);
+    expect(parseTimeline(md('ja'))).toHaveLength(37);
   });
 });
 
@@ -47,13 +47,13 @@ describe('mergeTimeline', () => {
   it('en and ja show every entry of the full list once', () => {
     const fullList = parseTimeline(md('zh-tw'));
     const en = mergeTimeline(fullList, parseTimeline(md('en')), SAME_ENTRY.en);
-    // 45 of the full list, and one entry only en has (2020.07.11).
-    expect(en).toHaveLength(46);
-    expect(en.filter((e) => e.lang).length).toBe(45 - 36);
-    expect(en.find((e) => e.key === '2026-01-17#0')!.date).toBe('2026.01.07');
+    // 48 of the full list, and one entry only en has (2020.07.11).
+    expect(en).toHaveLength(49);
+    expect(en.filter((e) => e.lang).length).toBe(48 - 42);
+    expect(en.find((e) => e.key === '2026-01-17#0')!.date).toBe('2026.01.17');
     const ja = mergeTimeline(fullList, parseTimeline(md('ja')), SAME_ENTRY.ja);
-    expect(ja).toHaveLength(45);
-    expect(ja.filter((e) => e.lang).length).toBe(45 - 31);
+    expect(ja).toHaveLength(48);
+    expect(ja.filter((e) => e.lang).length).toBe(48 - 37);
     for (const list of [en, ja]) expect(new Set(list.map((e) => e.key)).size).toBe(list.length);
   });
 });
@@ -77,10 +77,10 @@ describe('the event page of an entry', () => {
     expect(eventIdFor('2025-10-18#0', eventIds)).toBe('20251018-2');
     expect(eventIdFor('2025-10-18#1', eventIds)).toBe('20251018');
   });
-  it('42 of the 45 entries have an event page, each event at most once, and every id exists', () => {
+  it('45 of the 48 entries have an event page, each event at most once, and every id exists', () => {
     const ids = full.map((e) => eventIdFor(e.key, eventIds)).filter(Boolean) as string[];
-    expect(ids).toHaveLength(42);
-    expect(new Set(ids).size).toBe(42);
+    expect(ids).toHaveLength(45);
+    expect(new Set(ids).size).toBe(45);
     for (const id of ids) expect(eventIds.has(id), id).toBe(true);
     for (const key of Object.keys(ENTRY_EVENT)) expect(full.some((e) => e.key === key), key).toBe(true);
   });

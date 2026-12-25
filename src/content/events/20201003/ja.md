@@ -1,5 +1,5 @@
 ---
-title: 福和会2020健康保険全国大会
+title: FRA 2020 ヘルスケア ナショナル コンフルエンス
 summary: FTV
 translation: human
 ---
