@@ -475,3 +475,73 @@ describe('parseEvents (a wrapper with no id of its own)', () => {
     expect(event.anchor).toBe('FRA1027d');
   });
 });
+
+// Real markup from legacy/Domestic2019.html: the wrapper closes after the first
+// two photos, and the rest of the photos sit in a sibling div before the rule.
+// The second photo has no class="thumbnail". The social icons follow the last
+// event with no rule in between.
+const photosAfterWrapperHtml = `
+<div><p class="title" id="FRA0822GG">怪怪貿易有限公司參訪</p>
+<article><b>2019年8月22日<br></b><p>正文。</p></article>
+<img src="images/G&GLOGO.jpg"/>
+<img src="images/20190822_1.jpg"/> </div>
+<div>
+<img src="images/20190822_12.jpg"/>
+<a href="images/20190822_2.jpg"><img src="images/20190822_2.jpg" class="thumbnail"/></a> </div>
+<div style="background-color: lightseagreen; width: 100%;height: 5px;"></div>
+<div><p class="title" id="FRA0317">「迷失的台灣財經政策」座談會</p>
+<article><b>2019年3月17日<br></b><p>正文。</p></article>
+<img src="images/20190317_1.jpg"/> </div>
+<div><a href="images/20190317_2.jpg"><img src="images/20190317_2.jpg" class="thumbnail"/></a></div>
+<div class="footlogo"><img src="images/FRAlogo.png"/></div>
+<img src="images/facebook.svg"/>
+`;
+
+describe('parseEvents (photos outside the wrapper, and photos that are not thumbnails)', () => {
+  const events = parseEvents(photosAfterWrapperHtml, 'domestic');
+
+  it('keeps every photo of the event, in page order, the hero first', () => {
+    expect(events[0].hero).toBe('G&GLOGO.jpg');
+    expect(events[0].gallery).toEqual([
+      'G&GLOGO.jpg', '20190822_1.jpg', '20190822_12.jpg', '20190822_2.jpg',
+    ]);
+  });
+
+  it('stops at the rule, so the next event keeps its own photos only', () => {
+    expect(events[1].gallery).toEqual(['20190317_1.jpg', '20190317_2.jpg']);
+  });
+
+  it('leaves the icons and the logo at the foot of the page out', () => {
+    for (const e of events) {
+      expect(e.gallery).not.toContain('facebook.svg');
+      expect(e.gallery).not.toContain('FRAlogo.png');
+    }
+  });
+});
+
+// Real markup from legacy/Domestic2023.html: two different events carry the
+// same id. The first one's id is wrong (its date is 1 July), the second one's
+// is right.
+const sharedIdHtml = `
+<div id="20230413"><p class="title">福和會2023國安論壇</p>
+<article><b>2023年7月1日<br></b><p>正文一。</p></article>
+<img src="images/20230701_04.jpg"/></div>
+<div id="20230413"><p class="title">福和會能源戰略參訪</p>
+<article><b>2023年4月13日<br></b><p>正文二。</p></article>
+<img src="images/20230413_03.jpg"/></div>
+`;
+
+describe('parseEvents (one id on two events of different dates)', () => {
+  const events = parseEvents(sharedIdHtml, 'domestic');
+
+  it('keeps both events', () => {
+    expect(events.map((e) => e.date)).toEqual(['2023-07-01', '2023-04-13']);
+  });
+
+  it('gives the plain date slug to the event whose date matches the id', () => {
+    const aliases = assignSlugs(events);
+    expect(events.map((e) => e.slug)).toEqual(['20230701', '20230413']);
+    // The old page's #20230413 lands on the first block that carries it.
+    expect(aliases).toEqual({ '20230413': '20230701' });
+  });
+});

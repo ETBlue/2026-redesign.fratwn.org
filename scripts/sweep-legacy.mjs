@@ -11,7 +11,7 @@
 //
 //   1. It crawls. Start at the three home pages, follow every internal .html
 //      link, and keep going. Day pages are not followed — legacy/daily/ already
-//      holds all 2,088 of them, and following them would bury the result.
+//      holds all 2,225 of them, and following them would bury the result.
 //   2. It guesses names. The old site names its files by hand and the pattern is
 //      not consistent: Domestic puts the locale BEFORE the year
 //      (DomesticEN2020.html), International puts it AFTER
@@ -76,7 +76,7 @@ export function candidatePaths() {
  * A day page, or an asset. Not followed by the crawl.
  *
  * legacy/daily/ holds one file per day page already, and legacy/2020news/ holds
- * the eight statement pages. Following 2,088 day links would turn the report
+ * the eight statement pages. Following 2,225 day links would turn the report
  * into a list of things that are not missing.
  */
 export const isDayPage = (path) => /^\d{4}news\/\d{8}\.html$/.test(path) || /^\d{8}\.html$/.test(path);
@@ -113,15 +113,14 @@ export const isArchivePage = (html) => html.includes('class="title"');
 /**
  * Live pages with no `class="title"` that are still kept, and why.
  *
- * Only one, and it holds no content of its own: DailyNews2025.html is a second
- * index of the 365 days of 2025, every one of which legacy/DailyNews.html
- * already lists. It is saved so the snapshot holds every file the old site
- * serves (decision 18), and it is NOT added to the day-index sources, because
- * that would count all 365 days twice.
+ * Only one: DailyNews2025.html, the index of the 365 days of 2025. It has no
+ * event titles, so the archive check alone would not keep it. Since the old
+ * site took 2025 out of DailyNews.html it is the only index of that year, and
+ * scripts/extract-daily-news.mjs reads it.
  */
 export const NON_ARCHIVE_KEEP = {
   'DailyNews2025.html':
-    'a second index of the 365 days of 2025; legacy/DailyNews.html already lists every one',
+    'the index of the 365 days of 2025; scripts/extract-daily-news.mjs reads it',
 };
 
 /** Where a live path would sit in legacy/, or null when the rule is unknown. */

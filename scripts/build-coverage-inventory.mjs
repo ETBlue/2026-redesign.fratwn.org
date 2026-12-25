@@ -64,7 +64,7 @@ export const COVERAGE_RULES = {
   'page-prose': 'a Markdown file `src/content/pages/<page>/<locale>.md`',
   'day-index':
     "the day's own content, in `src/content/daily-news/days/<YYYY>/<YYYYMMDD>.yaml`. " +
-    'The index in `src/content/daily-news/archive.yaml` lists all 2,088 dates and nothing ' +
+    'The index in `src/content/daily-news/archive.yaml` lists all 2,225 dates and nothing ' +
     'else, so a date there is not coverage on its own — the day file is.',
 };
 
@@ -112,13 +112,11 @@ export const NOT_CONTENT = {
   'legacy/indexJP.html': 'home page — same, in Japanese',
   'legacy/indexEN.html': 'home page — same, in English',
   'legacy/fra.css': 'the old stylesheet, replaced wholesale',
+  'legacy/frai.css': 'the old stylesheet of the translated event pages, replaced wholesale',
   // Until 2026-09-21 the 22 translated archive pages were listed here as "not
   // content", on the grounds that they only repeat events already counted. The
   // effect was that nothing counted them at all, and 21 of the 22 were not even
   // in the snapshot. The `translation` kind counts them now. See decision 27.
-  'legacy/DailyNews2025.html':
-    'a second index of the 365 days of 2025; `legacy/DailyNews.html` lists every ' +
-    'one of those dates, and each is already a `day-index` item',
 };
 
 const exists = async (path) => {
@@ -463,7 +461,7 @@ export const KNOWN_LOSSES = {
       'at DailyNews.html, which is another page of this site. 十分鐘知天下 is a tab of the ' +
       '保守價值 strip now (VALUES_TAB_LABEL.dailyNews in src/lib/values-tabs.ts), so every ' +
       'page of the section links it, and the list holds published articles only. The page ' +
-      'itself is fully covered — all 2,087 of its day pages are day-index items here. ' +
+      'itself is fully covered — all 2,224 of its day pages are day-index items here. ' +
       'Owner decision 30, 2026-09-23.',
     // The old English page shows this card twice in a row, with the same link.
     // The first copy is written; this second copy is not. Dropped by
@@ -621,7 +619,7 @@ export function unclaimedLegacyFiles(legacy, files, alsoRead = new Set()) {
  * The legacy HTML this inventory is allowed to read.
  *
  * legacy/daily/ is excluded on purpose. Those files are the fetched day pages
- * from Task 5 — 2,088 of them, one per `day-index` item, already counted from
+ * from Task 5 — 2,225 of them, one per `day-index` item, already counted from
  * the index pages. Walking them here would list every one as an unclaimed file
  * and bury the report.
  */

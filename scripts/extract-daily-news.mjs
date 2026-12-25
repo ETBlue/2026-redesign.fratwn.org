@@ -1,8 +1,8 @@
 // scripts/extract-daily-news.mjs
 //
-// Turns the six 十分鐘知天下 index pages — legacy/DailyNews.html plus the five
+// Turns the seven 十分鐘知天下 index pages — legacy/DailyNews.html plus the six
 // legacy/DailyNews20YY.html yearly archives — into one checked-in list of the
-// 2,088 day pages, src/content/daily-news/archive.yaml.
+// 2,225 day pages, src/content/daily-news/archive.yaml.
 //
 // The archive holds dates and nothing else. The day pages are migrated too
 // (decision 19), and the index page builds each link from the date, so no URL
@@ -16,13 +16,15 @@ import { parseHTML } from 'linkedom';
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 
 /**
- * DailyNews.html is the live index and covers 2025–2026; each yearly file
+ * DailyNews.html is the live index and covers 2026 (it also held 2025 until the
+ * old site moved that year into DailyNews2025.html); each yearly file
  * covers exactly its own year. `expected` counts only day links — see
  * DailyNews2020.html below, where that is emphatically not the same as "links
  * on the page".
  */
 export const SOURCES = [
-  { file: 'legacy/DailyNews.html', expected: 587 },
+  { file: 'legacy/DailyNews.html', expected: 359 },
+  { file: 'legacy/DailyNews2025.html', expected: 365 },
   { file: 'legacy/DailyNews2024.html', expected: 366 },
   { file: 'legacy/DailyNews2023.html', expected: 365 },
   { file: 'legacy/DailyNews2022.html', expected: 365 },
@@ -30,15 +32,15 @@ export const SOURCES = [
   { file: 'legacy/DailyNews2020.html', expected: 49 },
 ];
 
-export const EXPECTED_TOTAL = 2088;
+export const EXPECTED_TOTAL = 2225;
 
 /**
  * The archive is not every calendar day. 2021 is nine days short, 2020 starts in
- * November, and 2026 ends on the 10th of August — the days missing here are
+ * November, and 2026 ends on the 25th of December — the days missing here are
  * missing from the live site too, so none of them may be synthesised.
  */
 export const EXPECTED_BY_YEAR = {
-  2026: 222,
+  2026: 359,
   2025: 365,
   2024: 366,
   2023: 365,
@@ -51,7 +53,7 @@ export const EXPECTED_BY_YEAR = {
  * hrefs are authored with literal padding *inside* the attribute —
  * `href="\t20260810\n.html"` — so whitespace is stripped rather than trimmed,
  * exactly as in extract-opinions.mjs. A .trim() here leaves every single one of
- * the 2,088 URLs with a newline in the middle of it.
+ * the 2,225 URLs with a newline in the middle of it.
  */
 export const tighten = (s) => (s ?? '').replace(/\s+/g, '');
 

@@ -84,8 +84,10 @@ const imageName = (src) => src?.split('/').pop() ?? null;
  * eventParts() and segmentParts() below. Everything after the parts are in hand
  * is identical, so it lives here once.
  */
-function buildEvent({ titleEl, article, imgs, rawId }, section) {
+function buildEvent({ titleEl, article, imgs: allImgs, rawId }, section) {
   if (!titleEl) return null;
+  // A wrapper can hold the page's social icons too, when it is the last one.
+  const imgs = allImgs.filter((i) => !isFurniture(i));
   const title = titleEl.textContent.trim();
   if (!title || /^_+$/.test(title)) return null;
 
@@ -126,11 +128,12 @@ function buildEvent({ titleEl, article, imgs, rawId }, section) {
   const hero = imageName(
     imgs.find((i) => !i.classList.contains('thumbnail'))?.getAttribute('src'),
   );
-  const thumbs = imgs
-    .filter((i) => i.classList.contains('thumbnail'))
-    .map((i) => imageName(i.getAttribute('src')));
+  // Every photo of the block, in page order, the hero first. A second or third
+  // large photo has no class="thumbnail" either, so the gallery cannot be "the
+  // hero plus the thumbnails": that rule dropped 20190822_1.jpg and others.
+  const photos = imgs.map((i) => imageName(i.getAttribute('src')?.replace(/\s+/g, '')));
 
-  const gallery = [...new Set([hero, ...thumbs].filter(Boolean))];
+  const gallery = [...new Set([hero, ...photos].filter(Boolean))];
   if (gallery.length === 0) return null;
 
   // Layout containers ("PCT", "mobileT") also carry an id attribute, and every
@@ -208,6 +211,10 @@ function buildEvent({ titleEl, article, imgs, rawId }, section) {
 const isRule = (el) =>
   el.tagName === 'DIV' && /lightseagreen/i.test(el.getAttribute('style') ?? '');
 
+/** An icon or logo of the page itself: an .svg, or anything in the foot block. */
+const isFurniture = (img) =>
+  /\.svg$/i.test((img.getAttribute('src') ?? '').trim()) || Boolean(img.closest('.footlogo, footer'));
+
 const isTitle = (el) => el.tagName === 'P' && el.classList.contains('title');
 
 /** Wrappers: one p.title as a direct child, and no other p.title anywhere inside. */
@@ -243,7 +250,7 @@ function* flatten(document, wrapped) {
 }
 
 /** The flat shape: one parts record per rule-delimited run that has a title. */
-function segmentParts(document, wrapped) {
+function segmentParts(document, wrapped, wrapperParts = new Map()) {
   const out = [];
   let current = null;
   let pending = []; // images seen since the last rule, before any title opened
@@ -251,8 +258,18 @@ function segmentParts(document, wrapped) {
 
   for (const step of flatten(document, wrapped)) {
     if (step.wrapper) {
-      current = null;
+      // Photos that follow a wrapper, up to the next rule or title, belong to
+      // the wrapper's event. The 2019 pages close the wrapper after the first
+      // two photos and put the rest in a sibling div:
+      //
+      //     <div><p class="title">…</p><article>…</article><img><img></div>
+      //     <div><img><a><img class="thumbnail"></a> …</div>
+      //     <div style="…lightseagreen…"></div>
+      //
+      // Dropping them left those events with one photo each.
+      current = wrapperParts.get(step.wrapper) ?? null;
       pending = [];
+      seenTitle = true;
       continue;
     }
     const el = step.el;
@@ -267,6 +284,9 @@ function segmentParts(document, wrapped) {
     } else if (el.tagName === 'ARTICLE') {
       if (current && !current.article) current.article = el;
     } else if (el.tagName === 'IMG') {
+      // The social icons at the foot of the page follow the last event with no
+      // rule in between. They are page furniture, not photos of that event.
+      if (isFurniture(el)) continue;
       if (current) current.imgs.push(el);
       // Nothing above the page's first title belongs to an event: that region
       // is the logo, the wordmark, the menu and the year buttons. Buffering it
@@ -305,10 +325,10 @@ export function parseEvents(html, section) {
   // Wrapped events first; then the flat ones, from everything the wrappers
   // did not claim. A page may hold both shapes at once.
   const wrapped = new Set(wrappedBlocks(document));
-  const parts = [
-    ...[...wrapped].map((block) => {
+  const wrapperParts = new Map(
+    [...wrapped].map((block) => {
       const titleEl = block.querySelector('p.title');
-      return {
+      return [block, {
         titleEl,
         article: block.querySelector('article'),
         imgs: [...block.querySelectorAll('img')],
@@ -317,10 +337,12 @@ export function parseEvents(html, section) {
         // newer pages, `<p class="title" id="FRA1027d">` on the older ones —
         // and reading only the wrapper's left every 2018–2019 event anchorless.
         rawId: block.getAttribute('id') || titleEl?.getAttribute('id') || '',
-      };
+      }];
     }),
-    ...segmentParts(document, wrapped),
-  ];
+  );
+  // segmentParts runs first: it also hands each wrapper the photos that follow it.
+  const flat = segmentParts(document, wrapped, wrapperParts);
+  const parts = [...wrapperParts.values(), ...flat];
 
   const events = [];
   for (const part of parts) {
@@ -348,10 +370,13 @@ export function parseEvents(html, section) {
   };
 
   events.forEach((ev, i) => {
-    if (ev.legacyId) link(`id::${ev.legacyId}`, i);
-    // The anchor signal carries the date, which the legacyId signal above does
-    // not. It has to: the flat-shape pages reuse one anchor for two different
-    // events, and merging on the anchor alone would collapse them.
+    // The id signal carries the date. The old site reuses one id for two
+    // different events: Domestic2023.html marks both the 1 July forum and the
+    // 13 April visit `id="20230413"`. Merging on the id alone dropped the visit.
+    if (ev.legacyId) link(`id::${ev.date}::${ev.legacyId}`, i);
+    // The anchor signal carries the date for the same reason: the flat-shape
+    // pages reuse one anchor for two different events, and merging on the
+    // anchor alone would collapse them.
     if (ev.anchor) link(`anchor::${ev.date}::${ev.section}::${ev.anchor}`, i);
     if (ev.gallery[0]) link(`gal::${ev.date}::${ev.section}::${ev.gallery[0]}`, i);
     link(`title::${ev.date}::${ev.section}::${ev.title}`, i);
@@ -440,20 +465,18 @@ export const SOURCES = [
   ...Array.from({ length: 8 }, (_, i) => [`legacy/Domestic${2018 + i}.html`, 'domestic', 'zh-tw']),
   ...Array.from({ length: 7 }, (_, i) => [`legacy/International${2019 + i}.html`, 'international', 'zh-tw']),
 
-  // The 21 translated year archives, plus International2020JP.html which the
-  // snapshot already had. All 22 were live all along; only one was captured.
-  // scripts/sweep-legacy.mjs found the rest on 2026-09-21 and fetched them.
+  // The translated year archives. scripts/sweep-legacy.mjs found the first 22
+  // on 2026-09-21: all were live, and only International2020JP.html was in the
+  // first copy. The old site added DomesticEN2022-2025.html and
+  // DomesticJP2022-2025.html later in 2026.
   //
-  // The file names are the reason they were missed, and the reason this table
+  // The file names are the reason pages were missed, and the reason this table
   // cannot be written as one loop: Domestic puts the locale BEFORE the year,
   // International puts it AFTER.
   //
-  // The gaps in the year runs are real, not oversights. Domestic has no
-  // translated archive after 2021, and there is no International2020JP twin in
-  // the "after" order. Every combination was probed; these are the ones the
-  // origin serves.
-  ...Array.from({ length: 4 }, (_, i) => [`legacy/DomesticEN${2018 + i}.html`, 'domestic', 'en']),
-  ...Array.from({ length: 4 }, (_, i) => [`legacy/DomesticJP${2018 + i}.html`, 'domestic', 'ja']),
+  // Every combination was probed; these are the ones the origin serves.
+  ...Array.from({ length: 8 }, (_, i) => [`legacy/DomesticEN${2018 + i}.html`, 'domestic', 'en']),
+  ...Array.from({ length: 8 }, (_, i) => [`legacy/DomesticJP${2018 + i}.html`, 'domestic', 'ja']),
   ...Array.from({ length: 7 }, (_, i) => [`legacy/International${2019 + i}EN.html`, 'international', 'en']),
   ['legacy/International2020JP.html', 'international', 'ja'],
   ...[2019, 2021, 2022, 2023, 2024, 2025].map((y) => [`legacy/International${y}JP.html`, 'international', 'ja']),
@@ -487,9 +510,12 @@ export function mergeCrossFileDuplicates(events) {
   const canonical = [];
   for (const ev of events) {
     if (!ev.legacyId) { canonical.push(ev); continue; }
-    const seen = byLegacyId.get(ev.legacyId);
+    // Keyed by id AND date: two events that share an id but not a date are two
+    // events (see the id signal in parseEvents).
+    const key = `${ev.legacyId}::${ev.date}`;
+    const seen = byLegacyId.get(key);
     if (!seen) {
-      byLegacyId.set(ev.legacyId, ev);
+      byLegacyId.set(key, ev);
       canonical.push(ev);
     } else if (seen.body !== ev.body || seen.title !== ev.title) {
       seen.drift = true;
@@ -566,7 +592,24 @@ export async function buildCorpus() {
     });
   }
 
-  const byLegacyId = new Map(canonical.filter((e) => e.legacyId).map((e) => [e.legacyId, e]));
+  // An id can mark two events on different dates, so the date is tried first.
+  // The id alone still counts when exactly one event carries it: a translated
+  // page may print the dates of a multi-day event in another form.
+  const byIdAndDate = new Map(
+    canonical.filter((e) => e.legacyId).map((e) => [`${e.legacyId}::${e.date}`, e]),
+  );
+  const idGroups = new Map();
+  for (const e of canonical) {
+    if (e.legacyId) idGroups.set(e.legacyId, (idGroups.get(e.legacyId) ?? []).concat(e));
+  }
+  const byLegacyId = {
+    get(id, date) {
+      const exact = byIdAndDate.get(`${id}::${date}`);
+      if (exact) return exact;
+      const group = idGroups.get(id) ?? [];
+      return group.length === 1 ? group[0] : undefined;
+    },
+  };
 
   /**
    * Anchor → the Chinese events carrying it. An anchor is not unique across the
@@ -603,7 +646,7 @@ export async function buildCorpus() {
     const sameDay = bySectionDate.get(`${ev.section}::${ev.date}`) ?? [];
     const sameDate = byDate.get(ev.date) ?? [];
     const match =
-      (ev.legacyId && byLegacyId.get(ev.legacyId)) ||
+      (ev.legacyId && byLegacyId.get(ev.legacyId, ev.date)) ||
       (anchored.length === 1 ? anchored[0] : null) ||
       (sameDay.length === 1 ? sameDay[0] : null) ||
       // Last resort: one Chinese event on that day anywhere on the site. This

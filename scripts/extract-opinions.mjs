@@ -25,7 +25,7 @@ import { yamlEscape } from './migrate-legacy.mjs';
  * there is not an opinion; see SECTION_NAV_CARD below.
  */
 export const SOURCES = [
-  { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 309, written: 308 },
+  { locale: 'zh-tw', file: 'legacy/Conserve.html', expected: 329, written: 328 },
   { locale: 'ja', file: 'legacy/ConserveJP.html', expected: 59, written: 59 },
   { locale: 'en', file: 'legacy/ConserveEN.html', expected: 57, written: 56 },
 ];
