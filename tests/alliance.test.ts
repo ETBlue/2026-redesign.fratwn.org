@@ -143,3 +143,28 @@ describe.skipIf(!built)('dist/: the section on the home page', () => {
     expect(zhSection).toMatch(/<a href="[^"]*">「民主之盾/);
   });
 });
+
+// A globe is a seat, and a seat is for a person: a country's column has
+// none, and each person of 出訪交流 has one, as in 座上賓.
+describe('seats are for people', () => {
+  const css = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
+  const home = readFileSync(new URL('../src/components/HomeGuests.astro', import.meta.url), 'utf8');
+
+  it('a column of 國際夥伴交流 has a line and no seat', () => {
+    expect(css).not.toMatch(/\.ally-col::(before|after)/);
+    const col = css.match(/^\.ally-col \{[\s\S]*?\}/m)![0];
+    expect(col).toContain('border-top: 2px solid var(--table)');
+    // The line starts at the column's left edge: no transparent start.
+    expect(col).toContain('border-image: linear-gradient(90deg, var(--table) calc(100% - var(--ally-gap)), transparent calc(100% - var(--ally-gap))) 1;');
+    expect(css.match(/[^{}]*\{[^{}]*background: var\(--seat\)[^{}]*\}/g)!.filter((r) => r.includes('.ally-'))).toEqual([]);
+  });
+
+  it('a row of 出訪交流 is a guest row with a seat', () => {
+    const list = home.slice(home.indexOf('<ul class="guest-abroad-list"'), home.indexOf('</ul>', home.indexOf('<ul class="guest-abroad-list"')));
+    expect(list).toContain('<li class="guest">');
+    expect(list).toContain('<span class="guest-seat" aria-hidden="true"></span>');
+    expect(list).toContain('<a class="guest-name"');
+    // No look of its own: the guest row's rules apply.
+    expect(css).not.toMatch(/\.guest-abroad-list (li|a)\b/);
+  });
+});

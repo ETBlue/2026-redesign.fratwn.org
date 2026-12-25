@@ -69,13 +69,14 @@ The small globe stands for a seat at the table.
 
 | Rule | Why | Where |
 |---|---|---|
-| The globe is a bullet or a marker: the active item of a submenu, a list bullet, a mark on a line, a seat in the table picture. It is never an ornament before a heading. | A mark that is everywhere marks nothing. | `--seat` |
+| A globe is a seat, and a seat is for a person. A country or an organisation never gets a globe. A separator line never has a globe; the globes stand on the rows of people under it. | The table has people at it. A globe on a country's line would say the country is a person. | `--seat` |
+| The globe has two uses. (1) Seat: in a block about people the globe marks a person (座上賓, 出訪交流, roster cards, the table pictures). (2) Small marker: the active item of a submenu, a list bullet, an entry of 大事紀. It is never an ornament before a heading. | A mark that is everywhere marks nothing. | `.guest-seat`, `--seat` |
 | Flat shading: a base tone, a hard-edged shade, a small hard-edged highlight. | The other drawings on the site are flat. | `--seat`, `#ht-sphere`, `#rt-pewter` |
 | Two sets of tones: `--sv-pewter-*` for light grounds, `--sv-pewter-dark-*` for dark grounds. A dark container swaps the sets, so you never pick one by hand. | The base tone must be 3:1 on its ground. | `.home-guests, .site-footer, .band-head` in `base.css` |
 | A new dark container must be added to that rule. | Else its seats keep the tones for light grounds. | same rule |
-| No ring in a colour, no shadow. Where a seat sits on a line that passes it (大事紀), the line stops a few pixels before the seat, so the ground shows in the gap. Where a seat heads its own line (國際夥伴交流), it touches that line, and the line ends before the next seat. | A ring in a flat colour never matches the ground with its grain. | `border-image` on `.ally-col`, `.tl-entry` |
+| No ring in a colour, no shadow. Where a seat sits on a line that passes it (大事紀), the line stops a few pixels before the seat, so the ground shows in the gap. | A ring in a flat colour never matches the ground with its grain. | `border-image` on `.tl-entry` |
 
-![A seat at the head of its own line: they touch, and the line ends before the next seat](guide/seat-on-line.webp)
+![Guest rows: a seat before each person; the group's title has a line and no seat](guide/guest-rows.webp)
 
 ![Seats on a dark ground take the light tones](guide/seat-dark-ground.webp)
 
@@ -84,10 +85,17 @@ Where the globe is used today:
 | Place | Role |
 |---|---|
 | Submenu in the light strip (tab strips) | active item |
-| Heads of the three columns of 國際夥伴交流 | marker on a line |
 | 大事紀 entries | marker on a line |
-| 座上賓, roster cards, lists in 關於本會, the values row of the hero | bullet |
+| 座上賓 and 出訪交流 rows, roster cards | a seat: one person |
+| Lists in 關於本會, the values row of the hero | bullet |
 | The table pictures | a seat |
+
+Two kinds of group line. Neither has a globe:
+
+| Kind | Look | When | Example |
+|---|---|---|---|
+| Column head | A 2 px line in `--table` above a large name. The line starts at the column's left edge and ends before the next column. | The group is the subject. There are few groups, and each is a column. | 國際夥伴交流 (`.ally-col`) |
+| List group title | A small title with a 1 px line under it. | The group only sorts a list of rows. | 座上賓 (`.guest-group-title`) |
 
 ## 5. Shadows
 
