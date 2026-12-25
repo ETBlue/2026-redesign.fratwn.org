@@ -74,7 +74,7 @@ can bring them back.
 migration started.
 
 The archive index keeps the date so the count stays honest, and the coverage test
-lists it as the one allowed exception. All 2,087 other days are migrated.
+lists it as the one allowed exception. All 2,224 other days are migrated.
 
 ---
 
