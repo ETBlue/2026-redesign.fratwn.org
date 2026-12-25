@@ -31,7 +31,10 @@ jobs:
       SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || secrets.CLOUDFLARE_SITE_URL }}
       BASE_PATH: /
       # Search engines stay out unless the variable is set to 0.
-      SITE_NOINDEX: ${{ vars.CLOUDFLARE_SITE_NOINDEX == '0' && '0' || '1' }}
+      # Do not compare the variable with '0' here: an unset variable is null,
+      # and GitHub reads `null == '0'` as true. A set variable is a non-empty
+      # string, so `||` keeps it and gives 1 only when it is unset.
+      SITE_NOINDEX: ${{ vars.CLOUDFLARE_SITE_NOINDEX || '1' }}
     steps:
       - name: Check the site address
         run: |
