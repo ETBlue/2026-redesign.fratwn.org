@@ -185,4 +185,4 @@ Counted again on 2026-12-26.
 | Links to the old address left in the new site | 0 in the source, 0 in the 11,805 built files |
 | Old addresses that lead to the new site | 2,301 — every `.html` file the old site served. Each one lands on a page that exists. `npm run check:links` checks every forwarding page and every redirect rule of a build |
 | Tests | 1,494 pass, and pass again in America/New_York and in Asia/Tokyo |
-| Size of the repository | 385 MB of tracked content in 6,849 files. The migration plan set a limit of 400 MB. No test checks it |
+| Size of the repository | 385 MB of tracked content in 6,858 files. The migration plan set a limit of 400 MB. No test checks it |
