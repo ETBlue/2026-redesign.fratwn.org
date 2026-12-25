@@ -9,13 +9,13 @@ const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 describe('LEGACY_PATHS', () => {
   it('maps exactly the expected number of legacy paths', () => {
     // Guards against a path being added to LEGACY_PATHS without the corresponding
-    // stub being emitted, or removed without noticing. 2,156 = 3 home
+    // stub being emitted, or removed without noticing. 2,301 = 3 home
     // + 12 section (4 sections x 3 locales) + 8 Domestic years
-    // + 8 translated Domestic years + 7 International years
+    // + 16 translated Domestic years + 7 International years
     // + 7 English and 7 Japanese International years + DailyNews + LeftorRight
     // + 6 DailyNews year indexes + 8 statement pages
-    // + the 2,088 十分鐘知天下 day pages.
-    expect(Object.keys(LEGACY_PATHS)).toHaveLength(2156);
+    // + the 2,225 十分鐘知天下 day pages.
+    expect(Object.keys(LEGACY_PATHS)).toHaveLength(2301);
   });
   it('maps every legacy path to a target with a known locale', () => {
     for (const [file, target] of Object.entries(LEGACY_PATHS)) {
@@ -48,17 +48,17 @@ describe('LEGACY_PATHS', () => {
    * The two sections spell the name differently, which is why the gap went
    * unnoticed: Domestic puts the locale before the year, International after.
    */
-  it('maps the 4 English and 4 Japanese Domestic year archives', () => {
-    for (let y = 2018; y <= 2021; y++) {
+  it('maps the 8 English and 8 Japanese Domestic year archives', () => {
+    for (let y = 2018; y <= 2025; y++) {
       expect(LEGACY_PATHS[`DomesticEN${y}.html`], `DomesticEN${y}.html`)
         .toEqual({ locale: 'en', path: `domestic/${y}/` });
       expect(LEGACY_PATHS[`DomesticJP${y}.html`], `DomesticJP${y}.html`)
         .toEqual({ locale: 'ja', path: `domestic/${y}/` });
     }
-    // 2022 onward were never published in English or Japanese. A stub for one
-    // would be a new URL, not a redirect.
-    expect(LEGACY_PATHS['DomesticEN2022.html']).toBeUndefined();
-    expect(LEGACY_PATHS['DomesticJP2022.html']).toBeUndefined();
+    // 2026 has no year page in any language. A stub for one would be a new
+    // URL, not a redirect.
+    expect(LEGACY_PATHS['DomesticEN2026.html']).toBeUndefined();
+    expect(LEGACY_PATHS['DomesticJP2026.html']).toBeUndefined();
   });
 
   it('maps the 7 English and 7 Japanese International year archives', () => {

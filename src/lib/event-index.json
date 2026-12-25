@@ -145,6 +145,11 @@
     "slug": "labor-force-forum"
   },
   {
+    "id": "20230413",
+    "date": "2023-04-13",
+    "slug": "energy-strategy-visit"
+  },
+  {
     "id": "20230701",
     "date": "2023-07-01",
     "slug": "national-security-forum"
@@ -278,5 +283,20 @@
     "id": "20260502",
     "date": "2026-05-02",
     "slug": "digital-platform-anti-fraud-forum"
+  },
+  {
+    "id": "20260808",
+    "date": "2026-08-08",
+    "slug": "shield-of-democracy-simulation"
+  },
+  {
+    "id": "20260912",
+    "date": "2026-09-12",
+    "slug": "anti-communism-2-0-forum"
+  },
+  {
+    "id": "20261017",
+    "date": "2026-10-17",
+    "slug": "shooting-practice-and-hualien-tour"
   }
 ]

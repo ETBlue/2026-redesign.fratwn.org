@@ -30,7 +30,7 @@ export interface LegacyTarget {
    * Does this stub need the #anchor script?
    *
    * Only the pages that carried `#YYYYMMDD` deep links do — the section
-   * listings and the year archives. The 2,088 day-page stubs do not, and the
+   * listings and the year archives. The 2,225 day-page stubs do not, and the
    * script inlines the whole EVENT_ANCHORS table, so shipping it on every one
    * of them would add about 20 MB of identical JavaScript to `dist/`.
    *
@@ -121,7 +121,9 @@ function build(): Record<string, LegacyTarget> {
   for (let y = 2018; y <= 2025; y++) {
     map[`Domestic${y}.html`] = { locale: 'zh-tw', path: `domestic/${y}/` };
   }
-  for (let y = 2018; y <= 2021; y++) {
+  // The translated Domestic archives stopped at 2021 until late 2026, when the
+  // old site added 2022 to 2025 in both languages.
+  for (let y = 2018; y <= 2025; y++) {
     map[`DomesticEN${y}.html`] = { locale: 'en', path: `domestic/${y}/` };
     map[`DomesticJP${y}.html`] = { locale: 'ja', path: `domestic/${y}/` };
   }
@@ -140,13 +142,13 @@ function build(): Record<string, LegacyTarget> {
 
   // The old 十分鐘知天下 year indexes. Since Task 10b each year is its own page
   // here too, so each of these lands on the matching year rather than on one
-  // 64,000px-tall list of all 2,088 dates. `DailyNews.html` stays on the archive
+  // 64,000px-tall list of every date. `DailyNews.html` stays on the archive
   // index above: it was the index of every year, and that path now serves the
   // newest year with the selector for the rest.
   //
   // 2026 has no entry because the old site never published a DailyNews2026.html.
   // A day index never carried a `#YYYYMMDD` deep link to an event, so the anchor
-  // script is off, exactly as it is on the 2,088 day stubs.
+  // script is off, exactly as it is on the day stubs.
   for (let y = 2020; y <= 2025; y++) {
     map[`DailyNews${y}.html`] = { locale: 'zh-tw', path: yearPath(y), anchors: false };
   }
@@ -162,7 +164,7 @@ function build(): Record<string, LegacyTarget> {
     map[`2020news/Z${article.id}.html`] = { locale: 'zh-tw', path: articlePath(article) };
   }
 
-  // The 2,088 十分鐘知天下 day pages. The old site filed them under two shapes —
+  // The 2,225 十分鐘知天下 day pages. The old site filed them under two shapes —
   // `20260810.html` at the root and `2024news/20241231.html` in a yearly
   // directory — and both are real inbound URLs, so each day is served back at
   // the exact spelling it had. Which shape a day used is in
@@ -191,7 +193,7 @@ export const MISSING_DAYS: ReadonlySet<string> = new Set(dayIndex.missing);
 // 2,156 entries: 5 standalone + 4 sections x 3 locales (12) + 8 Domestic years
 // + 8 translated Domestic years + 7 International years + 7 English and 7
 // Japanese International years + 6 十分鐘知天下 year indexes + the 8
-// `2020news/Z*.html` statement pages + the 2,088 day pages. Every consumer that
+// `2020news/Z*.html` statement pages + the 2,225 day pages. Every consumer that
 // iterates this map (the legacy-stub endpoint, the report's file count) should
 // assert against this length rather than hardcoding the number a second time.
 export const LEGACY_PATHS: Record<string, LegacyTarget> = build();

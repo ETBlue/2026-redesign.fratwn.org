@@ -1,0 +1,26 @@
+---
+title: "Shield of Democracy, The first island chain social resilience cooperation forum"
+summary: "On April 11, FRA hosted the ‘Shield of Democracy: First Island Chain Whole‑of‑So"
+translation: human
+---
+On April 11, FRA hosted the ‘Shield of Democracy: First Island Chain Whole‑of‑Society Resilience Cooperation  Forum’ at the Regent Taipei. The forum brought together national defense and strategic experts from the United States, Japan, South Korea, the Philippines, and other countries — including former U.S. Indo‑Pacific Command Army Commander General Charles A. Flynn, former Chief of Staff of the Japan Joint Staff Shigeru Iwasaki, former Deputy Commander of the ROK–U.S. Combined Forces Command Lieutenant General In Ho‑young, and former Deputy Commander of the Philippine ArmyLeodevic B. Guinid.
+
+Participants jointly examined how, in the face of China’s military coercion, gray‑zone intimidation, and cognitive warfare, the countries of the First Island Chain can integrate the capacities of government, industry, and civil society to build whole‑of‑society defense resilience.
+
+In his opening remarks, Minister of Foreign Affairs Lin Chia‑lung stated that the First Island Chain should be regarded as a single theater of operations. The Taiwan Strait, East China Sea, South China Sea, and the Bashi Channel have already formed an interconnected strategic space for authoritarian expansion. Countries can no longer defend themselves in isolation; instead, they must move toward collective cooperation and establish a defense architecture built on shared situational awareness, early warning, and coordinated deployment.
+
+He emphasized that unmanned systems are at the core of asymmetric strategy, integrating low‑altitude governance — from coastal patrols and disaster response to outlying‑island logistics — into national resilience. He advocated for Taiwan to become the Indo‑Pacific hub for unmanned systems, a key node in the democratic supply chain, and an international training platform.
+
+Minister Lin further noted that the ‘Shield of Democracy’ is not a static wall, but a dynamic network sustained by forward deployment, unmanned systems, and non‑PRC supply chains. He expressed hope that the First Island Chain can be transformed from a frontline into a chain of stability, cooperation, and freedom, echoing President Lai Ching‑te’s ‘Four Pillars of Peace,’ particularly the principles of defense resilience and economic security.
+
+FRA Honorary Chairman Tommy Lin summarized the division of roles within the First Island Chain: Japan contributes defense leadership and innovation; South Korea provides industrial strength; Taiwan offers democratic values and its central role in semiconductors; and the Philippines brings geographic and maritime advantages. Only through the close interlinking of these four partners can the region effectively respond to rising international tensions.”
+
+The forum centered on whole‑of‑society resilience cooperation. In his introductory remarks, FRA Chairman Dr. Jason YS Chen noted that lessons drawn from the Russia–Ukraine war show that unmanned aerial systems have become a decisive element in modern conflict. He emphasized that Taiwan must adapt its existing technologies to wartime scenarios and strengthen innovative exchanges with allied partners.
+
+In an interview, former U.S. Pacific Army Commander General Flynn emphasized that global developments demonstrate the continued presence of malign regimes that cannot be placated. He stated that the responsibility for prevailing in such circumstances rests with both governments and their citizens, and that every Taiwanese citizen should consider their personal duty in self‑defense — noting that ‘being prepared is always better than being unprepared.’
+
+He affirmed that Taiwan’s efforts to strengthen whole‑of‑society defense capabilities contribute meaningfully to preventing conflict. Flynn further suggested that Taiwan should adopt innovative approaches to overcome limitations on joint exercises, such as inviting allied forces to train in Taiwan or sending Taiwanese troops abroad to participate in partner‑nation activities, thereby enhancing the effectiveness of the alliance network.
+
+Flynn also underscored that U.S. arms sales to Taiwan are part of a long‑standing relationship and that China cannot interfere with this process.
+
+This forum not only consolidated the intellectual resources of First Island Chain allied think tanks, but also elevated discussions to strategic and international perspectives through closed‑door meetings, demonstrating Taiwan’s determination to proactively connect with the democratic camp. From the concept of a single theater, to the deployment of unmanned systems, to supply‑chain resilience, each component underscored the necessity of peacetime governance and cooperation. Only through continuous innovation and the accumulation of mutual trust can democracies shift from passive defense to proactive posture in the face of authoritarian threats, safeguarding regional peace and freedom. The Fuhe Association will continue to advance this platform and promote further multinational initiatives, strengthening Taiwan as a solid pillar of the Shield of Democracy.

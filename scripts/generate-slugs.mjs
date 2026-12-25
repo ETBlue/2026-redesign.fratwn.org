@@ -158,8 +158,19 @@ const ENGLISH_OVERRIDES = {
   20260411: { text: 'Shield of Democracy forum', from: 'translated' },
   20260418: { text: 'Robert Tsao lecture', from: 'translated' },
   20260502: { text: 'Digital platform anti-fraud forum', from: 'translated' },
+  20260912: { text: 'Anti-communism 2.0 forum', from: 'translated' },
+  20261017: { text: 'Shooting practice and Hualien tour', from: 'translated' },
 
   // --- events whose en.md title is a headline, not a name ---
+  // "FRA 2022 Youth National Security Forum". The old site's English title said
+  // "Confluence" when the slug was reviewed and now says "Forum". The reviewed
+  // slug stays, so the URL does not change.
+  20220115: { text: 'Youth national security confluence', from: 'en.md (earlier title)' },
+  // "FRA Strategic Energy Industry Tour" — reworded to match the other visits.
+  20230413: { text: 'Energy strategy visit', from: 'en.md (reworded)' },
+  // "Shield of Democracy, Taiwan–Japan–U.S. Trilateral Cooperation Mechanism
+  //  Initiative : First Political‑Economic Simulation"
+  20260808: { text: 'Shield of Democracy simulation', from: 'en.md (shortened)' },
   // "FRA Welcomed Former US Secretary of State Pompeo Visiting Taiwan"
   20220302: { text: 'Pompeo visits Taiwan', from: 'en.md (shortened)' },
   // "“Towards Permanent World Peace: The Shared Mission of the US and Taiwan”forum"

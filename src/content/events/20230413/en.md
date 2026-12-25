@@ -1,0 +1,18 @@
+---
+title: FRA Strategic Energy Industry Tour
+summary: The FRA 2023 Energy Strategy Visit focused on two critical pillars of Taiwan’s f
+translation: human
+---
+The FRA 2023 Energy Strategy Visit focused on two critical pillars of Taiwan’s future security: battery energy storage, a key component of national energy resilience, and unmanned aerial vehicles (UAVs) and missiles, which are central to modern defense operations. To deepen understanding of these strategic sectors, the delegation visited Bipower, a leading battery manufacturer, followed by the National Chung‑Shan Institute of Science and Technology (NCSIST), the core institution responsible for the military’s research and technological development.
+
+In the morning, the delegation visited Bipower, a company that began with electric mobility scooters and later advanced into the development of lithium iron phosphate (LFP) batteries. Founder Wu Bi‑xiang personally hosted the visit, recounting how his lifelong passion for invention led him into entrepreneurship. Today, Bipower’s batteries serve as critical components in platforms ranging from spacecraft to submarines.
+
+Bipower conducted live safety demonstrations comparing mainstream ternary lithium batteries with its own LFP batteries. When a ternary lithium battery was punctured, it immediately emitted sparks, exploded, and burst into flames—illustrating its high energy density but also its high inherent risk. In contrast, Bipower’s LFP battery remained remarkably stable after puncture; its battery‑management circuitry automatically isolated the damaged cell, and the pack continued functioning even when submerged in water.
+
+Founder Wu further demonstrated the robustness of the technology by striking the battery pack of a running electric vehicle with a stone. The vehicle’s operation remained completely unaffected, underscoring the exceptional safety and durability of Bipower’s LFP battery systems.
+
+Bipower also presented each member of the FRA delegation with a solar‑powered desk lamp, a product the company developed in cooperation with the United Nations for charitable distribution in Africa. In regions without access to electricity, the lamp’s solar panel generates power during the day and stores it in the battery, providing a reliable light source at night. Beyond benefiting communities across African nations, the device is also highly useful for disaster preparedness, outdoor activities, and camping, demonstrating Bipower’s commitment to both humanitarian impact and practical resilience.
+
+In the afternoon, the delegation visited the National Chung‑Shan Institute of Science and Technology (NCSIST). Guided by NCSIST volunteer docents, the group learned about the institute’s history and its extensive contributions to Taiwan’s defense technology. The visit covered NCSIST’s development of fighter aircraft, trainer aircraft, unmanned aerial vehicles, and the Thunderbolt‑2000 (RT‑2000) multiple‑launch rocket system, a key asset for counter‑amphibious operations. The delegation also viewed various rocket systems of different ranges and NCSIST’s portfolio of indigenously developed missiles, including the Tien Kung (Sky Bow) air‑defense missile series and the Hsiung Feng anti‑ship missile family.
+
+Participants then experienced the 360‑degree panoramic flight simulator, which recreated the sensation of carrying out a mission aboard a Black Hawk helicopter—a highly immersive and realistic experience.
