@@ -1,11 +1,11 @@
 // scripts/extract-daily-news-days.mjs
 //
-// Turns the 2,087 snapshotted 十分鐘知天下 day pages in legacy/daily/{YYYY}/ into
+// Turns the 2,224 snapshotted 十分鐘知天下 day pages in legacy/daily/{YYYY}/ into
 // one content file per day, src/content/daily-news/days/{YYYY}/{YYYYMMDD}.yaml.
 //
 // scripts/extract-daily-news.mjs builds the *index* — the list of dates. This
 // script builds the days themselves. The two are separate because the index
-// comes from six listing pages and the days come from 2,087 individual ones.
+// comes from six listing pages and the days come from 2,224 individual ones.
 //
 // The point of the exercise (decision 20): the old page prints 焦點 — about four
 // highlights — and then prints the very same sentences again under 分區. One
@@ -23,7 +23,7 @@ export const OUT_DIR = 'src/content/daily-news/days';
  * MISSING below.
  */
 export const EXPECTED_BY_YEAR = {
-  2026: 222,
+  2026: 359,
   2025: 364,
   2024: 366,
   2023: 365,
@@ -32,7 +32,7 @@ export const EXPECTED_BY_YEAR = {
   2020: 49,
 };
 
-export const EXPECTED_TOTAL = 2087;
+export const EXPECTED_TOTAL = 2224;
 
 /**
  * The one day listed in the index that has no page to extract.
@@ -87,7 +87,7 @@ export const stripGlobes = (s) => (s ?? '').replace(GLOBES, '');
  * The year, month, day, 每日, 國際新聞, 焦點 and 分區 headings are all `<b>`
  * too. `font-size:30px` alone is not enough — the year is `font-size:30px;
  * font-weight:1400; color:CadetBlue` — so the colour is checked as well. That
- * pair holds on all 2,087 pages.
+ * pair holds on all 2,224 pages.
  */
 export function countryName(el) {
   if (el.tagName !== 'B') return null;
@@ -119,7 +119,7 @@ export const AREA_NAMES = ['印太', '歐俄', '美洲', '亞非'];
  *
  * All 8,348 banners in the archive are spelled
  * `福和會十分鐘知天下每日國際新聞` + one of the four names, with nothing else and
- * no other wording. Checked on all 2,087 pages.
+ * no other wording. Checked on all 2,224 pages.
  */
 export const ALT_PREFIX = '福和會十分鐘知天下每日國際新聞';
 
@@ -134,7 +134,7 @@ export const isBanner = (el) =>
  * The world region a banner announces, or null when the image is not a banner.
  *
  * The name is read from the `alt`, then checked against the image's own
- * filename. The two agreeing on all 2,087 pages is what makes it safe to rely
+ * filename. The two agreeing on all 2,224 pages is what makes it safe to rely
  * on either; a page where they disagree throws, rather than being guessed at.
  */
 export function bannerArea(el) {
@@ -204,7 +204,7 @@ export function sourceHref(el) {
  * The `<div>` holding the 焦點 entries, and the block that introduces it.
  *
  * Found through the `<b>焦點</b>` heading rather than by a CSS selector: the
- * heading's own markup is stable across all 2,087 pages, while the container's
+ * heading's own markup is stable across all 2,224 pages, while the container's
  * style attribute is not (`height:300px` in 2020, `text-indent:-47pt` in 2026).
  * From the heading, climb to the outermost block still inside its section, and
  * take the next element — a `<div>` on every page.

@@ -1,6 +1,6 @@
 // scripts/fetch-daily-news.mjs
 //
-// Downloads the 2,088 十分鐘知天下 day pages listed in
+// Downloads the 2,225 十分鐘知天下 day pages listed in
 // src/content/daily-news/archive.yaml and files them under
 // legacy/daily/{YYYY}/{YYYYMMDD}.html.
 //
@@ -60,11 +60,26 @@ export function filePath(date) {
   return join(y, `${y}${m}${d}.html`);
 }
 
-export async function readArchive(file = ARCHIVE) {
+/**
+ * Where the old site serves each day. archive.yaml holds dates only, so the old
+ * path comes from the redirect index that scripts/extract-daily-news.mjs writes
+ * next to it.
+ */
+export const DAY_INDEX = 'src/lib/daily-news-index.json';
+export const ORIGIN = 'https://www.fratwn.org';
+
+export async function readArchive(file = ARCHIVE, indexFile = DAY_INDEX) {
   const doc = yaml.load(await readFile(file, 'utf8'));
   const items = doc?.items ?? [];
   if (!items.length) throw new Error(`${file}: no items`);
-  return items;
+  const index = JSON.parse(await readFile(indexFile, 'utf8'));
+  const legacy = new Map(index.days.map((d) => [d.date, d.legacy]));
+  return items.map((item) => {
+    if (item.href) return item;
+    const path = legacy.get(item.date);
+    if (!path) throw new Error(`${indexFile}: no old path for ${item.date}`);
+    return { ...item, href: `${ORIGIN}/${path}` };
+  });
 }
 
 /** Size in bytes, or 0 when the file is not there. */
@@ -113,9 +128,8 @@ async function attempt(url) {
     res = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
-        // Says who is calling and why, so the origin's owner can tell this apart
-        // from a scraper. The site belongs to the people running this migration.
-        'user-agent': 'fratwn-migration/1.0 (archiving fratwn.org before shutdown)',
+        // A generic agent. It names no person and no project.
+        'user-agent': 'Mozilla/5.0 (site-check)',
       },
     });
   } catch (err) {
