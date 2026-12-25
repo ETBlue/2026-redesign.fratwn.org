@@ -95,7 +95,7 @@ const opinions = defineCollection({
   schema: opinionListSchema,
 });
 
-// A single entry, `archive`, holding all 2,088 十分鐘知天下 day pages. The legacy
+// A single entry, `archive`, holding all 2,225 十分鐘知天下 day pages. The legacy
 // archive exists in Traditional Chinese only, so there is nothing to key by
 // locale: the one list is rendered in all three, with the dates formatted per
 // locale.
@@ -108,11 +108,11 @@ const dailyNews = defineCollection({
   schema: dailyNewsArchiveSchema,
 });
 
-// The 2,087 day pages themselves, one entry per day. The id is the ISO date, so
+// The 2,224 day pages themselves, one entry per day. The id is the ISO date, so
 // a route can build `/{locale}/daily-news/{YYYY-MM-DD}/` from it with nothing
 // in between, and the entries sort by id.
 //
-// 2,087, not 2,088: the index lists 2025-10-29 but the old site never served a
+// 2,224, not 2,225: the index lists 2025-10-29 but the old site never served a
 // page for it. See docs/daily-news-fetch-report.md.
 const dailyNewsDays = defineCollection({
   loader: glob({

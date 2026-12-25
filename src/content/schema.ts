@@ -227,7 +227,7 @@ export const dailyNewsSchema = z.object({
  * One file for the whole archive, in one language.
  *
  * The legacy site has no DailyNewsEN/JP.html, so unlike opinions there is not
- * even a per-locale list to split — the same 2,088 dates are shown to every
+ * even a per-locale list to split — the same 2,225 dates are shown to every
  * visitor, formatted for their locale at render time.
  */
 export const dailyNewsArchiveSchema = z.object({

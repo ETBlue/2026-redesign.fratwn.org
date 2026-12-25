@@ -16,6 +16,6 @@
 export const ARCHIVE_BASE = 'https://www.fratwn.org/images';
 
 // LEGACY_ORIGIN was removed in Task 9. Every part of the old site the rewrite
-// used to deep-link — the 2,088 十分鐘知天下 day pages, the 2020news/Z*.html
+// used to deep-link — the 2,225 十分鐘知天下 day pages, the 2020news/Z*.html
 // statements, the publication PDFs — is served by this repository now
 // (decisions 18, 19 and 21), so nothing needs the old origin at build time.
