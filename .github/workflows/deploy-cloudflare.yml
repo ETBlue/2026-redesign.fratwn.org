@@ -1,0 +1,89 @@
+name: Deploy to Cloudflare Pages
+
+# Builds the site for the root of a domain and uploads it to a Cloudflare Pages
+# project. docs/deploy-cloudflare.md lists the one-time setup.
+#
+# The GitHub Pages deploy (deploy.yml) is a separate workflow and does not
+# depend on this one.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One upload at a time. A run that is already uploading is allowed to finish.
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Skipped, not failed, until the repository variable names a project.
+    if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+    runs-on: ubuntu-latest
+    env:
+      # The address the site is served at, for example https://example.test.
+      # A repository variable, or a secret of the same name: the logs of a
+      # public repository show the value of a variable and hide a secret.
+      SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || secrets.CLOUDFLARE_SITE_URL }}
+      BASE_PATH: /
+      # Search engines stay out unless the variable is set to 0.
+      SITE_NOINDEX: ${{ vars.CLOUDFLARE_SITE_NOINDEX == '0' && '0' || '1' }}
+    steps:
+      - name: Check the site address
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::error::Set the repository variable CLOUDFLARE_SITE_URL (or a secret of that name)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # After `npm ci`, which deletes node_modules. Same cache as deploy.yml.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: astro-assets-${{ hashFiles('package-lock.json', 'astro.config.mjs', 'src/images/**') }}
+          restore-keys: astro-assets-
+
+      # The tests expect the default build, so they run with the default address.
+      - run: npm test
+        env:
+          SITE_URL: ''
+          BASE_PATH: ''
+          SITE_NOINDEX: ''
+      - run: npm run test:tz
+        env:
+          SITE_URL: ''
+          BASE_PATH: ''
+          SITE_NOINDEX: ''
+
+      # DEPLOY_TARGET=cloudflare writes _redirects, _headers and 404.html.
+      - run: npm run build
+        env:
+          DEPLOY_TARGET: cloudflare
+
+      # Fails the run before the upload when a link, a canonical URL or the
+      # robots setup is wrong for this address.
+      - run: npm run check:links
+        env:
+          DEPLOY_TARGET: cloudflare
+
+      # The token needs one permission: Account > Cloudflare Pages > Edit.
+      # --branch=main makes this a production deployment of a project whose
+      # production branch is `main`, also on a manual run from another branch.
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main

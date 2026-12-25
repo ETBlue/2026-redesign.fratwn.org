@@ -543,8 +543,13 @@ links are plain links in the footer now, in all three locales (decision 25).
 GitHub Pages, built by GitHub Actions, served today from
 `https://etblue.github.io/2026-redesign.fratwn.org/`.
 
-**At launch the site moves to `www.fratwn.org`.** Change `base` to `/` and `site`
-to `https://www.fratwn.org` in `astro.config.mjs`, and add a `public/CNAME`.
-Every URL in the build derives from those two values, so this has to happen
-before the switch, not after. `docs/launch-checklist.md` section 2 says the same
+The same build can also go to Cloudflare Pages at the root of a domain. A second
+workflow, `.github/workflows/deploy-cloudflare.yml`, does that once its
+repository variables are set. `docs/deploy-cloudflare.md` has the setup.
+
+**At launch the site moves to `www.fratwn.org`.** `site` and `base` in
+`astro.config.mjs` read the environment variables `SITE_URL` and `BASE_PATH`
+(`src/lib/deploy-env.mjs`). Set them to `https://www.fratwn.org` and `/`. On
+GitHub Pages also add a `public/CNAME`. Every URL in the build derives from
+those two values, so this has to happen before the switch, not after. `docs/launch-checklist.md` section 2 says the same
 thing in the owner's words.
