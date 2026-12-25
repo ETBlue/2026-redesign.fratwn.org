@@ -3,6 +3,106 @@
 # Order is the legacy page's order: reverse-chronological, and the only
 # ordering available given 59% of the cards carry no date at all.
 items:
+  - title: 【福和觀點】中國自說自話，媒體不應以英文不好照單全收
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1783183"
+    image: 20261222.jpg
+    date: "2026-12-22"
+  - title: 【福和觀點】守衛主權長路漫漫，下一戰從現在開始
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1782290"
+    image: 20261215.jpg
+    date: "2026-12-15"
+  - title: 【福和觀點】拒絕寅吃卯糧／從長者健保費補助，看台灣預算該優先投向
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1781455"
+    image: 20261208.jpg
+    date: "2026-12-08"
+  - title: 【福和觀點】綠地由南綿延到宜蘭，小水滴成就了不起勝利
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1780568"
+    image: 20261201.jpg
+    date: "2026-12-01"
+  - title: 【福和觀點】讓暖暖的洋流，推倒黨國仇恨的高牆
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1779632"
+    image: 20261124.jpg
+    date: "2026-11-24"
+  - title: 【福和觀點】小水滴已匯成巨流，最後一步在灌滿票箱
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1778769"
+    image: 20261118.jpg
+    date: "2026-11-18"
+  - title: 【福和觀點】改變台北：從街頭到票匭，讓洋流順利走完最後一哩路
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1777895"
+    image: 20261110.jpg
+    date: "2026-11-10"
+  - title: 【福和觀點】首都的一票，牽動台灣的未來
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1776958"
+    image: 20261103.jpg
+    date: "2026-11-03"
+  - title: 【福和觀點】放下民調焦慮，務實爭取每一票
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1776119"
+    image: 20261027.jpg
+    date: "2026-10-27"
+  - title: 【福和觀點】借鏡歐洲，正視台灣福利擴張與世代公平問題
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1775240"
+    image: 20261020.jpg
+    date: "2026-10-20"
+  - title: 【福和觀點】從以色列乘客的勇氣，看台灣的防衛課題
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1774284"
+    image: 20261013.jpg
+    date: "2026-10-13"
+  - title: 【福和觀點】洋流安內助攻，讓總統專心攘外
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1773429"
+    image: 20261006.jpg
+    date: "2026-10-06"
+  - title: 【福和觀點】川普也懂微言大義，習近平冷暖自知
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1772523"
+    image: 20260930.jpg
+    date: "2026-09-30"
+  - title: 【福和觀點】務實終勝務虛，格陵蘭協議給台灣的啟示
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1771601"
+    image: 20260922.jpg
+    date: "2026-09-22"
+  - title: 【福和觀點】洋流已經跨出同溫層，萬安還在躺著選
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1770706"
+    image: 20260915.jpg
+    date: "2026-09-15"
+  - title: 【福和觀點】藍白機關算盡各盤算，英賴攜手輔選一條心
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1769778"
+    image: 20260908.jpg
+    date: "2026-09-08"
+  - title: 【福和觀點】菇傘、菸籠、問台北答高雄，蔣萬安讓市民蒙羞
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1768868"
+    image: 20260901.jpg
+    date: "2026-09-01"
+  - title: 【福和觀點】當藍縣長感謝綠總統，跨黨合作才是真民主
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1768004"
+    image: 20260825.jpg
+    date: "2026-08-25"
+  - title: 【福和觀點】伊朗戰後布局成形，美國戰略重心重返印太
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1767091"
+    image: 20260818.jpg
+    date: "2026-08-18"
+  - title: 【福和觀點】別再機關算盡，蔣萬安無心市政就該換人
+    kind: external
+    href: "https://talk.ltn.com.tw/article/paper/1766167"
+    image: 20260811.jpg
+    date: "2026-08-11"
   - title: 【福和觀點】當韓國瑜都成了正常人，才看見誰在拖垮國會
     kind: external
     href: "https://talk.ltn.com.tw/article/paper/1765284"

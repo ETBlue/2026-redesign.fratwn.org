@@ -42,7 +42,7 @@ describe('parseOpinions — the card selector', () => {
    * The YAML holds what the legacy page holds, minus the cards that are not
    * opinions and the cards that repeat an earlier link. Today that is one
    * navigation card in zh-tw and one repeated card in en, so `written` is
-   * 308 / 59 / 56 against the legacy 309 / 59 / 57.
+   * 328 / 59 / 56 against the legacy 329 / 59 / 57.
    */
   it.each(SOURCES)('$locale.yaml holds $written of the $expected cards in $file', (source) => {
     const { locale, file, expected, written: count } = source as {
@@ -271,7 +271,7 @@ describe('the written YAML', () => {
 
   it('has the dated share the legacy pages actually support', () => {
     const dated = (l: string) => written(l).items.filter((o) => o.date).length;
-    expect(dated('zh-tw')).toBe(128);
+    expect(dated('zh-tw')).toBe(148);
     expect(dated('en')).toBe(26);
     expect(dated('ja')).toBe(27);
   });
@@ -284,7 +284,7 @@ describe('the written YAML', () => {
       );
     // No `internal` any more: the one card of that kind pointed at
     // DailyNews.html, and decision 30 dropped it — see the test below.
-    expect(kinds('zh-tw')).toEqual({ external: 292, pdf: 7, local: 8, broken: 1 });
+    expect(kinds('zh-tw')).toEqual({ external: 312, pdf: 7, local: 8, broken: 1 });
     // 55, not 56: the old English page has one external card twice, and the
     // extractor writes it once. See dropRepeatedLinks().
     expect(kinds('en')).toEqual({ external: 55, pdf: 1 });
@@ -298,7 +298,7 @@ describe('the written YAML', () => {
     const dates = written('zh-tw').items.flatMap((o) => (o.date ? [o.date] : []));
     const inversions = dates.filter((d, i) => i > 0 && d > dates[i - 1]).length;
     expect(inversions).toBe(6);
-    expect(dates[0]).toBe('2026-08-04');
+    expect(dates[0]).toBe('2026-12-22');
   });
 });
 
