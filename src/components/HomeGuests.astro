@@ -65,8 +65,9 @@ const abroad = ofKind('abroad').map(withLink);
       <p class="guest-abroad-lede">{HOME_ABROAD_LEDE[locale]}</p>
       <ul class="guest-abroad-list" role="list">
         {abroad.map((g) => (
-          <li>
-            <a href={g.href} lang={zh}>{g.name}</a>
+          <li class="guest">
+            <span class="guest-seat" aria-hidden="true"></span>
+            <a class="guest-name" href={g.href} lang={zh}>{g.name}</a>
             <span class="guest-role" lang={zh}>{roleText(g)}</span>
             <time class="guest-date" datetime={g.iso}>{g.date}</time>
           </li>

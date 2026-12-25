@@ -663,22 +663,18 @@ h1.home-name.home-name-mark:lang(en) {
 .home-events .listing { padding-inline: 0; }
 
 /* ------------------------------------------------------- home: alliance */
-/* Three places at the table: Taiwan, the United States, Japan. The line on
-   top of each column is the table's edge, and the seat sits on it. On a
-   phone the columns stack, each with its own edge and seat. */
+/* Three columns: Taiwan, the United States, Japan. Each is a column head:
+   a 2 px line in the band teal above a large name. No seat: a seat is for a
+   person, and a column is a country. On a phone the columns stack, each
+   with its own line. */
 .home-alliance { padding-top: 40px; padding-bottom: 72px; }
 .home-alliance .block-title { margin-bottom: 14px; }
 .ally-note { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
 .ally-cols { list-style: none; margin: 44px 0 0; padding: 0; display: grid; gap: 56px 0; }
-.ally-col { --ally-gap: 0px; position: relative; min-width: 0; padding-top: 30px; border-top: 2px solid var(--table);
-  /* The seat stands on the start of its own edge: the edge starts under the
-     seat's centre. The edge stops before the column's end (--ally-gap, the
-     space between two columns), so it never reaches the next column's seat. */
-  border-image: linear-gradient(90deg, transparent 9px, var(--table) 9px calc(100% - var(--ally-gap)), transparent calc(100% - var(--ally-gap))) 1; }
-.ally-col::before {
-  content: ''; position: absolute; left: 0; top: -10px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--seat);
-}
+.ally-col { --ally-gap: 0px; position: relative; min-width: 0; padding-top: 24px; border-top: 2px solid var(--table);
+  /* The line starts at the column's left edge and stops before the column's
+     end (--ally-gap, the space between two columns). */
+  border-image: linear-gradient(90deg, var(--table) calc(100% - var(--ally-gap)), transparent calc(100% - var(--ally-gap))) 1; }
 @media (min-width: 900px) {
   .ally-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Every column keeps the same gap on its right, so the three are equally
@@ -821,9 +817,7 @@ h1.home-name.home-name-mark:lang(en) {
 .guest-abroad-lede { margin: 4px 0 14px; font-size: 14px; color: var(--rim-2); }
 .guest-abroad-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 40px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.guest-abroad-list li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid rgba(var(--rim-rgb), .18); }
-.guest-abroad-list a { font-size: 16px; font-weight: 500; color: #fff; text-decoration: underline; text-decoration-color: rgba(var(--rim-rgb), .4); }
-.guest-abroad-list a:hover { text-decoration-color: currentColor; }
+/* Its rows are guest rows (.guest): a seat, the name, the role, the date. */
 .guest-group-title {
   margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--ink);
   font-size: 16px; font-weight: 500; letter-spacing: .06em;
