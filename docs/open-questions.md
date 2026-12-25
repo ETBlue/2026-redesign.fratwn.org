@@ -16,6 +16,8 @@ what is still open.
 | Q8 | Dates and spellings in the 關於本會 timeline and roster; one year in 出版品 | 福和會 | Not blocking. No deadline. |
 | Q9 | The introduction text on 關於本會 | 福和會 | Not blocking. No deadline. |
 | Q10 | The country of each 國際交流 event | 福和會 | Not blocking. No deadline. |
+| Q11 | The English and Japanese texts of six events | 福和會 | Not blocking. No deadline. |
+| Q12 | Two English pieces listed under 保守觀點 | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -207,11 +209,11 @@ changed on the site; each needs the organisation's answer.
 | # | Where | What the text says | What to check |
 |---|---|---|---|
 | 1 | Timeline, all languages | 2021.06.25: thanks to Japan in 產經新聞. 2021.06.13: 400,000 masks to Japan | The event pages give these two the opposite dates (06.13 the newspaper, 06.25 the masks). Which is right? |
-| 2 | Timeline, English | 2026.01.07: third Left-Right Forum | The TW Mandarin list and the event page say 2026.01.17 |
+| 2 | Timeline, English | 2026.01.17: third Left-Right Forum | Settled. The list said 2026.01.07; the old site now says 2026.01.17, and so does this site |
 | 3 | Timeline, English | "Constiutional", "pre-recoded vedio", "FTaiwanese Companies and Organizationss" | Spelling |
 | 4 | Roster, English | "Excutive Director" (three people), "Brain Wu", "Yu-His Liu", "The University of Taxas" | Spelling |
 | 5 | Main menu and page title, Japanese | The menu says 当会について; the page title says 本会について | One wording for both |
-| 6 | Timeline, English and Japanese | English has 37 of the 45 entries, Japanese 31 | The missing entries are shown in TW Mandarin, with a mark. Translations are welcome |
+| 6 | Timeline, English and Japanese | English has 42 of the 48 entries, Japanese 37 | The missing entries are shown in TW Mandarin, with a mark. Translations are welcome |
 | 7 | 出版品 | 企業精神治國 prints no year on its page | In which year was it published? Until then the page shows no year for it |
 
 **Until then.** The timeline ties each entry to the event it describes
@@ -256,6 +258,55 @@ case). The names are in `src/lib/countries.ts`.
 | 2025-01-06 | 福和會「邁向世界永久和平：美台的共同使命」論壇 | us | The panel also had a guest from a European organisation. Add a country? |
 | 2025-10-18 | 愛、信念、勇氣──查理柯克紀念會 | us | A commentator from Japan took part. Add 日本? |
 | 2026-04-11 | 「民主之盾：第一島鏈全社會韌性合作」論壇 | us, jp, kr, ph | Guests came from four countries; all four are listed. |
+| 2026-08-08 | 「民主之盾」台日美三邊合作機制倡議，第一次政經模擬推演 | jp, us | Read from the title. It is also in the 台灣 column of 國際夥伴交流 on the home page (`alliance: tw`). |
 
 **Until then.** The pages use the values above. To change one, edit the
 event's `countries` line; the pages and the counts follow.
+
+---
+
+## Q11. The English and Japanese texts of six events
+
+**What.** The old site once showed an English and a Japanese text for these
+six events. Its pages of 2026-12-25 show them in TW Mandarin only. This site
+still has the English and Japanese texts: 12 files, `en.md` and `ja.md` in each
+event's folder.
+
+| Date | Event | Folder |
+|---|---|---|
+| 2019-10-27 | 福和會10月憲政研討會 | `src/content/events/20191027/` |
+| 2019-10-27 | 福和會慶祝晚宴 | `src/content/events/20191027-2/` |
+| 2020-10-29 | 福和會追思倡議發起人李席舟長老 | `src/content/events/20201029/` |
+| 2021-01-05 | 「潔車自愛．擦亮台灣」彰化起跑 | `src/content/events/20210105/` |
+| 2021-03-27 | 福和會台南文化巡禮二日遊 | `src/content/events/20210327/` |
+| 2022-03-02 | 福和會歡迎美國前國務卿龐培歐訪台 | `src/content/events/20220302/` |
+
+**To decide.** For each event: keep the English and Japanese texts, or take
+them off.
+
+**If nobody decides.** The texts stay. The English and Japanese pages of these
+six events show them as before. To take one off, delete its `en.md` or `ja.md`;
+the page then shows the TW Mandarin text with a mark.
+
+---
+
+## Q12. Two English pieces listed under 保守觀點
+
+**What.** The old English and Japanese home pages show these two pieces among
+the newest three. The old 保守價值 pages in English and Japanese do not list
+them. This site has no separate list for the home page, so both pieces are in
+the 保守觀點 list of the English pages and of the Japanese pages, at their place
+by date.
+
+| Thumbnail date | English title | Japanese title | Link |
+|---|---|---|---|
+| 2026-09-01 | Chiang Wan-an’s absurd moves | 蔣万安氏の不可解な対応(英語) | <https://www.taipeitimes.com/News/editorials/archives/2026/09/04/2003863645> |
+| 2026-03-24 | Supporting energy diversification | エネルギー多様化の推進(英語) | <https://www.taipeitimes.com/News/editorials/archives/2026/03/26/2003854475> |
+
+**Where.** `HOME_ONLY` in `scripts/extract-opinions.mjs` names the two links.
+The script writes them into `src/content/opinions/en.yaml` and `ja.yaml`.
+
+**To decide.** Do the two pieces belong in the 保守觀點 list?
+
+**If nobody decides.** They stay in the two lists. To take one out, remove its
+link from `HOME_ONLY` and run `npm run opinions`, then `npm run coverage`.
