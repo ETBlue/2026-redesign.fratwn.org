@@ -49,8 +49,9 @@ export const NAME_MARK = {
 // blackletter typeface, on two lines. The two outlines come from the earlier
 // website's images/FRAnameEN.svg, with the same handling as NAME_MARK: only
 // the path data, the view box and the even-odd fill rule are kept. It is used
-// on English pages only, and only at sizes where blackletter can be read:
-// the home hero and the footer, not the header.
+// on English pages only: the header lockup, the home hero and the footer.
+// In the header it stands alone, as tall as the logo; on a phone it is
+// smaller, so it fits beside the language links and the menu button.
 export const NAME_MARK_EN = {
   viewBox: '0 0 772 187',
   ink: { x: 6, y: 7, width: 760, height: 176 },

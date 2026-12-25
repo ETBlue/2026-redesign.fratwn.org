@@ -26,7 +26,8 @@ Limits used in every section:
 | On a dark band the logo stands on a round light plate. The plate is flat: no shadow, no rim. | The dark edge of the logo's globe is lost on teal. | `.logo-plate` (footer, roster table) |
 | The logo, the favicon and the share image are never changed. | They are the organisation's own marks. | `src/lib/brand.ts` |
 | The name 「福和會」 is the fixed 魏碑體 drawing. The English name is the fixed blackletter drawing. Set the height only; the width follows. | They are drawings, not fonts. No font can set other words in them. | `NameMark.astro`, `NAME_MARKS` in `src/lib/brand.ts` |
-| The drawings are used for the name only: the header, the home hero's banner, the 關於本會 head. All other text uses the site's type. | The name stays one clear mark. | `.name-mark` |
+| The drawings are used for the name only: the header, the home hero's banner, the 關於本會 head, the footer. All other text uses the site's type. |
+| The header lockup is the logo and the name. On TW Mandarin and Japanese pages: 福和會, with "FRA Taiwan" under it. On English pages: the English name in blackletter, two lines, alone, as tall as the logo (40 px; 28 px on a phone, less under 375 px). The header has the same height in every language. | An English reader sees the English name. | `SiteHeader.astro`, `.brand-name-en` | The name stays one clear mark. | `.name-mark` |
 | The home hero shows the name as the banner: white name, banner teal `#00a397`, 45° stripes cut out of the bottom left and top right corners, no logo inside. | It is the cloth banner in digital form. The stripes are cut-outs, so they match the ground in every scheme. | `h1.home-name.home-name-mark`, `--banner`, `--bn-w` (8 px), `--bn-gap` (5 px) |
 | The banner is the only teal block in the hero's text column. | Two teal blocks would compete. The primary button is dark for this reason. | `.home-intro .home-links a:first-child` |
 

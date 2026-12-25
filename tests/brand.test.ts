@@ -111,11 +111,12 @@ describe.skipIf(!built)('dist/: the registered logo in use', () => {
     const brand = header.slice(header.indexOf('<a class="brand"'), header.indexOf('</a>') + 4);
     const footer = html.slice(html.indexOf('<footer class="site-footer"'), html.indexOf('</footer>'));
 
-    it(`${locale}: the header shows the logo, and the link is named 福和會 FRA Taiwan`, () => {
+    it(`${locale}: the header shows the logo, and the link is named by the text beside it`, () => {
       const img = brand.match(LOGO_IMG)?.[0] ?? '';
       expect(img).toContain('alt=""'); // the text beside it names the link
       const name = brand.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-      expect(name).toBe('福和會 FRA Taiwan');
+      // English pages show the English name beside the logo.
+      expect(name).toBe(locale === 'en' ? 'Formosa Republican Association' : '福和會 FRA Taiwan');
     });
     it(`${locale}: the footer shows the logo on a light plate`, () => {
       expect(footer).toMatch(/<span class="logo-plate">\s*<img[^>]*FRAlogo/);

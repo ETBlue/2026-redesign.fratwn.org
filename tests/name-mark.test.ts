@@ -159,7 +159,7 @@ describe.skipIf(!built)('the wordmark file', () => {
 });
 
 describe.skipIf(!built)('the header', () => {
-  for (const locale of ['zh-tw', 'ja', 'en']) {
+  for (const locale of ['zh-tw', 'ja']) {
     for (const p of [`${locale}/index.html`, `${locale}/about/roster/index.html`]) {
       it(`${p}: the name beside the logo is the wordmark, and reads 福和會`, () => {
         const doc = page(p);
@@ -169,11 +169,37 @@ describe.skipIf(!built)('the header', () => {
         expect(svg.querySelector('use')?.getAttribute('href')).toMatch(/\/name-mark\.svg#n$/);
         // The link's name is still the text.
         expect(doc.querySelector('.site-header .brand')!.textContent!.replace(/\s+/g, '')).toBe('福和會FRATaiwan');
-        // Blackletter cannot be read at the header's size, so it is not there.
+        // The English mark is for English pages only.
         expect(doc.querySelector('.site-header .name-mark-en')).toBeNull();
       });
     }
   }
+
+  for (const p of ['en/index.html', 'en/about/roster/index.html']) {
+    it(`${p}: the name beside the logo is the English wordmark, alone, from the cached file`, () => {
+      const doc = page(p);
+      const brand = doc.querySelector('.site-header .brand')!;
+      const name = brand.querySelector('.brand-name.brand-name-en');
+      const svg = expectMark(name, NAME_MARK_EN.text, p, NAME_MARK_EN);
+      expect(name!.querySelector('.name-mark-en')).not.toBeNull();
+      // Not drawn inline: the page points to the cached file.
+      expect(svg.querySelector('path')).toBeNull();
+      expect(svg.querySelector('use')?.getAttribute('href')).toMatch(new RegExp(`/${NAME_MARK_EN.file.replace('.', '\\.')}#n$`));
+      // One name in the lockup: no 福和會 mark and no line under the name.
+      expect(brand.querySelectorAll('.name-mark')).toHaveLength(1);
+      expect(brand.querySelector('.name-mark-zh')).toBeNull();
+      expect(brand.querySelector('.brand-sub')).toBeNull();
+      // The link's name is the English name.
+      expect(brand.textContent!.replace(/\s+/g, ' ').trim()).toBe(NAME_MARK_EN.text);
+    });
+  }
+
+  it('the English mark is as tall as the logo, smaller on a phone, and the header is not taller', () => {
+    const css = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/^\.brand-name-en \.name-mark-art \{ --nm-h: 40px; \}/m);
+    expect(css).toMatch(/@media \(max-width: 479px\) \{ \.brand-name-en \.name-mark-art \{ --nm-h: clamp\(16px, calc\(\(100vw - 256px\) \/ 4\.25\), 28px\); \} \}/);
+    expect(css).toMatch(/^\.site-header-inner \{[^}]*min-height: 68px;/m);
+  });
 });
 
 describe.skipIf(!built)('the home hero', () => {

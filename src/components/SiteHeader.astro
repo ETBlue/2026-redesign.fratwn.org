@@ -31,16 +31,24 @@ const current = (href: string) => (isCurrentSection(path, href, section) ? 'page
 ---
 <header class="site-header">
   <div class="site-header-inner">
-    {/* The registered logo, and beside it the name as the 魏碑體 wordmark.
-        The wordmark carries the name as text too, so the link's name is
-        福和會 FRA Taiwan. */}
+    {/* The registered logo, and beside it the name as a wordmark. On zh-tw
+        and ja: 福和會 in 魏碑體, with "FRA Taiwan" under it. On en: the
+        English name in blackletter, two lines, alone. The wordmark carries
+        the name as text too, so the link's name is 福和會 FRA Taiwan, or
+        Formosa Republican Association. */}
     <a class="brand" href={getRelativeLocaleUrl(locale, '')}>
       <span class="brand-mark">
         <img src={logoFile.src} alt="" width={LOGO_SHOWN.width} height={LOGO_SHOWN.height} />
       </span>
       <span class="brand-text">
-        <span class="brand-name" lang="zh-Hant"><NameMark /></span>
-        <span class="brand-sub" lang="en">FRA Taiwan</span>
+        {locale === 'en' ? (
+          <span class="brand-name brand-name-en"><NameMark kind="en" /></span>
+        ) : (
+          <Fragment>
+            <span class="brand-name" lang="zh-Hant"><NameMark /></span>
+            <span class="brand-sub" lang="en">FRA Taiwan</span>
+          </Fragment>
+        )}
       </span>
     </a>
 

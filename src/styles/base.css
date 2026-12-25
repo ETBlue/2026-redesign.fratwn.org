@@ -232,6 +232,15 @@ img { max-width: 100%; height: auto; }
   .brand-name .name-mark-art { --nm-h: 20px; }
   .brand { gap: 8px; }
 }
+/* English pages: the English name in blackletter stands in the lockup, two
+   lines, as tall as the logo, with no line under it. On a phone it is
+   smaller, so the language links and the menu button stay on the screen.
+   The header is not taller than with 福和會. */
+.brand-name-en .name-mark-art { --nm-h: 40px; }
+.brand-name-en .name-mark { margin-bottom: 0; }
+@media (max-width: 599px) { .brand-name-en .name-mark-art { --nm-h: 32px; } }
+/* 28 px high from 375 px up; under that it follows the room that is left. */
+@media (max-width: 479px) { .brand-name-en .name-mark-art { --nm-h: clamp(16px, calc((100vw - 256px) / 4.25), 28px); } }
 
 /* ------------------------------------------------------------ breadcrumb */
 .breadcrumb { padding-top: 16px; font-size: 13px; color: var(--ink-2); }
