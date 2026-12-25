@@ -9,6 +9,7 @@
 // URLs claiming to be canonical for the same content. This file now does
 // nothing but redirect, so there's only one canonical: /zh-tw/.
 import { getRelativeLocaleUrl, getAbsoluteLocaleUrl } from 'astro:i18n';
+import { noIndex } from '../lib/deploy-env.mjs';
 
 const dest = getRelativeLocaleUrl('zh-tw', '');
 const canonical = getAbsoluteLocaleUrl('zh-tw', '');
@@ -17,6 +18,7 @@ const canonical = getAbsoluteLocaleUrl('zh-tw', '');
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
+    {noIndex() && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <meta http-equiv="refresh" content={`0; url=${dest}`} />
     <title>福和會</title>

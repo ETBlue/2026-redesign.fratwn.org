@@ -1,10 +1,13 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import displayFonts from './integrations/display-fonts.mjs';
+import { basePath, siteUrl } from './src/lib/deploy-env.mjs';
 
 export default defineConfig({
-  site: 'https://etblue.github.io',
-  base: '/2026-redesign.fratwn.org',
+  // The address comes from SITE_URL and BASE_PATH. With neither set, it is the
+  // GitHub Pages test address. See src/lib/deploy-env.mjs.
+  site: siteUrl(),
+  base: basePath(),
   trailingSlash: 'always',
   i18n: {
     defaultLocale: 'zh-tw',
