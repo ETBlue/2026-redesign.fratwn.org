@@ -31,9 +31,18 @@
 import type { APIRoute } from 'astro';
 import { getRelativeLocaleUrl, getAbsoluteLocaleUrl } from 'astro:i18n';
 import { LEGACY_PATHS, EVENT_ANCHORS, type LegacyTarget } from '../lib/legacy-map';
+import { planRedirects } from '../lib/cloudflare-redirects';
+import { basePrefix, isCloudflare, noIndex } from '../lib/deploy-env.mjs';
 
 export async function getStaticPaths() {
+  // A Cloudflare build answers most old addresses with a real 301 from
+  // `_redirects` (src/pages/[...deploy].ts), so those need no stub. The
+  // addresses that carried `#YYYYMMDD` links keep their stub on every host.
+  const redirected = isCloudflare()
+    ? planRedirects(LEGACY_PATHS, { prefix: basePrefix() }).redirected
+    : new Set<string>();
   return Object.entries(LEGACY_PATHS)
+    .filter(([file]) => !redirected.has(file))
     // index.html is the one entry that isn't a distinct page: it targets
     // the same zh-tw home the root src/pages/index.astro redirect stub
     // already renders to dist/index.html. GitHub Pages serves that same
@@ -83,11 +92,13 @@ export const GET: APIRoute = ({ props }) => {
     </script>
 `;
 
+  const robots = noIndex() ? '    <meta name="robots" content="noindex, nofollow" />\n' : '';
+
   const html = `<!doctype html>
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
-    <link rel="canonical" href="${canonical}" />
+${robots}    <link rel="canonical" href="${canonical}" />
     <meta http-equiv="refresh" content="0; url=${dest}" />
     <title>已搬遷 — 福和會</title>
 ${anchorScript}  </head>
