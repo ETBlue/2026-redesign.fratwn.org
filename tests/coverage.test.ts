@@ -39,12 +39,12 @@ import { SOURCES as OPINION_SOURCES } from '../scripts/extract-opinions.mjs';
  *   the RESULT      nothing is missing, apart from KNOWN_LOSSES
  *   the INSTRUMENT  the inventory still finds what it used to find
  *
- * The instrument checks are the counts below — 60 events, 445 opinion cards,
+ * The instrument checks are the counts below — 60 events, 449 opinion cards,
  * 2,225 day pages and so on. Without them an inventory that quietly stopped
  * matching a selector would report "nothing is missing" and be believed.
  *
- * The legacy side still counts 445 opinion cards and always will: that is what
- * the old page holds. The built side writes 443 — see the built-inventory test
+ * The legacy side still counts 449 opinion cards and always will: that is what
+ * the old page holds. The built side writes 447 — see the built-inventory test
  * and the gate's exception list.
  */
 
@@ -111,10 +111,13 @@ describe('the legacy inventory', () => {
     }
   });
 
-  it('finds 445 opinion cards: 329 zh-tw, 59 ja, 57 en', () => {
+  // 445 cards on the three 保守價值 pages, and 4 more that the old site shows
+  // on its English and Japanese home pages only (2 each).
+  it('finds 449 opinion cards: 329 zh-tw, 59 ja, 57 en, and 4 from the home pages', () => {
     const expected = OPINION_SOURCES.reduce((n: number, s: { expected: number }) => n + s.expected, 0);
     expect(expected).toBe(445);
-    expect(ofKind(legacy, 'opinion')).toHaveLength(445);
+    expect(ofKind(legacy, 'opinion')).toHaveLength(449);
+    expect(ofKind(legacy, 'opinion').filter((i) => /legacy\/index(EN|JP)\.html/.test(i.source))).toHaveLength(4);
   });
 
   it('finds the 16 publication PDFs of the About page desktop tree', () => {
@@ -154,7 +157,7 @@ describe('the built inventory', () => {
   });
 
   /**
-   * 443, not the legacy side's 445. Two cards are not written:
+   * 447, not the legacy side's 449. Two cards are not written:
    *
    * - One zh-tw card is a link to this site's own 十分鐘知天下 page, not an
    *   opinion (decision 30).
@@ -164,11 +167,11 @@ describe('the built inventory', () => {
    * scripts/extract-opinions.mjs drops both. The coverage gate below holds each
    * one as a named exception, so the drops are recorded rather than absorbed.
    */
-  it('has the 60 migrated events and the 443 opinion cards it writes', () => {
+  it('has the 60 migrated events and the 447 opinion cards it writes', () => {
     const written = OPINION_SOURCES.reduce((n: number, s: { written: number }) => n + s.written, 0);
     expect(written).toBe(443);
     expect(ofKind(built, 'event')).toHaveLength(60);
-    expect(ofKind(built, 'opinion')).toHaveLength(443);
+    expect(ofKind(built, 'opinion')).toHaveLength(447);
   });
 
   // 164, not the legacy side's 152. The old site took down the English and

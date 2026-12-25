@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import yaml from 'js-yaml';
 import {
+  HOME_ONLY, parseHomeCards, insertByDate,
   classify,
   dateFromThumb,
   dropRepeatedLinks,
@@ -42,7 +43,8 @@ describe('parseOpinions — the card selector', () => {
    * The YAML holds what the legacy page holds, minus the cards that are not
    * opinions and the cards that repeat an earlier link. Today that is one
    * navigation card in zh-tw and one repeated card in en, so `written` is
-   * 328 / 59 / 56 against the legacy 329 / 59 / 57.
+   * 328 / 59 / 56 against the legacy 329 / 59 / 57. The ja and en lists
+   * also hold two pieces each that the old site shows on a home page only.
    */
   it.each(SOURCES)('$locale.yaml holds $written of the $expected cards in $file', (source) => {
     const { locale, file, expected, written: count } = source as {
@@ -53,7 +55,9 @@ describe('parseOpinions — the card selector', () => {
     const internal = cards.filter((o: { kind: string }) => o.kind === 'internal').length;
     const repeats = dropRepeatedLinks(cards).dropped.length;
     expect(internal + repeats).toBe(expected - count);
-    expect(written(locale).items).toHaveLength(count);
+    const home = HOME_ONLY.filter((s: { locale: string }) => s.locale === locale)
+      .reduce((n: number, s: { hrefs: string[] }) => n + s.hrefs.length, 0);
+    expect(written(locale).items).toHaveLength(count + home);
   });
 
   it('gives every card a non-empty title', () => {
@@ -272,8 +276,8 @@ describe('the written YAML', () => {
   it('has the dated share the legacy pages actually support', () => {
     const dated = (l: string) => written(l).items.filter((o) => o.date).length;
     expect(dated('zh-tw')).toBe(148);
-    expect(dated('en')).toBe(26);
-    expect(dated('ja')).toBe(27);
+    expect(dated('en')).toBe(28);
+    expect(dated('ja')).toBe(29);
   });
 
   it('classifies every non-http legacy href, leaving none unaccounted for', () => {
@@ -287,8 +291,8 @@ describe('the written YAML', () => {
     expect(kinds('zh-tw')).toEqual({ external: 312, pdf: 7, local: 8, broken: 1 });
     // 55, not 56: the old English page has one external card twice, and the
     // extractor writes it once. See dropRepeatedLinks().
-    expect(kinds('en')).toEqual({ external: 55, pdf: 1 });
-    expect(kinds('ja')).toEqual({ external: 55, pdf: 4 });
+    expect(kinds('en')).toEqual({ external: 57, pdf: 1 });
+    expect(kinds('ja')).toEqual({ external: 57, pdf: 4 });
   });
 
   it('preserves the legacy reverse-chronological order rather than re-sorting', () => {
@@ -316,5 +320,45 @@ describe('toYaml', () => {
       { title: 'x', kind: 'broken', href: null, image: null, date: null },
     ]);
     expect(out).not.toContain('href:');
+  });
+});
+
+// The pieces the old site shows on a home page only.
+describe('home-only pieces', () => {
+  const home = `
+<a href="https://a.example/new"><img src="images/20260901.jpg"/><p>New piece</p></a>
+<a href="https://a.example/old"><img src="images/20260224.jpg"/><p>Old piece</p></a>
+<a href="https://a.example/new"><img src="images/20260901.jpg"/><p>A stale title</p></a>
+`;
+
+  it('reads the first card with the link, so a stale second copy is not used', () => {
+    expect(parseHomeCards(home, ['https://a.example/new'])).toEqual([
+      { title: 'New piece', kind: 'external', href: 'https://a.example/new', image: '20260901.jpg', date: '2026-09-01' },
+    ]);
+  });
+
+  it('throws when the home page no longer holds the link', () => {
+    expect(() => parseHomeCards(home, ['https://a.example/gone'])).toThrow(/no home page card/);
+  });
+
+  it('puts a card at its place by date and never adds a link twice', () => {
+    const list = [
+      { title: 'a', kind: 'external', href: 'https://a.example/a', date: '2026-10-01' },
+      { title: 'b', kind: 'external', href: 'https://a.example/b', date: '2026-02-24' },
+      { title: 'c', kind: 'external', href: 'https://a.example/c' },
+    ];
+    const extra = { title: 'x', kind: 'external', href: 'https://a.example/x', date: '2026-09-01' };
+    expect(insertByDate(list, [extra]).map((o) => o.title)).toEqual(['a', 'x', 'b', 'c']);
+    expect(insertByDate(list, [{ ...extra, href: 'https://a.example/b' }])).toHaveLength(3);
+  });
+
+  it('en.yaml and ja.yaml open with the two pieces, newest first', () => {
+    for (const { locale, hrefs } of HOME_ONLY as Array<{ locale: string; hrefs: string[] }>) {
+      const top = written(locale).items.slice(0, 2);
+      expect(top.map((o) => o.href), locale).toEqual(hrefs);
+      expect(top.map((o) => o.date), locale).toEqual(['2026-09-01', '2026-03-24']);
+    }
+    expect(written('en').items[0].title).toBe('Chiang Wan-an’s absurd moves');
+    expect(written('ja').items[0].title).toBe('蔣万安氏の不可解な対応(英語)');
   });
 });
