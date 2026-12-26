@@ -71,7 +71,7 @@ jobs:
           BASE_PATH: ''
           SITE_NOINDEX: ''
 
-      # DEPLOY_TARGET=cloudflare writes _redirects, _headers and 404.html.
+      # DEPLOY_TARGET=cloudflare writes _redirects and _headers.
       - run: npm run build
         env:
           DEPLOY_TARGET: cloudflare

@@ -12,8 +12,9 @@
 //   SITE_NOINDEX   `1` keeps search engines out: robots.txt disallows
 //                  everything, every page gets a robots meta tag, and a
 //                  Cloudflare build also sends an `X-Robots-Tag` header.
-//   DEPLOY_TARGET  `cloudflare` writes `_redirects`, `_headers` and `404.html`,
-//                  and drops the old-address stubs that `_redirects` covers.
+//                  (The 404 page has a robots meta tag on every build.)
+//   DEPLOY_TARGET  `cloudflare` writes `_redirects` and `_headers`, and drops
+//                  the old-address stubs that `_redirects` covers.
 //
 // With none of them set, the build is the GitHub Pages build.
 

@@ -155,8 +155,8 @@ describe('headersFile', () => {
 
 // The default build is for GitHub Pages. It must not carry the Cloudflare files.
 describe.skipIf(!existsSync(distDir) || process.env.DEPLOY_TARGET === 'cloudflare')('the default build', () => {
-  it('has no _redirects, _headers or 404.html', () => {
-    for (const name of ['_redirects', '_headers', '404.html']) {
+  it('has no _redirects or _headers', () => {
+    for (const name of ['_redirects', '_headers']) {
       expect(existsSync(`${distDir}${name}`), name).toBe(false);
     }
   });

@@ -12,7 +12,7 @@ import { Parser } from 'htmlparser2';
 export const DISPLAY_CLASSES = {
   'block-title': 400, 'page-title': 400, 'dn-lead-date': 400, 'dn-month-name': 400, 'day-area-heading': 400, 'ally-name': 400,
   'hero-title': 400, 'card-date-day': 400, 'slogan-headline': 400, 'home-points': 400,
-  'about-mission': 400, 'about-points': 400, 'tl-year-num': 400, 'tl-lead': 400, 'roster-group-title': 400, 'pub-title': 700,
+  'about-mission': 400, 'about-points': 400, 'nf-code': 400, 'tl-year-num': 400, 'tl-lead': 400, 'roster-group-title': 400, 'pub-title': 700,
   'home-work-title': 700, 'ally-title': 700, 'card-title': 700, 'cta-headline': 700, 'person-name': 700,
 };
 /** [ancestor class, tags, weight]: a tag inside an element with that class is display text. */
