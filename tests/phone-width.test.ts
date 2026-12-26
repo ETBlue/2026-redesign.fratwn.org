@@ -13,8 +13,8 @@ const script = fileURLToPath(new URL('../scripts/check-phone-width.mjs', import.
 const built = existsSync(fileURLToPath(new URL('../dist/zh-tw/about/index.html', import.meta.url)));
 
 // Not spawnSync: a blocked test worker cannot answer vitest for the length of the run.
-const runScript = () => new Promise<{ stdout: string; status: number | null }>((done) => {
-  const child = spawn(process.execPath, [script], { timeout: 150_000 });
+const runScript = (env: Record<string, string> = {}) => new Promise<{ stdout: string; status: number | null }>((done) => {
+  const child = spawn(process.execPath, [script], { timeout: 150_000, env: { ...process.env, ...env } });
   let stdout = '';
   child.stdout.on('data', (d) => { stdout += d; });
   child.on('close', (status) => done({ stdout, status }));
@@ -34,5 +34,15 @@ describe.skipIf(!built || !existsSync(CHROME))('on a phone (390 px, Chrome phone
     // 大事紀: 9 years, 3 locales. 保守觀點: 4 groups, 3 locales, folded and unfolded.
     expect(report.jumps).toBe(51);
     expect(run.status).toBe(0);
+  }, 160_000);
+
+  // Without its CSS a page is plain HTML, and plain HTML passes most of the
+  // checks above. So the script must fail when a file of a page does not load.
+  it('fails when the stylesheets of the pages do not load', async () => {
+    const run = await runScript({ CHECK_BREAK: '.css' });
+    const report = JSON.parse(run.stdout.trim().split('\n').pop() || '{"faults":[]}');
+    expect(report.faults.some((f: string) => /: 404 \S+\.css$/.test(f))).toBe(true);
+    expect(report.faults.some((f: string) => f.endsWith(': no stylesheet loaded'))).toBe(true);
+    expect(run.status).toBe(1);
   }, 160_000);
 });

@@ -68,12 +68,12 @@ Everyday commands:
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Production build into `dist/`. Its last step makes the display font files in `dist/fonts/` from the built pages (`integrations/display-fonts.mjs`), and it writes `dist/build-info.json` with the address of the build |
 | `npm run preview` | Serve the built `dist/` locally |
-| `npm test` | Vitest unit tests (1,520 at time of writing) |
+| `npm test` | Vitest unit tests (1,530 at time of writing) |
 | `npm run test:tz` | The same tests under two timezones — **see below** |
 | `npm run coverage` | Rebuild `docs/coverage-report.md` — **see below** |
 | `npm run check:links` | Check every link, canonical URL and sitemap URL of the built `dist/`, under any base path. See `docs/deploy-cloudflare.md` |
-| `npm run test:phone` | Check the built `dist/` in headless Chrome at phone size (390 × 844). Fails when a page is wider than the screen |
-| `npm run test:controls` | Check in headless Chrome that the controls of the built `dist/` can be used: the groups of 保守觀點, the menus and the rows of years |
+| `npm run test:phone` | Check the built `dist/` in headless Chrome at phone size (390 × 844). Fails when a page is wider than the screen, or when a page or one of its files (CSS, fonts, images) does not load |
+| `npm run test:controls` | Check in headless Chrome that the controls of the built `dist/` can be used: the groups of 保守觀點, the menus and the rows of years. Fails also when a page or one of its files does not load |
 | `npm run prepare` | Regenerate `.astro/` types (runs automatically on install) |
 
 Content scripts. Each one reads the frozen snapshot in `legacy/` and rewrites a
