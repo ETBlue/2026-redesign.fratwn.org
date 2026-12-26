@@ -8,6 +8,9 @@ import {
   buildCoverage,
   builtOutputLinks,
   countOldOrigin,
+  countOldSite,
+  ownSite,
+  redirectSources,
   diff,
   opinionId,
   legacyArticle,
@@ -25,6 +28,8 @@ import {
 } from '../scripts/build-coverage-inventory.mjs';
 import { EXPECTED_TOTAL as DAY_PAGES } from '../scripts/extract-daily-news.mjs';
 import { SOURCES as OPINION_SOURCES } from '../scripts/extract-opinions.mjs';
+import { LEGACY_PATHS } from '../src/lib/legacy-map';
+import { BUILT } from './built-site';
 
 /**
  * This test is the launch gate. Every piece of content on the old site has to
@@ -439,6 +444,121 @@ describe('countOldOrigin', () => {
   });
 });
 
+/**
+ * The launch build has `SITE_URL=https://www.fratwn.org`. The old host is then
+ * the site's own host, and every page names it on purpose. An address of the
+ * new site is fine. Every other address on the host is still a fault.
+ */
+describe('countOldSite', () => {
+  const files = new Set([
+    'zh-tw/index.html', 'zh-tw/about/index.html', 'og-image.png', 'sitemap-index.xml',
+    '_astro/20190317.BjsC2z04.pdf', 'Domestic.html', '404.html', 'index.html',
+  ]);
+  const own = {
+    prefix: '',
+    isFile: (path: string) => files.has(path),
+    redirects: redirectSources('/2024news/202412:day.html /zh-tw/conservative-values/daily-news/2024-12-:day/ 301\n/DailyNews2020.html /zh-tw/conservative-values/daily-news/2020/ 301\n'),
+    oldPaths: new Set(['Domestic.html', 'About.html']),
+  };
+
+  it('counts every mention when the build is on another host, exactly as countOldOrigin', () => {
+    for (const text of [
+      'https://www.fratwn.org/zh-tw/', 'https://www.fratwn.org/', 'www.fratwn.org',
+      '//www.fratwn.org/images/x.pdf', 'a www.fratwn.org b www.fratwn.org',
+      '/2026-redesign.fratwn.org/zh-tw/about/', 'https://old.www.fratwn.org.example.com/',
+    ]) {
+      expect(countOldSite(text, undefined), text).toBe(countOldOrigin(text));
+    }
+  });
+
+  it('does not count an address of the new site: the root, a page, a file', () => {
+    expect(countOldSite('<link rel="canonical" href="https://www.fratwn.org/zh-tw/about/">', own)).toBe(0);
+    expect(countOldSite('<loc>https://www.fratwn.org/zh-tw/</loc>', own)).toBe(0);
+    expect(countOldSite('"site": "https://www.fratwn.org"', own)).toBe(0);
+    expect(countOldSite('https://www.fratwn.org/', own)).toBe(0);
+    expect(countOldSite('Write to us at www.fratwn.org.', own)).toBe(0);
+    expect(countOldSite('content="https://www.fratwn.org/og-image.png"', own)).toBe(0);
+    expect(countOldSite('Sitemap: https://www.fratwn.org/sitemap-index.xml\n', own)).toBe(0);
+    expect(countOldSite('href="https://www.fratwn.org/_astro/20190317.BjsC2z04.pdf"', own)).toBe(0);
+    expect(countOldSite('href="https://www.fratwn.org/zh-tw/about/?x=1#top"', own)).toBe(0);
+  });
+
+  it('counts an address with no file in the build', () => {
+    expect(countOldSite('src="https://www.fratwn.org/images/logo.png"', own)).toBe(1);
+    expect(countOldSite('href="//www.fratwn.org/2024news/"', own)).toBe(1);
+    expect(countOldSite('href="https://www.fratwn.org/zh-tw/no-such-page/"', own)).toBe(1);
+    // A page address needs its slash at the end.
+    expect(countOldSite('href="https://www.fratwn.org/zh-tw/about"', own)).toBe(1);
+    expect(countOldSite('href="https://www.fratwn.org/zh-tw/about/../../images/x.png"', own)).toBe(1);
+    expect(countOldSite('https://www.fratwn.org:8080/zh-tw/', own)).toBe(1);
+  });
+
+  it('counts an old address that has a stub file in the build', () => {
+    expect(files.has('Domestic.html')).toBe(true);
+    expect(countOldSite('href="https://www.fratwn.org/Domestic.html#20260502"', own)).toBe(1);
+    // An address that ends with .html is an old one, in the list or not.
+    expect(countOldSite('href="https://www.fratwn.org/404.html"', own)).toBe(1);
+    expect(countOldSite('href="https://www.fratwn.org/index.html"', own)).toBe(1);
+    expect(countOldSite('href="https://www.fratwn.org/About.html"', own)).toBe(1);
+  });
+
+  it('counts an old address that a redirect rule answers', () => {
+    expect(countOldSite('href="https://www.fratwn.org/2024news/20241231.html"', own)).toBe(1);
+    expect(countOldSite('href="https://www.fratwn.org/DailyNews2020.html"', own)).toBe(1);
+    // The rule alone is enough, with no .html in the address and a file there.
+    const ruled = { ...own, isFile: () => true, redirects: redirectSources('/old/* /zh-tw/ 301') };
+    expect(countOldSite('href="https://www.fratwn.org/old/page/"', ruled)).toBe(1);
+    expect(countOldSite('href="https://www.fratwn.org/new/page/"', ruled)).toBe(0);
+  });
+
+  it('counts each fault once and leaves the good addresses out', () => {
+    const text = '<a href="https://www.fratwn.org/zh-tw/">a</a><a href="https://www.fratwn.org/About.html">b</a>'
+      + '<img src="https://www.fratwn.org/images/x.jpg">';
+    expect(countOldSite(text, own)).toBe(2);
+  });
+
+  it('leaves another host unchanged', () => {
+    expect(countOldSite('https://old.www.fratwn.org.example.com/About.html', own)).toBe(0);
+    expect(countOldSite('https://example.test/About.html', own)).toBe(0);
+    expect(countOldSite('/2026-redesign.fratwn.org/zh-tw/about/', own)).toBe(0);
+  });
+
+  it('asks for the base path when the site is in a folder', () => {
+    const sub = { ...own, prefix: '/sub' };
+    expect(countOldSite('https://www.fratwn.org/sub/zh-tw/', sub)).toBe(0);
+    expect(countOldSite('https://www.fratwn.org/sub/', sub)).toBe(0);
+    expect(countOldSite('https://www.fratwn.org/zh-tw/', sub)).toBe(1);
+  });
+});
+
+describe('ownSite', () => {
+  const info = { site: 'https://example.test', base: '/', noIndex: false, cloudflare: true };
+
+  it('is undefined unless the host of the build is www.fratwn.org, so the scan stays as it was', () => {
+    expect(ownSite('dist', info)).toBeUndefined();
+    expect(ownSite('dist', { ...info, site: 'https://etblue.github.io', base: '/2026-redesign.fratwn.org' })).toBeUndefined();
+    expect(ownSite('dist', { ...info, site: 'https://fratwn.org' })).toBeUndefined();
+  });
+
+  it('reads the files and the redirect rules of the folder it is given', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'fratwn-own-site-'));
+    try {
+      mkdirSync(join(dir, 'zh-tw'));
+      writeFileSync(join(dir, 'zh-tw', 'index.html'), '');
+      writeFileSync(join(dir, '_redirects'), '/DailyNews2020.html /zh-tw/ 301\n');
+      const own = ownSite(dir, { ...info, site: 'https://www.fratwn.org' })!;
+      expect(own.prefix).toBe('');
+      expect(countOldSite('https://www.fratwn.org/zh-tw/', own)).toBe(0);
+      // A folder is not a file.
+      expect(countOldSite('https://www.fratwn.org/zh-tw', own)).toBe(1);
+      expect(countOldSite('https://www.fratwn.org/ja/', own)).toBe(1);
+      expect(own.redirects.some((rule: RegExp) => rule.test('/DailyNews2020.html'))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 // Skipped when dist/ doesn't exist, matching tests/about-tabs.test.ts. Run
 // `npm run build` first and this is the real launch check.
 describe.skipIf(!existsSync('dist'))('the built site (requires a prior `npm run build`)', () => {
@@ -450,10 +570,18 @@ describe.skipIf(!existsSync('dist'))('the built site (requires a prior `npm run 
    * is served, so it also catches a URL that reached a page through a helper, a
    * layout, a Markdown file or a component — none of which the old
    * src/content + src/lib scan looked at.
+   *
+   * On every build but the launch build, the host must be in no file at all.
+   * On the launch build the host is the site's own, so the addresses of the
+   * new site are left out and every other address on the host still counts.
+   * See countOldSite().
    */
   // It reads every text file in dist/ (thousands), which can take over the default 5 s on a slow run.
-  it('names www.fratwn.org in no file at all', async () => {
-    const result = (await builtOutputLinks())!;
+  it('names www.fratwn.org in no file at all, but for the new site\'s own addresses on the launch build', async () => {
+    const own = ownSite('dist', BUILT, new Set(Object.keys(LEGACY_PATHS)));
+    expect(own !== undefined, 'the rule for the launch build is used only on that build')
+      .toBe(new URL(BUILT.site).host === 'www.fratwn.org');
+    const result = (await builtOutputLinks('dist', own))!;
     expect(result.files, 'dist/ holds no text files — did the build run?')
       .toBeGreaterThan(1000);
     expect(result.found).toEqual([]);

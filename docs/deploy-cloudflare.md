@@ -30,7 +30,7 @@ From <https://developers.cloudflare.com/pages/platform/limits/>, free plan:
 
 | Limit | Allowed | This site |
 |---|---:|---:|
-| Files in one deployment | 20,000 | 9,577 |
+| Files in one deployment | 20,000 | 9,578 |
 | Size of one file | 25 MiB | under 25 MiB |
 | Static rules in `_redirects` | 2,000 | 7 |
 | Pattern rules in `_redirects` | 100 | 74 |
@@ -65,8 +65,26 @@ SITE_URL=https://example.test BASE_PATH=/ SITE_NOINDEX=1 DEPLOY_TARGET=cloudflar
 `npm run check:links` reads every page and fails when an internal link, a
 canonical URL, a sitemap URL or a redirect target has no file, when the
 robots setup does not match the variables, or when the 404 page is missing,
-can be indexed, has a relative link or is in a sitemap. Use `--outDir` so `dist/` stays the
-default build: the tests read `dist/` and expect the default address.
+can be indexed, has a relative link or is in a sitemap. It reads the
+variables, so give it the same ones the build had.
+
+`npm test` reads `dist/` and passes on every build: the default one, a build at
+the root of a domain, and the launch build. It needs no variables. Every build
+writes `dist/build-info.json` with its own address, and the tests read the
+address from that file (`integrations/build-info.mjs`, `tests/built-site.ts`).
+The file is uploaded with the site. It holds four values and nothing private:
+
+```
+{ "site": "https://example.test", "base": "/", "noIndex": true, "cloudflare": true }
+```
+
+`--outDir` above keeps `dist/` as it is. To run the tests on a build for
+another address, build it into `dist/` and run `npm test`:
+
+```
+SITE_URL=https://example.test BASE_PATH=/ SITE_NOINDEX=1 DEPLOY_TARGET=cloudflare npm run build
+npm test
+```
 
 ## The 404 page
 
@@ -174,7 +192,41 @@ a browser: it must end on that event's page.
 3. Add `www.fratwn.org` as a custom domain of the project. The apex domain
    `fratwn.org` works on Pages only when the DNS zone is on Cloudflare.
 4. Turn off the GitHub Pages workflow, or leave it as a second test copy.
-5. Before the change, check `tests/coverage.test.ts`. Its scan of `dist/` counts
-   every `www.fratwn.org` as a link to the old site. Once the site's own address
-   is `www.fratwn.org`, a build made with that `SITE_URL` needs that scan to
-   leave out the site's own canonical URLs.
+5. Before the change, build with the launch values on your own machine and run
+   the checks. All three must pass:
+
+   ```
+   SITE_URL=https://www.fratwn.org BASE_PATH=/ DEPLOY_TARGET=cloudflare npm run build
+   npm test
+   SITE_URL=https://www.fratwn.org BASE_PATH=/ DEPLOY_TARGET=cloudflare npm run check:links
+   ```
+
+   Then run `npm run build` with no variables, so `dist/` is the default build
+   again.
+
+### The scan for the old site on the launch build
+
+`tests/coverage.test.ts` reads every text file in `dist/` and fails when one
+names `www.fratwn.org`. A link to the old site breaks when the old site is
+switched off.
+
+On the launch build `www.fratwn.org` is the site's own host. Every page names
+it on purpose: the canonical link, the share tags, `hreflang`, the sitemap. So
+on that build, and only on that build, the scan uses this rule
+(`countOldSite` in `scripts/build-coverage-inventory.mjs`):
+
+| An address on `www.fratwn.org` | Result |
+|---|---|
+| The site root, or the host alone | Fine |
+| A page of the new site: it ends with `/` and the build has its `index.html` | Fine |
+| A file of the build that is not an HTML file: a picture, a PDF, the sitemap | Fine |
+| An address with no file in the build, for example `/images/x.jpg` | Fault |
+| An old address, for example `/About.html` or `/2024news/20241231.html` | Fault, also when a forwarding page or a rule in `_redirects` answers it |
+
+An old address works after launch, but content must link to the new address.
+The scan knows an old address three ways: it ends with `.html`, a rule in
+`_redirects` answers it, or it is in `LEGACY_PATHS` (`src/lib/legacy-map.ts`).
+
+On every other build the scan is as before: any `www.fratwn.org` in `dist/` is
+a fault. The scan of `src/` did not change either: the source must not name
+`www.fratwn.org` at all.

@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import buildInfoFile from './integrations/build-info.mjs';
 import displayFonts from './integrations/display-fonts.mjs';
 import { basePath, siteUrl } from './src/lib/deploy-env.mjs';
 
@@ -23,5 +24,7 @@ export default defineConfig({
     // it rewrites the pages' <head>.
     displayFonts(),
     sitemap({ i18n: { defaultLocale: 'zh-tw', locales: { 'zh-tw': 'zh-TW', ja: 'ja', en: 'en' } } }),
+    // The address of this build, for the tests that read dist/.
+    buildInfoFile(),
   ],
 });

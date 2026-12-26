@@ -66,9 +66,9 @@ Everyday commands:
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with hot reload |
-| `npm run build` | Production build into `dist/`. Its last step makes the display font files in `dist/fonts/` from the built pages (`integrations/display-fonts.mjs`) |
+| `npm run build` | Production build into `dist/`. Its last step makes the display font files in `dist/fonts/` from the built pages (`integrations/display-fonts.mjs`), and it writes `dist/build-info.json` with the address of the build |
 | `npm run preview` | Serve the built `dist/` locally |
-| `npm test` | Vitest unit tests (1,509 at time of writing) |
+| `npm test` | Vitest unit tests (1,520 at time of writing) |
 | `npm run test:tz` | The same tests under two timezones — **see below** |
 | `npm run coverage` | Rebuild `docs/coverage-report.md` — **see below** |
 | `npm run check:links` | Check every link, canonical URL and sitemap URL of the built `dist/`, under any base path. See `docs/deploy-cloudflare.md` |
@@ -347,6 +347,16 @@ key, so adding another exception fails until a person edits the test too.
 It also fails when the string `www.fratwn.org` appears anywhere under `src/` or
 anywhere in `dist/` after a build. Those are two separate checks on purpose: the
 first reads what a person wrote, the second reads what a visitor is served.
+
+One build is different: the launch build, made with
+`SITE_URL=https://www.fratwn.org`. There the host is the site's own, so the
+scan of `dist/` allows the addresses of the new site and still fails on every
+other address on that host, old addresses included. `docs/deploy-cloudflare.md`
+has the rule.
+
+The tests that read `dist/` pass on every build. The build writes
+`dist/build-info.json` with its address, and the tests read the address from it
+(`tests/built-site.ts`), so `npm test` needs no environment variables.
 
 ---
 

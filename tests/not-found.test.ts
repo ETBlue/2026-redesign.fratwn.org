@@ -1,16 +1,15 @@
 // The 404 page: src/pages/404.astro, src/lib/not-found.ts.
 //
-// The second half reads dist/, so run `npm run build` first. For a build
-// with another address, run the tests with the same SITE_URL, BASE_PATH,
-// SITE_NOINDEX and DEPLOY_TARGET the build had.
+// The second half reads dist/, so run `npm run build` first. The address of
+// the build comes from dist/build-info.json (tests/built-site.ts).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { Parser } from 'htmlparser2';
-import { basePrefix, noIndex } from '../src/lib/deploy-env.mjs';
 import { LOCALES } from '../src/lib/locale';
 import { NOT_FOUND, localeOfPath, notFoundLinks, notFoundTitle } from '../src/lib/not-found';
 import { SITE_NAV } from '../src/lib/site-nav';
+import { BUILT } from './built-site';
 
 describe('the words of the 404 page', () => {
   it('has a title, a sentence and a hint in each language', () => {
@@ -68,7 +67,7 @@ describe('the language of an unknown address', () => {
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 describe.skipIf(!existsSync(`${dist}zh-tw/index.html`))('404.html in dist/', () => {
-  const prefix = basePrefix();
+  const prefix = BUILT.prefix;
   const read = () => readFileSync(`${dist}404.html`, 'utf8');
 
   /** Every tag of the page, with its attributes. */
@@ -99,7 +98,7 @@ describe.skipIf(!existsSync(`${dist}zh-tw/index.html`))('404.html in dist/', () 
   it('always tells search engines to leave it out', () => {
     const robots = tags().filter((t) => t.name === 'meta' && t.attrs.name === 'robots');
     expect(robots).toHaveLength(1);
-    expect(robots[0].attrs.content).toBe(noIndex() ? 'noindex, nofollow' : 'noindex');
+    expect(robots[0].attrs.content).toBe(BUILT.noIndex ? 'noindex, nofollow' : 'noindex');
   });
 
   it('has no canonical link, no hreflang and no share tags', () => {

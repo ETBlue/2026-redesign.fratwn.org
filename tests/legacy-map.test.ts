@@ -1,8 +1,10 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { EVENT_ANCHORS, LEGACY_PATHS, anchorTarget } from '../src/lib/legacy-map';
 import { LOCALES } from '../src/lib/locale';
+import { planRedirects, redirectsFile } from '../src/lib/cloudflare-redirects';
+import { BUILT } from './built-site';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
@@ -159,9 +161,24 @@ describe('anchorTarget', () => {
 // rather than building the site here, which would be slow and duplicate
 // what `npm run build` already verifies in CI.
 describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run build`)', () => {
-  it('emits one physical .html file per LEGACY_PATHS entry', () => {
+  // A Cloudflare build answers most old addresses with a rule in `_redirects`
+  // and builds no file for them. So the check asks for one of the two, never
+  // both and never neither. Any other build has no rule, so every address
+  // must be a file, as before.
+  const plan = BUILT.cloudflare ? planRedirects(LEGACY_PATHS, { prefix: BUILT.prefix }) : undefined;
+
+  it('answers every LEGACY_PATHS entry: a physical .html file, or on a Cloudflare build a rule in _redirects', () => {
     for (const file of Object.keys(LEGACY_PATHS)) {
-      expect(existsSync(`${distDir}${file}`), `${file} missing from dist/`).toBe(true);
+      const ruled = plan?.redirected.has(file) ?? false;
+      expect(existsSync(`${distDir}${file}`), `${file} ${ruled ? 'has a rule and also a file in' : 'missing from'} dist/`).toBe(!ruled);
+    }
+  });
+
+  it('holds the _redirects file with those rules on a Cloudflare build, and none on any other build', () => {
+    expect(existsSync(`${distDir}_redirects`)).toBe(BUILT.cloudflare);
+    if (plan) {
+      expect(plan.redirected.size).toBeGreaterThan(0);
+      expect(readFileSync(`${distDir}_redirects`, 'utf8')).toBe(redirectsFile(plan));
     }
   });
 });

@@ -21,6 +21,7 @@ import { articlePath } from '../src/lib/slugs';
 import { LOCALES, type Locale } from '../src/lib/locale';
 
 import { MORE, moreOf } from '../src/lib/home';
+import { BUILT } from './built-site';
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
 /**
@@ -288,7 +289,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(closing.match(/<li class="home-day"/g)).toHaveLength(3);
     // The "more" links: the same visible word, a different name each, and the right page.
     const more = [...closing.matchAll(/<p class="home-see-all"><a href="([^"]+)">([^<]*)<span class="sr-only">([^<]*)<\/span><\/a><\/p>/g)];
-    expect(more.map((m) => m[1])).toEqual(order.map((tab) => `/2026-redesign.fratwn.org/${locale}/${VALUES_TAB_PATH[tab]}`));
+    expect(more.map((m) => m[1])).toEqual(order.map((tab) => `${BUILT.prefix}/${locale}/${VALUES_TAB_PATH[tab]}`));
     expect(more.map((m) => m[2])).toEqual([MORE[locale], MORE[locale], MORE[locale]]);
     expect(more.map((m) => m[3])).toEqual(order.map((tab) => moreOf(locale, VALUES_TAB_LABEL[tab][locale])));
     // No link text repeats a heading.
@@ -358,7 +359,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(html.indexOf('<nav class="tl-years"')).toBeGreaterThan(html.indexOf('</header>', html.indexOf('class="band-head"')));
     expect(row.match(/aria-current="page"/g)).toHaveLength(1);
     expect(row).toMatch(/aria-current="page"><span class="tl-years-l" data-year="2026">2026</);
-    expect(row).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2023/"`);
+    expect(row).toContain(`href="${BUILT.prefix}/${locale}/conservative-values/daily-news/2023/"`);
     // The newest day: four areas, each with its globe and its name.
     const lead = html.match(/<section class="dn-lead"[\s\S]*?<p class="home-see-all/)![0];
     expect(lead.match(/class="day-area-head"/g)).toHaveLength(4);
@@ -367,7 +368,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(lead.match(/<span class="area-globe"[^>]*><img[^>]* alt[ >]/g)).toHaveLength(4);
     expect(lead.match(/<img /g)).toHaveLength(4);
     expect(lead).toMatch(/srcset="[^"]+ 2x/);
-    expect(html).toContain(`href="/2026-redesign.fratwn.org/${locale}/conservative-values/daily-news/2026-12-25/"`);
+    expect(html).toContain(`href="${BUILT.prefix}/${locale}/conservative-values/daily-news/2026-12-25/"`);
     // The dates of the newest year, by month, the newest month first.
     const months = [...html.matchAll(/<h3 class="dn-month-name">([^<]+)</g)].map((m) => m[1]);
     expect(months[0]).toBe(locale === 'en' ? 'Dec' : '12月');

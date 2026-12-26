@@ -14,14 +14,17 @@ import { ROSTER_GROUP_LABEL } from '../src/lib/roster-groups';
 import { PUBLICATIONS, PUBLICATION_KIND_LABEL, PUBLICATION_DETAILS, publicationGroups, publicationPage, fileSize } from '../src/lib/publications';
 import pubMeta from '../src/lib/publication-meta.json';
 import { EMAIL } from '../src/lib/contact';
+import { BUILT } from './built-site';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const assets = fileURLToPath(new URL('../src/assets/', import.meta.url));
-const BASE = '/2026-redesign.fratwn.org';
+// The base path of the build in dist/: `''` at the root of a domain.
+const BASE = BUILT.prefix;
 const built = existsSync(`${dist}zh-tw/about/index.html`);
 const doc = (path: string) => parseHTML(readFileSync(`${dist}${path}index.html`, 'utf8')).document;
 const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-const pageExists = (href: string) => existsSync(`${dist}${href.replace(BASE, '').replace(/^\//, '').split('#')[0]}index.html`);
+const pageExists = (href: string) => href.startsWith(`${BASE}/`) && !href.startsWith('//')
+  && existsSync(`${dist}${href.slice(BASE.length + 1).split('#')[0]}index.html`);
 
 describe('publications as data', () => {
   it('every listed PDF has its kind, its page count, its size and a cover', () => {

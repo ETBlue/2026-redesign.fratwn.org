@@ -6,6 +6,7 @@ import { articleSchema, ctaSchema } from '../src/content/schema';
 import { PUBLICATIONS } from '../src/lib/publications';
 import { articlePathById } from '../src/lib/articles';
 import { LOCALES } from '../src/lib/locale';
+import { BUILT, escapeRegExp } from './built-site';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
@@ -119,10 +120,12 @@ describe.skipIf(!existsSync(distDir))(
       for (const locale of LOCALES) {
         const href = block(page(locale)).match(/<a class="cta-link" href="([^"]+)"/)?.[1];
         expect(href, locale).toBeDefined();
-        // The site is served from a subdirectory, so a link without the base
-        // would 404 in production. And the file must be this repository's copy,
-        // never the old origin (decision 18).
-        expect(href, locale).toMatch(/^\/2026-redesign\.fratwn\.org\/.*20190317.*\.pdf$/);
+        // The link must start with the base path of the build. When the site
+        // is served from a subdirectory, a link without the base would 404.
+        // And the file must be this repository's copy, never the old origin
+        // (decision 18), so the link names no other host.
+        expect(href, locale).toMatch(new RegExp(`^${escapeRegExp(BUILT.prefix)}/.*20190317.*\\.pdf$`));
+        expect(href, locale).not.toMatch(/^\/\//);
         expect(href, locale).not.toContain('fratwn.org/images/');
       }
     });
