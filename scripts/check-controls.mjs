@@ -3,6 +3,8 @@
 // used. Build first (`npm run build`), then:
 //   node scripts/check-controls.mjs          prints one JSON line; exit 1 on a fault
 // It serves dist/ on SERVE_PORT (4606) and drives Chrome on CDP_PORT (9606).
+// A page that did not load fully is a fault too: the page itself or one of
+// its files did not answer 200, or no stylesheet loaded (browser-session.mjs).
 //
 // 1. At 1440 px, every control that opens the rest of a group (保守觀點)
 //    is the top thing at its own centre, and a mouse click there opens the
@@ -12,15 +14,10 @@
 //    page lies over the menu.
 // 3. An old address `about/#y2020` goes to the same year on
 //    `about/timeline/`. `about/` with no such hash stays where it is.
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { readFile, stat, mkdtemp, rm } from 'node:fs/promises';
-import { join, extname, normalize } from 'node:path';
-import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { readBuildInfo } from '../integrations/build-info.mjs';
+import { startBrowser, sleep } from './browser-session.mjs';
 
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 // The base path of the build in dist/, from dist/build-info.json: `''` at the root.
 const BASE = readBuildInfo(DIST).base.replace(/^\/$/, '');
@@ -28,49 +25,12 @@ const SERVE = Number(process.env.SERVE_PORT || 4606);
 const CDP = Number(process.env.CDP_PORT || 9606);
 const LOCALES = ['zh-tw', 'ja', 'en'];
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
-const server = createServer(async (req, res) => {
-  try {
-    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    if (path.includes('..') || !path.startsWith(`${BASE}/`)) throw new Error('bad path');
-    let file = join(DIST, path.slice(BASE.length));
-    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    res.end(await readFile(file));
-  } catch { res.writeHead(404); res.end('not found'); }
-});
-await new Promise((ok) => server.listen(SERVE, '127.0.0.1', ok));
-
-const profile = await mkdtemp(join(tmpdir(), 'controls-'));
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const faults = [];
 const report = { controls: 0, menus: 0, redirects: 0 };
+let browser;
 try {
-  let wsUrl;
-  for (let i = 0; i < 50 && !wsUrl; i++) {
-    await sleep(200);
-    try { wsUrl = (await (await fetch(`http://127.0.0.1:${CDP}/json/list`)).json()).find((t) => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* not up yet */ }
-  }
-  if (!wsUrl) throw new Error('Chrome did not start');
-  const ws = new WebSocket(wsUrl);
-  await new Promise((ok) => ws.addEventListener('open', ok, { once: true }));
-  let id = 0;
-  const waiting = new Map();
-  let loadFired = false;
-  ws.addEventListener('message', (e) => {
-    const msg = JSON.parse(e.data);
-    if (msg.id && waiting.has(msg.id)) { waiting.get(msg.id)(msg); waiting.delete(msg.id); }
-    else if (msg.method === 'Page.loadEventFired') loadFired = true;
-  });
-  const send = (method, params = {}) => new Promise((ok, fail) => {
-    const n = ++id;
-    waiting.set(n, (m) => (m.error ? fail(new Error(`${method}: ${m.error.message}`)) : ok(m.result)));
-    ws.send(JSON.stringify({ id: n, method, params }));
-  });
-  const value = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
-  await send('Page.enable');
+  browser = await startBrowser({ dist: DIST, base: BASE, servePort: SERVE, cdpPort: CDP, name: 'controls' });
+  const { send, value, open } = browser;
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   const screen = async (width, height, mobile) => {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
@@ -80,12 +40,6 @@ try {
   const click = async (x, y) => {
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
     await sleep(60);
-  };
-  const open = async (path) => {
-    loadFired = false;
-    await send('Page.navigate', { url: `http://127.0.0.1:${SERVE}${BASE}${path}` });
-    for (let i = 0; i < 150 && !loadFired; i++) await sleep(100);
-    await sleep(250);
   };
 
   // 1. The controls that open the rest of a group, with a mouse, at 1440.
@@ -146,14 +100,16 @@ try {
     const other = await value(`location.pathname + location.hash`);
     if (other !== `${BASE}/${locale}/about/#main`) faults.push(`/${locale}/about/#main opens ${other}`);
   }
-  ws.close();
 } catch (error) {
   faults.push(String(error));
 } finally {
-  chrome.kill();
-  server.close();
-  await sleep(300);
-  await rm(profile, { recursive: true, force: true }).catch(() => {});
+  // The load faults of every opened page: a page without its files proves nothing.
+  const loads = await browser?.close();
+  if (loads) {
+    faults.push(...loads.faults);
+    report.requests = loads.requests;
+    report.otherOrigins = loads.otherOrigins;
+  }
 }
 console.log(JSON.stringify({ ...report, faults }));
 process.exit(faults.length ? 1 : 0);
