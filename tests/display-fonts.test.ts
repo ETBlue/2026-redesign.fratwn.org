@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DISPLAY_CLASSES, DISPLAY_INSIDE, NOT_DISPLAY, STACKS, displayChars, facesFor, unicodeRange, parseUnicodeRange } from '../integrations/display-text.mjs';
 import { FAMILIES, SOURCES, PLACEHOLDER, CORE_PAGES } from '../integrations/display-fonts.mjs';
+import { BUILT } from './built-site';
 
 const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
 const cps = (s: string) => new Set([...s].map((c) => c.codePointAt(0)!));
@@ -98,7 +99,8 @@ describe('display text and reading text in the stylesheet', () => {
 describe('the built site', () => {
   const dist = fileURLToPath(new URL('../dist', import.meta.url));
   const built = existsSync(join(dist, 'fonts/manifest.json'));
-  const BASE = '/2026-redesign.fratwn.org';
+  // The base path of the build in dist/: `''` at the root of a domain.
+  const BASE = BUILT.prefix;
   const BUDGET = 300 * 1024;
   type FontFile = { file: string; face: string; family: string; weight: number; italic: boolean; group: string; bytes: number; chars: number; range: string };
   const manifest = built ? JSON.parse(readFileSync(join(dist, 'fonts/manifest.json'), 'utf8')) as { css: string; missing: string[]; files: FontFile[]; bytes: number; pagesWithDisplayText: number; pagesLinked: number } : null;
@@ -196,7 +198,7 @@ describe('the built site', () => {
       const head = html.slice(0, html.indexOf('</head>'));
       for (const m of head.matchAll(/<link[^>]+href="([^"]+)"[^>]*>/g)) {
         if (/rel="(?:canonical|alternate)"/.test(m[0])) continue;
-        expect(m[1].startsWith(`${BASE}/`), `${p}: ${m[1]}`).toBe(true);
+        expect(m[1].startsWith(`${BASE}/`) && !m[1].startsWith('//'), `${p}: ${m[1]}`).toBe(true);
       }
       expect(html).not.toMatch(/fonts\.googleapis|fonts\.gstatic|use\.typekit/);
     }

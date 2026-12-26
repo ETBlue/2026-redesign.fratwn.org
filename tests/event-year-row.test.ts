@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { BUILT } from './built-site';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const css = readFileSync(fileURLToPath(new URL('../src/styles/base.css', import.meta.url)), 'utf8');
@@ -66,7 +67,7 @@ describe.skipIf(!existsSync(dist))('the pages of an event section (requires a pr
       const datetimes = [...html.matchAll(/<div class="listing">[\s\S]*$/g)][0][0].match(/datetime="(\d{4})/g) ?? [];
       expect(new Set(datetimes).size, section).toBe(1);
       expect(existsSync(`${dist}zh-tw/${section}/2026/index.html`), section).toBe(false);
-      expect(row).toContain(`href="/2026-redesign.fratwn.org/zh-tw/${section}/"`);
+      expect(row).toContain(`href="${BUILT.prefix}/zh-tw/${section}/"`);
     }
   });
 

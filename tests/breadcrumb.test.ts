@@ -15,6 +15,7 @@ import { SITE_NAV } from '../src/lib/site-nav';
 import { TAB_LABEL } from '../src/lib/about-tabs';
 import { VALUES_TAB_LABEL } from '../src/lib/values-tabs';
 import { LOCALES, type Locale } from '../src/lib/locale';
+import { BUILT } from './built-site';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
@@ -220,7 +221,7 @@ describe.skipIf(!existsSync(distDir))('dist/ output (requires a prior `npm run b
     expect(t.slice(0, 3)).toEqual(['首頁', '保守價值', '保守觀點']);
     expect(t).toHaveLength(4);
     const html = readFileSync(`${distDir}zh-tw/conservative-values/articles/${first}/index.html`, 'utf8');
-    expect(html).toContain('href="/2026-redesign.fratwn.org/zh-tw/conservative-values/opinions/">保守觀點</a>');
+    expect(html).toContain(`href="${BUILT.prefix}/zh-tw/conservative-values/opinions/">保守觀點</a>`);
   });
 
   /**

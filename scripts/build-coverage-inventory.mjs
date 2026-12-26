@@ -22,7 +22,9 @@
 // list holds three entries, each with the reason it is there, and the test fails
 // if it grows.
 import { parseHTML } from 'linkedom';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readBuildInfo } from '../integrations/build-info.mjs';
 import yaml from 'js-yaml';
 
 import { buildCorpus } from './migrate-legacy.mjs';
@@ -583,6 +585,105 @@ export const countedLinks = (links) => links.filter((l) => l.counted);
 export const countOldOrigin = (text) =>
   (text.match(/(^|[^a-zA-Z0-9.-])www\.fratwn\.org/g) ?? []).length;
 
+/** The host of the old site. At launch it becomes the host of this site too. */
+export const OLD_HOST = 'www.fratwn.org';
+
+/**
+ * A source of a `_redirects` rule as a pattern: `:name` stands for one path
+ * part, `*` for anything.
+ */
+const ruleSource = (source) => new RegExp(
+  `^${source.split(/(:[A-Za-z]\w*|\*)/).map((part, i) =>
+    i % 2 === 0 ? part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : part === '*' ? '.*' : '[^/]+').join('')}$`,
+);
+
+/** The old addresses a `_redirects` file answers, as patterns. */
+export const redirectSources = (text) => text.split('\n')
+  .map((line) => line.trim())
+  .filter((line) => line && !line.startsWith('#'))
+  .map((line) => ruleSource(line.split(/\s+/)[0]));
+
+/**
+ * How many times a piece of BUILT text names the old site, for a build whose
+ * own host is the old host (the launch build, `SITE_URL=https://www.fratwn.org`).
+ *
+ * On that build every page names the host on purpose: the canonical link, the
+ * share tags, `hreflang`, the sitemap. So an address on the host is fine, but
+ * only when it is an address of the NEW site:
+ *
+ *   - the site root, or the host alone with no path;
+ *   - a folder address that ends with `/` and has an `index.html` in the build;
+ *   - a file of the build that is not an HTML file, such as a picture, a PDF
+ *     or the sitemap.
+ *
+ * Everything else on the host is counted, as before:
+ *
+ *   - an address with no file in the build, such as `/images/x.jpg`;
+ *   - an old address, even when it still works. An address that ends with
+ *     `.html` is an old one: a new page is always a folder. An address that a
+ *     `_redirects` rule answers is an old one. So is an address in `oldPaths`.
+ *     These work after launch through a stub or a redirect, but content must
+ *     link to the new address.
+ *
+ * `own` describes the build:
+ *   prefix     the base path, `''` at the root of the domain
+ *   isFile     (path) => true when that path, with no base, is a file
+ *   redirects  patterns from redirectSources(), base path included
+ *   oldPaths   old addresses with no base and no slash at the start
+ *
+ * With `own` undefined this is countOldOrigin(): every mention counts.
+ */
+export function countOldSite(text, own) {
+  if (!own) return countOldOrigin(text);
+  const { prefix = '', isFile, redirects = [], oldPaths = new Set() } = own;
+  let count = 0;
+  // The host, then whatever follows up to the end of the address.
+  for (const m of text.matchAll(/(?:^|[^a-zA-Z0-9.-])www\.fratwn\.org([^\s"'<>()`\\]*)/g)) {
+    const rest = m[1];
+    // The host alone, also at the end of a sentence: the site root.
+    if (/^[.,;!?]*$/.test(rest)) continue;
+    // A port, or any other text glued to the host, is not this site.
+    if (!/^[/?#]/.test(rest)) { count += 1; continue; }
+    const raw = rest.split(/[?#]/)[0];
+    let path;
+    try { path = decodeURIComponent(raw); } catch { count += 1; continue; }
+    if (path === '' || path === '/' || path === prefix || path === `${prefix}/`) continue;
+    const inner = path.startsWith(`${prefix}/`) ? path.slice(prefix.length + 1) : undefined;
+    const fine = inner !== undefined
+      && !inner.split('/').includes('..')
+      && !/\.html?$/i.test(inner)
+      && !oldPaths.has(inner)
+      && !redirects.some((rule) => rule.test(path))
+      && isFile(inner.endsWith('/') ? `${inner}index.html` : inner);
+    if (!fine) count += 1;
+  }
+  return count;
+}
+
+/**
+ * The description of a built folder that countOldSite() needs, or `undefined`
+ * when the build's own host is not the old host. Then every mention counts.
+ */
+export function ownSite(root = 'dist', info = readBuildInfo(root), oldPaths = new Set()) {
+  if (new URL(info.site).host !== OLD_HOST) return undefined;
+  const known = new Map();
+  const isFile = (path) => {
+    if (!known.has(path)) {
+      let ok = false;
+      try { ok = statSync(`${root}/${path}`).isFile(); } catch { ok = false; }
+      known.set(path, ok);
+    }
+    return known.get(path);
+  };
+  const rules = `${root}/_redirects`;
+  return {
+    prefix: info.base === '/' ? '' : info.base,
+    isFile,
+    redirects: existsSync(rules) ? redirectSources(readFileSync(rules, 'utf8')) : [],
+    oldPaths,
+  };
+}
+
 /** Text files in `dist/` worth scanning. An image cannot hold a link. */
 const BUILT_TEXT = /\.(html|xml|txt|css|js|mjs|json|svg)$/;
 
@@ -594,11 +695,15 @@ const BUILT_TEXT = /\.(html|xml|txt|css|js|mjs|json|svg)$/;
  * a page through a helper, a layout or a Markdown import shows up here and
  * nowhere else.
  *
+ * `own` is the answer of ownSite(). On every build but the launch build it is
+ * `undefined`, and every mention of the old host counts. On the launch build
+ * the addresses of the new site do not count: see countOldSite().
+ *
  * Returns `undefined` when `dist/` is not there, so a caller can tell "not
  * built" apart from "built and clean". Nothing is written into `dist/` by this
  * function; it only reads.
  */
-export async function builtOutputLinks(root = 'dist') {
+export async function builtOutputLinks(root = 'dist', own = undefined) {
   // listDir() answers [] both for "not there" and for "there and empty", and
   // an empty dist/ is not a built site either, so one check covers both.
   if ((await listDir(root)).length === 0) return undefined;
@@ -611,7 +716,7 @@ export async function builtOutputLinks(root = 'dist') {
       if (e.isDirectory()) await walk(path);
       else if (BUILT_TEXT.test(e.name)) {
         files += 1;
-        const count = countOldOrigin(await readFile(path, 'utf8'));
+        const count = countOldSite(await readFile(path, 'utf8'), own);
         if (count) found.push({ path, count });
       }
     }

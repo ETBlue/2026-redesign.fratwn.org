@@ -18,12 +18,12 @@ import { readFile, stat, mkdtemp, rm } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { basePrefix } from '../src/lib/deploy-env.mjs';
+import { readBuildInfo } from '../integrations/build-info.mjs';
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
-// The base path dist/ was built with: BASE_PATH, or the default.
-const BASE = basePrefix();
+// The base path of the build in dist/, from dist/build-info.json: `''` at the root.
+const BASE = readBuildInfo(DIST).base.replace(/^\/$/, '');
 const SERVE = Number(process.env.SERVE_PORT || 4606);
 const CDP = Number(process.env.CDP_PORT || 9606);
 const LOCALES = ['zh-tw', 'ja', 'en'];

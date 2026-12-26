@@ -184,8 +184,8 @@ Counted again on 2026-12-26.
 | Check | Result |
 |---|---|
 | Content of the old site served by the new one | 2,915 of 2,918 items (`npm run coverage`, [`coverage-report.md`](coverage-report.md)). The three exceptions are known: 2025-10-29 above, one card that was a navigation link, and one card the old page showed twice |
-| Links to the old address left in the new site | 0 in the source, 0 in the 11,806 built files |
+| Links to the old address left in the new site | 0 in the source, 0 in the 11,807 built files |
 | Old addresses that lead to the new site | 2,301 — every `.html` file the old site served. Each one lands on a page that exists. `npm run check:links` checks every forwarding page and every redirect rule of a build |
 | Unknown addresses | Every build has `404.html`, a page in the site's own design with the message in TW Mandarin, Japanese and English. GitHub Pages and Cloudflare both show it for an unknown address. It is never indexed. See [`deploy-cloudflare.md`](deploy-cloudflare.md) |
-| Tests | 1,509 pass, and pass again in America/New_York and in Asia/Tokyo |
-| Size of the repository | 385 MB of tracked content in 6,858 files. The migration plan set a limit of 400 MB. No test checks it |
+| Tests | 1,520 pass, and pass again in America/New_York and in Asia/Tokyo |
+| Size of the repository | 385 MB of tracked content in 6,863 files. The migration plan set a limit of 400 MB. No test checks it |

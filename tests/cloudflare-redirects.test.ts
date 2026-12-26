@@ -5,6 +5,7 @@ import { LEGACY_PATHS, type LegacyTarget } from '../src/lib/legacy-map';
 import {
   MAX_DYNAMIC_RULES, MAX_STATIC_RULES, headersFile, planRedirects, redirectsFile,
 } from '../src/lib/cloudflare-redirects';
+import { BUILT } from './built-site';
 
 const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
@@ -153,11 +154,11 @@ describe('headersFile', () => {
   });
 });
 
-// The default build is for GitHub Pages. It must not carry the Cloudflare files.
-describe.skipIf(!existsSync(distDir) || process.env.DEPLOY_TARGET === 'cloudflare')('the default build', () => {
-  it('has no _redirects or _headers', () => {
-    for (const name of ['_redirects', '_headers']) {
-      expect(existsSync(`${distDir}${name}`), name).toBe(false);
-    }
+// Only a Cloudflare build carries the Cloudflare files. The default build is
+// for GitHub Pages and must not have them.
+describe.skipIf(!existsSync(distDir))('the build in dist/', () => {
+  it('has _redirects only when it is for Cloudflare, and _headers only when that build also keeps search engines out', () => {
+    expect(existsSync(`${distDir}_redirects`), '_redirects').toBe(BUILT.cloudflare);
+    expect(existsSync(`${distDir}_headers`), '_headers').toBe(BUILT.cloudflare && BUILT.noIndex);
   });
 });
