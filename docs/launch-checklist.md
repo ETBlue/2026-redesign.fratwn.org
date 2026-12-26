@@ -151,6 +151,7 @@ only. None of them blocks the launch. Only Q4 has a deadline. They are in
 | Q10 | The country of each 國際交流 event. | No |
 | Q11 | The English and Japanese texts of six events. | No |
 | Q12 | Two English pieces listed under 保守觀點. | No |
+| Q13 | The Japanese and English text of the 404 page. | No |
 
 ---
 

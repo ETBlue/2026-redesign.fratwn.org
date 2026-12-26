@@ -18,6 +18,7 @@ what is still open.
 | Q10 | The country of each 國際交流 event | 福和會 | Not blocking. No deadline. |
 | Q11 | The English and Japanese texts of six events | 福和會 | Not blocking. No deadline. |
 | Q12 | Two English pieces listed under 保守觀點 | 福和會 | Not blocking. No deadline. |
+| Q13 | The Japanese and English text of the 404 page | 福和會 | Not blocking. No deadline. |
 
 **Q2 and Q3 were answered on 2026-09-21.** Both are now decision 26 in
 [`decisions.md`](decisions.md): the three people's English names, and the fact
@@ -321,3 +322,27 @@ The script writes them into `src/content/opinions/en.yaml` and `ja.yaml`.
 
 **If nobody decides.** They stay in the two lists. To take one out, remove its
 link from `HOME_ONLY` and run `npm run opinions`, then `npm run coverage`.
+
+---
+
+## Q13. The Japanese and English text of the 404 page
+
+**What.** The 404 page is the page a visitor sees at an address that does not
+exist. Its sentences are new interface text. The Japanese and English ones
+were written for this site and nobody from 福和會 has read them. The names of
+the linked pages are not new: they are the names the main menu uses.
+
+| | 華語 | Japanese | English |
+|---|---|---|---|
+| Title | 找不到這個頁面 | ページが見つかりません | Page not found |
+| Sentence | 這個網址沒有對應的頁面。頁面可能已經搬移，或是網址有誤。 | このアドレスにはページがありません。ページが移動したか、アドレスが正しくない可能性があります。 | There is no page at this address. The page may have moved, or the address may be wrong. |
+| Line above the links | 可以從這些頁面繼續： | 次のページからご覧ください。 | You can go on from one of these pages: |
+
+**Where.** `NOT_FOUND` in `src/lib/not-found.ts`. To see the page, open any
+address that does not exist, for example `/ja/abc`.
+
+**To decide.** Are the Japanese and English sentences right? The 華語 ones can
+be changed in the same place.
+
+**If nobody decides.** The page keeps these sentences. To change one, edit it
+in `src/lib/not-found.ts` and run `npm run build`, then `npm test`.
