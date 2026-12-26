@@ -68,7 +68,7 @@ Everyday commands:
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Production build into `dist/`. Its last step makes the display font files in `dist/fonts/` from the built pages (`integrations/display-fonts.mjs`) |
 | `npm run preview` | Serve the built `dist/` locally |
-| `npm test` | Vitest unit tests (1,494 at time of writing) |
+| `npm test` | Vitest unit tests (1,509 at time of writing) |
 | `npm run test:tz` | The same tests under two timezones — **see below** |
 | `npm run coverage` | Rebuild `docs/coverage-report.md` — **see below** |
 | `npm run check:links` | Check every link, canonical URL and sitemap URL of the built `dist/`, under any base path. See `docs/deploy-cloudflare.md` |

@@ -31,8 +31,15 @@ interface Props {
    * neither.
    */
   crumbs?: readonly Crumb[];
+  /**
+   * Set by the 404 page only (src/pages/404.astro). That page is shown at
+   * any unknown address, so it has no address of its own: it gets no
+   * canonical link, no hreflang and no share tags, and search engines are
+   * always told to leave it out.
+   */
+  notFound?: boolean;
 }
-const { locale, title, description, path, image, section, crumbs } = Astro.props;
+const { locale, title, description, path, image, section, crumbs, notFound = false } = Astro.props;
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const SKIP: Record<Locale, string> = {
   'zh-tw': '跳到主要內容',
@@ -47,14 +54,15 @@ const SKIP: Record<Locale, string> = {
     {/* The build puts the links to the display fonts here (integrations/display-fonts.mjs). */}
     <meta name="display-fonts" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* Only on a test deploy (SITE_NOINDEX=1): keep search engines out. */}
-    {noIndex() && <meta name="robots" content="noindex, nofollow" />}
+    {/* On a test deploy (SITE_NOINDEX=1): keep search engines out of every
+        page. The 404 page is never indexed, on any deploy. */}
+    {noIndex() ? <meta name="robots" content="noindex, nofollow" /> : notFound && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {/* The registered logo as the tab icon and the home-screen icon. */}
     <link rel="icon" type="image/png" href={`${BASE}/favicon.png`} />
     <link rel="apple-touch-icon" href={`${BASE}/apple-touch-icon.png`} />
-    <SeoHead locale={locale} title={title} description={description} path={path} image={image} />
+    {!notFound && <SeoHead locale={locale} title={title} description={description} path={path} image={image} />}
   </head>
   <body>
     <a class="skip-link" href="#main">{SKIP[locale]}</a>

@@ -41,7 +41,7 @@ body {
   .home-work-title, .ally-name, .ally-title, .hero-title, .card-title, .card-date-day, .cta-headline, .person-name,
   .home-points, .values-quote p, .event-body h2, .event-body h3, .event-body h4,
   .about-mission, .about-points, .tl-year-num, .tl-lead, .pub-title, .roster-group-title,
-  .dn-lead-date, .dn-month-name, .day-area-heading) {
+  .dn-lead-date, .dn-month-name, .day-area-heading, .nf-code) {
   font-family: var(--display); --zh-face: var(--tw-display);
 }
 
@@ -83,7 +83,7 @@ img { max-width: 100%; height: auto; }
 .values-hero, .listing-page, .event,
 .gallery, .article-figures, .call-to-action, .roster, .opinions, .publications, .about-overview,
 .daily-archive, .day, .home-intro-inner, .home-work, .home-events, .home-alliance,
-.home-guests-inner, .home-latest {
+.home-guests-inner, .home-latest, .not-found {
   width: 100%;
   max-width: var(--wrap);
   margin-inline: auto;
@@ -1590,3 +1590,40 @@ html { overflow-x: clip; }
 .values-quote p { font-weight: 400; }
 /* en: Spectral is set loosely already, so no extra spacing. */
 :is(.block-title, .page-title, .event h1, .ally-name, .hero-title, .slogan-headline, .about-mission, .about-points, .tl-year-num, .tl-lead, .roster-group-title):lang(en) { letter-spacing: 0; }
+
+/* ------------------------------------------------------------ 404 page */
+/* src/pages/404.astro. One file for every unknown address, so it holds the
+   message in the three languages. The language with `is-main` is shown in
+   full; the two others stand under it in a short form. `is-main` is on the
+   TW Mandarin parts in the file; a script moves it for an address under
+   /ja/ or /en/. The layout is the one of 大事紀: a large numeral at the
+   left, the text at the right. */
+.nf-h:not(.is-main) { display: none; }
+.not-found { padding-bottom: 88px; }
+.nf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 0; padding-top: 8px; }
+.nf-code {
+  margin: 0; font-size: clamp(72px, 13vw, 144px); font-weight: 400; line-height: 1;
+  letter-spacing: .02em; font-variant-numeric: lining-nums; color: var(--table);
+}
+.nf-code::before { content: ''; display: block; width: 44px; height: 2px; margin-bottom: 22px; background: var(--table); }
+.nf-body { display: flex; flex-direction: column; min-width: 0; max-width: 38em; }
+@media (min-width: 900px) {
+  .nf { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 48px; padding-top: 24px; }
+}
+/* The short form: the title and the links in one small block. */
+.nf-msg { padding: 16px 0; border-top: 1px solid var(--rule); font-size: 14.5px; }
+.nf-msg p { margin: 0; }
+.nf-title { font-weight: 500; }
+.nf-lede, .nf-hint { display: none; }
+.nf-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; padding: 0; }
+.nf-links a { display: inline-flex; align-items: center; min-height: 44px; }
+/* The full form. */
+.nf-msg.is-main { order: -1; padding: 0 0 36px; border-top: 0; font-size: 16px; }
+.nf-msg.is-main .nf-title { display: none; }
+.nf-msg.is-main .nf-lede { display: block; font-size: 18px; line-height: 1.75; }
+.nf-msg.is-main .nf-hint { display: block; margin-top: 28px; color: var(--ink-2); font-size: 15px; }
+.nf-msg.is-main .nf-links { display: block; margin-top: 6px; border-top: 1px solid var(--rule); }
+.nf-msg.is-main .nf-links li + li { border-top: 1px solid var(--rule-hair); }
+.nf-msg.is-main .nf-links a { display: flex; gap: 14px; min-height: 52px; font-size: 17px; color: var(--ink); text-decoration: none; }
+.nf-msg.is-main .nf-links a::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--seat); }
+.nf-msg.is-main .nf-links a:hover { color: var(--accent); text-decoration: underline; }

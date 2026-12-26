@@ -20,11 +20,14 @@ function site(files: Record<string, string>): string {
 
 const page = (head: string, body: string) => `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
 const ROOT = { SITE_URL: 'https://example.test', BASE_PATH: '/' };
+/** The 404 page: every build has one, and it always has the robots tag. */
+const notFound = { '404.html': page('<meta name="robots" content="noindex">', '<a href="/en/">home</a>') };
 const robots = 'User-agent: *\nAllow: /\n\nSitemap: https://example.test/sitemap-index.xml\n';
 
 describe('checkLinks', () => {
   it('passes a correct root build', () => {
     const dir = site({
+      ...notFound,
       'robots.txt': robots,
       'sitemap-index.xml': '<sitemapindex><sitemap><loc>https://example.test/en/</loc></sitemap></sitemapindex>',
       'en/index.html': page('<link rel="canonical" href="https://example.test/en/"><link rel="stylesheet" href="/a.css">',
@@ -37,6 +40,7 @@ describe('checkLinks', () => {
 
   it('finds a link with no file, and a link that keeps the default base path', () => {
     const dir = site({
+      ...notFound,
       'robots.txt': robots,
       'sitemap-index.xml': '<sitemapindex></sitemapindex>',
       'en/index.html': page('', '<a href="/en/gone/">x</a><a href="/2026-redesign.fratwn.org/en/">y</a>'),
@@ -49,6 +53,7 @@ describe('checkLinks', () => {
 
   it('finds a canonical URL on the wrong site', () => {
     const dir = site({
+      ...notFound,
       'robots.txt': robots,
       'sitemap-index.xml': '<sitemapindex></sitemapindex>',
       'en/index.html': page('<link rel="canonical" href="https://other.test/en/">', ''),
@@ -63,7 +68,7 @@ describe('checkLinks', () => {
       'robots.txt': 'User-agent: *\nDisallow: /\n',
       '_headers': '/*\n  X-Robots-Tag: noindex, nofollow\n',
       '_redirects': '/Old.html /en/ 301\n/2024news/202401:day.html /en/2024-01-:day/ 301\n',
-      '404.html': page('<meta name="robots" content="noindex, nofollow">', ''),
+      '404.html': page('<meta name="robots" content="noindex, nofollow">', '<a href="/en/">home</a>'),
       'en/index.html': page('<meta name="robots" content="noindex, nofollow">', ''),
       'en/2024-01-05/index.html': page('<meta name="robots" content="noindex, nofollow">', ''),
     });
@@ -85,5 +90,37 @@ describe('checkLinks', () => {
       '/robots.txt: does not disallow everything',
       '/robots.txt: names a sitemap',
     ]);
+  });
+
+  it('checks the 404 page: there on every build, never indexed, no relative link, in no sitemap', () => {
+    const missing = site({
+      'robots.txt': robots,
+      'sitemap-index.xml': '<sitemapindex></sitemapindex>',
+      'en/index.html': page('', ''),
+    });
+    expect(checkLinks(missing, ROOT).faults).toEqual(['/404.html: missing']);
+
+    const bad = site({
+      'robots.txt': robots,
+      'sitemap-index.xml': '<sitemapindex><sitemap><loc>https://example.test/404.html</loc></sitemap></sitemapindex>',
+      '404.html': page('<link rel="canonical" href="https://example.test/en/">', '<a href="en/">home</a><a href="/en/">home</a>'),
+      'en/index.html': page('', ''),
+    });
+    expect(checkLinks(bad, ROOT).faults.sort()).toEqual([
+      '/404.html: has no robots noindex meta tag',
+      '/404.html: the 404 page has a rel=canonical link',
+      '/404.html: the 404 page has a relative link: en/',
+      '/sitemap-index.xml: the sitemap lists the 404 page: https://example.test/404.html',
+    ]);
+
+    // With a base path, a link that leaves the base path out goes nowhere.
+    const sub = { SITE_URL: 'https://example.test', BASE_PATH: '/sub' };
+    const based = site({
+      'robots.txt': 'User-agent: *\nAllow: /\n\nSitemap: https://example.test/sub/sitemap-index.xml\n',
+      'sitemap-index.xml': '<sitemapindex></sitemapindex>',
+      '404.html': page('<meta name="robots" content="noindex">', '<a href="/sub/en/">home</a><a href="/en/">home</a>'),
+      'en/index.html': page('', ''),
+    });
+    expect(checkLinks(based, sub).faults).toEqual(['/404.html: no file for /en/']);
   });
 });

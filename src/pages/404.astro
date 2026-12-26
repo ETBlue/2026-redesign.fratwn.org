@@ -1,0 +1,79 @@
+---
+// src/pages/404.astro
+//
+// The page for an unknown address. Astro writes it to `404.html` in the
+// site's root folder, on every build. GitHub Pages and Cloudflare both serve
+// that file, with status 404, for any address that has no file.
+//
+// One file answers for every language and every depth, so:
+//
+//   - Every link and every asset is written in full from the base path.
+//     A relative link would break at `/a/b/c/`.
+//   - The message is on the page in TW Mandarin, Japanese and English.
+//     TW Mandarin, the site's default language, is shown in full, and the
+//     two others in a short form under it. For an address under `/ja/` or
+//     `/en/` a small script shows that language in full. With no script the
+//     page stays as it is, and all three languages can still be read.
+//   - The header and the footer are the TW Mandarin ones.
+//   - Search engines are told to leave it out, on every deploy, and it has
+//     no canonical link (`notFound` in BaseLayout.astro).
+//
+// The words and the links are in src/lib/not-found.ts.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBand from '../components/PageBand.astro';
+import { DEFAULT_LOCALE, LOCALES, htmlLang } from '../lib/locale';
+import { NOT_FOUND, notFoundLinks, notFoundTitle } from '../lib/not-found';
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const titles = Object.fromEntries(LOCALES.map((l) => [l, notFoundTitle(l)]));
+const main = (l: string) => l === DEFAULT_LOCALE && 'is-main';
+---
+<BaseLayout locale={DEFAULT_LOCALE} title={notFoundTitle(DEFAULT_LOCALE)} path="" notFound>
+  <div class="not-found">
+    <PageBand>
+      <Fragment slot="title">
+        {LOCALES.map((l) => (
+          <span class:list={['nf-h', main(l)]} data-nf={l} lang={htmlLang(l)}>{NOT_FOUND[l].title}</span>
+        ))}
+      </Fragment>
+    </PageBand>
+
+    <div class="nf">
+      {/* The status code as a large numeral. The title already says what it
+          means, so a screen reader skips it. */}
+      <p class="nf-code" aria-hidden="true">404</p>
+
+      <div class="nf-body">
+        {LOCALES.map((l) => (
+          <section class:list={['nf-msg', main(l)]} data-nf={l} lang={htmlLang(l)}>
+            <p class="nf-title">{NOT_FOUND[l].title}</p>
+            <p class="nf-lede">{NOT_FOUND[l].lede}</p>
+            <p class="nf-hint">{NOT_FOUND[l].hint}</p>
+            <ul class="nf-links">
+              {notFoundLinks(l).map((link) => (
+                <li><a href={getRelativeLocaleUrl(l, link.path)} lang={link.lang}>{link.label}</a></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  {/* Comfort only: the page can be read with no script. For an address
+      under /ja/ or /en/ this shows that language in full. The rule is
+      localeOfPath() in src/lib/not-found.ts. Inline, so the page does not
+      change after it is drawn. */}
+  <script is:inline define:vars={{ base: BASE, titles }}>
+    const path = location.pathname;
+    const rest = base && path.startsWith(base + '/') ? path.slice(base.length) : path;
+    const lang = rest.split('/')[1];
+    if (lang === 'ja' || lang === 'en') {
+      for (const el of document.querySelectorAll('[data-nf]')) {
+        el.classList.toggle('is-main', el.dataset.nf === lang);
+      }
+      document.title = titles[lang];
+    }
+  </script>
+</BaseLayout>

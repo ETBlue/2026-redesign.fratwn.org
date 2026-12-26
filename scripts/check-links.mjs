@@ -14,7 +14,9 @@
 //     with the site address and is a file in the folder;
 //   - no file names the default test address when the build is for another one;
 //   - robots.txt, the robots meta tag, `_headers` and `_redirects` match the
-//     environment.
+//     environment;
+//   - `404.html` is there, has a robots noindex meta tag on every build, has
+//     no canonical link, and is in no sitemap.
 //
 // It prints a summary and exits with 1 when something is wrong.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -103,13 +105,18 @@ export function checkLinks(dir, env = process.env) {
     const text = readFileSync(file, 'utf8');
     for (const word of stale) if (text.includes(word)) fault(file, `names the default test address (${word})`);
     const pageUrl = new URL(`${site}${prefix}${rel(file).replace(/\/index\.html$/, '/')}`);
+    // The page for an unknown address. It is shown at any address, so its
+    // rules differ from a page's.
+    const notFound = rel(file) === '/404.html';
 
     if (file.endsWith('.css')) cssUrls(file, text, pageUrl);
 
     if (file.endsWith('.xml')) {
       for (const m of text.matchAll(/<(?:loc)>([^<]+)<\/loc>|href="([^"]+)"/g)) {
         counts.sitemap += 1;
-        absolute(file, (m[1] ?? m[2]).replace(/&amp;/g, '&'), 'sitemap URL');
+        const url = (m[1] ?? m[2]).replace(/&amp;/g, '&');
+        absolute(file, url, 'sitemap URL');
+        if (/\/404(\.html|\/)?$/.test(url)) fault(file, `the sitemap lists the 404 page: ${url}`);
       }
     }
 
@@ -131,10 +138,15 @@ export function checkLinks(dir, env = process.env) {
           }
         }
         if (name === 'link' && ABSOLUTE_LINKS.has(attrs.rel)) {
+          if (notFound) fault(file, `the 404 page has a rel=${attrs.rel} link`);
           absolute(file, attrs.href ?? '', `rel=${attrs.rel}`);
           return;
         }
         for (const [attr, value] of Object.entries(attrs)) {
+          // The 404 page is shown at any depth, so a relative link breaks.
+          if (notFound && (attr === 'href' || attr === 'src') && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(value.trim())) {
+            fault(file, `the 404 page has a relative link: ${value}`);
+          }
           if (URL_ATTRS.has(attr)) internal(file, value, pageUrl);
           else if (attr === 'srcset' || attr === 'imagesrcset') {
             for (const part of value.split(',')) internal(file, part.trim().split(/\s+/)[0], pageUrl);
@@ -148,7 +160,9 @@ export function checkLinks(dir, env = process.env) {
     });
     parser.write(text);
     parser.end();
-    if (robots !== noIndex(env)) {
+    if (notFound) {
+      if (!robots) fault(file, 'has no robots noindex meta tag');
+    } else if (robots !== noIndex(env)) {
       fault(file, noIndex(env) ? 'has no robots noindex meta tag' : 'has a robots noindex meta tag');
     }
   }
@@ -166,11 +180,12 @@ export function checkLinks(dir, env = process.env) {
     else absolute(join(root, 'robots.txt'), named[1], 'sitemap');
   }
 
+  if (!existsSync(join(root, '404.html'))) faults.push('/404.html: missing');
+
   const redirects = read('_redirects');
   const headers = read('_headers');
   if (isCloudflare(env)) {
     if (redirects === undefined) faults.push('/_redirects: missing');
-    if (!existsSync(join(root, '404.html'))) faults.push('/404.html: missing');
     if (noIndex(env) && !/X-Robots-Tag: noindex/.test(headers ?? '')) faults.push('/_headers: no X-Robots-Tag');
     if (!noIndex(env) && headers !== undefined) faults.push('/_headers: present without SITE_NOINDEX');
     const rules = (redirects ?? '').split('\n').filter((l) => l && !l.startsWith('#'));

@@ -7,7 +7,7 @@ The same repository can be built for two hosts.
 | Workflow | `.github/workflows/deploy.yml` | `.github/workflows/deploy-cloudflare.yml` |
 | Address | `https://etblue.github.io/2026-redesign.fratwn.org/` | the root of a domain, for example `https://example.test/` |
 | Old `.html` addresses | 2,300 HTML stubs | 81 rules in `_redirects` answer 2,231 addresses with a 301. 69 stubs stay. |
-| Unknown address | GitHub's own 404 page | `404.html` |
+| Unknown address | `404.html`, the site's own 404 page | `404.html`, the same page |
 
 The two workflows do not depend on each other. The Cloudflare one is skipped
 until the repository variable `CLOUDFLARE_PAGES_PROJECT` is set.
@@ -51,7 +51,7 @@ GitHub Pages build.
 | `SITE_URL` | `https://example.test` | The origin. Canonical links, `hreflang`, `og:` tags and the sitemap use it. No path allowed. |
 | `BASE_PATH` | `/` | The folder the site lives in. Every internal link starts with it. |
 | `SITE_NOINDEX` | `1` | Keeps search engines out. `robots.txt` disallows everything and names no sitemap. Every page gets `<meta name="robots" content="noindex, nofollow">`. A Cloudflare build also writes `_headers` with `X-Robots-Tag: noindex, nofollow` for every path. |
-| `DEPLOY_TARGET` | `cloudflare` | Writes `_redirects` and `404.html`, and builds no stub for an address that `_redirects` covers. |
+| `DEPLOY_TARGET` | `cloudflare` | Writes `_redirects`, and builds no stub for an address that `_redirects` covers. |
 
 To build and check it on your own machine:
 
@@ -63,9 +63,26 @@ SITE_URL=https://example.test BASE_PATH=/ SITE_NOINDEX=1 DEPLOY_TARGET=cloudflar
 ```
 
 `npm run check:links` reads every page and fails when an internal link, a
-canonical URL, a sitemap URL or a redirect target has no file, or when the
-robots setup does not match the variables. Use `--outDir` so `dist/` stays the
+canonical URL, a sitemap URL or a redirect target has no file, when the
+robots setup does not match the variables, or when the 404 page is missing,
+can be indexed, has a relative link or is in a sitemap. Use `--outDir` so `dist/` stays the
 default build: the tests read `dist/` and expect the default address.
+
+## The 404 page
+
+Every build writes `404.html` in the root folder of the site
+(`src/pages/404.astro`). GitHub Pages and Cloudflare Pages both answer an
+unknown address with that file and status 404. Without the file, Cloudflare
+would answer an unknown address with the root `index.html` and status 200.
+
+| Fact | Detail |
+|---|---|
+| Look | The site's layout: header, head band, footer, the same fonts and colours. |
+| Languages | One file for all addresses. It holds the message in TW Mandarin, Japanese and English. TW Mandarin is shown in full, the two others in a short form. For an address under `/ja/` or `/en/` a small script shows that language in full. With no script the page still shows all three. The header and the footer are the TW Mandarin ones. |
+| Links | The home page, 十分鐘知天下, 國內活動, 國際交流 and 關於本會, in each language. Every link and asset starts with the base path, because the page is shown at any depth. |
+| Search engines | It always has `<meta name="robots" content="noindex">` (`noindex, nofollow` with `SITE_NOINDEX=1`). It has no canonical link and is in no sitemap. |
+| Words | `src/lib/not-found.ts`. |
+| Tests | `tests/not-found.test.ts`, and `npm run check:links`. |
 
 ## How the old addresses are answered
 
